@@ -35,7 +35,7 @@ int GGI_stubs_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 			ggi_visual *dst, int dx, int dy)
 {
 	ggi_pixel cur_src;
-	ggi_pixel cur_dst;
+	ggi_pixel cur_dst = 0;
 
 	/* clipping */
 
@@ -62,8 +62,6 @@ int GGI_stubs_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		return 0;
 	}
 	
-	cur_dst=0;	/* keep compiler quiet */
-
 	ggiGetPixel(src, sx, sy, &cur_src);
 	cur_src++; /* assure safe init */
 

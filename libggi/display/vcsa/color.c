@@ -29,7 +29,6 @@
 
 #include "vcsahook.h"
 
-
 /* Standard 16 colors */
 
 static ggi_color ansi_16_colors[16] =
@@ -52,9 +51,6 @@ static ggi_color ansi_16_colors[16] =
 	{ 0xffff, 0xffff, 0x5555 },
 	{ 0xffff, 0xffff, 0xffff }
 };
-
-extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
-
 
 ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, ggi_color *col)
 {

@@ -29,10 +29,6 @@
 
 #include "stublib.h"
 
-extern int _ggi_clip2d(ggi_visual *vis,
-		  int *_x0, int *_y0, int *_x1, int *_y1,
-		  int *clip_first, int *clip_last);
-
 /***********************
  * Drawline, Bresenham *
  ***********************/
@@ -74,6 +70,9 @@ int GGI_stubs_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 	return 0;
 }
 #else
+
+#include "../common/clip.c"
+
 /* This is a general clipping linedrawer using a sliced run-length
    bresenham algorithm. It is modified to calculate the first and last
    run-lengths when they are clipped to get pixel-perfect rasterization.

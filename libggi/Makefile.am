@@ -1,0 +1,10 @@
+AUTOMAKE_OPTIONS = foreign
+
+SUBDIRS = include ggi display default extensions demos
+
+ggiconfdatadir = @ggi_confdir@
+ggiconfdata_DATA = libggi.conf
+
+noinst_PROGRAMS = patchlib
+
+DISTCLEANFILES = libggi.conf

@@ -1,0 +1,9 @@
+INCLUDES = -I${top_srcdir}/include
+aa_la_LIBADD = ${top_builddir}/ggi/libggi.la -laa
+LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+
+sublib_LTLIBRARIES = aa.la
+
+aa_la_SOURCES = color.c giievents.c mode.c visual.c
+
+sublibdir = ${libdir}/ggi/display

@@ -26,24 +26,15 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-
 #include <ggi/internal/ggi-dl.h>
-
-extern
-int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
-                           ggi_visual *dst,int dx,int dy);
-                           
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
-		 ggi_visual *dst, int dx, int dy);
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe=GGI_default_setreadframe;
-	visual->opdraw->setwriteframe=GGI_default_setwriteframe;
+	visual->opdraw->setreadframe = _ggi_default_setreadframe;
+	visual->opdraw->setwriteframe = _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
@@ -67,9 +58,6 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	visual->opdraw->drawline=GGIdrawline;
 	visual->opdraw->copybox=GGIcopybox;
 
-	fallback_crossblit=visual->opdraw->crossblit;
-	visual->opdraw->crossblit=GGIcrossblit;
-                
 	return GGI_DL_OPDRAW;
 }
 

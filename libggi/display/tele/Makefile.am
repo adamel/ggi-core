@@ -1,0 +1,14 @@
+INCLUDES = -I${top_srcdir}/include
+tele_la_LIBADD = ${top_builddir}/ggi/libggi.la
+LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+
+# bin_PROGRAMS = ggiteleserver
+# ggiteleserver_SOURCES = teleserver.c
+# ggiteleserver_LDADD = ${top_builddir}/ggi/libggi.la libtele.a
+
+sublib_LTLIBRARIES = tele.la
+
+tele_la_SOURCES = box.c color.c draw.c events.c mode.c text.c visual.c \
+	libtele.c
+
+sublibdir = ${libdir}/ggi/display

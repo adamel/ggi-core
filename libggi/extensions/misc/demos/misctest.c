@@ -30,9 +30,9 @@
 
 #include <ggi/ggi.h>
 #include <ggi/ggi_ext.h>
-#include "../misc.h"
+#include "misc.h"
 
-void main()
+int main(void)
 {
 	ggi_visual_t vis;
 	int temp;
@@ -69,6 +69,8 @@ void main()
 
 	ggiClose(vis);
 
-	temp=ggiMiscExit();printf("MiscExit : %i\n",temp);
-	temp=ggiExit();    printf("ggiExit  : %i\n",temp);
+	ggiMiscExit();
+	ggiExit();
+
+	return 0;
 }

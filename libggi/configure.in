@@ -1,47 +1,31 @@
 dnl $Id$
 dnl Process this file with autoconf to produce a configure script.
+
 AC_INIT(include/ggi/ggi.h)
+
+AM_INIT_AUTOMAKE(libggi,2.0,-)
+
+AM_MAINTAINER_MODE
+AM_DISABLE_STATIC
 
 dnl ========================================================================
 dnl Set some defaults
 
-dnl Library version
-LIBGGIVERSION=`cat $srcdir/.version`
-LIBGGIMAJOR=`echo $LIBGGIVERSION | cut -d. -f1`
-LIBGGIMINOR=`echo $LIBGGIVERSION | cut -d. -f2-`
-
-
-top_distdir='${top_srcdir}/../..'
-top_confdir="$top_distdir/config"
-MKDIRTREE="$top_confdir/scripts/mkdirtree"
-INSTALL="$top_confdir/scripts/install"
-
 TAG1="TaG1"
 ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
+DLLEXT="so"
 
 CPPFLAGS=-Iinclude
-
-if test "x$OS" = "x"; then
-  OS=`uname -s`
-fi
-if test "x$cpu" = "x"; then
-  cpu=`uname -m`
-fi
-if test "x$release" = "x"; then
-  release=`uname -r`
-fi
 
 use_debug="yes"
 
 use_threads="no"
 THREADLIBS=""
-THREADFLAGS="-D_REENTRANT -D_THREAD_SAFE"
 
 extra_includes=""
 sublib_libs=""
 dynload_libs="-lgii -lgg"
-libc_malloc_hook="auto"
 
 dnl Targets
 build_x_target="auto"
@@ -71,6 +55,14 @@ build_vgagl_helper="auto"
 build_dga_target="auto"
 
 build_genkgi_driver="auto"
+
+dnl ========================================================================
+dnl Checks for programs.
+
+AC_PROG_CC
+AM_PROG_LIBTOOL
+AC_PROG_INSTALL
+AC_PROG_LN_S
 
 dnl ========================================================================
 dnl User selectable options
@@ -108,7 +100,7 @@ AC_ARG_ENABLE(fbdev,
 [  --disable-fbdev         don't build the fbdev target],
 build_fbdev_target=$enableval)
 AC_ARG_ENABLE(genkgi,
-[  --disable-genkgi         don't build the generic KGI driver (used by fbdev)],
+[  --disable-genkgi        don't build the generic KGI driver (used by fbdev)],
 build_genkgi_driver=$enableval)
 AC_ARG_ENABLE(file,
 [  --disable-file          don't build the file target],
@@ -156,19 +148,11 @@ AC_ARG_ENABLE(vcsa,
 [  --disable-vcsa          don't build the vcsa target],
 build_vcsa_target=$enableval)
 AC_ARG_ENABLE(vgagl,
-[  --disable-vgagl           don't build the vgagl target, needed by svga],
+[  --disable-vgagl         don't build the vgagl target, needed by svga],
 build_vgagl_target=$enableval)
 AC_ARG_ENABLE(dga,
 [  --disable-dga           don't build the dga target],
 build_dga_target=$enableval)
-
-
-dnl ========================================================================
-dnl Checks for programs.
-
-AC_PROG_CC
-# AC_PROG_INSTALL
-AC_PROG_LN_S
 
 
 dnl ========================================================================
@@ -187,20 +171,11 @@ dnl LibGII must be built
 gii_misssing_part=no
 
 AC_CHECK_LIB(gii,giiInit,foo=bar,
-  dynload_libs="-L../libgii/.libs -L../libgii/gg/.libs $dynload_libs"
   gii_misssing_part=yes
 )
 
 if test "$ac_cv_header_ggi_gii_h" != "yes"; then
-  extra_includes='-I${top_srcdir}/../libgii/include'" $extra_includes"
   gii_misssing_part=yes
-fi
-
-if test "$gii_misssing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGII is not properly installed on the system. You need LibGII for
-building LibGGI. Please compile LibGII first.
-])
 fi
 
 dnl ========================================================================
@@ -371,7 +346,6 @@ dnl   AC_MSG_RESULT(no)
 dnl else
 dnl   DISPLAYSUBDIRS="$DISPLAYSUBDIRS kgi"
 dnl   DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
-dnl   DISPMISCEXTSUBDIRS="$DISPMISCEXTSUBDIRS kgi"
 dnl   build_kgi_target="yes"
 dnl   AC_MSG_RESULT(yes)
 dnl fi
@@ -554,45 +528,40 @@ INCLUDES='-I${top_srcdir}/include'
 dnl ========================================================================
 dnl System specific things
 
-AC_CHECK_LIB(c, malloc, \
-dynload_libs="$dynload_libs -lc"; sublib_libs="-lc $sublib_libs")
+AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
 
-AC_CHECK_LIB(c, __malloc_hook, libc_malloc_hook="yes")
 
-dnl Add some debugging flags if we have gcc
-dnl if test "x$ac_cv_prog_CC" = "xgcc"; then
-dnl   CFLAGS="$CFLAGS -pedantic -Wall"
-dnl fi
+dnl ========================================================================
+dnl Finally add some flags
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Werror"
+  fi
+fi
+
 
 dnl ========================================================================
 dnl Write output
 
-DEFCC="$CC"
-
-AC_SUBST(DEFCC)
-AC_SUBST(LIBGGIVERSION)
-AC_SUBST(LIBGGIMAJOR)
-AC_SUBST(LIBGGIMINOR)
-AC_SUBST(OS)
-AC_SUBST(cpu)
-AC_SUBST(release)
 AC_SUBST(ggi_confdir)
 AC_SUBST(ggi_conffile)
-AC_SUBST(top_distdir)
-AC_SUBST(top_confdir)
+AC_SUBST(DLLEXT)
 AC_SUBST(THREADLIBS)
-AC_SUBST(THREADFLAGS)
 AC_SUBST(sublib_libs)
 AC_SUBST(dynload_libs)
 AC_SUBST(extra_includes)
 
-AC_SUBST(MKDIRTREE)
-AC_SUBST(INSTALL)
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
 AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
+
 if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)
   THREADLIBS="-lpthread"
@@ -602,34 +571,57 @@ if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
 fi
 
-if test "x$libc_malloc_hook" = "xyes"; then
-  AC_DEFINE(HAVE_MALLOC_HOOK)
-fi
-
-AC_CONFIG_HEADER(config.h)
-
-DISPLAYSUBMAKEFILES=""
-for mfil in $DISPLAYSUBDIRS; do
-  DISPLAYSUBMAKEFILES="$DISPLAYSUBMAKEFILES display/$mfil/Makefile"
-done
-
-DEFAULTSUBMAKEFILES=""
-for mfil in $DEFAULTSUBDIRS; do
-  DEFAULTSUBMAKEFILES="$DEFAULTSUBMAKEFILES default/$mfil/Makefile"
-done
-
-DISPMISCEXTSUBMAKEFILES=""
-for mfil in $DISPMISCEXTSUBDIRS; do
-  DISPMISCEXTSUBMAKEFILES="$DISPMISCEXTSUBMAKEFILES extensions/misc/display/$mfil/Makefile"
-done
+AM_CONFIG_HEADER(config.h)
 
 AC_OUTPUT(
 Makefile
-Makerules
+ggi/Makefile
+include/Makefile
+include/ggi/Makefile
+include/ggi/internal/Makefile
 display/Makefile
+display/X/Makefile
+display/Xlib/Makefile
+display/aa/Makefile
+display/fbdev/Makefile
+display/file/Makefile
+display/glide/Makefile
+display/mansync/Makefile
+display/memory/Makefile
+display/monotext/Makefile
+display/multi/Makefile
+display/palemu/Makefile
+display/sub/Makefile
+display/suidkgi/Makefile
+display/svgalib/Makefile
+display/tele/Makefile
+display/terminfo/Makefile
+display/tile/Makefile
+display/trueemu/Makefile
+display/vcsa/Makefile
+display/vgagl/Makefile
+display/xf86dga/Makefile
 default/Makefile
-$DISPLAYSUBMAKEFILES
-$DEFAULTSUBMAKEFILES
+default/common/Makefile
+default/color/Makefile
+default/ioctl/Makefile
+default/kgi/Makefile
+default/linear_1/Makefile
+default/linear_1_r/Makefile
+default/linear_2/Makefile
+default/linear_4/Makefile
+default/linear_8/Makefile
+default/linear_16/Makefile
+default/linear_24/Makefile
+default/linear_32/Makefile
+default/linmm_banked/Makefile
+default/ramdac/Makefile
+default/stubs/Makefile
+default/text_16/Makefile
+default/text_32/Makefile
+default/ilbm/Makefile
+default/planar/Makefile
+default/iplanar_2p/Makefile
 demos/Makefile
 demos/monitest/Makefile
 demos/titler/Makefile
@@ -637,7 +629,19 @@ demos/vr/Makefile
 demos/warp-ggi/Makefile
 extensions/Makefile
 extensions/misc/Makefile
+extensions/misc/ggimisc/Makefile
 extensions/misc/display/Makefile
-$DISPMISCEXTSUBMAKEFILES
+extensions/misc/display/X/Makefile
+extensions/misc/display/svgalib/Makefile
+extensions/misc/demos/Makefile
 extensions/test/Makefile
+libggi.conf
+extensions/misc/libggimisc.conf
 )
+
+if test "$gii_misssing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGII is not properly installed on the system. You need LibGII for
+building LibGGI. Please compile LibGII first.
+])
+fi

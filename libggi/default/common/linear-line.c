@@ -27,9 +27,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-extern int _ggi_clip2d(ggi_visual *vis,
-		  int *_x0, int *_y0, int *_x1, int *_y1,
-		  int *clip_first, int *clip_last);
+#include "../common/clip.c"
 
 /* This is a general clipping linedrawer using a sliced run-length
    bresenham algorithm. It is modified to calculate the first and last

@@ -244,7 +244,7 @@ Hline(void)
 void
 Vline(void)
 {
-	int x,y,c,pass;
+	int x=0, y, c, pass;
 
 	if (flags&CONSISTENCY)
 	{
