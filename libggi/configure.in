@@ -767,10 +767,8 @@ fi
 
 if test "x$build_kgi_target" != "xno"; then
    AC_TRY_COMPILE([
-#ifndef __FreeBSD__
-#  include "kgi/config.h"
-#  include <kgi/system.h>
-#endif
+#include "kgi/config.h"
+#include <kgi/system.h>
 #include <kgi/kgi.h>
    ],[
 kgi_u32_t i;
