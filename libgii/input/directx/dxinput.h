@@ -71,7 +71,8 @@ typedef struct {
 	IDirectInputDevice2	*pKeyboard;
 	IDirectInputDevice2	*pMouse;
 	gii_di_priv_dev		*devs;
-	uint32			origin;
+	uint32			originkey;
+	uint32			originptr;
 	uint32			modifiers;
 	uint32			di_modifiers;
 	uint32			symlabel[256][2];

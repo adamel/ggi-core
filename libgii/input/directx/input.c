@@ -107,7 +107,7 @@ send_synthetic_key(gii_input *inp, uint32 sym)
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
-	ev.any.origin    = priv->origin;
+	ev.any.origin    = priv->originkey;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button    = GII_BUTTON_NIL;
 	ev.key.type      = evKeyPress;
@@ -117,7 +117,7 @@ send_synthetic_key(gii_input *inp, uint32 sym)
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
-	ev.any.origin    = priv->origin;
+	ev.any.origin    = priv->originkey;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button    = GII_BUTTON_NIL;
 	ev.key.type      = evKeyRelease;
@@ -283,7 +283,7 @@ GII_send_key(gii_input *inp, uint32 scan, uint8 press)
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size = sizeof(gii_key_event);
-	ev.any.origin = priv->origin;
+	ev.any.origin = priv->originkey;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button = scan;
 	if (press) {
@@ -331,7 +331,7 @@ GII_send_ptr(gii_input *inp, int relative,
 		_giiEventBlank(&ev, sizeof(gii_pmove_event));
 		ev.any.size = sizeof(gii_pmove_event);
 		ev.any.type = relative ? evPtrRelative : evPtrAbsolute;
-		ev.any.origin = priv->origin;
+		ev.any.origin = priv->originptr;
 		if(type == DIMOFS_X)
 			ev.pmove.x = data;
 		else if(type == DIMOFS_Y)
@@ -356,7 +356,7 @@ GII_send_ptr(gii_input *inp, int relative,
 		_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 		ev.any.size = sizeof(gii_pbutton_event);
 		ev.any.type = data ? evPtrButtonPress : evPtrButtonRelease;
-		ev.any.origin = priv->origin;
+		ev.any.origin = priv->originptr;
 		ev.pbutton.button = GII_PBUTTON_(1 + type - DIMOFS_BUTTON0);
 		_giiEvQueueAdd(inp, &ev);
 		return data ? emPtrButtonPress : emPtrButtonRelease;
@@ -385,7 +385,6 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32 type, uint32 data)
 	}
 
 	if (type >= DIJOFS_POV(0) && type <= DIJOFS_POV(3)) {
-		gii_event_mask first = 0;
 		int povnr = (type - DIJOFS_POV(0)) / sizeof(DWORD);
 		int povbtn = dev->devinfo.num_buttons - dev->povs + povnr;
 		int povaxis = dev->devinfo.num_axes - dev->povs + povnr;
@@ -643,14 +642,22 @@ GII_di_close(gii_input *inp)
 }
 
 
-static gii_cmddata_getdevinfo di_devinfo =
+static gii_cmddata_getdevinfo di_devinfo_key =
 {
-	"MS Direct Input",	/* long device name */
-	"di",			/* shorthand */
-	emKeyPress | emKeyRelease |	/* can_generate */
-	    emPtrButtonRelease | emPtrButtonPress |
-	    emPtrRelative,
+	"MS Direct Input Keyboard",	/* long device name */
+	"dik",			/* shorthand */
+	emKeyPress | emKeyRelease,	/* can_generate */
 	256,			/* 256 pseudo buttons */
+	0			/* no valuators */
+};
+
+static gii_cmddata_getdevinfo di_devinfo_ptr =
+{
+	"MS Direct Input Mouse",	/* long device name */
+	"dim",			/* shorthand */
+	emPtrButtonRelease | emPtrButtonPress |	/* can_generate */
+	    emPtrRelative,
+	GII_NUM_UNKNOWN,	/* number of buttons */
 	0			/* no valuators */
 };
 
@@ -726,7 +733,9 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 	do {
 		if (ev->any.target == GII_EV_TARGET_ALL)
 			break;
-		if (ev->any.target == priv->origin)
+		if (ev->any.target == priv->originkey)
+			break;
+		if (ev->any.target == priv->originptr)
 			break;
 
 		for (dev = priv->devs; dev; dev = dev->next) {
@@ -742,8 +751,12 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		return GGI_EEVUNKNOWN;
 	}
 	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		if (ev->any.target == priv->origin) {
-			send_devinfo(inp, priv->origin, &di_devinfo);
+		if (ev->any.target == priv->originkey) {
+			send_devinfo(inp, priv->originkey, &di_devinfo_key);
+			return 0;
+		}
+		if (ev->any.target == priv->originptr) {
+			send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 			return 0;
 		}
 		if (dev) {
@@ -751,7 +764,8 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 			return 0;
 		}
 		/* GII_EV_TARGET_ALL */
-		send_devinfo(inp, priv->origin, &di_devinfo);
+		send_devinfo(inp, priv->originkey, &di_devinfo_key);
+		send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 		for(dev = priv->devs; dev; dev = dev->next)
 			send_devinfo(inp, dev->origin, &dev->devinfo);
 		return 0;
@@ -759,7 +773,9 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
 		gii_cmddata_getvalinfo *vi;
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
-		if (ev->any.target == priv->origin)
+		if (ev->any.target == priv->originkey)
+			return -1;
+		if (ev->any.target == priv->originptr)
 			return -1;
 		if (dev)
 			return send_valinfo(inp,
@@ -790,8 +806,14 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	priv->origin = _giiRegisterDevice(inp, &di_devinfo, NULL);
-	if(priv->origin == 0) {
+	priv->originkey = _giiRegisterDevice(inp, &di_devinfo_key, NULL);
+	if(priv->originkey == 0) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
+
+	priv->originptr = _giiRegisterDevice(inp, &di_devinfo_ptr, NULL);
+	if(priv->originptr == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
@@ -864,7 +886,8 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->maxfd = 0;
 
 	initkb();
-	send_devinfo(inp, priv->origin, &di_devinfo);
+	send_devinfo(inp, priv->originkey, &di_devinfo_key);
+	send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 	for (dev = priv->devs; dev; dev = dev->next)
 		send_devinfo(inp, dev->origin, &dev->devinfo);
 
