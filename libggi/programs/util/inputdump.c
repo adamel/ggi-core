@@ -237,7 +237,7 @@ static void calc_placement(ggi_coord *c)
 
 static mydev_info *find_input_device(int origin)
 {
-	int i;
+	int i, j;
 
 	if ((origin == GII_EV_ORIGIN_NONE) ||
 	    (origin & GII_EV_ORIGIN_SENDEVENT)) {
@@ -272,8 +272,10 @@ static mydev_info *find_input_device(int origin)
 	calc_placement(& InputDevices[i]->top);
 	placement++; 
 
-	memset(& InputDevices[i]->axes,     0, MAX_NR_VAL * sizeof(sint32));
-	memset(& InputDevices[i]->buttons, -1, MAX_NR_BUT * sizeof(sint32));
+	memset(InputDevices[i]->axes, 0, (MAX_NR_VAL+4) * sizeof(sint32));
+	for (j = 0; j < MAX_NR_BUT; j++) {
+		InputDevices[i]->buttons[j] = -1;
+	}
 	
 	InputDevices[i]->val_h = 0;
 	InputDevices[i]->ptr_h = 0;
