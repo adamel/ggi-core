@@ -1,4 +1,6 @@
 man_MANS = \
+ GG_SCHED_TICKS2USECS.3	\
+ GG_SCHED_USECS2TICKS.3	\
  filter-key.7	\
  filter-keytrans.7	\
  filter-mouse.7	\
