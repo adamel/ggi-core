@@ -233,9 +233,13 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 	DIPROPDWORD dipdw_m;
 	IDirectInputDevice *tmpdev;
 
-	hr = DirectInputCreateEx(hInstance, DIRECTINPUT_VERSION,
-				&IID_IDirectInput2, (void**)&priv->pDI,
-				NULL);
+	CoInitialize(NULL);
+
+	hr = CoCreateInstance(&CLSID_DirectInput, NULL, CLSCTX_INPROC_SERVER,
+			      &IID_IDirectInput2, (void**)&priv->pDI);
+	if (FAILED(hr))	return hr;
+
+	IDirectInput2_Initialize(priv->pDI, hInstance, DIRECTINPUT_VERSION);
 	if (FAILED(hr))	return hr;
 
 	hr = IDirectInput2_CreateDevice(priv->pDI, &GUID_SysKeyboard,
