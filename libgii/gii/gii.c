@@ -895,6 +895,7 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 				inp->next->prev = inp->prev;
 				inp->prev->next = inp->next;
 				*newhand = inp->next;
+				_giiUpdateCache(*newhand);
 				/* unlock adjacent inputs again. */
 				if (_gii_threadsafe) {
 					if (inp->next != inp->prev)
@@ -912,6 +913,7 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 				/* selflink myself. */
 				inp->next = inp;
 				inp->prev = inp;
+				_giiUpdateCache(inp);
 				if (_gii_threadsafe) {
 					ggUnlock(inp->mutex);
 				}
@@ -954,6 +956,8 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 			idx->next = idx;
 			idx->prev = idx;
 			*newhand = idx;
+			_giiUpdateCache(*newhand);
+			_giiUpdateCache(inp);
 			if (_gii_threadsafe) {
 				ggUnlock(idx->mutex);
 				ggUnlock(inp->queue->mutex);
