@@ -22,10 +22,9 @@ DLLDIR=$(shell pwd)/dll
 
 MFLAGS=DLLDIR=$(DLLDIR)
 
-SUBDIRS=stubs color text_16 text_32 linear_1 linear_1_r linear_4 \
-	linear_8 linear_16 linear_24 linear_32
-#	planar_2 planar_4 planar_8 
-#	iplanar_2p1 iplanar_2p2 iplanar_2p4 iplanar_2p8
+SUBDIRS=stubs color text_16 text_32 linear_1 linear_1_r \
+	linear_4 linear_8 linear_16 linear_24 linear_32 \
+	planar iplanar iplanar-2p
 
 ifeq ($(TARG_kgi),on)
 SUBDIRS += linmm_banked
