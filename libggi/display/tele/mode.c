@@ -247,8 +247,8 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 
-	if (mode->visible.x > mode->virt.x) {
-		mode->virt.x = mode->visible.x;
+	if (mode->visible.y > mode->virt.y) {
+		mode->virt.y = mode->visible.y;
 		err--;
 	}
 

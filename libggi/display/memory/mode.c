@@ -242,7 +242,7 @@ int GGI_memory_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 
-	if (mode->virt.x < mode->visible.x) {
+	if (mode->virt.y < mode->visible.y) {
 		mode->virt.y = mode->visible.y;
 		err--;
 	}
