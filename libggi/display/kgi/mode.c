@@ -209,12 +209,6 @@ int GGI_kgi_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		int name_size;
 		char *space;
 
-#ifdef __FreeBSD__
-		/* XXX no accel support in kernel */
-		GGIDPRINT("Warning!! Accel not supported by FreeBSD kernel\n");
-		return -1;
-#endif
-
 		accel = kgiGetResource(&KGI_CTX(vis), 0, KGI_RT_ACCEL);
 		if (! accel) {
 
