@@ -435,7 +435,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			err = GGI_ENODEVICE;
 			goto out;
 		}
-		fprintf(stderr,"disabling drawable\n");
+		GGIDPRINT("disabling drawable\n");
 		priv->createdrawable = NULL;
 	}
 
