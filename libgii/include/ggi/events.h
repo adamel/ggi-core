@@ -3,7 +3,7 @@
 
    LibGII event definitions
 
-   Copyright (C) 1995-1997	Steffen Seeger	[seeger@ggi.project.org]
+   Copyright (C) 1995-1997	Steffen Seeger	[seeger@ggi-project.org]
    Copyright (C) 1998		Andrew Apted	[andrew@ggi-project.org]
    Copyright (C) 1998		Andreas Beck	[becka@ggi-project.org]
   
