@@ -125,6 +125,7 @@ mouse protocol data from it.
    <variablelist>
     <varlistentry>
      <term><literal/ms/</term>
+     <term><literal/Microsoft/</term>
      <listitem><para>
       Two button Microsoft compatible mice.
      </para></listitem>
@@ -132,7 +133,8 @@ mouse protocol data from it.
    
     <varlistentry>
      <term><literal/ms3/</term>
-     <term><literal/mman/</term>
+     <term><literal/IntelliMouse/</term>
+     <term><literal/mman+/</term>
      <listitem><para>
       Serial Intellimouse or compatible. Supports
       four buttons for mice like the Logitech MouseMan+.
@@ -140,6 +142,7 @@ mouse protocol data from it.
     </varlistentry>
     
     <varlistentry>
+     <term><literal/MouseSystems/</term>
      <term><literal/msc/</term>
      <listitem><para>
       MouseSystems compatible (used in most 3-button mice).
@@ -147,6 +150,7 @@ mouse protocol data from it.
     </varlistentry>
    
     <varlistentry>
+     <term><literal/Logitech/</term>
      <term><literal/logi/</term>
      <listitem><para>
       Used in older Logitech serial mice.
@@ -155,13 +159,14 @@ mouse protocol data from it.
 
     <varlistentry>
      <term><literal/mm/</term>
+     <term><literal/MMSeries/</term>
      <listitem><para>
       MM series mice.
      </para></listitem>
     </varlistentry>
  
     <varlistentry>
-     <term><literal/sun/</term>
+     <term><literal/Sun/</term>
      <listitem><para>
       Sun mice. The protocol is the same as 'msc' protocol except
       it used only 3 bytes per packet.
@@ -169,6 +174,7 @@ mouse protocol data from it.
     </varlistentry>
  
     <varlistentry>
+     <term><literal/MouseMan/</term>
      <term><literal/mman/</term>
      <listitem><para>
       MouseMan protocol.
@@ -176,14 +182,24 @@ mouse protocol data from it.
     </varlistentry>
 
     <varlistentry>
+     <term><literal/BusMouse/</term>
      <term><literal/bm/</term>
      <listitem><para>
       Non-PS/2 busmice.
      </para></listitem>
     </varlistentry>
+
+    <varlistentry>
+     <term><literal/LinuxUSB/</term>
+     <term><literal/lnxusb/</term>
+     <listitem><para>
+      IMPS2 that doesn't choke on USB (no init attempted).
+     </para></listitem>
+    </varlistentry>
     
     <varlistentry>
      <term><literal/ps2/</term>
+     <term><literal/PS/2/</term>
      <listitem><para>
       PS/2 mice (most non-serial mice use this protocol)
      </para></listitem>
@@ -191,6 +207,7 @@ mouse protocol data from it.
 
     <varlistentry>
      <term><literal/imps2/</term>
+     <term><literal/IMPS/2/</term>
      <listitem><para>
       PS/2 IntelliMouse and compatible.
      </para></listitem>
@@ -198,6 +215,7 @@ mouse protocol data from it.
     
     <varlistentry>
      <term><literal/mmanps2/</term>
+     <term><literal/MouseManPlusPS/2/</term>
      <listitem><para>
       PS/2 Logitech MouseMan+ and compatible.
      </para></listitem>
@@ -205,8 +223,8 @@ mouse protocol data from it.
    </variablelist>
    </para>
 
-   <para>Most of the strings supported by GPM, SVGAlib and XFree can be
-   specified.</para>
+   <para>(Most of the strings supported by GPM, SVGAlib and XFree can be
+   specified.  If you find one that isn't, please report)</para>
 
    <para>The special value <literal/auto/ tells <systemitem/input-linux-mouse/
    to read <filename>~/.ggi/input/linux-mouse</filename>, and if that
