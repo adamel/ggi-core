@@ -127,6 +127,22 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build linux_joy inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build spaceorb inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 dnl ========================================================================
 dnl Write output
 
@@ -153,6 +169,8 @@ input/pcjoy/Makefile
 input/null/Makefile
 input/linux_kbd/Makefile
 input/mouse/Makefile
+input/linux_joy/Makefile
+input/spaceorb/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
