@@ -556,7 +556,9 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 		 *	Some storage-bits may differ.
 		 */
 
-		if (!ggiGAIsShareable(res_current)) {
+		if (!ggiGAIsShareable(res_current)
+		   || ggiGAIsFailed(res_current))
+		{
 			goto cont;
 		}	/* if */
 
@@ -625,6 +627,7 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	LIB_ASSERT(ggiGAIsShareable(shareable));
 	LIB_ASSERT(ggiGAIsShareable(toshare));
 	LIB_ASSERT(!(toshare->storage_share & GA_SHARE_FORCEDONTSHARE));
+	LIB_ASSERT(!ggiGAIsFailed(toshare));
 
 	/* We have to take care of some flags and other
 	 * property stuff like the storage_ok -flag, we
@@ -690,7 +693,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 		/* unshare properties */
 		props = calloc(1, sizeof(struct ggiGA_ResourceProperties));
-		if (!props) return GALLOC_EFAILED;
+		if (!props) return GGI_ENOMEM;
 
 		memcpy(props, current->props,
 			sizeof(struct ggiGA_ResourceProperties));
@@ -698,7 +701,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 		/* This is necessary for the case of "copy-on-write"
 		 */
-		handle->storage_share |= ~GA_SHARE_SHARED;
+		handle->storage_share &= ~GA_SHARE_SHARED;
 		handle->props->storage_ok = handle->storage_ok;
 		handle->props->storage_need = handle->storage_ok;
 		handle->props->storage_share = handle->storage_share;
