@@ -859,8 +859,7 @@ if test "x$use_debug" = "xyes"; then
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-types -Wshadow"
 
     # Advanced warning flags    
-    CFLAGS="$CFLAGS -Wbad-function-cast -Wnested-externs"
-    CFLAGS="$CFLAGS -Wredundant-decls -Wcast-align"
+    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls -Wcast-align"
 
     # Buggy warning flag
     # CFLAGS="$CFLAGS -Wconversion"
