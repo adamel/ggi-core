@@ -368,13 +368,8 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t vis);
 /* Library management
  */
 
-#if 1 /* Is this is the old extension mechanism ? */
-typedef int (*ggi_lib_func)(ggi_visual_t vis,...);
-ggi_lib_id   ggiLoadLibrary(ggi_visual_t vis,const char *name,const char *arg,void *argptr);
-ggi_lib_func ggiGetLibraryFunc(ggi_visual_t vis,ggi_lib_id lib,ggi_uint funcid);
-int	     ggiUnloadLibrary(ggi_visual_t vis,ggi_lib_id lib);
-ggi_lib_id   ggiFindLibrary(ggi_visual_t vis,const char *);
-#endif
+ggi_lib_id ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
+			      const char *args, void *argptr);
 
 int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments);
 #define GGI_CHG_APILIST 0x00000001

@@ -47,29 +47,15 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual *vis)
 
 /*************** Lib management ***********************/
 
-#if 1 /* Is this is the old extension mechanism ? */
-ggi_lib_id ggiLoadLibrary(ggi_visual *vis,const char *name,const char *args,void *argptr)
-{ return (ggi_lib_id)_ggiAddDL(vis,name,args,argptr,GGI_DLTYPE_EXTENSION); }
-
-ggi_lib_func ggiGetLibraryFunc(ggi_visual *vis,ggi_lib_id id,ggi_uint func)
-{ if (((ggi_dlhandle *)id)->privfunc == NULL)
-	return NULL;
-   else return (ggi_lib_func)((ggi_dlhandle *)id)->privfunc(vis,func); }
-
-int ggiUnloadLibrary(ggi_visual *vis,ggi_lib_id lib)
-{ if (lib) {lib->use=0;_ggiRemoveDL(vis,&vis->extlib);} return 0;}
-
-ggi_lib_id ggiFindLibrary(ggi_visual *vis,const char * name)
+ggi_lib_id ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
+			      const char *args, void *argptr)
 {
-	ggi_dlhandle_l *tmp=vis->extlib;
-	while (tmp && strcmp(tmp->handle->name,name)) tmp=tmp->next; 
-	if (tmp) return (ggi_lib_id) tmp->handle; else return NULL;	
+	return (ggi_lib_id)_ggiAddExtDL(vis, filename, args, argptr);
 }
-#endif
 
-int        ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)
+int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)
 {
-	return vis->opdisplay->getapi(vis,num,apiname,arguments);
+	return vis->opdisplay->getapi(vis, num, apiname, arguments);
 }
 
 /*************** Display management *******************/
