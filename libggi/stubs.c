@@ -24,6 +24,10 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.11  1998/07/24 06:43:56  ajapted
+ *	Added a check to ggiCrossBlit() s.t. it resorts to using ggiCopyBox() if
+ *	source visual == dest visual.
+ *	
  *	Revision 1.10  1998/07/22 08:22:10  ajapted
  *	Updated for ggiGetCharSize() change (removed the 'cell' from the name).
  *	
@@ -334,7 +338,9 @@ int ggiCopyBox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 
 int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
 		 ggi_visual *dst,int dx,int dy)
-{ /* Note: We use dst to map the request to, as it will normally be
+{ if (src==dst)
+     return dst->op2d->copybox(dst,sx,sy,w,h,dx,dy);
+  /* Note: We use dst to map the request to, as it will normally be
      the "smarter" device. */
   return dst->op2d->crossblit(src,sx,sy,w,h,dst,dx,dy); }
 
