@@ -216,64 +216,38 @@ enum ggiGA_resource_type {
 
 };	/* ggiGA_resource_type */
 
+/* See the LibGAlloc documentation for a full description
+ * of storage values and flags.
+ */
 enum ggiGA_storage_type {
 
-	/* Bits that are used to talk to Galloc */
-	GA_STORAGE_REQUEST_MASK =	0x00001F7F,
+	/* Special values */
+	GA_STORAGE_DONTCARE	= 0x00000000,
 
-	/* Bits Galloc uses to talk back to caller. */
-	GA_STORAGE_RESPONSE_MASK =	0xFFFFFFFF,
+	/* Flags */
+	GA_STORAGE_READ		= 0x00000001,
+	GA_STORAGE_WRITE	= 0x00000002,
+	GA_STORAGE_DIRECT	= 0x00000004,
+	GA_STORAGE_ONBOARD	= 0x00000010,
+	GA_STORAGE_RAM		= 0x00000020,
+	GA_STORAGE_SECONDARY	= 0x00000040,
+	GA_STORAGE_TERTIARY	= 0x00000080,
+	GA_STORAGE_VIRT		= 0x00000100,
+	GA_STORAGE_TRANSFER	= 0x00000200,
+	GA_STORAGE_HOTPIPE	= 0x00000400,
 
-	/* Bits to mask real storage bits without cap bits */
-	GA_STORAGE_STORAGE_MASK =	0x0000000F,
+	/* Convenience values */
+	GA_STORAGE_RW		= GA_STORAGE_READ      | GA_STORAGE_WRITE,
+	GA_STORAGE_NORMAL	= GA_STORAGE_DIRECT    | GA_STORAGE_RW,
+	GA_STORAGE_REALRAM	= GA_STORAGE_NORMAL    | GA_STORAGE_RAM,
+	GA_STORAGE_VRAM		= GA_STORAGE_NORMAL    | GA_STORAGE_ONBOARD,
+	GA_STORAGE_SWAP		= GA_STORAGE_REALRAM   | 
+				  GA_STORAGE_SECONDARY | GA_STORAGE_VIRT,
+	GA_STORAGE_DMA		= GA_STORAGE_REALRAM   | GA_STORAGE_TRANSFER,
+	/* This one is for AGP */
+	GA_STORAGE_GART		= GA_STORAGE_REALRAM   |
+				  GA_STORAGE_VRAM      | GA_STORAGE_VIRT,
 
-
-	/* Doesn't matter how the resource is stored. */
-	GA_STORAGE_DONTCARE =		0x00000000,
-
-	/* On disk or other slow device. */
-	GA_STORAGE_SECONDARY =		0x00000001,
-
-	/* Offboard storage in swap or RAM. */
-	GA_STORAGE_VIRT =		0x00000002,
-	GA_STORAGE_SWAP =		0x00000002,
-
-	/* Data is stored in a physical RAM buffer */
-	GA_STORAGE_RAM =		0x00000004,
-
-	/* Onboard storage -- data is on the other side of the BUS */
-	GA_STORAGE_VRAM =		0x00000008,
-
-
-	/* capable of hardware accelerated transfer to the card */
-	GA_STORAGE_TRANSFER =		0x00000010,
-
-	/* capable of MMIO or other direct random access */
-	GA_STORAGE_DIRECT =		0x00000020,
-
-	/* Readonly resource - means you can e.g. set an image to a sprite,
-	 * so it has at least one, but that's it!
-	 */
-	GA_STORAGE_READONLY =		0x00000040,
-
-
-	/* Don't store resource on disk */
-	GA_STORAGE_NODISK =		0x00000100,
-
-	/* Don't store resource anywhere else in the world */
-	GA_STORAGE_NONETWORK =		0x00000200,
-
-	/* Don't store resource on any slow device */
-	GA_STORAGE_NOSECONDARY = (GA_STORAGE_NODISK | GA_STORAGE_NONETWORK),
-
-	/* Don't store resource in virtual ram */
-	GA_STORAGE_NOVIRT =		0x00000400,
-
-	/* Don't store resource in physical ram */
-	GA_STORAGE_NORAM =		0x00000800,
-
-	/* Don't store resource onboard */
-	GA_STORAGE_NOVRAM =		0x00001000,
 };	/* ggiGA_storage_type */
 
 

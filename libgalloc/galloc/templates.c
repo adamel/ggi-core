@@ -32,6 +32,318 @@
 #include <stdio.h>
 #include <string.h>
 
+/* This function parses through a list, building a linked list
+ * list structure to respresent the tag groups found.
+ */
+int ggiGA_basic_parse_list(ggiGA_resource_list list) {
+	ggiGA_resource_handle cur, last, grep;
+	
+	cur = list;
+	last = NULL;
+	while (cur) {
+		int variant_cur;
+		/* Initialize resource by making it a 1-member list */
+		cur->left = cur->right = cur;
+		/* Also initialize second link in Tag Group Heads */
+		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
+			((ggiGA_taghead_t)cur)->left2 =
+			  ((ggiGA_taghead_t)cur)->right2 = cur;
+		}	/* if */
+		/* Caps get pointed to their owners. */
+		if (ggiGAIsCap(cur)) {
+		  cur->left = cur->right = last;
+		  goto nextres1;
+		}	/* if */
+		variant_cur = 
+			ggiGAIsMotor(cur) ? 1 : (ggiGAIsCarb(cur) ? 2 : 0);
+		/* Pass # 1: Make double linked lists,
+		 * one per variant, per tag, e.g. all motors
+		 * with tag == 2 are put in a list, all carbs
+		 * with tag == 2 are put in another list, etc.
+		 */
+		if (!ggiGA_TAG(cur)) goto taghead;
+		grep = list;
+		while ((grep != NULL) && (grep != cur)) {
+			int variant_grep;
+
+			if (ggiGAIsCap(grep)) goto nextgrep1;
+			variant_grep = ggiGAIsMotor(grep) ? 1 : 
+			  (ggiGAIsCarb(grep) ? 2 : 0);
+			/* Tag group heads link into the doubly linked list
+			 * via their second set of pointers if their second
+			 * tag matches.
+			 */
+			if ((variant_cur == variant_grep) &&
+			    (ggiGA_FULLTYPE(grep) == GA_RT_RESLIST_TAGHEAD) &&
+			    (((ggiGA_taghead_t)grep)->tag2 == ggiGA_TAG(cur)))
+			{
+				ggiGA_taghead_t th;
+				th = (ggiGA_taghead_t)grep;
+				cur->left = grep;
+				cur->right = th->right2;
+				th->right2->left = cur;
+				th->right2 = cur;
+				break;
+			}	/* if */
+			if ((variant_cur == variant_grep) &&
+			    ggiGA_TAG(cur) == ggiGA_TAG(grep)) {
+				cur->left = grep;
+				cur->right = grep->right;
+				grep->right->left = cur;
+				grep->right = cur;
+				break;
+			}	/* if */
+		nextgrep1:
+				grep = grep->next;
+		}	/* while */
+	taghead:
+		/* More or less repeat of the above code using the
+		 * second link in the tag head.
+		 */
+		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
+			ggiGA_taghead_t th;
+		  
+			th = (ggiGA_taghead_t)cur;
+			if (!th->tag2) break;
+
+			grep = list;
+		
+			while (grep && (grep != cur)) {
+				int variant_grep;
+
+				if (ggiGAIsCap(cur)) goto nextgrep2;
+				variant_grep = ggiGAIsMotor(grep) ? 1 : 
+				  (ggiGAIsCarb(grep) ? 2 : 0);
+
+				if ((variant_cur == variant_grep) &&
+				    th->tag2 == ggiGA_TAG(grep)) {
+					th->left2 = grep;
+					th->right2 = grep->right;
+					grep->right->left = cur;
+					grep->right = cur;
+					break;
+				}	/* if */
+			nextgrep2:
+				grep = grep->next;
+			}	/* while */
+		}	/* if */
+	nextres1:
+		last = cur;
+		cur = cur->next;
+	}	/* while */
+
+
+	/* Pass 2: Find rings of carbs which have no Tag Group Head
+	 * in them.  Link them to the ring of motors with the same 
+	 * tag.  If the motor ring contains a tag group head, use that as
+	 * the linking point.
+	 */
+	cur = list;
+	while (cur) {
+		int found;
+		if (!ggiGAIsCarb(cur)) goto nextres2;
+		/* Check if this carb has already been unlinked */
+		if (!ggiGAIsCarb(cur->left)) goto nextres2;
+		/* Check if there is a tag group head for this
+		 * ring (Note: "for this ring", not "in this ring").
+		 * What we are looking for is a tag group head 
+		 * which is linked in via it's second set of pointers.
+		 * Those linked in by the normal set receive no
+		 * special treatment.
+		 */
+		grep = cur;
+		found = 0;
+		do {
+			if (grep->right->left != grep) {
+				ggiGA_taghead_t th;
+
+				th = (ggiGA_taghead_t)grep->right;
+			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
+				LIB_ASSERT(th->left2 == grep);
+				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur));
+				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur));
+
+				found = 1;
+				break;
+			}
+			grep = grep->right;
+		} while (grep != cur);
+		/* A tag group head was found for this ring, so we leave
+		 * it alone. 
+		 */
+		if (found) goto nextres2;
+		/* Now look for a matching motor ring */
+		grep = list;
+		found = 0;
+		while (grep) {
+			if (ggiGAIsMotor(grep) && 
+			    (ggiGA_TAG(grep) == ggiGA_TAG(cur))) {
+				found = 1;
+				break;
+			}
+			grep = grep->next;
+		}
+		if (!found) goto nextres2;
+		/* Look for a tag group head in the motor ring */
+		found = 0;
+		last = grep;
+		do {
+			if (grep->right->left != grep) {
+				ggiGA_taghead_t th;
+
+				th = (ggiGA_taghead_t)grep->right;
+			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
+				LIB_ASSERT(th->left2 == grep);
+				LIB_ASSERT(th->tag2 == ggiGA_TAG(last));
+				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last));
+
+				found = 1;
+				break;
+			}
+			grep = grep->right;
+		} while (grep != last);
+		last = grep;
+		/* Point all the left hand pointers in the carb ring to
+		 * the motor ring.  We know there are no tag group heads
+		 * to worry about.
+		 */
+		grep = cur;
+		do {
+			grep->left = last;
+			grep = grep->right;
+		} while (grep != cur);
+
+	nextres2:
+		cur = cur->next;
+	}
+	return 0;
+}
+
+
+static inline int do_callback(ggi_visual_t vis,
+			      ggiGA_resource_list reslist,
+			      enum ggiGA_callback_command command,
+			      ggiGA_resource_handle res,
+			      ggiGA_resource_handle head,
+			      ggiGA_resource_handle taghead,
+			      ggiGA_resource_handle has,
+			      void **state,
+			      void **privstate) 
+{
+	ggiGA_reslist_callback *cb;
+	cb = NULL;
+	if (res->cbflags1 & command) cb = res->cb1;
+	else if (res->cbflags2 & command) cb = res->cb2;
+	else {
+		int i = 0;
+		do {
+			if ((command >> i) & 1) break;
+		} while (++i < 32);
+		if (i >= 32) return GGI_EARGINVAL;
+		cb = LIBGGI_GALLOCEXT(vis)->default_callbacks[i];
+	}
+	if (cb == NULL) return GGI_EARGINVAL;
+	return cb(vis, reslist, command, res, head, taghead, has,
+		  state, privstate);
+}
+
+
+int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
+			      ggiGA_resource_list *result)
+{
+	ggiGA_resource_list haslist = NULL;
+	ggiGA_resource_handle tmp1 = NULL;
+	ggiGA_resource_handle tmp2 = NULL;
+	void *checkstate = NULL;
+
+	int rc = GALLOC_OK;
+
+	if (request == NULL) {
+
+		/* ggiGAGet -- begin */
+
+		if (result == NULL) return GGI_EARGINVAL;
+
+		if (GA_RESLIST(vis) == NULL) {
+			/* Visual's mode either unset or ggiSetMode used */
+			ggi_mode mode;
+
+			GALLOCDPRINT("Adding implicite GA_RT_FRAME\n");
+		
+			/* This is where the mode resource magically appears */
+			rc = ggiGetMode(vis, &mode);
+			LIB_ASSERT(rc == GALLOC_OK);
+
+			tmp1 = NULL;
+			rc = ggiGAAddMode(vis, &(GA_RESLIST(vis)),
+					  &mode, NULL, &tmp1);
+			LIB_ASSERT(rc == GALLOC_OK);
+			if (rc != GALLOC_OK) return GALLOC_EFAILED;
+
+			ggiGAFlagActive(tmp1);
+			tmp1->vis = vis;
+
+		}	/* if */
+
+		rc = ggiGACopyList(GA_RESLIST(vis), result);
+		LIB_ASSERT(rc == GALLOC_OK);
+		return rc;
+
+		/* ggiGAGet -- end */
+
+	}	/* if */
+
+	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) return rc;
+
+	/* Make a copy of the haslist, with links back to the master copy. */
+	tmp1 = GA_HASLIST(vis);
+	tmp2 = haslist;
+	while (tmp1) {
+		tmp2->master = tmp1;
+		tmp1 = tmp1->next;
+		tmp2 = tmp2->next;
+	}	/* while */
+
+	ggiGA_basic_parse_list(haslist);
+
+	ggiGA_basic_parse_list(request);
+
+	do {
+	  char *foo = NULL;
+	  ggiGAanprintf(vis, haslist, 9000, "", &foo); 
+	  fprintf(stderr, "haslist = \n%s\n", foo);
+	  free(foo);
+	  foo = NULL;
+	  ggiGAanprintf(vis, request, 9000, "", &foo); 
+	  fprintf(stderr, "request = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+
+	return rc;
+}
+
+
+/* Default functions for callbacks implementing lowest common denominator */
+int ggiGA_default_match(ggi_visual_t vis,
+			ggiGA_resource_list reslist,
+			enum ggiGA_callback_command command,
+			ggiGA_resource_handle res,
+			ggiGA_resource_handle head,
+			ggiGA_resource_handle taghead,
+			ggiGA_resource_handle has,
+			void **state,
+			void **privstate) {
+	fprintf(stderr, "Default match called\n");
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+/* Old templates, slated for replacement by the above.                    */
+/* ---------------------------------------------------------------------- */
+
 int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			ggiGA_resource_list *result, GACheck_callback *check)
 {
@@ -502,266 +814,3 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 }	/* ggiGARelease_template */
 
-
-/* Temporarily here for convenience, will move elsewhere and 
- * deal with linking issues later.
- */
-int ggiGA_basic_parse_list(ggiGA_resource_list list) {
-	ggiGA_resource_handle cur, last, grep;
-	
-	cur = list;
-	last = NULL;
-	while (cur) {
-		int variant_cur;
-		/* Initialize resource by making it a 1-member list */
-		cur->left = cur->right = cur;
-		/* Also initialize second link in Tag Group Heads */
-		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
-			((ggiGA_taghead_t)cur)->left2 =
-			  ((ggiGA_taghead_t)cur)->right2 = cur;
-		}	/* if */
-		/* Caps get pointed to their owners. */
-		if (ggiGAIsCap(cur)) {
-		  cur->left = cur->right = last;
-		  goto nextres1;
-		}	/* if */
-		variant_cur = 
-			ggiGAIsMotor(cur) ? 1 : (ggiGAIsCarb(cur) ? 2 : 0);
-		/* Pass # 1: Make double linked lists,
-		 * one per variant, per tag, e.g. all motors
-		 * with tag == 2 are put in a list, all carbs
-		 * with tag == 2 are put in another list, etc.
-		 */
-		if (!ggiGA_TAG(cur)) goto taghead;
-		grep = list;
-		while ((grep != NULL) && (grep != cur)) {
-			int variant_grep;
-
-			if (ggiGAIsCap(grep)) goto nextgrep1;
-			variant_grep = ggiGAIsMotor(grep) ? 1 : 
-			  (ggiGAIsCarb(grep) ? 2 : 0);
-			/* Tag group heads link into the doubly linked list
-			 * via their second set of pointers if their second
-			 * tag matches.
-			 */
-			if ((variant_cur == variant_grep) &&
-			    (ggiGA_FULLTYPE(grep) == GA_RT_RESLIST_TAGHEAD) &&
-			    (((ggiGA_taghead_t)grep)->tag2 == ggiGA_TAG(cur)))
-			{
-				ggiGA_taghead_t th;
-				th = (ggiGA_taghead_t)grep;
-				cur->left = grep;
-				cur->right = th->right2;
-				th->right2->left = cur;
-				th->right2 = cur;
-				break;
-			}	/* if */
-			if ((variant_cur == variant_grep) &&
-			    ggiGA_TAG(cur) == ggiGA_TAG(grep)) {
-				cur->left = grep;
-				cur->right = grep->right;
-				grep->right->left = cur;
-				grep->right = cur;
-				break;
-			}	/* if */
-		nextgrep1:
-				grep = grep->next;
-		}	/* while */
-	taghead:
-		/* More or less repeat of the above code using the
-		 * second link in the tag head.
-		 */
-		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
-			ggiGA_taghead_t th;
-		  
-			th = (ggiGA_taghead_t)cur;
-			if (!th->tag2) break;
-
-			grep = list;
-		
-			while (grep && (grep != cur)) {
-				int variant_grep;
-
-				if (ggiGAIsCap(cur)) goto nextgrep2;
-				variant_grep = ggiGAIsMotor(grep) ? 1 : 
-				  (ggiGAIsCarb(grep) ? 2 : 0);
-
-				if ((variant_cur == variant_grep) &&
-				    th->tag2 == ggiGA_TAG(grep)) {
-					th->left2 = grep;
-					th->right2 = grep->right;
-					grep->right->left = cur;
-					grep->right = cur;
-					break;
-				}	/* if */
-			nextgrep2:
-				grep = grep->next;
-			}	/* while */
-		}	/* if */
-	nextres1:
-		last = cur;
-		cur = cur->next;
-	}	/* while */
-
-
-	/* Pass 2: Find rings of carbs which have no Tag Group Head
-	 * in them.  Link them to the ring of motors with the same 
-	 * tag.  If the motor ring contains a tag group head, use that as
-	 * the linking point.
-	 */
-	cur = list;
-	while (cur) {
-		int found;
-		if (!ggiGAIsCarb(cur)) goto nextres2;
-		/* Check if this carb has already been unlinked */
-		if (!ggiGAIsCarb(cur->left)) goto nextres2;
-		/* Check if there is a tag group head for this
-		 * ring (Note: "for this ring", not "in this ring").
-		 * What we are looking for is a tag group head 
-		 * which is linked in via it's second set of pointers.
-		 * Those linked in by the normal set receive no
-		 * special treatment.
-		 */
-		grep = cur;
-		found = 0;
-		do {
-			if (grep->right->left != grep) {
-				ggiGA_taghead_t th;
-
-				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
-				LIB_ASSERT(th->left2 == grep);
-				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur));
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur));
-
-				found = 1;
-				break;
-			}
-			grep = grep->right;
-		} while (grep != cur);
-		/* A tag group head was found for this ring, so we leave
-		 * it alone. 
-		 */
-		if (found) goto nextres2;
-		/* Now look for a matching motor ring */
-		grep = list;
-		found = 0;
-		while (grep) {
-			if (ggiGAIsMotor(grep) && 
-			    (ggiGA_TAG(grep) == ggiGA_TAG(cur))) {
-				found = 1;
-				break;
-			}
-			grep = grep->next;
-		}
-		if (!found) goto nextres2;
-		/* Look for a tag group head in the motor ring */
-		found = 0;
-		last = grep;
-		do {
-			if (grep->right->left != grep) {
-				ggiGA_taghead_t th;
-
-				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
-				LIB_ASSERT(th->left2 == grep);
-				LIB_ASSERT(th->tag2 == ggiGA_TAG(last));
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last));
-
-				found = 1;
-				break;
-			}
-			grep = grep->right;
-		} while (grep != last);
-		last = grep;
-		/* Point all the left hand pointers in the carb ring to
-		 * the motor ring.  We know there are no tag group heads
-		 * to worry about.
-		 */
-		grep = cur;
-		do {
-			grep->left = last;
-			grep = grep->right;
-		} while (grep != cur);
-
-	nextres2:
-		cur = cur->next;
-	}
-	return 0;
-}
-
-int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
-			      ggiGA_resource_list *result)
-{
-	ggiGA_resource_list haslist = NULL;
-	ggiGA_resource_handle tmp1 = NULL;
-	ggiGA_resource_handle tmp2 = NULL;
-	void *checkstate = NULL;
-
-	int rc = GALLOC_OK;
-
-	if (request == NULL) {
-
-		/* ggiGAGet -- begin */
-
-		if (result == NULL) return GGI_EARGINVAL;
-
-		if (GA_RESLIST(vis) == NULL) {
-			/* Visual's mode either unset or ggiSetMode used */
-			ggi_mode mode;
-
-			GALLOCDPRINT("Adding implicite GA_RT_FRAME\n");
-		
-			/* This is where the mode resource magically appears */
-			rc = ggiGetMode(vis, &mode);
-			LIB_ASSERT(rc == GALLOC_OK);
-
-			tmp1 = NULL;
-			rc = ggiGAAddMode(vis, &(GA_RESLIST(vis)),
-					  &mode, NULL, &tmp1);
-			LIB_ASSERT(rc == GALLOC_OK);
-			if (rc != GALLOC_OK) return GALLOC_EFAILED;
-
-			ggiGAFlagActive(tmp1);
-			tmp1->vis = vis;
-
-		}	/* if */
-
-		rc = ggiGACopyList(GA_RESLIST(vis), result);
-		LIB_ASSERT(rc == GALLOC_OK);
-		return rc;
-
-		/* ggiGAGet -- end */
-
-	}	/* if */
-
-	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
-	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) return rc;
-
-	/* Make a copy of the haslist, with links back to the master copy. */
-	tmp1 = GA_HASLIST(vis);
-	tmp2 = haslist;
-	while (tmp1) {
-		tmp2->master = tmp1;
-		tmp1 = tmp1->next;
-		tmp2 = tmp2->next;
-	}	/* while */
-
-	ggiGA_basic_parse_list(haslist);
-
-	ggiGA_basic_parse_list(request);
-
-	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, haslist, 9000, "", &foo); 
-	  fprintf(stderr, "haslist = \n%s\n", foo);
-	  free(foo);
-	  foo = NULL;
-	  ggiGAanprintf(vis, request, 9000, "", &foo); 
-	  fprintf(stderr, "request = \n%s\n", foo);
-	  free(foo);
-	} while (0);
-
-	return rc;
-}

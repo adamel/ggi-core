@@ -903,7 +903,7 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 	memcpy(handle->props, props, sizeof(struct ggiGA_resource_props));
 
 	handle->storage_share = (props->storage_share & GA_SHARE_REQUEST_MASK);
-	handle->storage_ok = (props->storage_ok & GA_STORAGE_REQUEST_MASK);
+	handle->storage_ok = props->storage_ok;
 
 	handle->priv = handle->next = NULL;
 	return(handle);
@@ -934,7 +934,7 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 	handle->next = NULL;
 
 	handle->storage_share = (props->storage_share & GA_SHARE_REQUEST_MASK);
-	handle->storage_ok = (props->storage_ok & GA_STORAGE_REQUEST_MASK);
+	handle->storage_ok = props->storage_ok;
 
 	return handle;
 
@@ -1037,7 +1037,7 @@ unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle)
 
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 {
-	return (handle->storage_ok & GA_STORAGE_RESPONSE_MASK);
+	return (handle->storage_ok);
 }	/* ggiGAGetStorage */
 
 
@@ -1078,7 +1078,7 @@ int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle)
 
 int ggiGAIsReadOnly(ggiGA_resource_handle handle)
 {
-	return ((handle->storage_ok & GA_STORAGE_READONLY) ? 1 : 0);
+	return ((handle->storage_ok & GA_STORAGE_WRITE) ? 0 : 1);
 }	/* ggiGAIsReadOnly */
 
 

@@ -489,15 +489,18 @@ static int common_str(char *buf, int size, ggiGA_resource_handle res,
 }
 
 static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
-	return snprintf(buf, size, "%s%s%s%s%s%s%s%s",
+	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
 			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
 			(st & GA_STORAGE_SECONDARY)	? " +secondary"	: "",
+			(st & GA_STORAGE_TERTIARY)	? " +tertiary"	: "",
 			(st & GA_STORAGE_VIRT)		? " +virtual"	: "",
 			(st & GA_STORAGE_RAM)		? " +ram"	: "",
 			(st & GA_STORAGE_TRANSFER)	? " +transfer"	: "",
+			(st & GA_STORAGE_HOTPIPE)	? " +hotpipe"	: "",
 			(st & GA_STORAGE_DIRECT)	? " +direct"	: "",
-			(st & GA_STORAGE_VRAM)		? " +onboard"   : "",
-			(st & GA_STORAGE_READONLY)	? " -read"	: "");
+			(st & GA_STORAGE_ONBOARD)	? " +onboard"   : "",
+			(st & GA_STORAGE_WRITE)		? ""   : " -write",
+			(st & GA_STORAGE_READ)		? ""	: " -read");
 }
 
 static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {

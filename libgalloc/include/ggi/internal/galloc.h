@@ -46,6 +46,9 @@ IMPORTVAR ggi_extid _gallocID;
 __END_DECLS
 
 
+/* Old typedefs for callbacks used by templates.c.  
+   Will be replaced when we move to new templates.
+*/
 typedef int (GACheck_callback)(ggi_visual_t vis,
 			       ggiGA_resource_handle handle,
 			       ggiGA_resource_handle compound,
@@ -60,6 +63,10 @@ typedef int (GASet_callback)(ggi_visual_t vis,
 typedef int (GARelease_callback)(ggi_visual_t vis,
                                  ggiGA_resource_handle handle);
 
+
+/* Old prototypes for functions provided by templates.c.  
+   Will be discarded when we move to new templates.
+*/
 int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			ggiGA_resource_list *result, GACheck_callback *check);
 
@@ -71,26 +78,63 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			  GARelease_callback *release);
 
 
+/* Template callback flags, used to decide whether to call a 
+ * callback function, and inside a callback function to figure out
+ * why/when it has been called.  See the ggiGA_callback inline function
+ * in templates.c.
+ */
+enum ggiGA_callback_command {
+  GA_CB_MATCH =		0x00000001, /* Call when doing rough match */
+  GA_CB_PRECHECK =	0x00000002, /* Call before checking storage */
+  GA_CB_CHECK =		0x00000004, /* Call to check storage */
+  GA_CB_POSTCHECK =	0x00000008, /* Call after checking storage */
+  GA_CB_UNCHECK =       0x00000010, /* Call to temporarily release storage */
+  GA_CB_RECHECK =       0x00000020, /* Call to restore unchecked storage */
+  GA_CB_SET = 		0x00000040, /* Call to activate resources */
+  GA_CB_UNSET =         0x00000080, /* Call to deactivate resources */
+  GA_CB_RELEASE =       0x00000100  /* Call to permanently release resources */
+};
 
+/* Typedef for template callback functions. */
+typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
+				     ggiGA_resource_list reslist,
+				     enum ggiGA_callback_command command,
+				     ggiGA_resource_handle res,
+				     ggiGA_resource_handle head,
+				     ggiGA_resource_handle taghead,
+				     ggiGA_resource_handle has,
+				     void **state,
+				     void **privstate);
 
+/* Prototypes for functions available in templates.c: 
+ */
 
+/* Builds rings (linked lists) based on tag groups. */
+int ggiGA_basic_parse_list(ggiGA_resource_list list);
 
+ggiGA_reslist_callback ggiGA_default_match;
+ggiGA_reslist_callback ggiGA_default_precheck;
+ggiGA_reslist_callback ggiGA_default_tank_check;
+ggiGA_reslist_callback ggiGA_default_motor_check;
 
 /* Internal data type.  Nothing but GAlloc may manipulate these things.
    Any access to these things must be through GAlloc API functions.
    This keeps us from losing our minds.  */
-
-
 #define GA_RESOURCE_COMMON_MEMBERS \
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
 	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
 	/* The following are used internally to contain parsed structure. */\
-	ggiGA_resource_handle master, left, right; 
+	ggiGA_resource_handle master, left, right; 			    \
+	/* These are used to provide target-specific hooks */		    \
+        enum ggiGA_callback_command cbflags1;				    \
+        ggiGA_reslist_callback *cb1;					    \
+        enum ggiGA_callback_command cbflags2;				    \
+        ggiGA_reslist_callback *cb2
 
 
 struct ggiGA_resource {
 
-	GA_RESOURCE_COMMON_MEMBERS
+	GA_RESOURCE_COMMON_MEMBERS;
 
 	/* Will accept types of storage */
 	enum ggiGA_storage_type storage_ok;
@@ -126,7 +170,7 @@ struct ggiGA_resource {
  * always alloc sizeof(struct ggiGA_resource).
  */
 typedef struct ggiGA_taghead {
-	GA_RESOURCE_COMMON_MEMBERS
+	GA_RESOURCE_COMMON_MEMBERS;
 	int tag2;
 	ggiGA_resource_handle left2, right2;
 } *ggiGA_taghead_t;
@@ -162,6 +206,9 @@ typedef struct gallocpriv {
 	/* This is the master copy of the list representing resources 
 	   available on the visual. */
 	ggiGA_resource_list haslist;
+
+	/* callback functions used by default on this visual. */
+	ggiGA_reslist_callback *default_callbacks[9];
 
 	/* pointer to the dummyfunc() */
 	void *dummy;

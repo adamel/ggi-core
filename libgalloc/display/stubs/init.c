@@ -104,14 +104,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->rtsubstrings[8] = rtrendererstrings;
 	priv->rtsubstrings[9] = rtresliststrings;
 
-	/*
-	do {
-	  char *foo;
-	  ggiGAanprintf(vis, stubs_haslist, 2048, "", &foo);
-	  fprintf(stderr, "haslist = \n%s\n", foo);
-	  free(foo);
-	} while (0);
-	*/
+	priv->default_callbacks[0] = ggiGA_default_match;
+	priv->default_callbacks[1] = NULL;
+	priv->default_callbacks[2] = NULL;
+	priv->default_callbacks[3] = NULL;
+	priv->default_callbacks[4] = NULL;
+	priv->default_callbacks[5] = NULL;
+	priv->default_callbacks[6] = NULL;
+	priv->default_callbacks[7] = NULL;
+	priv->default_callbacks[8] = NULL;
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;

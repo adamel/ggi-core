@@ -44,27 +44,164 @@ size.linear for linear allocations.
 <title>The Storage Type</title>
 <para>
 The two members storage_ok and storage_need check the capability
-to use certain types of data storage for the resource.  Storage_need 
-demands that a certain type of storage be available; storage_ok 
-says what types of storage are acceptable, and if the resource
-is a motor and not marked with GA_STATE_NOCHANGE, then the value 
-in this fields is altered during a call to ggiGACheck and contains
-the types of storage the feature supports.
+to use certain types of data storage for the resource.  The 
+meaning of storage_ok and storage_need are described below; Let
+us look at the values these feilds may contain.  First, the
+special value GA_STORAGE_DONTCARE (which equals zero) means any 
+type of storage is acceptable.
 </para>
 <para>
-The flags used in this field are: GA_STORAGE_SECONDARY, which refers
-to storage on disk or some other slow or block-oriented device; 
-GA_STORAGE_VIRT, which is system RAM, but is not guaranteed against
-being swapped to disk; GA_STORAGE_RAM, which is real system RAM, 
-and will not be swapped onto disk; GA_STORAGE_TRANSFER, which means
-there is a way to get the data from the disk or ram into the card
-using hardware bus mastering, DMA, AGP, etc.; GA_STORAGE_DIRECT,
-which means the data can be accessed in the normal address space
-(i.e. directbuffer works); GA_STORAGE_VRAM, which refers to
-video RAM onboard the graphics card, and GA_STORAGE_HOTPIPE, which
-is a special type indicating the presence of direct memory access
-to an area that passes special commands and data directly to the back end 
-of the target.
+The flag values GA_STORAGE_READ and GA_STORAGE_WRITE designate
+that the storage is readable/writeable.  For convenience, the
+value GA_STORAGE_RW (equal to GA_STORAGE_READ | GA_STORAGE_WRITE) 
+is also defined.  The flag value GA_STORAGE_DIRECT indicates that
+the storage may be accessed as per normal system memory (even if
+it is not.)  Unless it is set, special methods are needed to 
+access the storage.  The value GA_STORAGE_NORMAL (equal to
+GA_STORAGE_RW | GA_STORAGE_DIRECT) is provided for convenience as
+well.
+</para>
+<para>
+The flag value GA_STORAGE_ONBOARD indicates that storage is located
+on-board the graphics device, and does not need to be transferred
+across the system bus in order to be used in a graphics operation
+(however, on the down side, this means that actually loading content 
+into the storage from regular system memory will require the data to 
+be passed across the system bus.)  The value GA_STORAGE_VRAM
+(equal to GA_STORAGE_NORMAL | GA_STORAGE_ONBOARD) is more convenient
+to use.
+</para>
+<para>
+The flag value GA_STORAGE_RAM indicates that the storage is normal
+system memory which is stored permanently in RAM, that is, it will
+not be swapped out to secondary storage.  The value GA_STORAGE_REALRAM
+(equal to GA_STORAGE_NORMAL | GA_STORAGE_RAM) is more convenient
+to use.
+</para>
+<para>
+The flag value GA_STORAGE_SECONDARY indicates that the storage
+is located on a physical medium which is slower than system RAM, 
+usually a disk drive.  Likewise, the flag value GA_STORAGE_TERTIARY
+indicates the storage is located on a medium which may have large
+latency or very slow speed -- this usually indicates the storage
+is on a network server which lacks service guarantees.
+</para>
+<para>
+The flag value GA_STORAGE_TRANSFER indicates that the graphics
+system is capable of using the storage without CPU assistance.  
+For example, user-space DMA-capable buffers can be gotten using
+the convenient value GA_STORAGE_DMA, which is equal to 
+GA_STORAGE_REALRAM | GA_STORAGE_TRANSFER.
+</para>
+<para>
+The flag value GA_STORAGE_VIRT indicates that an automatic 
+caching system (transparent to the user) is in effect which makes 
+slower storage appear to be interchangable with faster storage.  For 
+example, the convenient value GA_STORAGE_SWAP represents virtual
+RAM which may be stored in either real ram, or in "virtual memory"
+on a hard drive.  Accordingly, GA_STORAGE_SWAP is equal to 
+GA_STORAGE_REALRAM | GA_STORAGE_SECONDARY | GA_STORAGE_VIRT.
+Another convenience value GA_STORAGE_GART is provided and 
+equals GA_STORAGE_REALRAM | GA_STORAGE_ONBOARD | GA_STORAGE_VIRT.
+</para>
+<para>
+The flag value GA_STORAGE_HOTPIPE indicates that read and write operations
+to the storage do more than alter the contents of the storage, and
+may in fact trigger graphics operations.
+</para>
+<para>
+The storage_need and storage_ok members work together to provide
+a flexible negotiation system. When a request is submitted to 
+LibGAlloc via ggiGASet, each bit flag position is checked in
+both positions, and the following meanings apply depending on
+the values found:
+</para>
+<variablelist>
+<varlistentry>
+<term><structfield/storage_ok/ = 0, <structfield/storage_need/ = 0</term>
+<listitem><para>
+This type of storage is not acceptable.  The resource will fail if 
+it is only available with this type of storage.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 0, <structfield/storage_need/ = 1</term>
+<listitem><para>
+This type of storage is desirable, but is not entirely necessary.  If this 
+type of storage is not available, the resource will still succeed, but if it 
+is available, LibGAlloc will try to allocate it before any other type of 
+storage.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 1, <structfield/storage_need/ = 0</term>
+<listitem><para>
+This type of storage is undesirable, but is acceptable.  If this type of 
+storage is the only kind available, the resource will still succeed, but 
+if other storage is available, LibGAlloc will try to allocate it first.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 1, <structfield/storage_need/ = 1</term>
+<listitem><para>
+This type of storage is necessary.  The resource will fail unless it is 
+available.
+</para></listitem>
+</varlistentry>
+</variablelist>
+<para>
+LibGAlloc also returns values in these fields.  The values in these
+feilds will be always be altered by ggiGASet.  When ggiGACheck 
+is called the values will not be altered if the resource is flagged with 
+GA_STATE_NOCHANGE (see the section on resource state).  The meanings of 
+the returned flags are as follows when a call to ggiGACheck or ggiGASet fails:
+</para>
+<variablelist>
+<varlistentry>
+<term><structfield/storage_ok/ = 0, <structfield/storage_need/ = 0</term>
+<listitem><para>
+Any requests for this resource that have this bit set will fail.  This
+type of storage is not compatible with this resource.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 0, <structfield/storage_need/ = 1</term>
+<listitem><para>
+Requests for this resource will be more likely to succeed if this bit is 
+set to 1.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 1, <structfield/storage_need/ = 0</term>
+<listitem><para>
+Requests for this resource will be more likely to succeed if this bit is 
+set to 0.
+</para></listitem>
+</varlistentry>
+<varlistentry>
+<term><structfield/storage_ok/ = 1, <structfield/storage_need/ = 1</term>
+<listitem><para>
+Any requests for this resource will fail unless this bit is set.  Storage
+of this type is the only kind compatible with this resource.
+</para></listitem>
+</varlistentry>
+</variablelist>
+<para>                              
+Note that downsizing the resource may help in the second and third situation
+above depending on the available amounts of different types of storage.
+In this case, suggested sizes are supplied in the returned resource.  
+In the first and fourth situations, altering characteristics of the resource 
+may change the values returned entirely, by changing the types of storage
+that the resource is compatible with.  Clues as to minimal alterations 
+needed to make the resource work with the originally requested storage
+type may have been placed by LibGAlloc in various members of the returned
+resource.
+</para>
+<para>
+When ggiGASet (or ggiGACheck) is successful, both members will contain the 
+same value, which will have bit flags set accordingly to represent the type of
+storage which has actually been (or would be) obtained and allocated for use 
+by this resource.
 </para>
 </sect1>
 
