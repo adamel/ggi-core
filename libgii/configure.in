@@ -826,7 +826,7 @@ esac
 
 
 dnl ========================================================================
-dnl Check if we need to build the missing convinience library
+dnl Check if we need to build the "missing" convinience library
 
 dnl Just testing if LIBOBJS is non-empty, so allow it!
 m4_pattern_allow(LIBOBJS)
