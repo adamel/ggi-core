@@ -129,7 +129,7 @@ crossblit_8_to_8(ggi_visual *src, int sx, int sy, int w, int h,
 	}
 }
 
-/* Blitting bewteen identical visuals
+/* Blitting between identical visuals
  */
 static inline void
 crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
