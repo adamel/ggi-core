@@ -31,16 +31,21 @@
 int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	if (w > 0 && h > 0) {	/* 0 width is not OK! */
+		struct m2164w_priv *priv = M2164W_PRIV(vis);
 		volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 		int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 
 		y += yadd;
 
-		mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
-			     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+		mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis), LIBGGI_GC(vis),
+			     LIBGGI_VIRTX(vis), yadd);
 
-		mga_waitfifo(mmioaddr, 3);
-		mga_out32(mmioaddr, M2164W_PRIV(vis)->drawboxcmd, DWGCTL);
+		if (priv->dwgctl != priv->drawboxcmd) {
+			mga_waitfifo(mmioaddr, 3);
+			mga_setdwgctl(mmioaddr, priv, priv->drawboxcmd);
+		} else {
+			mga_waitfifo(mmioaddr, 2);
+		}
 		mga_out32(mmioaddr, ((x + w) << 16) | x, FXBNDRY);
 		mga_out32(mmioaddr, (y << 16) | h, YDSTLEN | EXECUTE);
 
@@ -53,16 +58,21 @@ int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_m2164w_fillscreen(ggi_visual *vis)
 {
+	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	int virtx = LIBGGI_VIRTX(vis);
 	int virty = LIBGGI_VIRTY(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 
-	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
+	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
 		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
-	mga_waitfifo(mmioaddr, 3);
-	mga_out32(mmioaddr, M2164W_PRIV(vis)->drawboxcmd, DWGCTL);
+	if (priv->dwgctl != priv->drawboxcmd) {
+		mga_waitfifo(mmioaddr, 3);
+		mga_setdwgctl(mmioaddr, priv, priv->drawboxcmd);
+	} else {
+		mga_waitfifo(mmioaddr, 2);
+	}
 	mga_out32(mmioaddr, ((0 + virtx) << 16) | 0, FXBNDRY);
 	mga_out32(mmioaddr, (yadd << 16) | (virty + yadd), YDSTLEN | EXECUTE);
 

@@ -63,16 +63,21 @@ blitchar(ggi_visual *vis, int x, int y, ggi_pixel color, uint8 *field)
 static inline void
 drawbox(ggi_visual *vis, int x, int y, int w)
 {
+	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 
 	y += yadd;
 
-	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
-		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis), LIBGGI_GC(vis),
+		     LIBGGI_VIRTX(vis), yadd);
 
-	mga_waitfifo(mmioaddr, 3);
-	mga_out32(mmioaddr, M2164W_PRIV(vis)->drawboxcmd, DWGCTL);
+	if (priv->dwgctl != priv->drawboxcmd) {
+		mga_waitfifo(mmioaddr, 3);
+		mga_setdwgctl(mmioaddr, priv, priv->drawboxcmd);
+	} else {
+		mga_waitfifo(mmioaddr, 2);
+	}
 	mga_out32(mmioaddr, ((x + w) << 16) | x, FXBNDRY);
 	mga_out32(mmioaddr, (y << 16) | FHEIGHT, YDSTLEN | EXECUTE);
 
@@ -131,15 +136,21 @@ int GGI_m2164w_fastputc(ggi_visual *vis, int x, int y, char c)
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
-	uint32 ar3;
+	uint32 ar3, dwgctl;
 	
 	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
 		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
 	ar3 = priv->fontoffset + priv->charadd * (uint8)c;
-	mga_waitfifo(mmioaddr, 5);
-	mga_out32(mmioaddr, OP_BITBLT | BOP_COPY | BLTMOD_BMONOWF | SHFTZERO
-		  | SGNZERO | LINEAR, DWGCTL);
+	dwgctl = OP_BITBLT | BOP_COPY | BLTMOD_BMONOWF | SHFTZERO |
+		SGNZERO | LINEAR;
+
+	if (priv->dwgctl != dwgctl) {
+		mga_waitfifo(mmioaddr, 5);
+		mga_setdwgctl(mmioaddr, priv, dwgctl);
+	} else {
+		mga_waitfifo(mmioaddr, 4);
+	}
 	mga_out32(mmioaddr, ar3, AR3);
 	mga_out32(mmioaddr, ar3 + priv->charadd - 1, AR0);
 	mga_out32(mmioaddr, ((x + FWIDTH - 1) << 16) | x, FXBNDRY);
@@ -157,21 +168,29 @@ int GGI_m2164w_fastputs(ggi_visual *vis, int x, int y, const char *str)
 	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	int virtx = LIBGGI_VIRTX(vis);
+	uint32 oldar3 = 0xffffffff;
 	
 	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
 		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
 	mga_waitfifo(mmioaddr, 1);
-	mga_out32(mmioaddr, OP_BITBLT | BOP_COPY | BLTMOD_BMONOWF | SHFTZERO
-		  | SGNZERO | LINEAR, DWGCTL);
+	mga_setdwgctl(mmioaddr, priv, OP_BITBLT | BOP_COPY | BLTMOD_BMONOWF |
+		      SHFTZERO | SGNZERO | LINEAR);
+
 	while (*str && x < virtx) {
 		uint32 ar3 = priv->fontoffset + priv->charadd * (uint8)*str;
 
-		mga_waitfifo(mmioaddr, 4);
+		if (ar3 != oldar3) {
+			oldar3 = ar3;
+			mga_waitfifo(mmioaddr, 4);
+			mga_out32(mmioaddr, ar3 + priv->charadd - 1, AR0);
+		} else {
+			mga_waitfifo(mmioaddr, 3);
+		}
 		mga_out32(mmioaddr, ar3, AR3);
-		mga_out32(mmioaddr, ar3 + priv->charadd - 1, AR0);
-		mga_out32(mmioaddr, ((x + FWIDTH - 1) << 16) | x, FXBNDRY);
-		mga_out32(mmioaddr, (y << 16) | FHEIGHT, YDSTLEN | EXECUTE);
+		mga_out32(mmioaddr, (y << 16) | FHEIGHT, YDSTLEN);
+		mga_out32(mmioaddr, ((x + FWIDTH - 1) << 16) | x,
+			  FXBNDRY | EXECUTE);
 
 		str++;
 		x += FWIDTH;

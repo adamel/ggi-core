@@ -30,17 +30,25 @@
 
 int GGI_m2164w_drawvline(ggi_visual *vis, int x, int y, int h)
 {
+	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
+	uint32 dwgctl;
 
-	if (yadd) y += yadd;
+	y += yadd;
+	
+	dwgctl = OP_AUTOLINE_CLOSE | SOLID | SHFTZERO | BOP_COPY |
+		BLTMOD_BFCOL;
 
-	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
-		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis), LIBGGI_GC(vis),
+		     LIBGGI_VIRTX(vis), yadd);
 
-	mga_waitfifo(mmioaddr, 3);
-	mga_out32(mmioaddr, OP_AUTOLINE_CLOSE | SOLID | SHFTZERO | BOP_COPY |
-		  BLTMOD_BFCOL, DWGCTL);
+	if (priv->dwgctl != dwgctl) {
+		mga_waitfifo(mmioaddr, 3);
+		mga_setdwgctl(mmioaddr, priv, dwgctl);
+	} else {
+		mga_waitfifo(mmioaddr, 2);
+	}
 	mga_out32(mmioaddr, x | (y << 16), XYSTRT);
 	mga_out32(mmioaddr, x | ((y + h-1) << 16), XYEND | EXECUTE);
 

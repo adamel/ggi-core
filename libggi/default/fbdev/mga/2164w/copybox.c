@@ -31,17 +31,19 @@
 int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		       int dstx, int dsty)
 {
+	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	int virtx = LIBGGI_VIRTX(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	sint32 ar5 = virtx;
 	uint32 sgn = 0;
 	uint32 begin, end;
+	uint32 dwgctl;
 
 #define COPY_LEFT	1
 #define COPY_UP		4
 
-	if (yadd) dsty += yadd;
+	dsty += yadd;
 	y += vis->r_frame_num*LIBGGI_VIRTY(vis);
 
 	if (dsty > y) {
@@ -61,12 +63,20 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		end += w;
 	}
 
-	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
-		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+	dwgctl = BLTMOD_BFCOL | BOP_COPY | SHFTZERO | OP_BITBLT
+		| (sgn ? 0 : SGNZERO);
 
-	mga_waitfifo(mmioaddr, 7);
-	mga_out32(mmioaddr, BLTMOD_BFCOL | BOP_COPY | SHFTZERO | OP_BITBLT
-		  | (sgn ? 0 : SGNZERO), DWGCTL);
+	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
+		     LIBGGI_GC(vis), virtx, yadd);
+
+	if (priv->dwgctl != dwgctl) {
+		if (sgn) mga_waitfifo(mmioaddr, 7);
+		else mga_waitfifo(mmioaddr, 6);
+		mga_setdwgctl(mmioaddr, priv, dwgctl);
+	} else {
+		if (sgn) mga_waitfifo(mmioaddr, 6);
+		else mga_waitfifo(mmioaddr, 5);
+	}
 	if (sgn) {
 		mga_out32(mmioaddr, sgn, SGN);
 	}
