@@ -1,3 +1,5 @@
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
+
 lib_LTLIBRARIES = spaceorb.la
 
 spaceorb_la_SOURCES = input.c

@@ -38,15 +38,15 @@ void test_showevent(gii_event *ev)
 		case evKeyRelease:
 			printf("KeyRelease  ");
 			showkey:
-			printf("sym=%4x label=%4x code=%4x\n",
-				ev->key.sym,ev->key.label,ev->key.code);
+			printf("sym=%4x label=%4x button=%4x\n",
+				ev->key.sym,ev->key.label,ev->key.button);
 			break;
 		case evValAbsolute:
 			printf("ValAbsolute ");goto showval;
 		case evValRelative:
 			printf("ValAbsolute ");
 			showval:
-			for(y=0;y<ev->val.changed;y++)
+			for(y=0;y<ev->val.count;y++)
 				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
 			printf("\n");
 			break;
@@ -133,7 +133,7 @@ int main(int argc, char **argv)
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.key.label=x;
-		event.key.code=x;
+		event.key.button=x;
 		event.key.sym=x;
 		if ( x & 1 ) giiEventSend(inp,&event);
 		tval.tv_sec = 0;

@@ -51,6 +51,12 @@
 /* Define if you have the <asm/io.h> header file.  */
 #undef HAVE_ASM_IO_H
 
+/* Define if you have the <linux/joystick.h> header file.  */
+#undef HAVE_LINUX_JOYSTICK_H
+
+/* Define if you have the <linux/keyboard.h> header file.  */
+#undef HAVE_LINUX_KEYBOARD_H
+
 /* Define if you have the <sys/io.h> header file.  */
 #undef HAVE_SYS_IO_H
 

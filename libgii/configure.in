@@ -51,7 +51,8 @@ dnl ========================================================================
 dnl Checks for header files.
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h unistd.h asm/io.h sys/io.h)
+AC_CHECK_HEADERS(sys/time.h unistd.h asm/io.h sys/io.h linux/keyboard.h \
+	linux/joystick.h)
 
 
 dnl ========================================================================
@@ -112,7 +113,7 @@ INPUTSUBDIRS="$INPUTSUBDIRS null"
 AC_MSG_RESULT(yes)
 
 AC_MSG_CHECKING(if we should build linux_kbd inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   AC_MSG_RESULT(yes)
 else
@@ -128,7 +129,7 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build linux_joy inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
   AC_MSG_RESULT(yes)
 else
