@@ -43,16 +43,16 @@ struct TargaHeader {
   unsigned char im_des;
 };
 
-inline int get16(int x) {
+static inline int get16(int x) {
   uint8 * p = (uint8 *) &x;
   return (p[1]<<8) | p[0];
 }
 
-inline void StoreBPP(uint8 * data, int value, int bpp) {
+static inline void StoreBPP(uint8 * data, int value, int bpp) {
   memcpy(data, &value, bpp);
 }
 
-inline int RGBconv(int r, int g, int b, int bpp) {
+static inline int RGBconv(int r, int g, int b, int bpp) {
   switch (bpp) {
   case 4:
   case 3:
