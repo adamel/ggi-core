@@ -28,6 +28,8 @@
 
 #include <ggi/ggi.h>
 
+#define ASSERT(x)	((x) || fprintf(stderr, "testpattern: ASSERT failed\n"))
+
 ggi_visual_t vis;
 
 ggi_uint white, black, red, green, blue, yellow, magenta, cyan;  
@@ -152,6 +154,23 @@ void setcolors(void)
 {
 	/* just set the needed colour names */
 	ggi_color col;
+	ggi_mode mode;
+
+	ggiGetMode(vis, &mode);
+
+	/* If we're in indexed mode, the initial palette is undefined */
+	if(GT_SCHEME(mode.graphtype)==GT_PALETTE) {
+		ggi_color colormap[8];
+		int i;
+
+		for(i = 0; i<8; i++) {
+			colormap[i].r = (i & 4) ? 0xFFFF : 0;
+			colormap[i].g = (i & 2) ? 0xFFFF : 0;
+			colormap[i].b = (i & 1) ? 0xFFFF : 0;
+		}
+		
+		ggiSetPalette(vis, 0, 8, colormap);
+	}
 
 	col.r=0xFFFF; col.g=0xFFFF; col.b=0xFFFF;
 	white=ggiMapColor(vis, &col);
