@@ -10,21 +10,24 @@ Next release
 Version : 0.8.2
 Due : ???
 
-[Main]
+[Building issues]
 
+* Teach autoconf to #define atexit on_exit(something) when atexit not
+  available (Eric)
+* libtool update and winfuncs.m4 fix let us use autoconf 2.5x
+  (Christoph)
 * Get rid of the AC_TRY_RUN warning when running autogen.sh
   (Note: This is related to endian detection done by a compiled and
   executed program AC_C_BIGENDIAN.  It might be better to create a catalog
   of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST)
   This is an autoconf 2.13 issue. Update to autoconf 2.5x if this
-  annoys you.
+  annoys you. (Christoph)
 
-* libtool update and winfuncs.m4 fix let us use autoconf 2.5x (Christoph)
+
+[Main]
 
 * BUGFIX: Make devinfo related structures exist per-input (Eric)
-
 * Verify, if devinfo related structures per-input BUGFIX works. (Andreas Beck)
-
 * BUGFIX: Make libgii working in a multi-threaded environment (Andreas Beck)
 
 - BUGFIX: Input targets that callback to functions in a LibGGI .so should 
@@ -41,10 +44,12 @@ Due : ???
   takes care of the copy, or assume it's the driver's responsability to
   copy the array. I like the first one better.
 
+
 [Documentation]
 
 * Document using filters in the docbook (May need double check - Eric)
 * Write a device driver/filter developers guide. (On the way - Eric)
+
 
 [Modules]
 
@@ -53,6 +58,7 @@ Due : ???
    and pcjoy that should not exist - Eric)
 * Enumerate all devices in input-linux-evdev (According to Brian, this
   is not relevant - Eric)
+
 
 ------------------------------------------
 Next release
@@ -78,6 +84,7 @@ Due : ???
 
 - Allow an input/filter to destroy/remove itself in response to an 
   event, leaving the rest of the inputs in a joined input intact.
+
 
 [Modules]
 
