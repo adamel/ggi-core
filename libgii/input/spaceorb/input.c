@@ -287,12 +287,15 @@ static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 	/* get the sign right */
 
 	for (i=0; i < 6; i++) {
-		if (axes[i] > 511) {
+		if (axes[i] > 512) {
 			axes[i] -= 1024;
+		} else if (axes[i] == 512) {
+			axes[i] = -511;
 		}
+		axes[i] *= 64;
 	}
 
-	orb_send_axes(inp, axes, orb->axes, DEFAULT_WOBBLE);
+	orb_send_axes(inp, axes, orb->axes, DEFAULT_WOBBLE * 64);
 
 	DPRINT_EVENTS("spaceorb motion packet OK.\n");
 
