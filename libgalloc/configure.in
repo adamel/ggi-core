@@ -1,15 +1,17 @@
 dnl $Id$
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.59])
+AC_PREREQ(2.59)
 
-AC_INIT(include/ggi/galloc.h)
+AC_INIT
+AC_CONFIG_SRCDIR([include/ggi/galloc.h])
 
 dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libggigalloc,1.0.0,-)
 
 AM_MAINTAINER_MODE
-AM_DISABLE_STATIC
+_LT_SET_OPTION([disable-static])
+
 
 
 dnl ========================================================================
@@ -45,8 +47,9 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-AC_LIBTOOL_WIN32_DLL
-AM_PROG_LIBTOOL
+_LT_SET_OPTION([win32-dll])
+
+LT_INIT()
 
 dnl ========================================================================
 dnl Generate libtool
@@ -211,14 +214,14 @@ if test "x$ac_cv_header_libkgi_libkgi_h" != "xyes"; then
 fi
 
 if test "x$build_kgi_targets" != "xno"; then
-   AC_TRY_COMPILE([
+   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include "kgi/config.h"
 #include <kgi/system.h>
 #include <kgi/kgi.h>
-   ],[
+   ]], [[
 kgi_u32_t i;
-   ], build_kgi_targets="yes", build_kgi_targets="no"
-   )
+   ]])],[build_kgi_targets="yes"],[build_kgi_targets="no"
+   ])
 fi
 
 
@@ -324,7 +327,7 @@ if test "x$use_debug" = "xyes"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-  if test "$ac_cv_prog_gcc" = "yes"; then
+  if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -398,10 +401,9 @@ AC_DEFINE_UNQUOTED([GALLOCCONFFILE],"$galloc_conffile", [Name of LibGAlloc maste
 AC_DEFINE_UNQUOTED([GALLOCCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
 		[Tag plus path to config dir])
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
-AC_OUTPUT(
-Makefile
+AC_CONFIG_FILES([Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
@@ -422,4 +424,5 @@ doc/Makefile
 doc/man/Makefile
 m4/Makefile
 galloc.conf
-)
+])
+AC_OUTPUT
