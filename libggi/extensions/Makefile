@@ -18,6 +18,6 @@
 
 MFLAGS=DLLDIR=$(DLLDIR)
 
-SUBDIRS=test misc libggi2d
+SUBDIRS=test misc
 
 include $(LIBGGI_TOPLEVEL)/Makerules
