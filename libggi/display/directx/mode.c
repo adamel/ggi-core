@@ -64,7 +64,7 @@ directx_acquire(ggi_resource * res, uint32 actype)
 		return 0;
 	}
 	EnterCriticalSection(&priv->cs);
-	dbuf->write = priv->lpSurfaceAdd;
+	dbuf->write = priv->lpSurfaceAdd[dbuf->frame];
 	dbuf->read = dbuf->write;
 	LeaveCriticalSection(&priv->cs);
 
