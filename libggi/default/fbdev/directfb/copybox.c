@@ -44,7 +44,9 @@ int GGI_directfb_copybox(ggi_visual *vis, int x, int y, int w, int h,
 	dfbobj.h = h;
 	dfbobj.w = w;
 
-	priv->gfxcard.Blit(&dfbobj, dstx, dsty);
+	priv->device.funcs.Blit(priv->device.driver_data,
+				priv->device.device_data,
+				&dfbobj, dstx, dsty);
 
 	vis->accelactive = 1;
 

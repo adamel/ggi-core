@@ -47,7 +47,9 @@ int GGI_directfb_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 	dfbobj.x2 = x2;
 	dfbobj.y2 = y2;
 
-	priv->gfxcard.DrawLine(&dfbobj);
+	priv->device.funcs.DrawLine(priv->device.driver_data,
+				    priv->device.device_data,
+				    &dfbobj);
 
 	vis->accelactive = 1;
 
