@@ -194,7 +194,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/* Prevent 3DFX splash-screen from being displayed */
 	if (getenv("FX_GLIDE_NO_SPLASH") == NULL) {
-		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
+		putenv("FX_GLIDE_NO_SPLASH=1");
 	}
 
 	grGlideInit();
