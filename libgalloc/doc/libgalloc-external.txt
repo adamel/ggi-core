@@ -45,7 +45,6 @@ operate on the named visual.
 `ggiGADetach`, if successful, will clean up all resources involved in
 providing the named visual with the LibGAlloc API.
 
-
 `ggiGAExit` will free all resources associated with an instance of
 LibGAlloc.
 
@@ -53,28 +52,26 @@ LibGAlloc.
 Return Value
 ------------
 
-All four functions return zero for success, and an error code on
+All four functions return `0` for success, and an error code on
 failure.
 
 
 Examples
 --------
 
-
 ggiGAInit/ggiGAAttach/ggiGADetach/ggiGAExit Example::
 
-        ggi_visual_t vis;
-        ggiInit();
-        ggiGAInit();
-        vis = ggiOpen(NULL);
-        ggiGAAttach(vis);
+	ggi_visual_t vis;
+	ggiInit();
+	ggiGAInit();
+	vis = ggiOpen(NULL);
+	ggiGAAttach(vis);
 
 	/* ... */
 
 	ggiGADetach(vis);
 	ggiGAExit();
 	ggiExit();
-
 
 
 
@@ -174,6 +171,7 @@ ggiGAAdd/ggiGAAddMode Example::
 	ggiExit();
 
 
+
 Simplified forms of ggiGAAddMode
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -208,9 +206,9 @@ Synopsis
 Description
 -----------
 
-These functions are to `ggiGAAddMode` what 
-`ggiSetTextMode`, `ggiSetGraphMode` and 
-`ggiSetSimpleMode` are to `ggiSetMode`.
+These functions are to :man:`ggiGAAddMode(3)` what 
+:man:`ggiSetTextMode(3)`, :man:`ggiSetGraphMode(3)` and 
+:man:`ggiSetSimpleMode(3)` are to :man:`ggiSetMode(3)`.
 See the related manual pages.
 
 
@@ -224,6 +222,7 @@ Send and retreive a LibGAlloc request list to/from a visual
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGAGet ggiGACheck ggiGASet ggiGAHandle
+
 
 Synopsis
 --------
@@ -316,7 +315,6 @@ obtained from result list using `ggiGAHandle`.
 Return value
 ------------
 
-
 `ggiGACheck` returns `GALLOC_OK` (== `0`) for success.  `GGI_ENOMEM`
 may be returned if the system is out of memory, the return value
 `GALLOC_ESPECIFY` indicates that one of the requests failed due to
@@ -329,10 +327,8 @@ fail except for running out of memory, in which case it returns
 verify with `ggiGACheck`, `ggiGASet` behaves exactly like `ggiGACheck`
 would with the exception of the handling of immutable resources.
 
-
-`ggiGAGet` returns `GALLOC_OK` (== `0`) for success or an error code
-on failure.
-
+`ggiGAGet` returns `GALLOC_OK` (== `0`) for success or an error
+code on failure.
 
 `ggiGAHandle` returns `NULL` if it could not find handle in
 :p:`reqlist` matching handle, or if it could not find a resource
@@ -378,11 +374,11 @@ ggiGAGet/ggiGACheck/ggiGASet Example::
 
 
 
-
 Get a human readable string from a LibGAlloc resource list
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGAanprintf
+
 
 Synopsis
 --------
@@ -431,6 +427,7 @@ Free LibGAlloc resource list structure
 
 .. manpage:: 3 ggiGAEmptyList ggiGAEmptyFailures
 
+
 Synopsis
 --------
 
@@ -441,6 +438,7 @@ Synopsis
   int ggiGAEmptyList(ggiGA_resource_list *list);
 
   int ggiGAEmptyFailures(ggiGA_resource_list *list);
+
 
 Description
 -----------
@@ -487,6 +485,7 @@ Example
   	   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
 	ggiEmptyList(list);
 	list == NULL;
+
 
 
 Release resources allocated by LibGAlloc
@@ -579,7 +578,6 @@ Example
 	ggiGADetach(vis);
 	ggiGAExit();
 	ggiExit();
-
 
 
 
