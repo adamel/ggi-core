@@ -31,6 +31,15 @@
 #include <ggi/gg-defs.h>
 
 
+#ifndef intptr_t
+#define intptr_t	@INTPTR_T@
+#endif
+
+#ifndef uintptr_t
+#define uintptr_t	@UINTPTR_T@
+#endif
+
+
 @REPLACE_STRTOUL@
 
 #ifdef _GG_REPLACE_STRTOUL
