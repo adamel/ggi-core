@@ -330,11 +330,9 @@ desirable behavior for resources of other types in some situations.  However,
 since there may be more than one of each of these resources, there must
 be a way to tell which of the resources you are attempting to upsize.
 To do this you place the resource in a tag group, by picking an integer
-value to be your "tag" and applying it to the resource.  More on how
-in the next section.  All resources that have the same type and the 
-same (non-zero) tag value are considered to be part of the same tag
-group, and will work like the GA_RT_FRAME resources do -- by upsizing
-the previous request in the tag group.
+value to be your "tag" and applying it to the resource.  All resources that 
+have the same (non-zero) tag value are considered to be part of the same 
+tag group.
 </para>
 </sect1>
 <sect1 id="resource-state">

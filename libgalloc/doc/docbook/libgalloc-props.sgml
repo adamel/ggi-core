@@ -17,8 +17,8 @@ the members of this structure.
 <para>
 If a resource has a props structure, then it will probably use some
 of the following members.  An additional union member, sub, contains
-members specific to motor and tank resources, and is described in 
-the next two sections.
+members specific to the three resource variants: "tank", "motor", and 
+"carb" resources, and is described in the next three sections.
 </para>
 <para>
 The quantity member is a generic field for storing an integer attribute.
@@ -49,9 +49,7 @@ demands that a certain type of storage be available; storage_ok
 says what types of storage are acceptable, and if the resource
 is a motor and not marked with GA_STATE_NOCHANGE, then the value 
 in this fields is altered during a call to ggiGACheck and contains
-the types of storage the feature supports.  In a tank resource, these
-fields are set to the particular type of storage desired for that
-particular tank.
+the types of storage the feature supports.
 </para>
 <para>
 The flags used in this field are: GA_STORAGE_SECONDARY, which refers
@@ -62,8 +60,11 @@ and will not be swapped onto disk; GA_STORAGE_TRANSFER, which means
 there is a way to get the data from the disk or ram into the card
 using hardware bus mastering, DMA, AGP, etc.; GA_STORAGE_DIRECT,
 which means the data can be accessed in the normal address space
-(i.e. directbuffer works); and GA_STORAGE_VRAM, which refers to
-video RAM onboard the graphics card.
+(i.e. directbuffer works); GA_STORAGE_VRAM, which refers to
+video RAM onboard the graphics card, and GA_STORAGE_HOTPIPE, which
+is a special type indicating the presence of direct memory access
+to an area that passes special commands and data directly to the back end 
+of the target.
 </para>
 </sect1>
 
@@ -73,9 +74,12 @@ video RAM onboard the graphics card.
 <para>
 A motor resource is a chipset feature that moves data (hence the name).
 As such, the properties used by motor resources all involve limits and
-attributes concerning what capabilities the motor has to move the data.
-Motor properties area accessible through the union member sub.motor in
-the resource properties structure.
+attributes concerning what capabilities the motor has to move/position 
+the data.  Motor properties area accessible through the union member 
+sub.motor in the resource properties structure.  The common properties 
+member qty will usually refer to the number of simultaneous objects that 
+can be positioned/moved by the motor.  The common properties members 
+storage_ok and storage_need are reserved for future use.
 </para>
 <sect2 id="motor-snapgrid">
 <title>The Snap Grid</title>
@@ -134,7 +138,11 @@ units after negotiating a motor.
 <para>
 A tank resource represents data to be moved by a motor.  The tank 
 properties describe the layout this data is stored with.  They
-are accessible under the union member sub.tank.
+are accessible under the union member sub.tank.  The common properties
+member size refers to the size of the data stored in the tank; the
+units are usually pixels, but it depends on the type of the resource.
+The qty feild requests several of the same sized objects, or, if set to
+GGI_AUTO (zero), will grab as many of the resources as will fit.
 </para>
 <sect2 id="tank-buf">
 <title>Buffer Layout</title>
@@ -169,7 +177,13 @@ A carb resource represents a translation, alteration, or mixing of
 data from tank(s) before a motor positions the data.  This kind of
 resource is used to represent "raster operations", special 
 feature-specific pallette entries or look-up tables, and data
-format (endian, depth) translations.
+format (endian, depth) translations.  The carb-specific resource
+properties are accessible under the union member sub.carb.  For
+carb resources, the common properties members qty, size, and flags
+have meanings that vary based on the type of the carb.  The carb
+is used most commonly in LibBlt, so refer to that library's 
+documentation for a description of how GA_RT_BOB carbs use these 
+fields.
 </para>
 <sect2 id="carb-rops">
 <title>ROPs (raster operations)</table>
@@ -263,8 +277,8 @@ tanks.
 </para>
 <para>
 As mentioned above, Z and Alpha operations are implicit when certain
-ROP flags are set and the tank being processed contains Z or Alpha
-values.  There are two common ways in which Z and ALPHA operations
+ROP flags are set and the set of tanks being processed contain Z or 
+Alpha values.  There are two common ways in which Z and ALPHA operations
 are performed.  In one mode, most common for Alpha and rare for Z,
 the Z or Alpha data is contained in a channel alongside the data 
 for each color channel in the pixel itself.  In another mode, 
@@ -305,27 +319,41 @@ flag indicates the ability to gamma correct or adjust between colorspaces
 (YUV/RGB/CMYK).
 </para>
 </sect2>
-<sect2 id="carb-org">
+<sect2 id="carb-members">
 <title>Organization of the carb resource</title>
 <para>
-The carb resource contains three "nodes" named left, middle, and right,
-which are provided to negotiate compound ROP/adjusters.  These will
-be described in a future release.  For now, non-compound ROPs should
-be negotiated using the "left" node.  Inside each node are two ggiGA_rops
-(rop_can and rop_must) and two ggiGA_adjusters (adj_can and adj_must).  
-When passed to LibGalloc, the *_can members represent desired abilities of 
-the carb node to perform certain ROPs and adjustments.  When passed
-back, the actual abilities available may be suggested in these members.
-When passed to LibGalloc, the *_must members represent which of the 
-ROPs and adjustments are mandatory for negotiation of the resource 
-to succeed and should thus be given preference to any flags set in 
-the *_can members.  When passed back from LibGalloc, these members
-may be assigned values to indicate that the given ROPs or adjustments 
-are always performed by the carb node no matter what, i.e. they cannot
-be turned off.  Since the a flag being set in the *_must member but not
-in the *_can member makes no sense, this combination is used as a special
-condition which is reserved for future use, thus you should ignore the
-bit in *_must if this is the case to be future-compatible.
+The carb properties members named must and can contain each a ggiGA_rop named
+rop, a ggiGA_adjuster named adj, and a GA_storage_type named tostorage.  The
+former are described above; the latter refer to the type of storage of the
+destination resource, which the carb and the motor that owns it has been 
+created to send the data to.  This does *not* mean that normal storage_need 
+and storage_ok properties members in the carb resource refer to the storage 
+type of the source data (the source data is a tank resource and has it's 
+own storage_ok, storage_need members).  Naturally, the values in the structure
+named must are required for the request to succeed, and the ones in the
+structure named can are just wishlist requests.  If the carb resource is
+not flagged GA_STATE_NOCHANGE, or is being returned by ggiGASet, then the 
+values returned in the structure named must are always active, and cannot
+be disabled, while the ones returned in the structure named can may be
+turned on or off through some mechanism provided by a higher level extension
+target.
+</para>
+<para>
+The totype carb properties member designates what types of resources are
+valid candidates to receive the data from this carb (via its motor).  
+This can be a specific type/subtype, or can be a whole resource type family 
+by using one of the GA_RT_*_DONTCARE values.  Usually, this
+value is a tank.  The togt carb properties member is similar, it defines
+the valid graphics scheme/depth which are eligible to receive data from
+this carb (via its motor), and can contain the various auto/dontcare 
+values accepted by ggiSetMode.
+</para>
+<para>
+Several pointers (block1, block2, block3) are available and are used to
+offer hints which allow extension targets to find resources which are used
+to control the carb.  For GA_RT_BOB resources, these are used to hand
+back addresses of "batchop blocks".  Another possible use is as a handoff
+for the addresses of internal CLUT/ILUT/TLUT tables stored in VRAM.
 </para>
 </sect2>
 </sect1>
