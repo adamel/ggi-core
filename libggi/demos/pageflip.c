@@ -11,6 +11,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <ggi/ggi.h>
 
 int main(int argc, char *argv[])
@@ -30,7 +31,7 @@ int main(int argc, char *argv[])
 	/* Initialize libGGI */
 	if(ggiInit()) {
 		fprintf(stderr, "Cannot initialize libGGI!\n");
-		return -1;
+		return EXIT_FAILURE;
 	}
 	
 	/* Open default visual */
@@ -38,7 +39,7 @@ int main(int argc, char *argv[])
 	if(!vis) {
 		fprintf(stderr, "Cannot open default visual!\n");
 		ggiExit();
-		return -2;
+		return EXIT_FAILURE;
 	}
 	
 	/* Set visual to async mode (drawing not immediate) */
@@ -55,9 +56,13 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "Cannot set mode!\n");
 		ggiClose(vis);
 		ggiExit();
-		return -3;
+		return EXIT_FAILURE;
 	}
 	
+	/* Frames may have been GGI_AUTO, and gets changed to 
+	   the real number of frames (usually 1 though) */
+	frames = mode.frames;
+
 	/* Set foreground color to green (don't ask me why) */
 	col.r = 0;
 	col.g = 0x7FFF;
@@ -73,7 +78,7 @@ int main(int argc, char *argv[])
 			fprintf(stderr, "Cannot set write frame!\n");
 			ggiClose(vis);
 			ggiExit();
-			return -4;
+			return EXIT_FAILURE;
 		}
 
 		sprintf(buf, "Hello World #%d!", i);
@@ -88,7 +93,7 @@ int main(int argc, char *argv[])
 			fprintf(stderr, "Cannot set display frame!\n");
 			ggiClose(vis);
 			ggiExit();
-			return -4;
+			return EXIT_FAILURE;
 		}
 
 		/* Wait */
@@ -99,12 +104,12 @@ int main(int argc, char *argv[])
 			(GGI_KVAL(c)=='q' || GGI_KVAL(c)=='Q')) {
 			ggiClose(vis);
 			ggiExit();
-			return 0;
+			return EXIT_SUCCESS;
 		}
 	}
 	
 	ggiClose(vis);
 	ggiExit();
-	return 0;
+	return EXIT_SUCCESS;
 }
 
