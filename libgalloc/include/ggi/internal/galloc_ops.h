@@ -152,6 +152,26 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 					     ggiGA_resource_handle handle);
 
 
+
+/* Set a tag number to the handle.
+ */
+int ggiGASetTag(ggiGA_resource_handle handle, int tag);
+
+
+/* Get the tag number of the handle
+ */
+int ggiGAGetTag(ggiGA_resource_handle handle);
+
+
+/* Search the highest tag-number and increases it automatically.
+ * Then it sets the tag-number to the handle.
+ * It returns 0, when no more tag-numbers are available and < 0 when an
+ * error occured.
+ */
+int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
+
+
+
 /* Basic sanity check functions for resources and their caps. */
 int ggiGAModeCapSanity(ggiGA_resource_handle mode);
 int ggiGAMotorCapSanity(ggiGA_resource_handle res);

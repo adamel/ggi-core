@@ -130,6 +130,10 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		 ggi_mode *mode, ggi_directbuffer *db,
 		 ggiGA_resource_handle *handle);
 
+int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
+			ggiGA_resource_handle handle,
+			ggiGA_resource_handle tothis);
+
 
 
 

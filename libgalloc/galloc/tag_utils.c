@@ -264,3 +264,56 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 
 }	/* ggiGAFindCompoundByTag */
 
+
+
+int ggiGASetTag(ggiGA_resource_handle handle, int tag)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
+	LIB_ASSERT(tag >= 0);
+
+	handle->res_state |= tag;
+	return GALLOC_OK;
+}	/* ggiGASetTag */
+
+
+int ggiGAGetTag(ggiGA_resource_handle handle)
+{
+	LIB_ASSERT(handle != NULL);
+
+	return (handle->res_state & GA_STATE_TAG_MASK);
+}	/* ggiGAGetTag */
+
+
+int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
+{
+        ggiGA_resource_handle current = NULL;
+	int tag, maxtag;
+	int rc;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(reslist != NULL);
+
+        current = reslist;
+	maxtag = tag = ggiGAGetTag(current);
+        while (current != NULL) {
+
+                current = ggiGAFindNextTag(reslist, current);
+
+		tag = ggiGAGetTag(current);
+		if (tag > maxtag) maxtag = tag;
+        }       /* if */
+
+        LIB_ASSERT(current == NULL);
+
+	maxtag++;
+	if ((maxtag & GA_STATE_TAG_MASK) != maxtag) {
+		/* no more tags available */
+		return 0;
+	}	/* if */
+
+	rc = ggiGASetTag(handle, maxtag);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	return maxtag;
+}	/* ggiSetAutoTag */

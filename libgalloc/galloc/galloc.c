@@ -108,6 +108,46 @@ err0:
 }	/* ggiGAAddMode */
 
 
+int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
+			ggiGA_resource_handle handle,
+			ggiGA_resource_handle tothis)
+{
+	int rc;
+	int tag;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (tothis == NULL) return GGI_EARGINVAL;
+
+	if (!ggiGAIsPresent(reqlist[0], tothis)) return GALLOC_EFAILED;
+
+	tag = ggiGAGetTag(tothis);
+	if (tag == 0) {
+		/* tothis has no tag yet */
+		tag = ggiSetAutoTag(reqlist[0], tothis);
+		if (tag <= 0) {
+			/* error occured or no more tag-numbers
+			 * available
+			 */
+			return GALLOC_EFAILED;
+		}	/* if */
+	}	/* if */
+	rc = ggiGASetTag(handle, tag);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+
+	handle->res_state |= GA_STATE_SEEABOVE;
+
+	rc = ggiGAAppend(tothis, reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+	rc = ggiGAAppend(handle, reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	return GALLOC_OK;
+}	/* ggiGAAttach2Handle */
+
+
+
+
 /* These are just rips from the corresponding GGI core Set* functions. */
 int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		     int cols,int rows,
