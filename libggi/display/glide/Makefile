@@ -21,11 +21,11 @@
 
 SOURCES= visual.c mode.c events.c
 
-INCS=-I/usr/local/glide/include
-
 ifneq ($(OS),OpenBSD)
-SHLIBLDLIBS=-L/usr/local/glide/lib -lglide2x
+SHLIBLDLIBS=-lglide2x
 endif
+
+INCS=-I/usr/include/glide
 
 SUBLIB=$(DIR)
 

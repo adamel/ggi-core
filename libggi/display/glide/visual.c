@@ -32,7 +32,6 @@ void _GGIfreedbs(ggi_visual *vis)
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
-	
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
@@ -43,6 +42,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	LIBGGI_PRIVATE(vis) = glideinfo = _ggi_malloc(sizeof(struct glide_hooks));
 	glideinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
+	
+	glideinfo->flushlock = 0;
 
 	if (!_ggiAddDL(vis, "helper-mansync", (char *)glideinfo->opmansync, 0))
 	{
@@ -72,8 +73,6 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct glide_hooks *glideinfo = LIBGGI_PRIVATE(vis);
-	
 	MANSYNC_deinit(vis);
 	
 	_GGIfreedbs(vis);

@@ -64,8 +64,9 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 		
 		ggievent.any.type = 0;
 		
-		if (!lin_kbhit && t &&
-		    (t->tv_sec < 0 || (t->tv_sec == 0 && t->tv_usec == 0)))
+		if (!lin_kbhit) 
+//		    && t &&
+//		    (t->tv_sec < 0 || (t->tv_sec == 0 && t->tv_usec == 0)))
 		    break;
 		
 		while (!lin_kbhit());

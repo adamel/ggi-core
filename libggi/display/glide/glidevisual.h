@@ -38,6 +38,6 @@ struct glide_hooks
 	GrLfbSrcFmt_t src_format;
 	FxI32 stride_in_bytes;
 	void *data;
-	int lock;
+	int flushlock;
 	_ggi_opmansync *opmansync;
 };
