@@ -16,7 +16,7 @@
  *
  * This program outputs (to stderr) information about the GII input
  * devices present and the events they produce, whilst showing some
- * eye-candy on the screen.
+ * half-useful stuff on the screen.
  *
  * USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
  *
@@ -45,6 +45,7 @@ static int placement = 0;
 
 #define MAX_NR_DEV  128
 #define MAX_NR_VAL  128
+#define MAX_NR_BUT  128
 
 typedef struct mydev_info
 {
@@ -54,9 +55,13 @@ typedef struct mydev_info
 	gii_cmddata_getdevinfo DI;
 	gii_cmddata_getvalinfo *VI[MAX_NR_VAL];
 	
-	sint32 values[MAX_NR_VAL];
+	sint32 axes[MAX_NR_VAL+4];
+	sint32 buttons[MAX_NR_BUT];  /* labels */
 
 	ggi_coord top;
+	int val_h, ptr_h;
+
+	sint32 cur_x, cur_y, cur_z, cur_w;
 
 } mydev_info;
 
@@ -66,37 +71,41 @@ static mydev_info *cur_dev = NULL;
 
 
 static ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-static ggi_color white  = { 0xffff, 0xffff, 0xffff };
+static ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+static ggi_color green  = { 0x0000, 0xffff, 0x0000 };
 static ggi_color cyan   = { 0x0000, 0xffff, 0xffff };
-static ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
 static ggi_color red    = { 0xffff, 0x0000, 0x0000 };
+static ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+static ggi_color orange = { 0xffff, 0xaaaa, 0x0000 };
+static ggi_color white  = { 0xffff, 0xffff, 0xffff };
 
 
 /* ------------------------------------------------------------------------ */
 
 
-#define CALC_POS(VI,v,w)  ((int) ((w) * (          \
-	(float) ((v) - (VI)->range.min) /           \
-	(float) ((VI)->range.max - (VI)->range.min)  \
+#define CALC_POS(r,v,w)  ((int) ((w) * (   \
+	(float) ((v) - (r)->min) /          \
+	(float) ((r)->max - (r)->min)        \
 	)))
 
-static void draw_inp_valuator(mydev_info *M, int n)
+static void draw_bar(int x, int y, sint32 val, gii_valrange *range)
 {
-	gii_cmddata_getvalinfo *VI = M->VI[n];
-
-	int x = M->top.x + 5 * vis_ch.x;
-	int y = M->top.y + (n+1) * vis_ch.y;
-
-	int w = 10 * vis_ch.x;
-	int h = 1 + vis_ch.y * 2 / 3;
+	int w = vis_ch.x * 11;
+	int h = vis_ch.y * 2 / 3 + 1;
 
 	int left, right, center;
+	int overflow = 0;
 
 
-	if (! VI) return;
+	if (val < range->min) {
+		val = range->min; overflow = 1;
+	}
+	if (val > range->max) {
+		val = range->max; overflow = 1;
+	}
 
-	left   = CALC_POS(VI, M->values[n], w);
-	center = CALC_POS(VI, VI->range.center, w);
+	left   = CALC_POS(range, val, w);
+	center = CALC_POS(range, range->center, w);
 
 	if (left < center) {
 		right = center;
@@ -104,15 +113,62 @@ static void draw_inp_valuator(mydev_info *M, int n)
 		right = left;
 		left  = center;
 	}
-	
+
 	ggiSetGCForeground(vis, ggiMapColor(vis, &black));
 	ggiDrawBox(vis, x, y, w, h);
 
-	ggiSetGCForeground(vis, ggiMapColor(vis, &red));
+	ggiSetGCForeground(vis, ggiMapColor(vis, overflow ? &orange : &red));
 	ggiDrawBox(vis, x + left, y, right-left, h);
 
-	ggiSetGCForeground(vis, ggiMapColor(vis, &cyan));
+	ggiSetGCForeground(vis, ggiMapColor(vis, &blue));
 	ggiDrawVLine(vis, x + center, y, h);
+}
+
+static void draw_inp_valuator(mydev_info *M, int n)
+{
+	if (! M->VI[n]) return;
+
+	draw_bar(M->top.x + vis_ch.x * 5,
+		 M->top.y + vis_ch.y * (n+1),
+		 M->axes[n], & M->VI[n]->range);
+}
+
+static void draw_inp_mouserel(mydev_info *M, int n, int change)
+{
+	gii_valrange range = { -64, 0, +64 };
+
+	draw_bar(M->top.x + vis_ch.x * 5,
+		 M->top.y + vis_ch.y * (1 + M->val_h + n),
+		 change, &range);
+}
+
+static void draw_inp_buttons(mydev_info *M)
+{
+	int x = M->top.x;
+	int y = M->top.y + vis_ch.y * (M->val_h + M->ptr_h + 1);
+
+	char buf[40];
+
+	int i;
+
+	ggiSetGCBackground(vis, ggiMapColor(vis, &black));
+	ggiSetGCForeground(vis, ggiMapColor(vis, &green));
+
+	for (i=0; i < MAX_NR_BUT; i++) {
+		int label = M->buttons[i];
+
+		if (label < 0) continue;
+
+		if ((label == GIIK_NIL) || (label == GIIK_VOID)) {
+			sprintf(buf, "button %03d        ", i);
+		} else {
+			sprintf(buf, "button %03d 0x%04x ", i, label);
+		}
+		
+		ggiPuts(vis, x, y, buf);  y += vis_ch.y;
+	}
+
+	ggiPuts(vis, x, y, "                    ");
 }
 
 static void draw_inp_device(mydev_info *M)
@@ -129,21 +185,33 @@ static void draw_inp_device(mydev_info *M)
 	ggiPuts(vis, M->top.x, M->top.y, "              ");
 	ggiPuts(vis, M->top.x, M->top.y, M->known ? M->DI.longname : buf);
 
-	if (! M->known) return;
-	
-	for (i=0; i < M->DI.num_axes; i++) {
-		int y = M->top.y + (i+1) * vis_ch.y;
+	if (M->val_h > 0) {
+		for (i=0; i < M->val_h; i++) {
+			int y = M->top.y + (i+1) * vis_ch.y;
 
-		sprintf(buf, "? %d", i);
-	
+			sprintf(buf, "? %d", i);
+		
+			ggiSetGCBackground(vis, ggiMapColor(vis, &black));
+			ggiSetGCForeground(vis, ggiMapColor(vis, &white));
+
+			ggiPuts(vis, M->top.x, y, "     ");
+			ggiPuts(vis, M->top.x, y, M->VI[i] ? 
+				M->VI[i]->shortname : buf);
+
+			draw_inp_valuator(M, i);
+		}
+	}
+
+	if (M->ptr_h > 0) {
+		int y = M->top.y + (M->val_h + 1) * vis_ch.y;
+
 		ggiSetGCBackground(vis, ggiMapColor(vis, &black));
-		ggiSetGCForeground(vis, ggiMapColor(vis, &white));
+		ggiSetGCForeground(vis, ggiMapColor(vis, &cyan));
 
-		ggiPuts(vis, M->top.x, y, "     ");
-		ggiPuts(vis, M->top.x, y, M->VI[i] ? 
-			M->VI[i]->shortname : buf);
-
-		draw_inp_valuator(M, i);
+		ggiPuts(vis, M->top.x, y, "mx   ");  y += vis_ch.y;
+		ggiPuts(vis, M->top.x, y, "my   ");  y += vis_ch.y;
+		ggiPuts(vis, M->top.x, y, "mz   ");  y += vis_ch.y;
+		ggiPuts(vis, M->top.x, y, "mw   ");  y += vis_ch.y;
 	}
 }
 
@@ -203,6 +271,17 @@ static mydev_info *find_input_device(int origin)
 	calc_placement(& InputDevices[i]->top);
 	placement++; 
 
+	memset(& InputDevices[i]->axes,     0, MAX_NR_VAL * sizeof(sint32));
+	memset(& InputDevices[i]->buttons, -1, MAX_NR_BUT * sizeof(sint32));
+	
+	InputDevices[i]->val_h = 0;
+	InputDevices[i]->ptr_h = 0;
+
+	InputDevices[i]->cur_x = 0;
+	InputDevices[i]->cur_y = 0;
+	InputDevices[i]->cur_z = 0;
+	InputDevices[i]->cur_w = 0;
+
 	draw_inp_device(InputDevices[i]);
 
 	return InputDevices[i];
@@ -237,17 +316,71 @@ static void show_key(gii_key_event *ev)
 	fprintf(stderr, "button=0x%02x label=0x%04x sym=0x%04x "
 		"effect=0x%02x\n", ev->button, ev->label,
 		ev->sym, ev->effect);
+
+	/* update display */
+
+	if (cur_dev) {
+		int b = ev->button;
+
+		if ((b == GII_BUTTON_NIL) || (b >= MAX_NR_BUT)) 
+			return;
+
+		cur_dev->buttons[b] = (ev->type == evKeyRelease) ? 
+					-1 : ev->label;
+
+		draw_inp_buttons(cur_dev);
+	}
 }
 
 static void show_pmove(gii_pmove_event *ev)
 {
 	fprintf(stderr, "x=%-3d y=%-3d z=%-3d wheel=%-3d\n",
 		ev->x, ev->y, ev->z, ev->wheel);
+
+	/* update display */
+
+	if (cur_dev) {
+		int dx = (ev->type == evPtrRelative) ?
+			ev->x : (ev->x - cur_dev->cur_x);
+		int dy = (ev->type == evPtrRelative) ?
+			ev->y : (ev->y - cur_dev->cur_y);
+		int dz = (ev->type == evPtrRelative) ?
+			ev->z : (ev->z - cur_dev->cur_z);
+		int dw = (ev->type == evPtrRelative) ?
+			ev->wheel : (ev->wheel - cur_dev->cur_w);
+
+		if (cur_dev->ptr_h != 4) {
+			cur_dev->ptr_h = 4;
+			draw_inp_device(cur_dev);
+		}
+
+		draw_inp_mouserel(cur_dev, 0, dx);
+		draw_inp_mouserel(cur_dev, 1, dy);
+		draw_inp_mouserel(cur_dev, 2, dz);
+		draw_inp_mouserel(cur_dev, 3, dw);
+
+		cur_dev->cur_x += dx;  cur_dev->cur_y += dy;
+		cur_dev->cur_z += dz;  cur_dev->cur_w += dw;
+	}
 }
 
 static void show_pbutton(gii_pbutton_event *ev)
 {
 	fprintf(stderr, "button=0x%02x\n", ev->button);
+
+	/* update display */
+
+	if (cur_dev) {
+		int b = ev->button;
+
+		if ((b == GII_PBUTTON_NONE) || (b >= MAX_NR_BUT)) 
+			return;
+
+		cur_dev->buttons[b] = (ev->type == evPtrButtonRelease) ? 
+					-1 : GIIK_VOID;
+
+		draw_inp_buttons(cur_dev);
+	}
 }
 
 static void show_valuator(gii_val_event *ev)
@@ -272,9 +405,9 @@ static void show_valuator(gii_val_event *ev)
 		if (n >= MAX_NR_VAL) continue;
 
 		if (ev->type == evValRelative) {
-			cur_dev->values[n] += ev->value[i];
+			cur_dev->axes[n] += ev->value[i];
 		} else {
-			cur_dev->values[n] = ev->value[i];
+			cur_dev->axes[n] = ev->value[i];
 		}
 
 		draw_inp_valuator(cur_dev, n);
@@ -319,6 +452,15 @@ static void show_devinfo(gii_cmd_event *ev)
 
 		if (cur_dev->DI.num_axes >= MAX_NR_VAL) {
 			cur_dev->DI.num_axes = MAX_NR_VAL-1;
+		}
+		if (cur_dev->DI.num_buttons >= MAX_NR_BUT) {
+			cur_dev->DI.num_buttons = MAX_NR_BUT-1;
+		}
+
+		cur_dev->val_h = cur_dev->DI.num_axes;
+
+		if (cur_dev->DI.can_generate & emPtrMove) {
+			cur_dev->ptr_h = 4;
 		}
 
 		draw_inp_device(cur_dev);
@@ -380,7 +522,7 @@ static void show_valinfo(gii_cmd_event *ev)
 
 		*cur_dev->VI[VI->number] = *VI;
 
-		cur_dev->values[VI->number] = VI->range.center;
+		cur_dev->axes[VI->number] = VI->range.center;
 
 		draw_inp_device(cur_dev);
 	}
@@ -533,6 +675,7 @@ static void setup_palette(ggi_visual_t vis)
 	}
 
         ggiSetPalette(vis, 0, numcols, palette);
+	ggiFlush(vis);
 }
 
 static void usage(void)
@@ -663,6 +806,8 @@ int main(int argc, char **argv)
 			cur_dev = find_input_device(ev.any.origin);
 
 			show_event(&ev);
+
+			ggiFlush(vis);
 		}
 	}
 
