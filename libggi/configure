@@ -1075,9 +1075,9 @@ echo "$ac_t""$ac_cv_prog_cc_g" 1>&6
   if test "$ac_test_CFLAGS" = set; then
     CFLAGS="$ac_save_CFLAGS"
   elif test $ac_cv_prog_cc_g = yes; then
-    CFLAGS="-g -O2"
+    CFLAGS="-g -O6"
   else
-    CFLAGS="-O2"
+    CFLAGS="-O6"
   fi
 else
   GCC=
@@ -2089,7 +2089,7 @@ EOF
 fi
 
 for ac_hdr in ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
-sys/ioctl.h signal.h sys/time.h sys/shm.h \
+pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/wait.h \
 linux/vt.h linux/joystick.h asm/io.h sys/io.h 
 do
 ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
@@ -3001,7 +3001,7 @@ fi
 
 fi
 
-for ac_func in gettimeofday usleep select strdup strerror
+for ac_func in gettimeofday select strdup strerror
 do
 echo $ac_n "checking for $ac_func""... $ac_c" 1>&6
 echo "configure:3008: checking for $ac_func" >&5

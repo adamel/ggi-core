@@ -37,8 +37,9 @@
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>
 #endif
+#ifdef HAVE_PTHREAD_H
 #include <pthread.h>
-
+#endif
 
 #ifndef USE_THREADS
 #warning You might want to compile libGGI with multithreading support.
@@ -67,7 +68,7 @@ static void *_GGI_mansync_thread(void *arg)
 		DPRINT("Doing mansync-flush.\n");
 		ggiFlush(vis);
 
-		_ggi_usleep(1000000/MANSYNC_FPS);
+		ggUSleep(1000000/MANSYNC_FPS);
 	}
 	pthread_exit(&retval);
 }

@@ -119,7 +119,7 @@ void ge_stars(void)
       ggiSetGCForeground(visual,128);
       ggiDrawPixel(visual,oldpos[z].x1=x1,oldpos[z].y=y);
     }
-/*   usleep(1);*/
+/*   ggUSleep(1);*/
   }
 }
 
@@ -177,7 +177,7 @@ void ge_stars3d(void)
       ggiSetGCForeground(visual,1);
       ggiDrawPixel(visual,oldpos[z].x2=x2,y);
     }
-/*   usleep(1);*/
+/*   ggUSleep(1);*/
   }
 }
 
@@ -208,7 +208,7 @@ void ge_bounce(void)
       lx=xx[c]=x;ly=yy[c]=y;
       ggiSetGCForeground(visual,c);
       ggiDrawBox(visual,xx[c]-5,yy[c]-5,xx[c]+5,yy[c]+5);
-/*      if (!(c&33)) usleep(1);*/
+/*      if (!(c&33)) ggUSleep(1);*/
     }
   }
 }
@@ -227,7 +227,7 @@ void ge_crazy(void)
     ggiSetGCForeground(visual,128);
     ggiDrawHLine(visual,xsize/2,ysize-1-y,xsize/2);
 
-    if ((x&15)==0) usleep(1);
+    if ((x&15)==0) ggUSleep(1);
     ggiSetGCForeground(visual,0);
     ggiDrawHLine(visual,0,y,xsize/2);
     ggiDrawHLine(visual,xsize/2,ysize-1-y,xsize/2);
@@ -244,7 +244,7 @@ void ge_pong(void)
   while(1)
   { if (switchaway||ggiKbhit(visual)) break;
 
-    if (!(x&3)) usleep(1);
+    if (!(x&3)) ggUSleep(1);
     if (x==xsize-6||x==5) dx=-dx;
     if (y==ysize-6||y==5) dy=-dy;
     ggiSetGCForeground(visual,0);

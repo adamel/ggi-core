@@ -36,8 +36,9 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
+#ifdef HAVE_SYS_WAIT_H
 #include <sys/wait.h>
-
+#endif
 
 #define MANSYNC_SIGNAL SIGPROF
 
@@ -116,7 +117,7 @@ int _GGI_mansync_start(ggi_visual *vis)
 		case 0: {
 			int ppid = getppid();
 			for(;;) {
-				_ggi_usleep(1000000/MANSYNC_FPS);
+				ggUSleep(1000000/MANSYNC_FPS);
 				if (kill(ppid, MANSYNC_SIGNAL) != 0)
 					_exit(0);
 			}

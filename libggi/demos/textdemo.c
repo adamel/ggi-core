@@ -64,7 +64,7 @@ main(int argc, char *argv[]) {
 			ggiPuts(vis, a&31, b, "Testing all colors ... ");
 		}
 		ggiFlush(vis);
-		usleep(20000);
+		ggUSleep(20000);
 	}
 
 	ggiGetc(vis);
@@ -119,11 +119,11 @@ main(int argc, char *argv[]) {
 #if 0	/* This requires linking to the misc extension and initializing it. */
 	for ( a = b ; a >= 0 ; a-- ) {
 		ggiSetSplitline(vis, a);
-		usleep(10000);
+		ggUSleep(10000);
 	}
 	for ( a = 0 ; a <= b ; a++ ) {
 		ggiSetSplitline(vis, a);
-		usleep(10000);
+		ggUSleep(10000);
 	}
 #endif
 

@@ -348,7 +348,7 @@ int main(int argc, char **argv)
 		y+=dy;
 		if (y<=   0) { dy=-dy; y+=dy; }
 		if (y>=vy-1) { dy=-dy; y+=dy; }
-		usleep(50000);
+		ggUSleep(50000);
 	}
 #else
 	scrstate.effect=JAL;

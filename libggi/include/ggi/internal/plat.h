@@ -30,25 +30,8 @@
 
 #include "config.h"
 
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>
-#endif
-
-
 #if defined(__GNUC__) && !defined(inline)
 #define inline __inline__
-#endif
-
-#ifdef HAVE_USLEEP
-#define _ggi_usleep	usleep
-#else
-void _ggi_usleep(unsigned int);
-#endif
-
-#ifdef HAVE_GETTIMEOFDAY
-#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
-#else
-#error This system does not have gettimeofday(), please define EV_TIMESTAMP()
 #endif
 
 #endif /* _GGI_INTERNAL_PLAT_H */

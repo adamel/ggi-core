@@ -247,7 +247,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 			break;
 		}
 
-		_ggi_usleep(MINSLEEPTIME);
+		ggUSleep(MINSLEEPTIME);
 	}
 
 	DPRINT_EVENTS("display-tele: WAIT OVER (type=0x%08lx "

@@ -13,7 +13,7 @@ LDFLAGS=-L. -L../..
 LIBS=-lm
 
 CFLAGS  += $(INCLUDE) $(OPTFLAGS)
-LDFLAGS += $(LIBS) -lggi
+LDFLAGS += $(LIBS) -lggi -lgg
 
 
 PROGRAM=teleserver

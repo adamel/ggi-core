@@ -100,7 +100,7 @@ int main(int argc, char **argv)
 			ggiPutPixel(vis, posx[i][head], posy[i][head], 
 				    lookup[color]);
 		}
-		usleep(10000);
+		ggUSleep(10000);
 		ggiFlush(vis);
 		frames++;
 		angle += speed;

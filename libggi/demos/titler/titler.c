@@ -18,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
-#include <time.h>
 #include <fcntl.h>
 #include <ggi/ggi.h>
 
@@ -60,24 +59,6 @@ void ggiSetpalvec2(int start,int anz,struct shortcol *inp)
 
 	ggiSetPalette(vis,0,256,copy);
 
-}
-
-/* Emulate the braindead TurboC delay() call ... sleep for x ms.
- */
-void delay(int h)
-{ 
-	static int corr=0;	
-	/* Corrective term for not-so-good clock() resolution */
-
-	int x;
-
-	x=h*CLK_TCK/1000+clock();
-
-	if ((corr-=h%(1000/CLK_TCK))<=-1000/CLK_TCK) {corr+=1000/CLK_TCK;x++;}
-
-	/* This is EVIL ! We should use autoconf to see if we have usleep()
-	   or equivalent. */
-	while(clock()<x);
 }
 
 /* Get a number of bits from the GIF input file.
@@ -293,7 +274,7 @@ void fade2pal(dregs *to,int sp)
 			hlp[y].b=(((unsigned int)locregs[y].b)*x+((unsigned int)(*to)[y].b)*(256-x))>>8;
 		}
 		ggiSetpalvec2(0,256,hlp);
-		delay(sp);
+		ggUSleep(sp*1000);
 	}
 }
 
@@ -309,7 +290,7 @@ void fade3pal(dregs *to,int sp)
 			hlp[y].b=((unsigned int)locregs[y].b*x+(unsigned int)(*to)[y].b*(255-x))/255;
 		}
 		ggiSetpalvec2(0,256,hlp);
-		delay(sp);
+		ggUSleep(sp*1000);
 	}
 }
 
@@ -463,7 +444,7 @@ void copyrec(int x1,int y1,int br,int ho,int x2,int y2,char *type,char **para)
 		rc=copyeffect(type,perc,br,ho,src,src2,target);
 		ggiPutBox(vis,x2,y2,br,ho,target);
 		if (rc) break;
-		delay(del);
+		ggUSleep(del*1000);
 	}
   
 	free(src);
@@ -484,7 +465,7 @@ void pathto(int x1,int y1,int br,int ho,int x2,int y2,char **para)
 
 	for(c=0;c<=max;c++)
 		{ ggiPutBox(vis,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max,br,ho,src);
-		delay(del);
+		ggUSleep(del*1000);
 		}
 	free(src);
 #else
@@ -493,7 +474,7 @@ void pathto(int x1,int y1,int br,int ho,int x2,int y2,char **para)
 
 	for(c=1;c<=max;c++)
 		{ ggiCopyBox(vis,x1+(x2-x1)*(c-1)/max,y1+(y2-y1)*(c-1)/max,br,ho,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max);
-		delay(del);
+		ggUSleep(del*1000);
 		}
 #endif
 }
@@ -517,7 +498,7 @@ void glidestart(int x1,int y1,int x2,int y2,int dela)
 		else      {
 			x1+=sx;cc-=dy;
 		}
-		delay(dela);
+		ggUSleep(dela*1000);
 	}
 }
 
@@ -639,7 +620,7 @@ int main(int argc,char *argv[])
 		 	palconv(getint(&scp));
 		 else 
 		 if (cmpstr("wait")) 
-	 		delay(getint(&scp));
+	 		ggUSleep(getint(&scp));
 		 else 
 		 if (cmpstr("copy")) {
 	 		x=getint(&scp);

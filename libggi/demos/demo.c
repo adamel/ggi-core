@@ -674,7 +674,7 @@ int main(int argc, char **argv)
 		for (dy=0; dy < mode.virt.y-mode.visible.y; dy++) 
 		{
 			ggiSetOrigin(vis,0,dy);
-			usleep(2000);
+			ggUSleep(2000);
 			if (ggiKbhit(vis)) break;
 		}
 		ggiSetOrigin(vis,0,0);
@@ -691,7 +691,7 @@ int main(int argc, char **argv)
 		for (dx=0; dx < mode.virt.x-mode.visible.x; dx++) 
 		{
 			ggiSetOrigin(vis,dx,0);
-			usleep(2000);
+			ggUSleep(2000);
 			if (ggiKbhit(vis)) break;
 		}
 		ggiSetOrigin(vis,0,0);
@@ -952,7 +952,7 @@ int main(int argc, char **argv)
 			
 			ggiSetPalette(vis, 0, 1<<depth, cols+(i&0xff));
 			ggiFlush(vis);
-			usleep(20000);
+			ggUSleep(20000);
 			if (ggiKbhit(vis)) break;
 		}
 

@@ -146,7 +146,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	for(x=0;x<480;x++)
 	{
 		GGI_suidkgi_setsplitline(vis, x);
-		_ggi_usleep(100000);
+		ggUSleep(100000);
 	}
 	#endif
 
@@ -169,7 +169,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			{ 
 				*((unsigned char *)memptr+x+y*320)=x+y; 
 			}
-			usleep(1);
+			ggUSleep(1);
 		}
 	}
 	sleep(1);

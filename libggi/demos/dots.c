@@ -252,7 +252,7 @@ int main(int argc,char *argv[]) {
     ggiSetDisplayFrame(vis, cur_frame);
 
     FrameNum++;
-    usleep(100);
+    ggUSleep(100);
   }
 
   ggiGetc(vis);
