@@ -184,7 +184,11 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	entry->d_name[strlen(entry->d_name)-2] != 's')
       continue;
 
+#ifdef HAVE_SNPRINTF
     snprintf( buf, 4096, "%s/%s", driver_dir, entry->d_name );
+#else
+    sprintf( buf, "%s/%s", driver_dir, entry->d_name );
+#endif
     GGIDPRINT("Opening '%s'.\n", buf);
 
     handle = dlopen( buf, RTLD_LAZY );

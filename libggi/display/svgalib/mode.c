@@ -144,8 +144,13 @@ static int GGI_svga_make_modeline(ggi_mode *tm)
 	}
 
 	/* Form a SVGAlib mode number */
+#ifdef HAVE_SNPRINTF
 	snprintf(modestr, 64, "G%dx%dx%s",
 		tm->visible.x, tm->visible.y, colors);
+#else
+	sprintf(modestr, "G%dx%dx%s",
+		tm->visible.x, tm->visible.y, colors);
+#endif
 	GGIDPRINT("SVGAlib trying modeline=%s.\n", modestr);
 
  	modenum = vga_getmodenumber(modestr);

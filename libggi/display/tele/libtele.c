@@ -734,7 +734,13 @@ int tserver_exit(TeleServer *s)
 	if (! s->inet) {
 		char filename[200];
 
-		sprintf(filename, "%s%d", TELE_FIFO_BASE, s->display);
+#ifdef HAVE_SNPRINTF
+		snprintf(filename, 200, "%s%d",
+			TELE_FIFO_BASE, s->display);
+#else
+		sprintf(filename, "%s%d",
+			TELE_FIFO_BASE, s->display);
+#endif
 
 		unlink(filename);
 	}
