@@ -89,7 +89,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 ******************************************************************************
 
    char *
-   ggParseTarget(char *str, char *target, int max);
+   ggParseTarget(const char *str, char *target, int max);
  
  	Parses a target descriptor out of a string, and returns a
  	pointer to after the last character of the target.  Handles
@@ -107,7 +107,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 ******************************************************************************
 */
 
-char *ggParseTarget(char *str, char *target, int max)
+char *ggParseTarget(const char *str, char *target, int max)
 {
 	int bracketized = 0;
 	int bracket_count = 0;
@@ -118,7 +118,7 @@ char *ggParseTarget(char *str, char *target, int max)
 
 	if (*str == '\0') {
 		*target = '\0';
-		return str;
+		return (char *)str;
 	}
 
 	if (*str == '(') {
@@ -165,7 +165,7 @@ char *ggParseTarget(char *str, char *target, int max)
 		return NULL;
 	}
 
-	return str;
+	return (char *)str;
 }
 
 /*

@@ -124,7 +124,7 @@ void ggFreeModule(gg_module module);
    result entry */
 int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize);
 
-char *ggParseTarget(char *str, char *target, int max);
+char *ggParseTarget(const char *str, char *target, int max);
 
 #define MAX_OPTION_NAME    32
 #define MAX_OPTION_RESULT  256
