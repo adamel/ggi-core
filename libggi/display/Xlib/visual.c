@@ -65,8 +65,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	DPRINT("X-lib has display %s.\n",args);
 
-	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
-
 	xinfo->screen = DefaultScreen (xinfo->display);
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");

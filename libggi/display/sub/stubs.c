@@ -28,8 +28,7 @@
 
 /* FIXME: Should we adjust parent clipping for "get" calls ? */
 
-#include <ggi/internal/ggi-dl.h>
-#include "SubVisual.h"
+#include "subtarget.h"
 
 #define IS_SAVING_GC	ggi_pixel _foreground, _background; \
 			int _l,_t,_r,_b;
@@ -359,29 +358,3 @@ int GGI_sub_getpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 	return ggiGetPalette(hook->parent,start,len,colormap);
 }
-
-ggi_event_mask GGI_sub_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
-				 struct timeval *t)
-{
-	SubHook *hook=LIBGGI_PRIVATE(vis);
-
-	return ggiEventPoll(hook->parent,mask,t);
-}
-
-int GGI_sub_eventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
-{
-	SubHook *hook=LIBGGI_PRIVATE(vis);
-
-	return ggiEventRead(hook->parent,ev,mask);
-}
-
-/*
-**	Functions that are deactivated !
-*/ 
-
-int GGI_sub_setorigin(ggi_visual *vis,int x,int y)
-{
-	return -1;
-}
-
-

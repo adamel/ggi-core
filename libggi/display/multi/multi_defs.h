@@ -36,9 +36,6 @@ ggifunc_checkmode	GGI_multi_checkmode;
 ggifunc_flush		GGI_multi_flush;
 ggifunc_setflags	GGI_multi_setflags;
 
-ggifunc_eventpoll	GGI_multi_eventpoll;
-ggifunc_eventread	GGI_multi_eventread;
-
 ggifunc_gcchanged	GGI_multi_gcchanged;
 
 ggifunc_fillscreen	GGI_multi_fillscreen;

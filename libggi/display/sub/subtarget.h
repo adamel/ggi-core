@@ -28,33 +28,16 @@
 #ifndef _DISPLAY_SUB_H
 #define _DISPLAY_SUB_H
 
-#include "SubVisual.h"
 #include <ggi/internal/ggi-dl.h>
 
+typedef struct SubHooks { 
+	ggi_visual	*parent;
+	ggi_coord	position;
+	ggi_coord	botright;
+} SubHook;
 
-/**************************************************
- **
- **  sub private defines
- **
- **************************************************/
-
-
-#ifndef NULL
-#define NULL  ((void *) 0L)
-#endif
-
-#ifndef MIN
-#define MIN(a, b)  ((a) < (b) ? (a) : (b))
-#endif
-
-#ifndef MAX
-#define MAX(a, b)  ((a) > (b) ? (a) : (b))
-#endif
-
-#ifndef ABS
-#define ABS(n)  (((n) < 0) ? -(n) : (n))
-#endif
-
+/* prototypes
+ */
 ggifunc_checkmode	GGI_sub_checkmode;
 ggifunc_copybox		GGI_sub_copybox;
 ggifunc_crossblit	GGI_sub_crossblit;
@@ -63,8 +46,6 @@ ggifunc_drawhline	GGI_sub_drawhline;
 ggifunc_drawline	GGI_sub_drawline;
 ggifunc_drawpixel	GGI_sub_drawpixel;
 ggifunc_drawvline	GGI_sub_drawvline;
-ggifunc_eventpoll	GGI_sub_eventpoll;
-ggifunc_eventread	GGI_sub_eventread;
 ggifunc_fillscreen	GGI_sub_fillscreen;
 ggifunc_flush		GGI_sub_flush;
 ggifunc_getapi		GGI_sub_getapi;

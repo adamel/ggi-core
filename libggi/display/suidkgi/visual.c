@@ -75,7 +75,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	shark = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
   	
-	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	shark->is_up=0;

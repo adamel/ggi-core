@@ -37,9 +37,6 @@ ggifunc_setflags	GGI_tile_setflags;
 ggifunc_flush		GGI_tile_flush_db;
 ggifunc_flush		GGI_tile_flush;
 
-ggifunc_eventpoll	GGI_tile_eventpoll;
-ggifunc_eventread	GGI_tile_eventread;
-
 ggifunc_drawpixel	GGI_tile_drawpixel_nc;
 ggifunc_drawpixel	GGI_tile_drawpixel;
 ggifunc_putpixel	GGI_tile_putpixel_nc;

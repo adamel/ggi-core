@@ -28,14 +28,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
-#include "SubVisual.h"
+#include "subtarget.h"
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	SubHook *subinfo;
-
-	LIBGGI_FD(vis)=-1;
 
 	if (! argptr) {
 
@@ -59,12 +56,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi=GGI_sub_getapi;
 	vis->opdisplay->setflags=GGI_sub_setflags;
 
-	vis->opdisplay->eventpoll=GGI_sub_eventpoll;
-	vis->opdisplay->eventread=GGI_sub_eventread;
-
 	vis->opdraw->fillscreen=GGI_sub_fillscreen;
-
-	vis->opdraw->setorigin=GGI_sub_setorigin;
 
 	vis->opdraw->putc=GGI_sub_putc;
 	vis->opdraw->puts=GGI_sub_puts;

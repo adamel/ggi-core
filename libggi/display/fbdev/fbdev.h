@@ -34,25 +34,6 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-
-/**************************************************
- **
- **  FbDev private defines
- **
- **************************************************/
-
-#ifndef MIN
-#define MIN(a, b)  ((a) < (b) ? (a) : (b))
-#endif
-
-#ifndef MAX
-#define MAX(a, b)  ((a) > (b) ? (a) : (b))
-#endif
-
-#ifndef ABS
-#define ABS(n)  (((n) < 0) ? -(n) : (n))
-#endif
-
 ggifunc_getmode		GGI_fbdev_getmode;
 ggifunc_setmode		GGI_fbdev_setmode;
 ggifunc_checkmode	GGI_fbdev_checkmode;
@@ -72,6 +53,7 @@ typedef struct fbdev_hook
 {	
 	/* Framebuffer info */
 
+	int   vtswitchfd;
 	void *fb_ptr;
 	long  fb_size;
 	long  mmap_size;
@@ -108,6 +90,7 @@ typedef struct fbdev_hook
 } fbdev_hook;
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
+#define VTSWITCH_VT_FD(vis) (FBDEV_PRIV(vis)->vtswitchfd)
 
 
 /* Linux_common routines */

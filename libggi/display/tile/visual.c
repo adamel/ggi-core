@@ -89,10 +89,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			args += 6; continue;
 		}
 
-		/* Avoid overflowing tables. If someone ever needs more than 256
-		   we'll do dynamic allocation instead. */
-		if (i==MAX_VISUALS)
+		/* Avoid overflowing tables. If someone ever needs more than
+		   256 we'll do dynamic allocation instead. */
+		if (i==MAX_VISUALS) {
 			ggiPanic("display-tile: FIXME: visual limit reached!\n");
+		}
 
 		if ((sscanf(args, "%d , %d , %d , %d %n", &sx, &sy,
 			    &vx, &vy, &n) != 4) || 
@@ -170,8 +171,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return -1;
 	}
 
-	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
-
 	if(tilehook->use_db) {
 		if(!_ggiAddDL(vis, "helper-mansync", (char*) tilehook->opmansync, NULL, 0)) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
@@ -192,10 +191,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		vis->opdisplay->flush=GGI_tile_flush_db;
 	else
 		vis->opdisplay->flush=GGI_tile_flush;
-
-	/* Has event management */
-	vis->opdisplay->eventpoll=GGI_tile_eventpoll;
-	vis->opdisplay->eventread=GGI_tile_eventread;
 
 	return GGI_DL_OPDISPLAY;
 }

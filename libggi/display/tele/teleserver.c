@@ -22,7 +22,7 @@
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-   ------------------------------------------------------------------------
+******************************************************************************
 
 	Usage:  teleserver  [OPTIONS...]
 
@@ -48,23 +48,8 @@
 
 #define VERSION_STRING  "teleserver 0.7 (c) 1998 Andrew Apted"
 
-
-#ifndef MIN
-#define MIN(a,b)  ((a) < (b) ? (a) : (b))
-#endif
-
-#ifndef MAX
-#define MAX(a,b)  ((a) > (b) ? (a) : (b))
-#endif
-
-#ifndef ABS
-#define ABS(a,b)  ((a) < 0 ? -(a) : (a))
-#endif
-
-
 #define TSERVER_SLEEP_TIME   30    /* milliseconds */
 #define TSERVER_FLUSH_TIME  100    /* milliseconds */
-
 
 /***  Global variables  ***/
 
@@ -159,9 +144,9 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			g->device = TELE_DEVICE_KEYBOARD |
 				(ev->any.origin & 0x7f);
 
-			d->key   = ev->key.sym;
-			d->label = ev->key.label;
-			d->code  = ev->key.code;
+			d->key     = ev->key.sym;
+			d->label   = ev->key.label;
+			d->button  = ev->key.button;
 			d->modifiers = ev->key.effect;
 
 			return 0;
@@ -220,6 +205,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			return 0;
 		}
 
+#if 0 /* FIXME ??? */
 		case evValAbsolute:   /* crap event */
 		{
 			TeleInpAxisData *d;
@@ -243,6 +229,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 
 			return 0;
 		}
+#endif
 
 		case evExpose:
 		{
@@ -412,8 +399,6 @@ static void perf_FLUSH(TeleUser *u)
 static void perf_PUTBOX(TeleUser *u, TeleCmdGetPutData *d)
 {
 	/* Put a pixel matrix */
-	
-	int x, y;
 	unsigned char *src = (unsigned char *) d->pixel;
 	
 	if ((d->x < 0) || (d->y < 0) ||
@@ -441,16 +426,10 @@ static void perf_PUTBOX(TeleUser *u, TeleCmdGetPutData *d)
 static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
 {
 	/* Get a pixel matrix */
-
 	TeleCmdGetPutData *d = (TeleCmdGetPutData *) ev->data;
-
 	T_Long reply_sequence;
-
 	int bpp = 1;  /* !!! */
-	int x, y;
-
 	uint8 *dest;
-
 
 	if ((d->x < 0) || (d->y < 0) ||
 	    (d->x + d->width  >= vis_mode.virt.x) || 
@@ -705,7 +684,8 @@ static int handle_args(int argc, char **argv)
 	return 0;
 }
 
-void main(int argc, char **argv, char **envp)
+int
+main(int argc, char *argv[])
 {
 	struct timeval cur_time;
 	struct timeval flush_time;
@@ -769,7 +749,7 @@ void main(int argc, char **argv, char **envp)
 		}
 
 		if (! busy) {
-			_ggi_usleep(TSERVER_SLEEP_TIME * 1000);
+			usleep(TSERVER_SLEEP_TIME * 1000);
 		}
 
 		gettimeofday(&cur_time, NULL);

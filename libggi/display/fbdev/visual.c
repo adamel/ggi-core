@@ -60,9 +60,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	ff->need_redraw = 0;
 	ff->have_kgi = 0;
 		
-	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
-
-	
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
 			fbdev_options, 2) == NULL) {
@@ -178,7 +175,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		}
 
 		close(LIBGGI_FD(vis));
-		LIBGGI_FD(vis) = -1;
 	}
 
 	if (ff->devicetype) free(ff->devicetype);

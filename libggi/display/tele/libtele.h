@@ -138,7 +138,7 @@ typedef struct tele_inp_key_data
 {
 	T_Long key;		/* key with modifiers */
 	T_Long label;		/* key without modifiers */
-	T_Long code;		/* raw scancode */
+	T_Long button;		/* raw scancode */
 	T_Long modifiers;	/* modifiers in effect */
 
 } TeleInpKeyData;

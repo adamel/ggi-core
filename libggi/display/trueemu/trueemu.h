@@ -52,10 +52,6 @@
 #define BLITFUNC(def)	void def(struct trueemu_hook *th,  \
 				void *dest_raw, uint8 *src, int width)
 
-#ifndef NULL
-#define NULL  ((void *) 0L)
-#endif
-
 #ifndef MIN
 #define MIN(a, b)  ((a) < (b) ? (a) : (b))
 #endif
@@ -63,11 +59,6 @@
 #ifndef MAX
 #define MAX(a, b)  ((a) > (b) ? (a) : (b))
 #endif
-
-#ifndef ABS
-#define ABS(n)  (((n) < 0) ? -(n) : (n))
-#endif
-
 
 #define UPDATE_MOD(vis, x1, y1, w, h)  \
 	do {                                                   \

@@ -44,8 +44,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	MultiHook *mm;
 	char target[1024];
 
-	LIBGGI_FD(vis)=-1;
-
 	if (! args) {
 		fprintf(stderr, "display-multi: missing target names.\n");
 		return GGI_DL_ERROR;
@@ -92,10 +90,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		mm->vis_num++;
 
 		/* Add giiInputs, if we have them. */
-		if (cur->vis->input)
-		{
-			vis->input=giiJoinInputs(vis->input,cur->vis->input);
-			cur->vis->input=NULL;	/* Destroy old reference */
+		if (cur->vis->input) {
+			vis->input = giiJoinInputs(vis->input,cur->vis->input);
+			cur->vis->input = NULL;	/* Destroy old reference */
 		}
 
 		while (*args && isspace((int)*args)) args++;
@@ -122,10 +119,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->checkmode=GGI_multi_checkmode;
 	vis->opdisplay->flush=GGI_multi_flush;
 	vis->opdisplay->setflags=GGI_multi_setflags;
-
-	/* Has event management */
-	vis->opdisplay->eventpoll=GGI_multi_eventpoll;
-	vis->opdisplay->eventread=GGI_multi_eventread;
 
 	vis->opgc->gcchanged=GGI_multi_gcchanged;
 

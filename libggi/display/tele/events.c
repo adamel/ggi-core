@@ -89,7 +89,7 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 
 			ev->key.sym    = d->key;
 			ev->key.label  = d->label;
-			ev->key.button = d->code;
+			ev->key.button = d->button;
 
 			return 0;
 		}

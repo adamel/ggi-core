@@ -116,8 +116,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	}
 #endif
             
-	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
-
 	xinfo->screen = DefaultScreen (xinfo->display);
 	DPRINT_MISC("X-target has screen %d\n", xinfo->screen);
 

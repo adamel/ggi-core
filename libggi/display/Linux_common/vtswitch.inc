@@ -74,7 +74,7 @@
 
 
 #ifndef VTSWITCH_VT_FD
-#define VTSWITCH_VT_FD(vis)  LIBGGI_SELECT_FD(vis)
+#error VTSWITCH_VT_FD undefined!!!
 #endif
 
 
