@@ -45,21 +45,17 @@ static int is_registered = 0;
 
 static void cleanup_function(void)
 {
-	funclist *curr = firstfunc, *prev = NULL;
+	funclist *curr = firstfunc, *prev;
 	
-	if (curr == NULL) return;
-
-	currentfunc = curr->func;
-
 	while (curr != NULL) {
+		currentfunc = curr->func;
 		curr->func(curr->arg);
 		prev = curr;
 		curr = curr->next;
-		currentfunc = curr->func;
+		currentfunc = NULL;
 		/* Make sure we don't call the function again */
 		ggUnregisterCleanup(prev->func, prev->arg);
 	}
-	currentfunc = NULL;
 }
 
 #ifdef HAVE_SIGNAL
