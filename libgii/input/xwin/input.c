@@ -244,11 +244,11 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					}
 #undef ABS			
 				}
+				priv->oldx = xev.xmotion.x;
+				priv->oldy = xev.xmotion.y;
 				if (!realmove ||
 				    (giiev.pmove.x == 0 && giiev.pmove.y == 0))
 					goto dont_queue_this_event;
-				priv->oldx = xev.xmotion.x;
-				priv->oldy = xev.xmotion.y;
 				giiev.any.type = evPtrRelative;
 				rc |= emPtrRelative;
 			} else {
