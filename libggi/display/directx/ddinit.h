@@ -3,7 +3,7 @@
 
    LibGGI DirectX target - Header for internal functions
 
-   Copyright (C) 1999 John Fortin	[fortinj@ibm.net]
+   Copyright (C) 1999 John Fortin       [fortinj@ibm.net]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,12 +29,20 @@
 #include <ggi/display/directx.h>
 
 
-#define NAME                "GGI-on-DX"
-#define TITLE               "GGI-on-DX"
-#define WM_DDMESSAGEBOX         0x7FFF
-#define WM_DDPUTPIXEL           0x7FFE
-#define WM_DDDRAWLINE           0x7FFD
-#define WM_DDCHANGEMODE         0x7FFC
+#define NAME			"GGI-on-DX"
+#define TITLE			"GGI-on-DX"
+#define WM_DDMESSAGEBOX		0x7FFF
+#define WM_DDPUTPIXEL		0x7FFE
+#define WM_DDDRAWLINE		0x7FFD
+#define WM_DDCHANGEMODE		0x7FFC
+#define MAX_DISPLAYMODES	100
+
+typedef struct DisplayMode
+{
+	uint32 width;
+	uint32 height;
+	uint32 bpp;
+} DisplayMode, *LPDisplayMode;
 
 typedef struct DDChangeModeStruct
 {
@@ -63,6 +71,7 @@ int DDPutPixel(directx_priv *priv, int x, int y, ggi_pixel pix);
 int DXGetPixel(directx_priv *priv, int x, int y, ggi_pixel *color);
 int DXChangeMode(directx_priv *priv, DWORD width, DWORD height, DWORD BPP);
 HRESULT DDChangeMode(directx_priv *priv, DDCMS * ddcms);
+int DDCheckMode(ggi_mode * tm);
 char *DDLock(void);
 HRESULT DDUnlock(void);
 HRESULT DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);

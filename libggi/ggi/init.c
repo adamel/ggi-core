@@ -64,6 +64,11 @@ static ggi_extension *_ggiExtension    = NULL;
 
 const char *ggiGetConfDir(void)
 {
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
 	return ggiconfdir;
 }
 

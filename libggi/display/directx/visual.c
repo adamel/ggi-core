@@ -33,9 +33,16 @@
 #include "ddinit.h"
 
 
+typedef struct {
+	HANDLE hWnd;
+	HINSTANCE hInstance;
+} GGIGII, *lpGGIGII;
+
+
 int GGIdlinit(ggi_visual * vis, const char *args, void *argptr)
 {
 	directx_priv *priv;
+	GGIGII ggigii;
 
 	GGIDPRINT("DirectX-target starting\n");
 
@@ -53,6 +60,11 @@ int GGIdlinit(ggi_visual * vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 	LIBGGI_PRIVATE(vis) = priv;
+
+	ggigii.hWnd = priv->hWnd;
+	ggigii.hInstance = priv->hInstance;
+
+	vis->input = giiOpen("input-dxinput", &ggigii, NULL);
 
 	vis->opdisplay->setmode = GGI_directx_setmode;
 	vis->opdisplay->getmode = GGI_directx_getmode;

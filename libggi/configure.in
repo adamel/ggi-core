@@ -177,7 +177,7 @@ AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
 asm/io.h sys/io.h sys/kd.h linux/kd.h sys/vt.h linux/vt.h \
 linux/kdev_t.h linux/major.h glide.h glide/glide.h kgimon.h sys/un.h \
-sys/socket.h netinet/in.h netdb.h)
+sys/socket.h netinet/in.h netdb.h windows.h ddraw.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -481,12 +481,13 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build directx  target)
-if test "x$build_directx_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_directx_target" != "xno" -a \
+	"x$ac_cv_header_ddraw_h" = "xyes"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS directx"
   build_directx_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build fbdev    target)

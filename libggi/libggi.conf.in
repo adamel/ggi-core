@@ -13,6 +13,8 @@ display-svga			display/svgalib.@DLLEXT@
 display-svgalib			display/svgalib.@DLLEXT@
 helper-vgagl			display/vgagl.@DLLEXT@
 display-aa			display/aa.@DLLEXT@
+display-directx			display/directx.@DLLEXT@
+display-directxnt		display/directxnt.@DLLEXT@
 display-file			display/file.@DLLEXT@
 display-fbdev			display/fbdev.@DLLEXT@
 display-glide			display/glide.@DLLEXT@
@@ -37,6 +39,8 @@ xlib				display/Xlib.@DLLEXT@
 dga				display/xf86dga.@DLLEXT@
 svga				display/svgalib.@DLLEXT@
 aa				display/aa.@DLLEXT@
+directx				display/directx.@DLLEXT@
+directxnt			display/directxnt.@DLLEXT@
 file				display/file.@DLLEXT@
 fbdev				display/fbdev.@DLLEXT@
 glide				display/glide.@DLLEXT@
