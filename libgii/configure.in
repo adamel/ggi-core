@@ -830,7 +830,7 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 if test "x$use_debug" = "xyes"; then
   CFLAGS="$CFLAGS -DDEBUG"
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -W -Wall -Wstrict-prototypes"
+    CFLAGS="$CFLAGS -g -W -Wall -Wstrict-prototypes -Wno-unused-parameter"
   fi
 fi
 
