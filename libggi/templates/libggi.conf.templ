@@ -41,8 +41,11 @@ fbdev				display/fbdev.DLLEXT
 monotext			display/monotext.DLLEXT
 tile				display/tile.DLLEXT
 
-# Stubs library - generic emulation code goes here
+# Stubs library - generic drawing code goes here
 generic-stubs			default/stubs.DLLEXT
+
+# Color library
+generic-color			default/color.DLLEXT
 
 # Linear framebuffers
 generic-text-16			default/text_16.DLLEXT
@@ -58,8 +61,6 @@ generic-linmm-banked		default/linmm_banked.DLLEXT
 
 # Ramdac support via IOCTL
 generic-ramdac			default/ramdac.DLLEXT
-generic-gamma			default/gamma.DLLEXT
-
 # MMIO ping-pong commands
 generic-mmio 			default/mmio.DLLEXT
 # IOCTL interface
