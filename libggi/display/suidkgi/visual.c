@@ -70,15 +70,21 @@ int suidkgi_init_module(void);
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
-	int x;
 	ggi_mode mode;
 	void *memptr=NULL;
   	suid_hook *priv;
+	int x, err = GGI_ENOMEM;
 
-	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {	
+		return GGI_ENOMEM;
+	}
+
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(suid_hook));
+	if (priv == NULL) {
+		goto out_freegc;
+	}
   	
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-
 	priv->is_up=0;
 	priv->dev_mem=_suidtarget_dev_mem=-1;
 	priv->mmap_length=0;
@@ -87,9 +93,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->input = giiOpen("input-linux-kbd", NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-suidkgi: Couldn't open kbd.\n");
-/*		close(LIBGGI_FD(vis));
-		free(priv);
-		return GGI_ENODEVICE;		PUT ME BACK IN ! TESTING ! */
+		goto out_freepriv;
 	}
 
 	/* Has mode management */
@@ -101,8 +105,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdisplay->setflags=GGI_suidkgi_setflags;
 	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
 
-	vis->w_frame=malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
-	vis->r_frame=malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
+	vis->w_frame = malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
+	vis->r_frame = malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
 	LIBGGI_CURWRITE(vis)=NULL;
 	LIBGGI_CURREAD(vis)=NULL;
 
@@ -138,13 +142,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #undef TESTING_THE_SUID_TARGET
 #ifdef TESTING_THE_SUID_TARGET
 
-	#ifdef GoneByeBye
+#ifdef GoneByeBye
 	for(x=0;x<480;x++)
 	{
 		GGI_suidkgi_setsplitline(vis, x);
 		ggUSleep(100000);
 	}
-	#endif
+#endif
 
 	mode.frames=1;
 	mode.graphtype=GT_8BIT;
@@ -191,6 +195,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
 	return 0;
+
+  out_freepriv:
+	free(priv);
+  out_freegc:
+	free(LIBGGI_GC(vis);
+
+	return err;
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
