@@ -26,7 +26,8 @@
 #include <stdlib.h>
 #include <sys/fcntl.h>
 #include <sys/mman.h>
-#include <ggi/module.h>
+
+#include <kgi/module.h>
 
 #define	KGI_8x8_FONT
 #define	KGI_8x14_FONT
@@ -34,8 +35,8 @@
 
 #define MAX_NR_DEFAULT_FONTS 10
 
-#include "../../../../patches/Linux/linux/drivers/char/default/font.inc"
-#include "../../../../patches/Linux/linux/drivers/char/default/clut.inc"
+#include "font.inc"
+#include "clut.inc"
 
 kgi_fb_ops text16_color_io, text16_color_mem;
 
@@ -43,6 +44,7 @@ static struct kgi_graphic mygraphic;
 static struct kgi_display *mydisplay;
 #define mydevice mygraphic.dev
 
+#if 0
 void * kgi_malloc_small (size_t size, int priority)
 {
         return( malloc ( size ) );
@@ -52,6 +54,9 @@ void kgi_free_small ( const void *obj )
         free ( obj );
         return;
 }
+#endif
+
+#define printk printf
 
 static struct kgi_font *font[MAX_NR_DEFAULT_FONTS] =
 {	/* !!! FIXME: for now there must be only one font per height*/
@@ -75,7 +80,7 @@ static struct kgi_font *font[MAX_NR_DEFAULT_FONTS] =
 **	(x,y). <dev> needs to be attached to a display. If the display supports
 **	set_origin then dev->org[frame] is updated. The hardware is setup too.
 */
-void kgi_set_origin(struct kgi_device *dev, ggi_uint frame, ggi_uint x, ggi_uint y)
+void kgi_set_origin(struct kgi_device *dev, kgi_uint frame, kgi_uint x, kgi_uint y)
 {
 	register struct kgi_display *dpy = dev->dpy;
 
@@ -96,7 +101,7 @@ void kgi_set_origin(struct kgi_device *dev, ggi_uint frame, ggi_uint x, ggi_uint
 **	If the display supports the split line feature, dev->split is updated.
 **	The hardware is setup too.
 */
-void kgi_set_split(struct kgi_device *dev, ggi_uint line)
+void kgi_set_split(struct kgi_device *dev, kgi_uint line)
 {
 	register struct kgi_display *dpy = dev->dpy;
 
@@ -107,7 +112,7 @@ void kgi_set_split(struct kgi_device *dev, ggi_uint line)
 	}
 }
 
-struct kgi_font *kgi_default_font(ggi_mode *mode)
+struct kgi_font *kgi_default_font(kgi_modereq *mode)
 {
 	int i = 0;
 
@@ -120,16 +125,16 @@ struct kgi_font *kgi_default_font(ggi_mode *mode)
 	return font[i];
 }
 
-ggi_clut *kgi_default_clut(ggi_mode *mode)
+kgi_clut *kgi_default_clut(kgi_modereq *mode)
 {
 	switch(mode->graphtype) {
 
-		case GT_TEXT16:	return &default_clut_16;
+		case KGIGT_TEXT16:	return &default_clut_16;
 
-		case GT_15BIT:
-		case GT_16BIT:
-		case GT_24BIT:
-		case GT_32BIT:	return &default_gamma;
+		case KGIGT_15BIT:
+		case KGIGT_16BIT:
+		case KGIGT_24BIT:
+		case KGIGT_32BIT:	return &default_gamma;
 
 		default:	return &default_clut_256;
 	}
@@ -191,8 +196,8 @@ inline void kgi_set_mode(struct kgi_display *dpy, struct kgi_mode *mode)
 
 /*	Set the pointer window to the given minimal and maximal values.
 */
-void kgi_set_pointer_window(struct kgi_device *dev, ggi_uint x1, ggi_uint x2,
-	ggi_uint y1, ggi_uint y2)
+void kgi_set_pointer_window(struct kgi_device *dev, kgi_uint x1, kgi_uint x2,
+	kgi_uint y1, kgi_uint y2)
 {
 	/* forget it. */
 }
@@ -212,7 +217,7 @@ void get_primary_fb(long *size,long *psize,long *pstart)
 **	IOCTL services
 */
 
-static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uint arg)
+static int graph_driver_command(struct kgi_graphic *graph, kgi_uint cmd, kgi_uint arg)
 {
 	int err,i;
 	struct kgi_mmio_region *mmio;
@@ -222,16 +227,16 @@ static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uin
 	switch(cmd) {
 
 	case DRIVER_TESTDRIVER:		/* check if driver is present	*/
-		return DEVICEFILE_MAGIC;
+		return 0x12345678;/*FIXME: WAS : DEVICEFILE_MAGIC;*/
 
 	case DRIVER_TESTMODE:		/* check if mode is possible	*/
-		memcpy(&helpkgimode,graph->io_buf,sizeof(ggi_mode));
+		memcpy(&helpkgimode,graph->io_buf,sizeof(kgi_modereq));
 		err=kgi_check_mode(mydevice.dpy,&helpkgimode, CMD_PROPOSE);
-		memcpy(graph->io_buf,&helpkgimode,sizeof(ggi_mode));
+		memcpy(graph->io_buf,&helpkgimode,sizeof(kgi_modereq));
 		return err;
 
 	case DRIVER_SETGRAPHMODE:	/* set mode for device	*/
-		memcpy(&helpkgimode,graph->io_buf,sizeof(ggi_mode));
+		memcpy(&helpkgimode,graph->io_buf,sizeof(kgi_modereq));
 #if 0
 		if (mmapcnt[mydevice.id - MAX_NR_CONSOLES]) {
 
@@ -240,12 +245,12 @@ static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uin
 #endif
 
 		if ((err = kgi_check_mode(mydevice.dpy, &helpkgimode, CMD_PROPOSE))) {
-			memcpy(graph->io_buf,&helpkgimode,sizeof(ggi_mode));
+			memcpy(graph->io_buf,&helpkgimode,sizeof(kgi_modereq));
 			return err;
 		}
 		memcpy(&(mydevice.mode), &helpkgimode, sizeof(mydevice.mode));
 		kgi_set_split(&mydevice, mydevice.mode.virt.y);
-		memcpy(graph->io_buf,&(mydevice.mode),sizeof(ggi_mode));
+		memcpy(graph->io_buf,&(mydevice.mode),sizeof(kgi_modereq));
 
 #define      MMIO            (graph->mmio)
 
@@ -260,7 +265,7 @@ static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uin
 
 				if (MMIO[i]) {
 
-					TRACE(printk(KERN_ERR \
+					TRACE(printk(
 					"%s:%i: mmio%i: '%s', @%.8lx,"\
 					" psize %lx, total %lx\n",
 						__FILE__,__LINE__, i,
@@ -309,7 +314,7 @@ static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uin
 		memcpy(graph->io_buf,&(mydevice.mode),sizeof(mydevice.mode));
 		return 0;
 
-	case DRIVER_GRAPHICS:		/* go to graphic mode		*/
+	case DRIVER_ACCEL:		/* go to graphic mode		*/
 		/* Nonsense here */
 		return 0;
 
@@ -352,7 +357,7 @@ int graph_ioctl( unsigned int cmd, unsigned long arg)
 	ASSERT(! IO_LOCK);
 	if (IO_LOCK++) {
 
-		printk(KERN_ERR "%s:%i: ioctl() while other in progress. "
+		printk("%s:%i: ioctl() while other in progress. "
 			"please report to " MAINTAINER ".\n",
 			__FILE__,__LINE__);
 		IO_LOCK--;

@@ -108,6 +108,9 @@ build_file_target=$enableval)
 AC_ARG_ENABLE(glide,
 [  --disable-glide         don't build the glide target],
 build_glide_target=$enableval)
+AC_ARG_ENABLE(suidkgi,
+[  --enable-suidkgi        build the suidkgi target],
+build_suidkgi_target=$enableval)
 dnl AC_ARG_ENABLE(kgi,
 dnl [  --disable-kgi           don't build the kgi target],
 dnl build_kgi_target=$enableval)
@@ -403,6 +406,15 @@ if test "x$build_glide_target" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS glide"
   build_glide_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build suidkgi  target)
+if test "x$build_suidkgi_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS suidkgi"
+  build_suidkgi_target="yes"
   AC_MSG_RESULT(yes)
 fi
 

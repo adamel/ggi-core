@@ -30,9 +30,9 @@
 #include <sys/mman.h>
 #include <signal.h>
 
-#include <ggi/ggi_commands.h>
+#include <kgi/kgi_commands.h>
 #include <ggi/internal/ggi-dl.h>
-#include "debug.h"
+//#include "debug.h"
 
 #include "suidhook.h"
 
@@ -75,6 +75,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	shark->is_up=0;
 	shark->dev_mem=-1;
+	shark->mmap_length=0;
 
 	/* Open GII for input */
 	vis->input = giiOpen("input-linux-kbd", NULL);

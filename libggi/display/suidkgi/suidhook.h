@@ -37,6 +37,8 @@ typedef struct suid_hook
 
 	int vt_fd;
 	void *vt_priv;
+	
+	size_t	mmap_length;
 
 	/* ... */
 

@@ -311,26 +311,23 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return NULL;
 
 	if (driver==NULL) {
-		static int recursion_level=0;
 		void *ret;
 		
-		/* GGI_DISPLAY will _always_ override, unless
-		 * recursion_level is > 1, which means that the previous
-		 * target has called ggiOpen(NULL) wanting the
-		 * `auto-detect' feature.
+		/* If GGI_DISPLAY is set, use it. Fall back to "auto" 
+		 * otherwise.
 		 */
 
-		recursion_level++;
-		if (recursion_level == 1) {
-			cp=getenv("GGI_DISPLAY");
-			if (cp!=NULL) {
-				ret = ggiOpen(cp,NULL);
-				recursion_level--;
-				return ret;
-			}
+		cp=getenv("GGI_DISPLAY");
+		if (cp!=NULL) {
+			ret = ggiOpen(cp,NULL);
+			return ret;
 		}
-		recursion_level--;
+		driver="auto";
+	}
+	if (strcmp(driver,"auto")==0) {
 
+		void *ret;
+		
 		/* Try the X display.. */
 		cp=getenv("DISPLAY");
 		if (cp!=NULL) {
@@ -359,7 +356,13 @@ ggi_visual *ggiOpen(const char *driver,...)
 			return ret;
 
 		/* Try AAlib target.. */
-		return ggiOpen("display-aa",NULL);
+		ret = ggiOpen("display-aa",NULL);
+		if (ret != NULL)
+			return ret;
+
+		/* This fallthrough is for a smooth transition, when someone 
+		 * makes a display-auto target :
+		 */
 	}
 
 	DPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
@@ -474,7 +477,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	inplist=NULL;
 
-	sprintf(str,"GGI_FILTER_%s_%d",target,++globalopencount);
+	sprintf(str,"GGI_FILTER_%s_%d",target,globalopencount);
 	if (!inplist) {
 		inplist = getenv(str);
 		DPRINT_CORE("Checking %s : %s\n",str,inplist);

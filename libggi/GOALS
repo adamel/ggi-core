@@ -9,7 +9,6 @@ Pr Task						Developer
 ++ Fix that damned pthread-locking		becka
 
 ++ move all these input drivers to GII system		
-	aa					steve cheng	100%
 	terminfo				mentalguy	0%
 	xf86dga,tele				???
 
@@ -19,8 +18,6 @@ Pr Task						Developer
 
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
-
-+  Add GGI_E* error codes (negative consts)	marcus
 
 +  Make manpages for all LibGGI functions	steve
 
@@ -36,6 +33,7 @@ o  make the suidkgi target work again		becka	10%
 CHECKed working:
 
 ++ move all these input drivers to GII system
+	aa						steve cheng	100%
 	X, Xlib, tile, multi, trueemu, palemu, memory	becka		100%
 	fbdev						Andrew		100%
 	glide						Marcus,Andrew	100%
@@ -47,3 +45,4 @@ DONE:
 	void* argument
 +  Prepare a separate dir struct for LibGII	Marcus
 +  Move LibGII out of LibGGI			becka
++  Add GGI_E* error codes (negative consts)	marcus

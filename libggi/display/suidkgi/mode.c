@@ -33,8 +33,9 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/internal/internal.h>
-#include "debug.h"
+//#include "debug.h"
 
+#include <kgi/kgi_commands.h>
 #include "suidhook.h"
 #include "../Linux_common/vtswitch.inc"
 
@@ -67,6 +68,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
+#if 0
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
 	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
@@ -74,6 +76,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	DPRINT("GGIsetsplitline:\n");
 	return GGIkgicommand(vis,CHIP_SETSPLITLINE,y);
 }
+#endif
 
 void get_primary_fb(long *sz,long *psz,long *pstart);
 
@@ -87,10 +90,10 @@ static void _GGIgetmmio(ggi_visual *vis)
 	long regsize,regpsize,regpstart;
 	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
 
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_CURWRITE(vis)!=NULL) {
+		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
+		LIBGGI_CURWRITE(vis)=NULL;
+		shark->mmap_length=0;
 	}
 
 	size=_ggiSetupMode(vis);
@@ -99,7 +102,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	if (size <= 0) 
 		return;
 
-	LIBGGI_FB_LINEAR_SIZE(vis)=size;	
+	shark->mmap_length=size;	
 
 	/* Now we map the FB ... */
 	get_primary_fb(&regsize,&regpsize,&regpstart);
@@ -121,7 +124,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	}
 	
 	/* FIXME !! */
-	LIBGGI_FB_LINEAR(vis)=mmap(NULL,
+	LIBGGI_CURWRITE(vis)=mmap(NULL,
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
@@ -129,32 +132,32 @@ static void _GGIgetmmio(ggi_visual *vis)
 	             regpstart);
 //	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
-	DPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
-	if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
+	DPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
+	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
+		LIBGGI_CURWRITE(vis)=NULL;
+		shark->mmap_length=0;
 	}
 }
 
 static int _GGIdomode(ggi_visual *vis)
 {
 	int err;
-	ggi_suggest sug;
+	kgi_suggest sug;
 
 	_GGIgetmmio(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
+	err=(_ggiOpenDL(vis,"generic-stubs","",NULL)==NULL);
 	if (err) {
 		fprintf(stderr,"display-suidkgi: Can't load the \"generic-stubs\" "
 			       "library\n");
 	}
 		
-	vis->opdraw->setsplitline=GGIsetsplitline;
+/*	vis->opdraw->setsplitline=GGIsetsplitline;*/
 	vis->opdraw->setorigin=GGIsetorigin;
 
 	sug.id=0;
 	do {
-		err=GGIkgicommand(vis,GRAPHICS_GETSUGGEST,&sug);
+		err=GGIkgicommand(vis,ACCEL_GETSUGGEST,&sug);
 		if (err!=0) {
 			fprintf(stderr,"display-suidkgi: Failed getting suggestion %d err=%x\n",
 				       sug.id,err);
@@ -162,7 +165,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 
 		DPRINT("display-suid - attempting %s (%s)\n",sug.name,sug.args);
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+		err=(_ggiOpenDL(vis,sug.name,sug.args,NULL)==NULL);
 		if (err) {
 			fprintf(stderr,"display-suidkgi: Can't find an appropriate "
 				       "library for %s (%s)\n",
@@ -179,6 +182,7 @@ static int _GGIdomode(ggi_visual *vis)
 int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int err;
+	suid_hook *shark = SUIDHOOK(vis);
 
 	if (vis==NULL) {
 		DPRINT("Visual==NULL\n");
@@ -186,26 +190,28 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	
 	/* Temporary */
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
-		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
-		LIBGGI_FB_LINEAR(vis)=NULL;
+	if (LIBGGI_CURWRITE(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
+		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
+		LIBGGI_CURWRITE(vis)=NULL;
 	}
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 
+#if 0	// What the hell was that ?
 	/* Setup new VT 
 	*/
 	shark->vt_fd = vtswitch_open(vis); if (shark->vt_fd < 0) {
 		return -1;
 	}
+#endif
 
-	DPRINT("DRIVER_SETGRAPHMODE:\n");
+	DPRINT_CORE("DRIVER_SETGRAPHMODE:\n");
 	err=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,tm);
 	if (err) {
 		DPRINT("%d=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
 		return err;
 	}
-	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(kgi_modereq));
 
 
 	return _GGIdomode(vis);

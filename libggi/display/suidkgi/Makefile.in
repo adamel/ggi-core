@@ -7,7 +7,7 @@ SOURCES = visual.c mode.c suidbridge.c
 
 SUBLIB = suidkgi
 
-SHLIBLDLIBS = ../../../../driver/modules/ggidrv.o
+SHLIBLDLIBS = ../../../../kgicon/kgi/suidkgi.o
 
 include ${top_srcdir}/Makerules
 
