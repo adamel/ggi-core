@@ -1,3 +1,8 @@
+1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Don't build fbdev accels on old fbdev.
+
 1999-05-17 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml
