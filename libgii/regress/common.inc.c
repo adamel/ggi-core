@@ -47,7 +47,7 @@ static void printteststart(const char *file, const char *funcname, int expected)
 #define printassert(x, fmt...)	\
 	if (!(x)) {		\
 		printf(fmt);	\
-		fflush(stdout));\
+		fflush(stdout);	\
 		num_asserterrors++;	\
 	}
 
