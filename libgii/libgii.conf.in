@@ -21,6 +21,7 @@ input-pcjoy			input/pcjoy.@DLLEXT@
 input-ipaq-touchscreen		input/ipaq_touchscreen.@DLLEXT@
 input-zaurus-touchscreen	input/zaurus.@DLLEXT@
 input-kii			input/kii.@DLLEXT@
+input-cocoa			input/cocoa.@DLLEXT@
 
 # Aliases
 null				input/null.@DLLEXT@
@@ -41,6 +42,7 @@ pcjoy				input/pcjoy.@DLLEXT@
 ipaq-ts                         input/ipaq_touchscreen.@DLLEXT@
 zaurus-ts                       input/zaurus.@DLLEXT@
 kii				input/kii.@DLLEXT@
+cocoa				input/cocoa.@DLLEXT@
 
 
 #
