@@ -161,7 +161,7 @@ int main (int argc, char **argv) {
    sint32 err, step = 0, done = 0;
    sint32 nextarg, i, tval;
    void (*warpfunc) (struct warp *w, sint32 xw, sint32 yw, sint32 cw);
-
+   rp.clut = NULL;
    while (!done) switch (step) {
       case 0:
          i = 1; nextarg = 0;
@@ -340,7 +340,7 @@ int main (int argc, char **argv) {
 
    if (step > 1)
       free (rp.framebuf);
-      free (rp.clut);
+      if (rp.clut) free (rp.clut);
 
    if (done > 0) fail ("Warp by Emmanuel Marty <core@ggi-project.org>\n");
    return ( (done > 0) ? 0 : 2);
