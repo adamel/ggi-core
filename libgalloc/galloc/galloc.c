@@ -534,6 +534,16 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 		current = next_res;
 	}	/* while */
 
+	if (list[0] == NULL) {
+		/* Note, that lastmode == NULL here then, too */
+
+		/* That happens, for example, when a successfull
+		 * GA_RT_FRAME resource with a failed marked CAP
+		 * is the only and only one GA_RT_FRAME resource
+		 * in the whole list...
+		 */
+		ggiGAGet(vis, list);
+	}	/* if */
 
 
 	/* There should be one resource remaining, that being the 
