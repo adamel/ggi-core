@@ -152,10 +152,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush = GGI_palemu_flush;
 	vis->opdisplay->setflags = GGI_palemu_setflags;
 	
-	vis->opdisplay->eventpoll = GGI_palemu_eventpoll;
-	vis->opdisplay->eventread = GGI_palemu_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
-	
 	DPRINT("display-palemu: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;

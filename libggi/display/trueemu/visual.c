@@ -178,11 +178,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush = GGI_trueemu_flush;
 	vis->opdisplay->setflags = GGI_trueemu_setflags;
 	
-	/* Event management */
-	vis->opdisplay->eventpoll = GGI_trueemu_eventpoll;
-	vis->opdisplay->eventread = GGI_trueemu_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
-
 	DPRINT("display-trueemu: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;

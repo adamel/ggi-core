@@ -3,7 +3,7 @@
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-SOURCES= visual.c mode.c events.c pixel.c box.c line.c fb.c gtext.c
+SOURCES= visual.c mode.c pixel.c box.c line.c fb.c gtext.c
 
 SHLIBLDLIBS = -lglide2x -lm
 

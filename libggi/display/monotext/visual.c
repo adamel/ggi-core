@@ -150,19 +150,19 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	ggiSetFlags(mt->parent, GGIFLAG_ASYNC);
 
+	/* add giiInputs, if we have them */
 
-	/* Has mode management */
-	
+	if (mt->parent->input) {
+		vis->input=giiJoinInputs(vis->input, mt->parent->input);
+		mt->parent->input=NULL; /* destroy old reference */
+	}
+
 	vis->opdisplay->getmode = GGI_monotext_getmode;
 	vis->opdisplay->setmode = GGI_monotext_setmode;
 	vis->opdisplay->checkmode = GGI_monotext_checkmode;
 	vis->opdisplay->getapi = GGI_monotext_getapi;
 	vis->opdisplay->flush = GGI_monotext_flush;
 	vis->opdisplay->setflags = GGI_monotext_setflags;
-	
-	vis->opdisplay->eventpoll = GGI_monotext_eventpoll;
-	vis->opdisplay->eventread = GGI_monotext_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
 	
 	DPRINT("display-monotext: GGIdlinit succeeded.\n");
 
@@ -184,6 +184,9 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (mt->parent != NULL) {
 		ggiClose(mt->parent);
 		mt->parent = NULL;
+
+		giiClose(vis->input);
+		vis->input = NULL;
 	}
 
 	free(mt);

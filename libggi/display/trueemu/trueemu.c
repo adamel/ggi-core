@@ -1011,3 +1011,55 @@ int _ggi_trueemu_NewMode(ggi_visual *vis)
 
 	return ggiFlush(vis);
 }
+
+static void cycle_dither(ggi_visual *vis)
+{
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	
+	int old_dith = th->flags & TE_DITHER_MASK;
+
+	th->flags &= ~TE_DITHER_MASK;
+
+	switch (old_dith)
+	{
+		case TRUEEMU_F_DITHER_0:
+			th->flags |= TRUEEMU_F_DITHER_2;
+			break;
+
+		case TRUEEMU_F_DITHER_2:
+			th->flags |= TRUEEMU_F_DITHER_4;
+			break;
+
+		default:
+			th->flags |= TRUEEMU_F_DITHER_0;
+			break;
+	}
+
+	_ggi_trueemu_NewMode(vis);
+}
+
+static void cycle_palette(ggi_visual *vis)
+{
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	
+	int old_pal = th->flags & TE_PALETTE_MASK;
+
+	th->flags &= ~TE_PALETTE_MASK;
+
+	switch (old_pal)
+	{
+		case TRUEEMU_F_RGB:
+			th->flags |= TRUEEMU_F_CUBE;
+			break;
+
+		case TRUEEMU_F_CUBE:
+			th->flags |= TRUEEMU_F_PASTEL;
+			break;
+
+		default:
+			th->flags |= TRUEEMU_F_RGB;
+			break;
+	}
+
+	_ggi_trueemu_NewMode(vis);
+}
