@@ -20,6 +20,9 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/times.h>
+#ifndef CLK_TCK
+#include <time.h>
+#endif
 
 #include <ggi/ggi.h>
 
