@@ -37,15 +37,18 @@ int check_window(ggi_visual_t vis,
 		ggiGA_resource_handle previous,
 		ggiGA_resource_handle lastmode)
 {
+	ggiGA_resource_handle cap = NULL;
         struct GA_x_window *window = NULL;
 	int rc = GALLOC_EUNAVAILABLE;
 
 	int res_state;
+	int storage_need;
 
 	LIB_ASSERT(handle != NULL);
 
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
+	storage_need = (handle->props->storage_need & GA_STORAGE_STORAGE_MASK);
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_WINDOW_DONTCARE & GA_RT_SUBTYPE_MASK):
@@ -65,8 +68,17 @@ int check_window(ggi_visual_t vis,
 
 	case (GA_RT_WINDOW_MM & GA_RT_SUBTYPE_MASK):
 		{
-	        ggi_visual_t subvis;
-	        ggi_mode mode;
+	        ggi_visual_t subvis = NULL;
+	        ggi_mode maxmode, mode;
+
+
+		if ( !(storage_need & GA_STORAGE_VIRT)
+		   && (storage_need & ~GA_STORAGE_DONTCARE)
+			!= GA_STORAGE_DONTCARE)
+		{
+			rc = GALLOC_EFAILED;
+			goto err0;
+		}	/* if */
 
 
 		if (handle->priv == NULL) {
@@ -85,14 +97,31 @@ int check_window(ggi_visual_t vis,
 
 		LIB_ASSERT(window != NULL);
 
+
+		/* Get maximum size the resource can have
+		 */
 		if (lastmode != NULL) {
 			struct ggiGA_mode *ga_mode = NULL;
 
 			ga_mode = (struct ggiGA_mode *)lastmode->priv;
-			memcpy(&mode, &(ga_mode->mode), sizeof(ggi_mode));
+			memcpy(&maxmode, &(ga_mode->mode), sizeof(ggi_mode));
 		} else {
-			ggiGetMode(vis, &mode);
+			ggiGetMode(vis, &maxmode);
 		}	/* if */
+
+
+
+		/* Get requested size
+		 */
+#warning Make sure the coords are in pixels here
+		/* top left corner */
+		mode.visible.x = handle->props->sub.motor.grid_start.x;
+		mode.visible.y = handle->props->sub.motor.grid_start.y;
+
+		/* size */
+		mode.virt.x = handle->props->size.area.x;
+		mode.virt.y = handle->props->size.area.y;
+
 
 		subvis = ggiOpen("display-sub", vis, NULL);
 		if (!subvis) {
@@ -101,43 +130,117 @@ int check_window(ggi_visual_t vis,
 			goto err0;
 		}	/* if */
 
-#warning Make sure the coords are in pixels here
+
+		/* Check GGI_AUTO's */
+
 		/* top left corner */
-		mode.visible.x = handle->props->sub.motor.grid_start.x;
-		mode.visible.y = handle->props->sub.motor.grid_start.y;
+		if (handle->props->sub.motor.grid_start.x == 0)
+			handle->props->sub.motor.grid_start.x = 1;
+		if (handle->props->sub.motor.grid_start.y == 0)
+			handle->props->sub.motor.grid_start.y = 1;
 
-		/* width/heigth */
-		mode.virt.x = handle->props->size.area.x;
-		mode.virt.y = handle->props->size.area.y;
+		/* size */
+		GA_CHECK_GGIAUTO_2D(handle,
+				maxmode.virt.x, maxmode.virt.y,
+				maxmode.graphtype);
 
-		rc = ggiCheckMode(subvis, &mode);
 
-		if ((res_state & GA_STATE_NOCHANGE) == GA_STATE_NOCHANGE) {
-			rc = GALLOC_EFAILED;
-			handle->res_state |= GA_STATE_FAILED;
-			goto win_mm_err;
-		} else {
-			rc = GALLOC_OK;
-			handle->res_state |= GA_STATE_MODIFIED;
+
+#define GA_CHECK_WINDOW_MM(exit, error)			\
+							\
+rc = ggiCheckMode(subvis, &mode);			\
+if (rc != GGI_OK) {					\
+	rc = GALLOC_EFAILED;				\
+} else {						\
+	rc = GALLOC_OK;					\
+}	/* if */
+
+
+
+		/* Handle GA_STATE_NOCHANGE */
+		if (res_state & GA_STATE_NOCHANGE) {
+			if ((mode.virt.x > maxmode.virt.x)
+			   || (mode.virt.y > maxmode.virt.y)
+			   || (mode.graphtype > maxmode.graphtype))
+			{
+				rc = GALLOC_EFAILED;
+				goto win_mm_err;
+			}	/* if */
+
+			GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
+			if (rc < GALLOC_OK) goto win_mm_err;
+			goto win_mm_exit;
 		}	/* if */
 
-		if (window->vis != NULL) ggiClose(window->vis);
+
+		/* Is there a CAP ?
+		 */
+		if (!ggiGAIsCAP(handle->next)) {
+			/* No cap */
+
+			if (mode.virt.x > maxmode.virt.x) {
+				mode.virt.x = maxmode.virt.x;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+			if (mode.virt.y > maxmode.virt.y) {
+				mode.virt.y = maxmode.virt.y;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+			if (mode.graphtype > maxmode.graphtype) {
+				mode.graphtype = maxmode.graphtype;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+
+			GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
+			if (rc < GALLOC_OK) goto win_mm_err;
+			goto exit;
+		}	/* if */
+
+		/* Check CAP props */
+		cap = handle->next;
+
+
+#define GA_CHECK_CAP_AUTO(exit, error)				\
+								\
+if ((cap_width == GGI_AUTO) || (cap_width > maxmode.virt.x))	\
+        cap_width = maxmode.virt.x;				\
+if ((cap_height == GGI_AUTO) || (cap_height > maxmode.virt.y))	\
+        cap_height = maxmode.virt.y;				\
+if ((cap_depth == GGI_AUTO) || (cap_depth > maxmode.graphtype))	\
+        cap_depth = maxmode.graphtype;
+
+
+		GA_CHECK_CAP_2D(handle, cap,
+			GA_CHECK_CAP_AUTO, GA_CHECK_WINDOW_MM,
+			rc, win_mm_exit, win_mm_err);
+
+#undef GA_CHECK_CAP_AUTO
+
+
+win_mm_exit:
+		LIB_ASSERT(window->vis == NULL);
 		window->vis = subvis;
 		memcpy(&(window->mode), &mode, sizeof(ggi_mode));
 
-		rc = GALLOC_OK;
-		break;
+		handle->storage_ok = GA_STORAGE_VIRT;
+		goto exit;
 
 win_mm_err:
 		ggiClose(subvis);
-		break;
+		goto err0;
 		}
 
 	}	/* switch */
 
+exit:
+	LIB_ASSERT(handle->priv != NULL);
+	rc = GALLOC_OK;
 	return rc;
 
 err0:
+	handle->res_state &= ~GA_STATE_MODIFIED;
+	handle->res_state |= GA_STATE_FAILED;
+	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_window */
 
