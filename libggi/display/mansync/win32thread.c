@@ -134,6 +134,7 @@ int _GGI_mansync_stop(ggi_visual *vis)
 	MANSYNC_ISASYNC(vis) = 1;
 
 	WaitForSingleObject(MANSYNC_PRIV(vis)->thread, INFINITE);
+	CloseHandle(MANSYNC_PRIV(vis)->thread);
 	MANSYNC_PRIV(vis)->thread = NULL;
 	return 0;
 }
