@@ -1,8 +1,9 @@
 /* 
-   Graphics library for GGI.
+   Generic vertical lines.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -25,49 +26,144 @@
 
 #include "ggi-dl.h"
 
-/********************************/
-/* draw/get/put a vertical line */
-/********************************/
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
-{
-	for(;height>0;height--,y++) 
-		ggiDrawPixel(vis,x,y);	
-	
-	return 0;
-}
 
-int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
+int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 {
-	for(;height>0;height--,y++) 
-		ggiDrawPixelNC(vis,x,y);	
-	
-	return 0;
-}
-
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
-{
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
-
-	for(;height>0;height--,y++)
-	{
-		ggiPutPixel(vis,x,y,*((int *)buffer));	/* OUCH ! FIXME !!! */	
-		buffer=(uint8 *)buffer + rowadd;
+	for (; h > 0; h--, y++) {
+		ggiDrawPixel(vis, x, y);
 	}
 	
 	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	for (; h > 0; h--, y++) {
+		ggiDrawPixelNC(vis, x, y);
+	}
+	
+	return 0;
+}
 
-	for(;height>0;height--,y++)
-	{
-		ggiGetPixel(vis,x,y,buffer);	
-		buffer=(uint8 *)buffer + rowadd;
+
+/* ---------------------------------------------------------------------- */
+
+
+int L1_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{
+	uint8 *src = (uint8 *) buffer;
+
+	for (; w > 0; w--, y++, src++) {
+		ggiPutPixel(vis, x, y, *src);
+	}
+
+	return 0;
+}
+
+int L2_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{
+	uint16 *src = (uint16 *) buffer;
+
+	for (; w > 0; w--, y++, src++) {
+		ggiPutPixel(vis, x, y, *src);
+	}
+
+	return 0;
+}
+
+int L3_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{
+	uint8 *src = (uint8 *) buffer;
+
+	for (; w > 0; w--, y++, src+=3) {
+		
+		ggi_pixel pix = src[0] | (src[1] << 8) | (src[2] << 16);
+
+		ggiPutPixel(vis, x, y, pix);
+	}
+
+	return 0;
+}
+
+int L4_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{
+	uint32 *src = (uint32 *) buffer;
+
+	for (; w > 0; w--, y++, src++) {
+		ggiPutPixel(vis, x, y, *src);
 	}
 
 	return 0;
 }
 
 
+/* ---------------------------------------------------------------------- */
+
+
+int L1_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint8 *dest = (uint8 *) buffer;
+
+	ggi_pixel pix;
+		
+	for (; h > 0; h--, y++) {
+		
+		ggiGetPixel(vis, x, y, &pix);
+
+		*dest++ = (uint8) pix;
+	}
+
+	return 0;
+}
+
+int L2_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint16 *dest = (uint16 *) buffer;
+
+	ggi_pixel pix;
+
+	for (; h > 0; h--, y++) {
+		
+		ggiGetPixel(vis, x, y, &pix);
+
+		*dest++ = (uint16) pix;
+	}
+
+	return 0;
+}
+
+int L3_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint8 *dest = (uint8 *) buffer;
+
+	ggi_pixel pix;
+
+	for (; h > 0; h--, y++) {
+		
+		ggiGetPixel(vis, x, y, &pix);
+
+		*dest++ = (uint8) pix; pix >>= 8;
+		*dest++ = (uint8) pix; pix >>= 8;
+		*dest++ = (uint8) pix;
+	}
+
+	return 0;
+}
+
+int L4_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint32 *dest = (uint32 *) buffer;
+
+	ggi_pixel pix;
+
+	for (; h > 0; h--, y++) {
+
+		ggi_pixel pix;
+		
+		ggiGetPixel(vis, x, y, &pix);
+
+		*dest++ = (uint32) pix;
+	}
+
+	return 0;
+}

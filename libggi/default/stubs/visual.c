@@ -1,8 +1,9 @@
 /* 
-   Graphics library for GGI.
+   Generic drawing library
 
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -25,44 +26,86 @@
 
 #include "ggi-dl.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+extern int L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L3_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
+
+extern int L1_putvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L2_putvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L3_putvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L4_putvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+
+extern int L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L4_gethline(ggi_visual *vis, int x, int y, int w, void *buffer);
+
+extern int L1_getvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L2_getvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L3_getvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+extern int L4_getvline(ggi_visual *vis, int x, int y, int w, void *buffer);
+
+
+int GGIdlinit(ggi_visual *vis, const char *version)
 {
 	/* Generic drawing
 	 */
-	visual->opdraw->putc=GGIputc;
-	visual->opdraw->puts=GGIputs;
-	visual->opdraw->getcharsize=GGIgetcharsize;
+	vis->opdraw->putc=GGIputc;
+	vis->opdraw->puts=GGIputs;
+	vis->opdraw->getcharsize=GGIgetcharsize;
 
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->drawbox=GGIdrawbox;
-	visual->opdraw->drawline=GGIdrawline;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
+	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
+	vis->opdraw->drawbox=GGIdrawbox;
+	vis->opdraw->drawline=GGIdrawline;
 	
-	visual->opdraw->gethline=GGIgethline;
-	visual->opdraw->getvline=GGIgetvline;
-	visual->opdraw->getbox=GGIgetbox;
+	if (! (GT_SUBSCHEME(LIBGGI_GT(vis)) & GT_SUB_PACKED_GETPUT))
 
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->putbox=GGIputbox;
+	switch ((GT_SIZE(LIBGGI_GT(vis)) + 7) / 8) {
 
-	visual->opdraw->copybox=GGIcopybox;
-	visual->opdraw->crossblit=GGIcrossblit;
-	visual->opdraw->fillscreen=GGIfillscreen;
+		case 1: vis->opdraw->puthline=L1_puthline;
+			vis->opdraw->putvline=L1_putvline;
+			vis->opdraw->gethline=L1_gethline;
+			vis->opdraw->getvline=L1_getvline;
+			break;
+
+		case 2: vis->opdraw->puthline=L2_puthline;
+			vis->opdraw->putvline=L2_putvline;
+			vis->opdraw->gethline=L2_gethline;
+			vis->opdraw->getvline=L2_getvline;
+			break;
+
+		case 3: vis->opdraw->puthline=L3_puthline;
+			vis->opdraw->putvline=L3_putvline;
+			vis->opdraw->gethline=L3_gethline;
+			vis->opdraw->getvline=L3_getvline;
+			break;
+
+		case 4: vis->opdraw->puthline=L4_puthline;
+			vis->opdraw->putvline=L4_putvline;
+			vis->opdraw->gethline=L4_gethline;
+			vis->opdraw->getvline=L4_getvline;
+			break;
+	}
+
+	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->getbox=GGIgetbox;
+
+	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->crossblit=GGIcrossblit;
+	vis->opdraw->fillscreen=GGIfillscreen;
 
 	return GGI_DL_OPDRAW;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+int GGIdlcleanup(ggi_visual *vis)
 {
 	return 0;
 }
