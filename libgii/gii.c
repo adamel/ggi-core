@@ -347,6 +347,7 @@ struct gii_input *    giiOpen(const char *input,...)
 {
 	struct gii_input *ret;
 	va_list	drivers;
+	void *argptr;
 	char target[1024];
 	char *cp;
 	const char *fname;
@@ -361,14 +362,20 @@ struct gii_input *    giiOpen(const char *input,...)
 	if (NULL==(ret=_giiInputAlloc())) return ret;
 
 	va_start(drivers,input);
+	argptr=va_arg(drivers,void *);
+	va_end(drivers);
+	DPRINT_CORE("Loading driver %s\n",input);
 
-	for (;input!=NULL;input=va_arg(drivers,const char *)) {
-
-		DPRINT_CORE("Loading input %s\n",input);
-
+	do {
 		if (ggParseTarget((char *)input,target,1024) == NULL) {
-			continue;
+			break;
 		}
+
+		if (strlen(target) == 0) {
+			fprintf(stderr, "libgii: Missing input descriptor !\n");
+			break;
+		}
+
 		cp=strchr(target, ':');
 
 		if (cp != NULL) {
@@ -376,12 +383,12 @@ struct gii_input *    giiOpen(const char *input,...)
 		}
 
 		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
-		    ret, input, cp);
+		    ret, target, cp);
 	
-		fname = ggMatchConfig(_giiconfhandle, input, cp);
+		fname = ggMatchConfig(_giiconfhandle, target, cp);
 
 		if (fname==NULL) {
-			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", input);
+			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", target);
 			free(ret->queue);
 			free(ret);
 			return NULL;
@@ -396,15 +403,16 @@ struct gii_input *    giiOpen(const char *input,...)
 			return NULL;
 		}
 	
-		err=ret->dlhand->init((void *)ret,cp);	/* Yeah - I know ... FIXME ! */
-		DPRINT_LIBS("%d=dlh->init(%p,\"%s\") - %s %s\n",err,ret,cp,input,fname);
+		err=ret->dlhand->init((void *)ret,cp,argptr);
+		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,ret,cp,argptr,target,fname);
 		if (err) {
 			free(ret->queue);
 			free(ret->dlhand);
 			free(ret);
 			return NULL;
 		}
-	}
+	} while(0);
+
 	if (ret->targetcan==0)
 		DPRINT_LIBS("Bogus target %p loaded ... targetcan==0.\n",ret);
 	return ret;

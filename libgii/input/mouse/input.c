@@ -940,14 +940,11 @@ static int GII_mouse_close(gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(void *vis, const char *args)  /* !!! */
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
 	char *spec = "";
-
 	
-	DPRINT_MISC("mouse starting.\n");
+	DPRINT_MISC("mouse starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 

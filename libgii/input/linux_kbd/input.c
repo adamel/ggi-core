@@ -319,13 +319,12 @@ static int GII_linux_kbd_close(gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(void *vis, const char *args)  /* !!! */
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
 	char *filename = "/dev/tty";
 
 	
-	DPRINT_MISC("linux_kbd starting.\n");
+	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 

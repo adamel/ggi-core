@@ -630,14 +630,12 @@ static int GII_spaceorb_close(gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(void *vis, const char *args)  /* !!! */
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
 	char *spec = "";
 
 	
-	DPRINT_MISC("SpaceOrb starting.\n");
+	DPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 

@@ -280,13 +280,11 @@ static int GII_linux_joy_close(gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(void *vis, const char *args)  /* !!! */
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
 	char *filename = "/dev/js0";
-
 	
-	DPRINT_MISC("linux_joy starting.\n");
+	DPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 

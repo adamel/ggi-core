@@ -153,11 +153,11 @@ int GII_pcjoy_close(gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(gii_input *inp,const char *args)
+int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 {
 	struct joyinfo *joy;
 
-	DPRINT_MISC("input-pcjoy starting.\n");
+	DPRINT_MISC("input-pcjoy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	if (NULL==(inp->priv=joy=malloc(sizeof(struct joyinfo))))
 	{

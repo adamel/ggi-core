@@ -92,7 +92,7 @@ typedef struct gii_dlhandle {
 	struct gii_dlhandle *next;	/* For correctly closing them all */
 	void   *handle;
 	struct gii_input *input;	/* For access to all other funcs. */
-	int     (*init)(struct gii_input *inp,const char *args);
+	int     (*init)(struct gii_input *inp,const char *args,void *argptr);
 } gii_dlhandle;
 
 /* Internal API calls

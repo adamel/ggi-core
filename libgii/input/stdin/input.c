@@ -61,9 +61,9 @@ gii_event_mask GII_stdin_poll(struct gii_input *inp)
 	return 0;
 }
 
-int GIIdlinit(gii_input *inp,const char *args)
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	DPRINT_MISC("input-stdin starting.\n");
+	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* We leave these on the default handlers
 	 *	inp->GIIseteventmask=_GIIstdseteventmask;
