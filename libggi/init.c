@@ -464,7 +464,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
 
-		while (*inplist && isspace((int) *inplist)) {
+		while (*inplist != '\0' && isspace((int) *inplist)) {
 			inplist++;
 		}
 
@@ -521,7 +521,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 			vis->input = inp;
 		}
 
-		while (*inplist && isspace((int) *inplist)) {
+		while (*inplist != '\0' && isspace((int) *inplist)) {
 			inplist++;
 		}
 
