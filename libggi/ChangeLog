@@ -1,3 +1,8 @@
+1999-05-26 Marcus Sundberg [marcus@ggi-project.org]
+
+	* programs/util/inputdump.c:
+	Increased MAX_NR_BUT to 512.
+	
 1999-05-25 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/demos/demo.c:
