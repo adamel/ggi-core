@@ -80,6 +80,7 @@ crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
 	uint8 *srcp, *dstp;
 	int srcstride = LIBGGI_FB_R_STRIDE(src);
 	int dststride = LIBGGI_FB_W_STRIDE(dst);
+	int tmpw;
 
 	GGIDPRINT_DRAW("linear-32: DB-accelerating crossblit.\n");
 	
@@ -90,8 +91,8 @@ crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
 	dststride -= w*4;
 
 	while (h--) {
-		int tmpw = w;
- 
+		tmpw = w;
+
 		while (tmpw--) {
 			*(((uint32*)dstp)++) = *(((uint32*)srcp)++);
 		}
