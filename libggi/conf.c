@@ -33,6 +33,10 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.2  1998/07/05 08:11:44  ajapted
+ *	Minor: Removed uppercased versions of the display targets name from
+ *	libggi.conf.temp and made the comparison routine use strcasecmp().
+ *	
  *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
  *	Degas initial checkin
  *	
@@ -202,7 +206,7 @@ const char *_ggiMatchConfig(const char *name,const char *ver)
 	dlc=_ggiMasterConfig;
 
 	for (dtmp=dlc;dtmp!=NULL;dtmp=dtmp->next) {
-		if (strcmp(name,dtmp->name)!=0)
+		if (strcasecmp(name,dtmp->name)!=0)
 			continue;
 
 		if (dtmp->version==NULL) {
@@ -218,6 +222,3 @@ const char *_ggiMatchConfig(const char *name,const char *ver)
 
 	return (best==NULL) ? NULL : best->filename;
 }
-			
-
-		
