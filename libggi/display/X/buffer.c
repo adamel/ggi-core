@@ -155,7 +155,11 @@ void _ggi_x_freefb(ggi_visual *vis) {
 	if (priv->slave) ggiClose(priv->slave);
 	priv->slave = NULL;
 	if (priv->ximage) {
+#ifndef HAVE_XINITIMAGE
+		XFree(priv->ximage);
+#else
 		free(priv->ximage);
+#endif
 		free(priv->fb);
 	}
 	else if (priv->fb) free(priv->fb);

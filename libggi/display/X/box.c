@@ -158,7 +158,11 @@ int GGI_X_putbox_draw(ggi_visual *vis, int x, int y, int w, int h, const void *d
 
 	/* XXX: These routines could be optimized to avoid memory
 	 * allocation. */
-	free(ximg); 
+#ifndef HAVE_XINITIMAGE
+	XFree(ximg);
+#else
+	free(ximg);
+#endif
 
 	GGI_X_MAYBE_SYNC(vis);
 	ggUnlock(priv->xliblock);

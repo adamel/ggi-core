@@ -130,7 +130,11 @@ int GGI_X_puthline_draw(ggi_visual *vis, int x, int y, int w, const void *data)
 	ggLock(priv->xliblock);
 	XPutImage(priv->disp, priv->drawable, priv->gc, ximg,
                   0, 0, x, GGI_X_WRITE_Y, (unsigned)w, 1);
+#ifndef HAVE_XINITIMAGE
+	XFree(ximg);
+#else
 	free(ximg);
+#endif
 
 	GGI_X_MAYBE_SYNC(vis);
 	ggUnlock(priv->xliblock);
