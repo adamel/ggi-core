@@ -256,7 +256,6 @@ See Also
 .. include:: ../display/monotext/man.txt
 .. include:: ../display/multi/man.txt
 .. include:: ../display/palemu/man.txt
-.. include:: ../display/quartz/man.txt
 .. include:: ../display/sub/man.txt
 .. include:: ../display/svgalib/man.txt
 .. include:: ../display/tele/man.txt
