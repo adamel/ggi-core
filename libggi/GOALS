@@ -6,20 +6,8 @@ TODO:
 
 Pr Task						Developer
 
-++ Fix that damned pthread-locking		becka		90%
-   Status: Bug is in glibc/lpthread. 
-   Workaround using dlopen() applied.
-
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	78%
-
-++ Improve speed.c to do more regression tests  becka		20%
-   Are more tests needed ? COMMENTS PLEASE ...
-   Add a test script that runs the tests on a selected set of
-   targets/depths.
-
-++ Add something like a "make test" that	becka		50%
-	verifies it compiles cleanly
 
 +  Make manpages for all LibGGI functions	steve		50%
 	workable manpages+documention but not finished yet.
@@ -54,4 +42,14 @@ DONE:
 +  Move LibGII out of LibGGI			becka
 +  Add GGI_E* error codes (negative consts)	Marcus		(new ones added
 								when needed)
+++ Improve speed.c to do more regression tests  becka
+   Add a test script that runs the tests on a selected set of
+   targets/depths. Done - speed.sh.
+++ Add something like a "make test" that	becka
+	verifies it compiles cleanly
+++ Fix that damned pthread-locking		becka
+   Bug is in glibc/lpthread. 
+   Workaround using dlopen() applied.
+
+
 
