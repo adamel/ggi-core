@@ -51,8 +51,12 @@ EXTRA_DIST =
 if OS_SOLARIS
 include $(srcdir)/quad/quad.am
 else
+if OS_WIN32
+include $(srcdir)/quad/quad.am
+else
 quad_src =
-endif
+endif # OS_WIN32
+endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	parse.c string.c $(quad_src) \
