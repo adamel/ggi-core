@@ -883,7 +883,9 @@ each call to the handler function.  The :p:`ncalls` member may be left
 at zero, in which case the task remains scheduled to run once every pticks
 until explicitly deleted, or it may be set to a positive integer to indicate
 that the task should be automatically deleted after the handler has been
-called :p:`ncalls` times.  
+called :p:`ncalls` times. The int return type on the callback hook is only
+there for possible future expansion. For now callbacks should always
+return 0. Other values are undefined.
 
 
 The task control structure must only be used for one task, however a task 
@@ -912,6 +914,7 @@ private hook when it next runs.
 A task can wait for an other task to finish either by writing code
 to poll the other task's flags, or by writing a callback into the
 latter task when it is done to reschedule a list of waiting tasks.
+How a task terminates is entirely up to the author.
 
 
 Each scheduled task is guaranteed never to be reentered by the scheduler.  
