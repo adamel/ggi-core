@@ -89,7 +89,7 @@ static void _GII_pcjoy_getnew(struct joyinfo *joy)
 	}
 }
 
-gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
+static gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 {
 	struct joyinfo *joy=inp->priv;
 	gii_event_mask rc=0;
@@ -148,7 +148,7 @@ gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 	return rc;
 }
 
-int GII_pcjoy_close(gii_input *inp)
+static int GII_pcjoy_close(gii_input *inp)
 {
 	free(inp->priv);
 	

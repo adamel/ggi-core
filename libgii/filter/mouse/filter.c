@@ -50,7 +50,7 @@ typedef struct mapping_entry {
 	sint32	speed;		/* ticks to go */
 } mapping_entry;
 
-mapping_entry test[]= {
+static mapping_entry test[]= {
 	{
 		NULL,
 		0,
@@ -209,7 +209,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 	}
 }
 
-gii_event_mask GII_fmouse_poll(struct gii_input *inp)
+static gii_event_mask GII_fmouse_poll(struct gii_input *inp)
 {
 	gii_event	ev;
 	gii_event_mask	rc,rc2;
@@ -249,7 +249,7 @@ static gii_cmddata_getdevinfo stdin_devinfo={
 	0				/* no valuators */
 };
 
-int GII_fmouse_close(gii_input *inp)
+static int GII_fmouse_close(gii_input *inp)
 {
 	fmouse_state   *state=inp->priv;
 

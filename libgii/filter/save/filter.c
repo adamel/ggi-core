@@ -45,7 +45,7 @@ static void save_do(gii_input *inp,gii_event *event)
 	fwrite(event,event->any.size,1,state->output);
 }
 
-gii_event_mask GII_save_poll(struct gii_input *inp)
+static gii_event_mask GII_save_poll(struct gii_input *inp)
 {
 	gii_event	ev;
 	gii_event_mask	rc,rc2;
@@ -85,7 +85,7 @@ static gii_cmddata_getdevinfo stdin_devinfo={
 	0				/* no valuators */
 };
 
-int GII_save_close(gii_input *inp)
+static int GII_save_close(gii_input *inp)
 {
 	save_state   *state=inp->priv;
 
