@@ -1,3 +1,21 @@
+1999-06-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* Makefile.am, configure.in:
+	Added m4/ directory to build system.
+
+	* acinclude.m4, libtool.m4:
+	Moved to m4/ directory.
+
+	* acconfig.h:
+	Added HAVE_NANOSLEEP and HAVE_SCHED_YIELD to work around autoheader
+	brokenness.
+
+	* autogen.sh:
+	Generate acinclude.m4 from m4/*.m4
+
+	* m4/:
+	New directory in which to put autoconf macros.
+
 1999-06-06 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
