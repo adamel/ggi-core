@@ -1,3 +1,8 @@
+1999-05-25 Andreas Beck [becka@ggi-project.org]
+	
+	* filter/mouse.c:
+	Works now. Demo config file included.
+
 1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:

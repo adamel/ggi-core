@@ -7,6 +7,9 @@ mouse_la_SOURCES = filter.c
 mouse_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 	-export-symbols ${srcdir}/EXPSYMS
 
+giiconfdatadir = @gii_confdir@/filter
+giiconfdata_DATA = mouse
+
 filterlibdir = ${libdir}/ggi/filter
 
 EXTRA_DIST = EXPSYMS

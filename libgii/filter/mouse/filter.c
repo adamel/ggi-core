@@ -28,6 +28,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include <ggi/internal/gii-dl.h>
 
@@ -37,14 +38,32 @@ enum maptype {
 	MAP_KEY,
 	MAP_REL,
 	MAP_ABS,
-	MAP_BUTTON
+	MAP_BUTTON,
+	MAP_TO,		/* Dummy entry for parsing */
+	MAP_END
+};
+
+const char *maptypelist[MAP_END]={
+	"KEY",
+	"REL",
+	"ABS",
+	"BUT",
+	"TO"
 };
 
 enum axis {
 	AX_X,
 	AX_Y,
 	AX_Z,
-	AX_WHEEL
+	AX_WHEEL,
+	AX_END
+};
+
+const char *axislist[AX_END]={
+	"X",
+	"Y",
+	"Z",
+	"W"
 };
 
 struct transform {
@@ -99,22 +118,24 @@ static sint32 getaxis(gii_pmove_event *move,enum axis axis) {
 		case AX_Y:	return move->y;
 		case AX_Z: 	return move->z;
 		case AX_WHEEL:	return move->wheel;
+		default:	return 0;
 	}
 	return 0;	/* shouldn't happen. */
 }
 
 static void setaxis(gii_pmove_event *move,enum axis axis,sint32 value) {
 	switch(axis) {
-		case AX_X:	move->x=value;
-		case AX_Y:	move->y=value;
-		case AX_Z: 	move->z=value;
-		case AX_WHEEL:	move->wheel=value;
+		case AX_X:	move->x=value;break;
+		case AX_Y:	move->y=value;break;
+		case AX_Z: 	move->z=value;break;
+		case AX_WHEEL:	move->wheel=value;break;
+		default:	return;
 	}
 }
 
 static sint32 gettrans(struct transform *tf,double invalue) {
 	return invalue*tf->factor+
-		(fabs(invalue)>tf->treshold) ? invalue*tf->higher : 0 ;
+		((fabs(invalue)>tf->treshold) ? (invalue > 0.0 ? invalue-tf->treshold : invalue+tf->treshold)*tf->higher : 0) ;
 }
 
 #define HASREL 1
@@ -131,19 +152,44 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	static int di_sent=0;
 	gii_pmove_event pmrel,pmabs;
 	
-	if (di_sent==0) { di_sent=1;send_devinfo(inp); }
+	/* Did we already send the device info record ? Do so, if we didn't. */
+	if (di_sent==0) { 
+		di_sent=1;
+		send_devinfo(inp); 
+	}
 	
 	GIIDPRINT_MISC("filter-mouse: Filt check.\n");
 	if (event->any.origin==inp->origin) 
 		return 0;	/* avoid recursion ! */
 	GIIDPRINT_MISC("filter-mouse: Real check.\n");
 
+	/* Track modifiers. This allows to use stuff like shift-clicking */
 	if (event->any.type==evKeyPress  ||
 	    event->any.type==evKeyRepeat ||
 	    event->any.type==evKeyRelease) {
 		priv->modifiers=event->key.modifiers;
 	}
 
+	/* Clear the eventual relative and absolute events that will 
+	 * get sent after evaluating all rules. We should probably keep the
+	 * absolute events between calls.
+	 */
+	_giiEventBlank((gii_event *)&pmrel, sizeof(gii_pmove_event));
+	pmrel.type = evPtrRelative;
+	pmrel.size = sizeof(gii_pmove_event);
+	pmrel.origin = inp->origin;
+	pmrel.target = GII_EV_TARGET_ALL;
+	pmrel.x = pmrel.y = pmrel.z = pmrel.wheel = 0;
+
+	_giiEventBlank((gii_event *)&pmabs, sizeof(gii_pmove_event));
+	pmabs.type = evPtrAbsolute;
+	pmabs.size = sizeof(gii_pmove_event);
+	pmabs.origin = inp->origin;
+	pmabs.target = GII_EV_TARGET_ALL;
+	pmabs.x = pmabs.y = pmabs.z = pmabs.wheel = 0;
+
+	/* Now go through the entries and convert as appropriate.
+	 */
 	for(entry = priv->entry;entry;entry = entry->next) {
 
 
@@ -154,9 +200,11 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 		switch(entry->from) {
 			case MAP_KEY: 
 				if (event->any.type==evKeyPress||
-				    event->any.type==evKeyRepeat) invalue=1;
-				else if (event->any.type==evKeyRelease) invalue=0;
-				else continue;
+				    event->any.type==evKeyRepeat) invalue=1;	/* Key press */
+				else if (event->any.type==evKeyRelease) invalue=0;	/* Key release*/
+				else continue;					/* Something else - forget it. */
+
+				/* Continue, if the button/label/symbol doesn't match */
 				if (entry->fromdata.key.button!=GIIK_NIL&&
 				    entry->fromdata.key.button!=event->key.button) continue;
 				if (entry->fromdata.key.label!=GIIK_NIL&&
@@ -181,6 +229,7 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 				    event->pbutton.button==entry->fromdata.button) invalue=0;
 				else continue;
 				break;
+			default:continue;	/* Something is wrong */
 		}
 		switch(entry->to) {
 			case MAP_REL:
@@ -270,10 +319,33 @@ static void send_devinfo(gii_input *inp)
 	_giiEvQueueAdd(inp, &ev);
 }
 
+static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) {
+	int x;
+
+	if (endptr) *endptr=str;
+	while(isspace(*str)) str++;
+
+	for(x=0;x<numlist;x++) {
+		if (0==strncasecmp(str, list[x], strlen(list[x]))) {
+			if (endptr) *endptr=str+strlen(list[x]);
+			return x;
+		}
+	}
+	return -1;
+}
+
 static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 
 	FILE *infile;
-	char buffer[2048];
+	char buffer[2048],*parsepoint,*pp2;
+	char *expect="nothing";
+	int line=0;
+	mapping_entry entry;
+	mapping_entry **ptr;
+	
+	ptr=&priv->entry;
+	
+	while(*ptr) ptr=&((*ptr)->next);
 
 	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
 		       filename ? filename : "(nil)");
@@ -281,7 +353,78 @@ static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 		return GGI_ENOFILE;
 	}
 	while(fgets(buffer,2048,infile)) {
-		GIIDPRINT_MISC("filter-mouse should parse %s\n",buffer);
+		line++;
+		/* GIIDPRINT_MISC("filter-mouse should parse %s\n",buffer); - Shouldn't be needed anymore. */
+		entry.next=NULL;
+		parsepoint=pp2=buffer;
+		switch(entry.from=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_TO)) {
+			case MAP_KEY:
+				entry.modifier_mask=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modmask";goto error;}
+				entry.modifier_value=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modval";goto error;}
+				entry.fromdata.key.button=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="key-button";goto error;}
+				entry.fromdata.key.label=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="key-label";goto error;}
+				entry.fromdata.key.symbol=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="key-symbol";goto error;}
+				break;
+
+			case MAP_REL:
+			case MAP_ABS:
+				entry.modifier_mask=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modmask";goto error;}
+				entry.modifier_value=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modval";goto error;}
+				entry.fromdata.axis=checkkeyword(parsepoint=pp2,&pp2,axislist,AX_END);
+				if (pp2==parsepoint) {expect="axis";goto error;}
+				break;
+			case MAP_BUTTON:
+				entry.modifier_mask=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modmask";goto error;}
+				entry.modifier_value=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="modval";goto error;}
+				entry.fromdata.button=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="butnum";goto error;}
+				break;
+			default: continue;	/* silently ignore all unparseables */
+		}
+		if (MAP_TO!=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_END)) {
+			expect="TO";
+			error:
+			GIIDPRINT_MISC("filter-mouse Parse error at %d:%s (expecting %s)\n",line,parsepoint,expect);
+			continue;
+		}
+		switch(entry.to=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_TO)) {
+			case MAP_KEY:
+				expect="no KEY output allowed";
+				goto error;	/* Maybe we should add that for mouse->key ? */
+			case MAP_REL:
+			case MAP_ABS:
+				entry.todata.trans.axis=checkkeyword(parsepoint=pp2,&pp2,axislist,AX_END);
+				if (pp2==parsepoint) {expect="axis";goto error;}
+				entry.todata.trans.factor=strtod(parsepoint=pp2, &pp2);
+				if (pp2==parsepoint) entry.todata.trans.factor=1.0;	/* O.k. - the rest will fail as well. So all defaults. */
+				entry.todata.trans.treshold=strtod(parsepoint=pp2, &pp2);
+				if (pp2==parsepoint) entry.todata.trans.treshold=9999.0;
+				entry.todata.trans.higher=strtod(parsepoint=pp2, &pp2);
+				if (pp2==parsepoint) entry.todata.trans.higher=entry.todata.trans.factor;
+				break;
+			case MAP_BUTTON:
+				entry.todata.button=strtol(parsepoint=pp2, &pp2, 0);
+				if (pp2==parsepoint) {expect="button";goto error;}
+				break;
+			default: goto error;
+		}
+		*ptr=malloc(sizeof(mapping_entry));
+		if (*ptr) {
+			memcpy(*ptr,&entry,sizeof(mapping_entry));
+			ptr=&((*ptr)->next);
+		} else {
+			fclose(infile);
+			return GGI_ENOMEM;
+		}
 	}
 	fclose(infile);
 	return 0;
@@ -315,30 +458,12 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 	return 1;	/* Failure */
 }
 
-#ifdef THIS_FILTER_ACTUALLY_WORKS
-static mapping_entry test={ 
-	NULL,
-	MAP_KEY,
-	0,0,
-	{
-		{0xffff,0xffff,0xffff}
-	},
-	MAP_BUTTON,
-	{
-		5
-	}
-};
-#endif
-
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
 
 	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
 		       args ? args : "");
-
-	fprintf(stderr, "This filter is non-functional...\n");
-	return GGI_EUNKNOWN;
 
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
