@@ -36,8 +36,8 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 	int virtx = LIBGGI_VIRTX(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	sint32 ar5 = virtx;
+	sint32 begin, end;
 	uint32 sgn = 0;
-	uint32 begin, end;
 	uint32 dwgctl;
 
 #define COPY_LEFT	1
@@ -80,12 +80,12 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 	if (sgn) {
 		mga_out32(mmioaddr, sgn, SGN);
 	}
-	mga_out32(mmioaddr, end, AR0);
-	mga_out32(mmioaddr, begin, AR3);
-	mga_out32(mmioaddr, ar5, AR5);
-	mga_out32(mmioaddr, ((dstx + w) << 16) | dstx, FXBNDRY);
-	mga_out32(mmioaddr, (dsty << 16) | h, YDSTLEN | EXECUTE);
-   
+	mga_out32(mmioaddr, RS18(end), AR0);
+	mga_out32(mmioaddr, RS24(begin), AR3);
+	mga_out32(mmioaddr, RS18(ar5), AR5);
+	mga_out32(mmioaddr, (RS16(dstx + w) << 16) | RS16(dstx), FXBNDRY);
+	mga_out32(mmioaddr, (RS16(dsty) << 16) | RS16(h), YDSTLEN | EXECUTE);
+
 	vis->accelactive = 1;
 
 	return 0;

@@ -36,7 +36,7 @@ int GGI_m2164w_drawhline(ggi_visual *vis, int x, int y, int w)
 	uint32 dwgctl;
 
 	y += yadd;
-	y <<= 16;
+	y = RS16(y) << 16;
 
 	dwgctl = OP_AUTOLINE_CLOSE | SOLID | SHFTZERO | BOP_COPY |
 		BLTMOD_BFCOL;
@@ -50,8 +50,9 @@ int GGI_m2164w_drawhline(ggi_visual *vis, int x, int y, int w)
 	} else {
 		mga_waitfifo(mmioaddr, 2);
 	}
-	mga_out32(mmioaddr, x | y, XYSTRT);
-	mga_out32(mmioaddr, (x + w-1) | y, XYEND | EXECUTE);
+	/* y has been shifted above */
+	mga_out32(mmioaddr, RS16(x) | y, XYSTRT);
+	mga_out32(mmioaddr, RS16(x + w-1) | y, XYEND | EXECUTE);
 
 	vis->accelactive = 1;
 

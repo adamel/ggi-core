@@ -46,8 +46,9 @@ int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		} else {
 			mga_waitfifo(mmioaddr, 2);
 		}
-		mga_out32(mmioaddr, ((x + w) << 16) | x, FXBNDRY);
-		mga_out32(mmioaddr, (y << 16) | h, YDSTLEN | EXECUTE);
+		mga_out32(mmioaddr, (RS16(x + w) << 16) | RS16(x), FXBNDRY);
+		mga_out32(mmioaddr, (RS16(y) << 16) | RS16(h),
+			  YDSTLEN | EXECUTE);
 
 		vis->accelactive = 1;
 	}
@@ -73,8 +74,9 @@ int GGI_m2164w_fillscreen(ggi_visual *vis)
 	} else {
 		mga_waitfifo(mmioaddr, 2);
 	}
-	mga_out32(mmioaddr, ((0 + virtx) << 16) | 0, FXBNDRY);
-	mga_out32(mmioaddr, (yadd << 16) | (virty + yadd), YDSTLEN | EXECUTE);
+	mga_out32(mmioaddr, RS16(virtx) << 16, FXBNDRY);
+	mga_out32(mmioaddr, (RS16(yadd) << 16) | RS16(virty + yadd),
+		  YDSTLEN | EXECUTE);
 
 	vis->accelactive = 1;
 
