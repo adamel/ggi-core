@@ -69,7 +69,9 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	DPRINT("setmode calling %p\n",vis->opdisplay->setmode);
 	retval=vis->opdisplay->setmode(vis,tm);
 	if (retval<0) {
-		fprintf(stderr,"libggi: Failed to set requested mode\n");
+		fprintf(stderr, "libggi: Failed to set mode: ");
+		ggiFPrintMode(stderr, tm);
+		fprintf(stderr, "\n");
 		goto ender;
 	}
 
