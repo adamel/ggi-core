@@ -807,7 +807,6 @@ if test "x$use_debug" != "xno"; then
     CFLAGS="$CFLAGS -g"
   fi
 
-  if test "$blah_prog_cc_is_gcc" = "yes"; then
   if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
@@ -821,11 +820,8 @@ if test "x$use_debug" != "xno"; then
     # Buggy warning flag
     # CFLAGS="$CFLAGS -Wconversion"
 
-    if test "x$use_debug" = "xrelease"; then
-      # Super advanced (only used for building releases)
-      # CFLAGS="$CFLAGS -Werror"
-    fi
-  fi
+    # Super advanced (only used for building releases)
+    # CFLAGS="$CFLAGS -Werror"
   elif test "$blah_prog_cc_is_icc" = "yes"; then 
     CFLAGS="$CFLAGS -Wall"
   fi
