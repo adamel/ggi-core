@@ -49,6 +49,10 @@
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
 
+#define GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
+#define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */
+#define GGI_EEVOVERFLOW	-42	/* Overflow when queuing event */
+
 #define GGI_EUNKNOWN	-99	/* Unknown error */
 
 #endif /* _GGI_ERRORS_H */
