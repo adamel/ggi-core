@@ -1,3 +1,24 @@
+2000-02-27 Marcus Sundberg [marcus@ggi-project.org]
+
+	* m4/dllext.m4:
+	New GGI_DLLEXT macro.
+
+	* m4/Makefile.am:
+	Added dllext.m4
+
+	* configure.in:
+	Use new GGI_DLLEXT macro do find out the extension of shared libraries.
+
+2000-02-27 Marcus Sundberg [marcus@ggi-project.org]
+
+	* libggi/display/file/: fileio.c, visual.c:
+	Made file-target compile again.
+
+2000-02-26 Andreas Beck [becka@ggi-project.org]
+
+	* display/file/: fileio.c, mode.c, visual.c:
+	Commited C.Egger's fixes.
+
 2000-02-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
