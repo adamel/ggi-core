@@ -24,6 +24,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.4  1998/06/21 15:09:02  becka
+ *	Misc lib backported. A.Beck
+ *	
  *	Revision 1.3  1998/06/13 06:08:52  ajapted
  *	Minor: Added code such that when ggiOpen(NULL) is called, the
  *	"display-fbdev" target is tried if the FRAMEBUFFER environmental
@@ -282,16 +285,16 @@ int ggiInit(void)
 	return err;
 }
 
-void ggiExit(void)
+int ggiExit(void)
 {
 	ggi_extension *tmp,*next;
 
 	if (!_ggiLibIsUp)
-		return;
+		return -1;
 
 	if (_ggiLibIsUp > 1) {
 		_ggiLibIsUp--;
-		return;
+		return _ggiLibIsUp;
 	}
 
 	DPRINT("ggiExit: really destroying.\n");
@@ -308,13 +311,13 @@ void ggiExit(void)
 	
 	_ggiLibIsUp=0;
 
-	return;
+	return _ggiLibIsUp;
 }
 
 void ggiPanic(const char *format,...)
 {
+	while(ggiExit()>0);	/* kill all instances ! */
 	fprintf(stderr,"%s",format);
-	ggiExit();
 	exit(1);
 }
 
@@ -594,7 +597,7 @@ int ggiIndicateChange(ggi_visual_t vis, int whatchanged)
 
 	if (_ggiExtension)
 		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
-			if (tmp->id<vis->numknownext && vis->extlist[tmp->id].private)
+			if (tmp->id<vis->numknownext && vis->extlist[tmp->id].attachcount)
 				tmp->paramchange(vis,whatchanged);
 	return 0;
 }

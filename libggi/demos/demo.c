@@ -803,30 +803,6 @@ int main(int argc,char **argv)
 	 */
 	ggiSetInfoFlags(vis,GGIFLAG_SYNC);
 
-	/* SplitLine is an IBM VGA feature which allows to overlay the
-	 * lower parts of the screen with the graphics at 0/0. This is
-	 * nice to e.g.  scroll in status lines or the like. It is not
-	 * required and will return an error code stating this, if it is
-	 * not supported.
-	 *
-	 * Please note, that there are some broken VGA clones which
-	 * silently ignore the command ...
-	 */
-
-	TestName("SplitLine");
-	waitabit();
-
-	/* Splitline test - doesn't need to work 
-	 */
-	for (i=vy;i>=0;i--) 
-	{
-		ggiSetSplitline(vis,i);
-		usleep(10000);
-		if (ggiKbhit(vis)) break;
-	}
-
-	ggiSetSplitline(vis,100);
-
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.
 	 * Please note that the code below tries to scroll over the
@@ -860,30 +836,6 @@ int main(int argc,char **argv)
 		if (ggiKbhit(vis)) break;
 	}
 	ggiSetOrigin(vis,0,0);
-
-	/* Now we are testing, if SplitLine/SetOrigin interaction is
-	 * programmed correctly. It must be done in a way that no screen
-	 * contents outside the virtual area are made visible. Another
-	 * user might be using them.
-	 */
-	TestName("SplitLine 2");
-	waitabit();
-
-	for (i=0;i<vy;i++) 
-	{
-		ggiSetOrigin(vis,0,i);
-		if (ggiKbhit(vis)) break;
-	}
-
-	for (i=0;i<=vy;i++) 
-	{
-		ggiSetSplitline(vis,i);
-		usleep(10000);
-		if (ggiKbhit(vis)) break;
-	}
-
-	ggiSetOrigin(vis, 0, 0);
-	ggiSetSplitline(vis, 0);
 
 	/* Palette Test. We do some colorcycling here.
 	 */

@@ -253,7 +253,7 @@ typedef struct ggi_info {
 /* Enter and leave the library
  */ 
 int  ggiInit(void);
-void ggiExit(void);
+int  ggiExit(void);
 void ggiPanic(const char *format,...);
 
 /* Open a new display - use display `NULL' for the current
@@ -359,15 +359,6 @@ int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 /* Set origin, splitline and raypos features...
  */
 int ggiSetOrigin(ggi_visual_t vis,int x,int y);
-int ggiSetSplitline(ggi_visual_t vis,int y);
-
-int ggiGetRayPos (ggi_visual_t vis,sint32 *x,sint32 *y);
-int ggiWaitRayPos(ggi_visual_t vis,sint32 *x,sint32 *y);
-
-#define GGIRP_BORDER   (1<<27)
-#define GGIRP_BLANK    (1<<28)
-#define GGIRP_SYNC     (1<<29)
-#define GGIRP_DONTCARE (1<<30)
 
 /* Generic drawing routines 
  */

@@ -36,7 +36,7 @@ BINPACKAGE=$(BINNAME).install
 FINDDLLS=find $(BINNAME)/ -name \*.$(DLLEXT) -path \*dll/\*
 BUILDINGDLL=YES
 
-SUBDIRS=display default
+SUBDIRS=extensions display default
 
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c visual.c debug.c db.c
 

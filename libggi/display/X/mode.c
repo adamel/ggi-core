@@ -47,54 +47,55 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIsetsplitline(ggi_visual *vis,int y)
+int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
-	struct Xhooks *xhook;
-        if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
-        
-	xhook=LIBGGI_PRIVATE(vis);
+	int depth;
 
-	if ( xhook->yoff > LIBGGI_MODE(vis)->virt.y-y )
-	     xhook->yoff = LIBGGI_MODE(vis)->virt.y-y;
-
-	xhook->ysplit=y;
-	ggiFlush(vis);
-	
-	return 0;
+	switch(num) {
+		case 0: strcpy(apiname  ,"display-X");
+			strcpy(arguments,"");
+			return 0;
+		case 1: strcpy(apiname ,"generic-stubs"); 
+			strcpy(arguments,"");
+			return 0;
+                case 2: 
+			switch(LIBGGI_MODE(vis)->graphtype)
+			{
+			  case GT_8BIT : depth=8;break;
+			  case GT_15BIT: depth=15;break;
+			  case GT_16BIT: depth=16;break;
+			  case GT_24BIT: depth=24;break;
+			  case GT_32BIT: depth=32;break;
+			  default: return -1;
+			}
+			sprintf(apiname, "generic-linear-%d", depth);
+                	strcpy(arguments,"");
+			return 0;
+ 	}
+	return -1;
 }
 
 static int _GGIdomode(ggi_visual *vis)
 {
-	int err;
-	char sugname[80];
+	int err,id;
+	char sugname[256],args[256];
 	
-	switch(LIBGGI_MODE(vis)->graphtype)
-	{
-	  case GT_8BIT : err=8;break;
-	  case GT_15BIT: err=15;break;
-	  case GT_16BIT: err=16;break;
-	  case GT_24BIT: err=24;break;
-	  case GT_32BIT: err=32;break;
-	  default: return -EINVAL;
-	}
-
-	sprintf(sugname, "generic-linear-%d", err);
+	GGIgetapi(vis, 2, sugname, args);
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	_ggiSetupMode(vis);
 
-	if (_ggiOpenDL(vis,"generic-stubs","") == NULL) {
-		fprintf(stderr,"display-X: Can't open the \"generic-stubs\" "
-				"library.\n");
-	}
-
-	if (_ggiOpenDL(vis,sugname,"") == NULL) {
-		fprintf(stderr,"display-X: Can't find an appropriate "
-				"library for %s\n", sugname);
-		return -1;
-	} else {
-		DPRINT("Success in loading %s\n",sugname);
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		if (err) {
+			fprintf(stderr,"display-memory: Can't open the %s (%s) library.\n",
+				sugname,args);
+			/* In our special case, fail is always fatal. */
+			return err;
+		} else {
+			DPRINT("Success in loading %s (%s)\n",sugname,args);
+		}
 	}
 
 	/* Override the color operations for X if we are 8 bit palette. */
@@ -122,8 +123,7 @@ static int _GGIdomode(ggi_visual *vis)
 	/* color */
 	vis->opcolor->unmappixel=GGIunmappixel;
 
-	/* X can splitline and pan on a larger bitmap ;-) */
-	vis->op2d->setsplitline=GGIsetsplitline;
+	/* X can pan on a larger bitmap ;-) */
 	vis->op2d->setorigin=GGIsetorigin;
         
 	return 0;

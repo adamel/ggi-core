@@ -76,8 +76,6 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 
 	DPRINT("setorigin\n");
 	ggiSetOrigin(vis,0,0);
-	DPRINT("setsplit\n");
-	ggiSetSplitline(vis,tm->visible.y*tm->dpp.y);
 	DPRINT("set GC\n");
 	ggiSetGCForeground(vis,0);
 	ggiSetGCBackground(vis,0);

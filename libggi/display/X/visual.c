@@ -95,6 +95,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->getmode=GGIgetmode;
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->checkmode=GGIcheckmode;
+                vis->opdisplay->getapi =GGIgetapi;
 	}
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
