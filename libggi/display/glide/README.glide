@@ -1,0 +1,26 @@
+	This is a LibGGI target for the Glide rasterization library for 3Dfx
+Voodoo based video cards.  it is still very alpha at this point.
+
+What works:
+-----------
+
+* 800x600, 640x480, and 512x384 resolutions (Exactly those and no others)
+* 15, 16, 24 and 32 bpp modes
+
+What doesn't (yet)
+------------------
+
+* 24- and 32-bpp modes look wierd, maybe the RGB layout
+* Any acceleration - dumb framebuffer only for right now
+* XGGI.  I always get a black screen, no idea why yet
+
+Known bugs:
+-----------
+
+* Always segfaults on application exit
+
+
+	Send questions, suggestions, patches, ideas, etc. to
+taylorj@ecs.csus.edu.
+
+Jon Taylor

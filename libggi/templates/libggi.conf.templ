@@ -1,0 +1,79 @@
+# Mapping file for suggest-strings to libraries
+.root: GGIDIR
+#
+# suggest_name			library_name				versions
+# ------------			-------------------------------		--------
+# Displays
+display-KGI			display/kgi.DLLEXT
+display-kgi			display/kgi.DLLEXT
+display-suidkgi			display/suidkgi.DLLEXT
+display-X			display/X.DLLEXT
+display-x			display/X.DLLEXT
+display-Xlib			display/Xlib.DLLEXT
+display-xlib			display/Xlib.DLLEXT
+display-dga			display/xf86dga.DLLEXT
+display-svga			display/svgalib.DLLEXT
+helper-vgagl			display/vgagl.DLLEXT
+display-aa			display/aa.DLLEXT
+display-memory			display/memory.DLLEXT
+display-multi			display/multi.DLLEXT
+display-terminfo		display/terminfo.DLLEXT
+display-trueemu			display/trueemu.DLLEXT
+display-sub			display/sub.DLLEXT
+
+# Stubs library - generic emulation code goes here
+generic-stubs			default/stubs.DLLEXT
+
+# Linear framebuffers
+generic-text-16			default/text_16.DLLEXT
+generic-text-32			default/text_32.DLLEXT
+
+generic-linear-1 		default/linear_1.DLLEXT
+generic-linear-4 		default/linear_4.DLLEXT
+generic-linear-8 		default/linear_8.DLLEXT
+generic-linear-15 		default/linear_15.DLLEXT
+generic-linear-16 		default/linear_16.DLLEXT
+generic-linear-24 		default/linear_24.DLLEXT
+generic-linear-32 		default/linear_32.DLLEXT
+generic-linmm-banked		default/linmm_banked.DLLEXT
+
+# Ramdac support via IOCTL
+generic-ramdac			default/ramdac.DLLEXT
+generic-gamma			default/gamma.DLLEXT
+
+# MMIO ping-pong commands
+generic-mmio 			default/mmio.DLLEXT
+# IOCTL interface
+generic-ioctl 			default/ioctl.DLLEXT
+
+# libGGI2D configuration
+.include CONFDIR/libggi2d.conf
+
+# IBM VGA support
+vendor-IBM-vga-4bpp 		vendor/IBM/vga_4.DLLEXT
+vendor-IBM-vga-modex 		vendor/IBM/vga_modex.DLLEXT
+
+
+# (hypothetical) S3 support
+#vendor-S3-generic		vendor/S3/generic.DLLEXT.1	1.0
+#vendor-S3-generic		vendor/S3/generic.DLLEXT.1.5	1.5 1.7 2.0
+#vendor-S3-generic		vendor/S3/generic.DLLEXT.2	2.1 2.5
+#vendor-S3-generic		vendor/S3/generic.DLLEXT.3.0	3.1 3.3
+#vendor-S3-Vision928		vendor/S3/vision928.DLLEXT
+#vendor-S3-Virge		vendor/S3/virge.DLLEXT		1.0 1.3 2.1
+
+# (hypothetical) Mach64 support is in another file - include it!
+#.include CONFDIR/ati.conf
+
+# (hypothetical) Weitek P9100 support is in another file - include it!
+#.include CONFDIR/weitek-p9100.conf
+
+# (hypothetical) Diamond support is in another file - include it!
+#.include CONFDIR/diamond.conf
+
+# Matrox Mystique acceleration libs.
+mystique-text-16	vendor/Matrox/mystique-text-16.DLLEXT
+matrox-mystique-8	vendor/Matrox/mystique-8-15-16-32.DLLEXT
+matrox-mystique-15	vendor/Matrox/mystique-8-15-16-32.DLLEXT
+matrox-mystique-16	vendor/Matrox/mystique-8-15-16-32.DLLEXT
+matrox-mystique-32	vendor/Matrox/mystique-8-15-16-32.DLLEXT

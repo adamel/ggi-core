@@ -1,0 +1,111 @@
+#include <unistd.h>
+#include <stdio.h>
+#include <ggi/libggi.h>
+#include <string.h>
+ggi_visual_t *vis;
+
+void main(int argc, char *argv[]) {
+	const char hex[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
+	int a, b;
+	char *hello = "Hello World";
+	ggi_mode mode;
+
+	if (ggiInit() != 0) {
+		fprintf(stderr,
+			"%s: unable to initialize libggi, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	if ((vis=ggiOpen(NULL)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open default visual, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	ggiSetTextMode(vis, 80, 25, 80, 25, 9, 14, GT_TEXT16);
+	ggiSetGCForeground(vis,1<<8);
+
+	for ( a = 0 ; a < 25 ; a++ ) {
+		for ( b = 0 ; b < 80 ; b++ ) {
+			ggiPutc(vis, b, a, 'x');
+		}
+	}
+
+	ggiSetGCForeground(vis,9<<8);
+	ggiPuts(vis, 34, 13, "Hello World");
+	ggiPuts(vis, 34, 14, hello);
+	ggiFlush(vis);
+
+	ggiGetc(vis);
+       
+	for ( a = 0 ; a <= 0xff ; a++ ) {
+		ggiSetGCForeground(vis, a << 8);
+		for ( b = 0 ; b < 25 ; b++ ) {
+			ggiPuts(vis, a&31, b, "Testing all colors ... ");
+		}
+		ggiFlush(vis);
+		usleep(20000);
+	}
+
+	ggiGetc(vis);
+
+	ggiSetGCForeground(vis,1<<8);
+	for ( a = 0 ; a < 25 ; a++ ) {
+		for ( b = 0 ; b < 80 ; b++ ) {
+			ggiPutc(vis, b, a, 'x');
+		}
+	}
+
+	ggiSetGCForeground(vis, 7<<8);
+	ggiPuts(vis, 0, 1, "BG0");
+	for ( a = 1 ; a < 16 ; a++ ) {
+		char str[4];
+		sprintf(str, "BG%c", hex[a]);
+		ggiSetGCForeground(vis, a<<12);
+		ggiPuts(vis, 0, a+1, str);
+	}
+
+	ggiSetGCForeground(vis, 15<<12);
+	ggiPuts(vis, 3, 0, "FG0");
+	for ( a = 1 ; a < 16 ; a++ ) {
+		char str[4];
+		sprintf(str, "FG%c", hex[a]);
+		ggiSetGCForeground(vis,a<<8);
+		ggiPuts(vis, (a+1) * 3, 0, str);
+	}
+
+	for ( a = 0 ; a < 16 ; a++ ) {
+		for ( b = 0 ; b < 16 ; b++ ) {
+			ggiSetGCForeground(vis,(a<<12)|(b<<8));
+			ggiPuts(vis, b*3 + 3, a + 1, "###");
+		}
+	}
+
+	ggiFlush(vis);
+
+	sleep(1);
+
+	ggiSetGCForeground(vis,4<<8);
+	ggiPuts(vis, 56, 5, "  LibGGI dynamic  ");
+
+	ggiFlush(vis);
+
+	sleep(1);
+
+	ggiGetMode(vis, &mode);
+
+	b = mode.visible.y * mode.dpp.y;
+	for ( a = b ; a >= 0 ; a-- ) {
+		ggiSetSplitline(vis, a);
+		usleep(10000);
+	}
+	for ( a = 0 ; a <= b ; a++ ) {
+		ggiSetSplitline(vis, a);
+		usleep(10000);
+	}
+
+	ggiGetc(vis);
+
+	ggiClose(vis);
+	ggiExit();
+}

@@ -1,0 +1,393 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+#	configuration script for libGGI
+# -----------------------------------------------------------------------------
+#
+#	Copyright (C) 1997 by Andreas Vogler [asvogler@cip.informatik.uni-erlangen.de]
+#	Copyright (C) 1997 by Marcus Sundberg [e94_msu@e.kth.se]
+#
+# -----------------------------------------------------------------------------
+#
+#	This program is free software; you can redistribute it and/or modify
+#	it under the terms of the GNU General Public License as published by
+#	the Free Software Foundation; either version 2, or (at your option)
+#	any later version.
+#
+#	This program is distributed in the hope that it will be useful,
+#	but WITHOUT ANY WARRANTY; without even the implied warranty of
+#	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#	GNU General Public License for more details.
+#
+#	You should have received a copy of the GNU General Public License
+#	along with this program; see the file COPYING.  If not, write to
+#	the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+#
+# ----------------------------------------------------------------------------
+
+# Force use of the 'dialog' program.
+#USE_DIALOG="yes"
+
+# Do not use the 'dialog' program.
+#USE_DIALOG="no"
+
+# Autodetect the 'dialog' program if none of the above is selected.
+if [ -z "$USE_DIALOG" ]; then
+    type dialog 2>&1 | grep -v "not found" > /dev/null
+    if [ "$?" = "0" ]; then
+	USE_DIALOG=yes
+    else
+	USE_DIALOG=no
+    fi
+fi
+
+# Detect how to print text without a trailing newline.
+echo -n "test" | grep \\-n > /dev/null
+if [ "$?" = "0" ]; then
+    ECHON=scripts/echoc
+else
+    ECHON="echo -n"
+fi
+# Kludge for zsh.
+$ECHON testing 2>&1 | grep testing >/dev/null
+if [ "$?" != "0" ]; then
+    ECHON=scripts/echon
+fi
+
+PREFIX=/usr/local
+CONFDIR=/etc/ggi
+
+USE_THREADS=off
+TARG_KGI=off
+TARG_X=off
+TARG_Xlib=off
+TARG_XDGA=off
+TARG_SVGA=off
+TARG_VGAGL=off
+TARG_MEM=off
+TARG_MULTI=off
+TARG_TERMINFO=off
+TARG_TRUEEMU=off
+TARG_AA=off
+
+config_auto () {
+    TARG_X=off
+    TARG_Xlib=off
+    TARG_AA=off
+    TARG_KGI=off
+    if [ -d /usr/X11R6 -o -d /usr/local/X11R6 -o -d /usr/X11 -o -d /usr/bin/X11 ]; then
+	TARG_X=on
+	TARG_Xlib=on
+    fi
+    if [ -d /usr/X11R6 -o -d /usr/local/X11R6 ]; then
+	TARG_XDGA=on
+    fi
+    if [ -f /usr/local/lib/libaa.a -o -f /usr/lib/libaa.a ]; then
+	TARG_AA=on
+    fi
+    if [ -c /dev/graphic ]; then
+	TARG_KGI=on
+    fi
+    if [ -f /usr/local/lib/libvga.so -o -f /usr/lib/libvga.so ]; then
+	TARG_SVGA=on
+	TARG_VGAGL=on
+    fi
+    TARG_MEM=on
+    TARG_MULTI=on
+    TARG_TERMINFO=on	
+    TARG_TRUEEMU=on	
+    USE_THREADS=off
+}
+
+write_config () {
+GGIDIR="$PREFIX/lib/ggi"
+$ECHON \
+"# Configuration for libGGI
+# automatically created by configuration script
+
+PREFIX=$PREFIX
+CONFDIR=$CONFDIR
+THREADS=" > .config
+if [ "$USE_THREADS" = "on" ]; then
+    echo "yes" >> .config
+else
+    echo "no" >> .config
+fi
+$ECHON "DISPLAY_TARGETS=" >> .config
+if [ "$TARG_KGI" = "on" ] ; then $ECHON "kgi " >> .config; fi
+if [ "$TARG_X" = "on" ] ; then $ECHON "X " >> .config; fi
+if [ "$TARG_Xlib" = "on" ] ; then $ECHON "Xlib " >> .config; fi
+if [ "$TARG_XDGA" = "on" ] ; then $ECHON "xf86dga " >> .config; fi
+if [ "$TARG_SVGA" = "on" ] ; then $ECHON "svgalib " >> .config; fi
+if [ "$TARG_VGAGL" = "on" ] ; then $ECHON "vgagl " >> .config; fi
+if [ "$TARG_MEM" = "on" ] ; then $ECHON "memory " >> .config; fi
+if [ "$TARG_MULTI" = "on" ] ; then $ECHON "multi " >> .config; fi
+if [ "$TARG_TERMINFO" = "on" ] ; then $ECHON "terminfo " >> .config; fi
+if [ "$TARG_TRUEEMU" = "on" ] ; then $ECHON "trueemu " >> .config; fi
+if [ "$TARG_AA" = "on" ] ; then $ECHON "aa " >> .config; fi
+echo >> .config
+}
+
+if [ "$USE_DIALOG" = "yes" ]; then
+    mainmenu () {
+	dialog --backtitle "LibGGI - configuration"\
+	--title "Main menu"\
+	--menu "Choose the part of libGGI to configure" 14 64 6 \
+	"README"  "Read the README file" \
+	"AUTO"    "Try to autoconfigure libGGI" \
+	"OPTIONS" "Choose compile time options" \
+	"TARGETS" "Choose the display targets" \
+	"EXIT"    "Exit the libGGI configuration" 2> /tmp/libggiselect
+    }
+
+    while [ true ] ;
+	do
+	mainmenu
+	SELECTION=`cat /tmp/libggiselect`
+	
+	if [ "$SELECTION" = "" ]; then
+	    rm -f /tmp/libggiselect
+	    clear
+	    exit 1
+	fi
+	
+	if [ "$SELECTION" = "EXIT" ]; then
+	    rm -f /tmp/libggiselect
+	    write_config
+	    clear
+	    exit
+	fi
+	
+	if [ "$SELECTION" = "README" ]; then
+	    dialog --textbox README 24 78
+	fi
+
+	if [ "$SELECTION" = "AUTO" ]; then
+	    config_auto;
+	    dialog --backtitle "LibGGI - configuration" --msgbox \
+"Multithreading will be left deactivated
+whether or not you have thread support installed.
+If you you want to test it activate it manually.
+
+display target KGI: $TARG_KGI
+display target X: $TARG_X
+display target Xlib: $TARG_Xlib
+display target XF86DGA: $TARG_XDGA
+display target SVGAlib: $TARG_SVGA
+display target memory: $TARG_MEM
+display target multi: $TARG_MULTI
+display target terminfo: $TARG_TERMINFO
+display target trueemu: $TARG_TRUEEMU
+display target AAlib: $TARG_AA" 20 60
+	fi
+    
+	if [ "$SELECTION" = "OPTIONS" ]; then
+	    dialog --backtitle "LibGGI - configuration"\
+	    --title "Compile time options"\
+	    --checklist "Leave THREADS deactivated if unsure!!" 10 62 1\
+	    "THREADS"  "Use multithreading" $USE_THREADS 2> /tmp/libggiselect
+	    USE_THREADS=off;
+	    if { cat /tmp/libggiselect | grep THREADS - > /dev/null; } ; then
+		USE_THREADS=on
+	    fi
+	    dialog --backtitle "LibGGI - configuration"\
+		--title "Installation paths"\
+		--inputbox "The LibGGI path prefix should be:" 8 60 $PREFIX \
+		2> /tmp/libggiselect
+		PREFIX=`cat /tmp/libggiselect`
+	    dialog --backtitle "LibGGI - configuration"\
+		--title "Installation paths"\
+		--inputbox "The LibGGI configuration file will be in:" 8 60 $CONFDIR \
+		2> /tmp/libggiselect
+		CONFDIR=`cat /tmp/libggiselect`
+	fi
+
+	if [ "$SELECTION" = "TARGETS" ]; then
+	    dialog --backtitle "LibGGI - configuration"\
+	    --title "Display targets"\
+	    --checklist "Choose the display targets you need" 16 64 8 \
+	    "KGI"    "KGI - the Kernel Graphics interface" $TARG_KGI \
+	    "XSERV"  "X server" $TARG_X \
+	    "XLIB"   "X server alternate method" $TARG_Xlib \
+	    "XDGA"   "XFree86 DGA" $TARG_XDGA \
+	    "SVGA"   "Linux SVGAlib" $TARG_SVGA \
+	    "MEM"    "simulate display in memory" $TARG_MEM \
+	    "MULTI"  "display to multiple targets" $TARG_MULTI \
+            "TERMINFO" "display textmodes on serial or pty terminal" $TARG_TERMINFO \
+            "TRUEEMU" "emulate truecolor (24 bit) display" $TARG_TRUEEMU \
+	    "AA"     "display on AAlib textmode" $TARG_AA 2>/tmp/libggiselect
+	    TARG_KGI=off
+	    TARG_X=off
+	    TARG_Xlib=off
+	    TARG_XDGA=off
+	    TARG_SVGA=off
+	    TARG_VGAGL=off
+	    TARG_MEM=off
+	    TARG_MULTI=off
+            TARG_TERMINFO=off
+            TARG_TRUEEMU=off
+	    TARG_AA=off
+	    if { cat /tmp/libggiselect | grep KGI - > /dev/null ; } ; then
+		TARG_KGI=on
+	    fi
+	    if { cat /tmp/libggiselect | grep XSERV - > /dev/null ; } ; then
+		TARG_X=on
+	    fi
+	    if { cat /tmp/libggiselect | grep XLIB - > /dev/null ; } ; then
+		TARG_Xlib=on
+	    fi
+	    if { cat /tmp/libggiselect | grep XDGA - > /dev/null ; } ; then
+		TARG_XDGA=on
+	    fi
+	    if { cat /tmp/libggiselect | grep SVGA - > /dev/null ; } ; then
+		TARG_SVGA=on
+		TARG_VGAGL=on
+	    fi
+	    if { cat /tmp/libggiselect | grep MEM - > /dev/null ; } ; then
+		TARG_MEM=on
+	    fi
+	    if { cat /tmp/libggiselect | grep MULTI - > /dev/null ; } ; then
+		TARG_MULTI=on
+	    fi
+	    if { cat /tmp/libggiselect | grep TERMINFO - > /dev/null ; } ; then
+		TARG_TERMINFO=on
+	    fi
+	    if { cat /tmp/libggiselect | grep TRUEEMU - > /dev/null ; } ; then
+		TARG_TRUEEMU=on
+	    fi
+	    if { cat /tmp/libggiselect | grep AA - > /dev/null ; } ; then
+		TARG_AA=on
+	    fi
+	fi
+    done
+else
+
+# configuration without 'dialog'
+    while [ true ]; do
+	echo "
+		LibGGI - configuration
+		----------------------
+
+		1) Read the README file
+
+		2) Try an automatic configuration
+		3) Choose compile time options
+		4) Choose display targets
+
+		5) EXIT
+"
+	$ECHON "Choose what you want to do: "
+	read SELECTION
+	case "$SELECTION" in
+	    1)
+		if [ ! -z "$PAGER" ]; then
+		    $PAGER README
+		else
+		    more README
+		fi;;
+	    2)
+		config_auto
+		echo \
+"
+
+Multithreading will be left deactivated
+whether or not you have thread support installed.
+If you you want to test it activate it manually.
+
+display target KGI: $TARG_KGI
+display target X: $TARG_X
+display target Xlib: $TARG_Xlib
+display target XF86DGA: $TARG_XDGA
+display target SVGAlib: $TARG_SVGA
+display target memory: $TARG_MEM
+display target multi: $TARG_MULTI
+display target terminfo: $TARG_TERMINFO
+display target trueemu: $TARG_TRUEEMU
+display target AAlib: $TARG_AA
+
+libggi files will be installed under $PREFIX
+the libggi.conf file be placed in $CONFDIR
+"
+		;;
+	    3)
+		$ECHON "Do you want to use multithreading (requires linuxthreads-lib) [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    USE_THREADS=on
+		else
+		    USE_THREADS=off
+		fi
+		$ECHON "Where should the libggi files be [/usr/local] "
+		read PREFIX
+		$ECHON "Where should the libggi.conf file be [/etc/ggi] "
+		read CONFDIR
+		;;
+	    4)
+		TARG_KGI=off
+		TARG_X=off
+		TARG_Xlib=off
+		TARG_XDGA=off
+		TARG_SVGA=off
+		TARG_VGAGL=off
+		TARG_MEM=off
+		TARG_MULTI=off
+		TARG_TERMINFO=off
+		TARG_TRUEEMU=off
+		TARG_AA=off
+		$ECHON "Enable KGI-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_KGI=on
+		fi
+		$ECHON "Enable X-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_X=on
+		fi
+		$ECHON "Enable alternate Xlib-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_Xlib=on
+		fi
+		$ECHON "Enable alternate XFree86DGA-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_XDGA=on
+		fi
+		$ECHON "Enable alternate SVGAlib-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_SVGA=on
+		    TARG_VGAGL=on
+		fi
+		$ECHON "Enable memory-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_MEM=on
+		fi
+		$ECHON "Enable multi-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_MULTI=on
+		fi
+		$ECHON "Enable terminfo-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_TERMINFO=on
+		fi
+		$ECHON "Enable trueemu-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_TRUEEMU=on
+		fi
+		$ECHON "Enable AA-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_AA=on
+		fi
+		;;
+	    5)
+		write_config
+		exit;;
+	esac
+    done
+fi

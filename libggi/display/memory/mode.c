@@ -1,0 +1,206 @@
+/* 
+   Graphics library for GGI. Mode management.
+
+   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+
+   If you do any modifications, I would like you to send diffs to me
+   to allow for collecting a more and more complete set of drivers and
+   to improve existing ones.
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
+
+#include "ggi-dl.h"
+#include "internal.h"
+#include "debug.h"
+#include <ggi/ggi_commands.h>
+
+static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
+{
+	switch (mode->graphtype) {
+		case GT_TEXT16:
+			return "generic-text-16";
+		case GT_TEXT32:
+			return "generic-text-32";
+		case GT_1BIT:
+			return "generic-linear-1";
+		case GT_4BIT:
+			return "generic-linear-4";
+		case GT_8BIT:
+			return "generic-linear-8";
+		case GT_15BIT:
+			return "generic-linear-15";
+		case GT_16BIT:
+			return "generic-linear-16";
+		case GT_24BIT:
+			return "generic-linear-24";
+		case GT_32BIT:
+			return "generic-linear-32";
+		default:
+			return NULL;
+	}
+	return NULL;
+}
+
+/*
+ * _Attempt_ to get the default framebuffer.. 
+ */
+static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
+{
+	int size;
+	const char *cp;
+
+	if (VIS_FB_LINEAR(vis)!=NULL)
+		free(VIS_FB_LINEAR(vis));
+
+	cp=_GGIgetlinearsugstr(vis,mode);
+
+	if (cp==NULL) {
+		fprintf(stderr,"Unknown bit size used!\n");
+		VIS_FB_LINEAR(vis)=NULL;
+		return NULL;
+	}
+
+	size = _ggiSetupMode(vis);
+	if (size <= 0)
+		return cp;
+
+	VIS_FB_LINEAR_SIZE(vis)=size;	
+	VIS_FB_LINEAR(vis)=malloc(size);
+
+	if (VIS_FB_LINEAR(vis) == NULL) {
+		VIS_FB_LINEAR_SIZE(vis)=0;
+		DPRINT("Failed to mmap a %dK area\n",size/1024);
+		return NULL;
+	}
+	
+	return cp;
+}
+
+int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+{
+	switch(num) { 
+		case 0: strcpy(apiname  ,"display-memory");
+			strcpy(arguments,"");
+			return 0;
+		case 1: strcpy(apiname  ,"generic-stubs");
+			strcpy(arguments,"");
+			return 0;
+		case 2: strcpy(apiname  ,_GGIgetlinearsugstr(vis,VIS_MODE(vis)));
+			strcpy(arguments,"");
+			return 0;
+	}
+	return -1;
+}
+
+static int _GGIdomode(ggi_visual *vis,ggi_mode *mode)
+{
+	int err;
+	ggi_suggest sug;
+	const char *name;
+
+	DPRINT("display-memory:GGIdo: called\n");
+
+	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+
+	DPRINT("display-memory:GGIdo: zap\n");
+
+	name=_GGIgetmmap(vis,mode);
+	if (name==NULL)
+		return -1;
+
+	DPRINT("display-memory:GGIdo: got mmap\n");
+
+	for(sug.id=1;0==GGIgetapi(vis,sug.id,sug.name,sug.args);sug.id++) {
+
+		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+		if (err) {
+			fprintf(stderr,"display-memory: Can't open the %s (%s) library.\n",
+				sug.name,sug.args);
+			/* In our special case, fail is always fatal. */
+			return err;
+		} else {
+			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+		}
+
+	}
+
+	return EOK;
+}
+
+int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+{ 
+	int err;
+
+	DPRINT("display-memory:GGIsetmode: called\n");
+
+	if (vis==NULL) {
+		DPRINT("Visual==NULL\n");
+		return -1;
+	}
+	
+	DPRINT("display-memory:GGIsetmode: called non NULL\n");
+	/* some elements of the mode setup rely on this. */
+	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	err=_GGIdomode(vis,tm);
+	DPRINT("display-memory:GGIsetmode: domode=%d\n",err);
+
+	if (err)
+		return err;
+
+	DPRINT("display-memory:GGIsetmode: still here.\n",err);
+	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	ggiIndicateChange(vis,GGI_CHG_APILIST);
+	DPRINT("display-memory:GGIsetmode: change indicated\n",err);
+
+	return EOK;
+}
+
+/**********************************/
+/* check any mode (text/graphics) */
+/**********************************/
+int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+{
+	if (vis==NULL)
+		return -1;
+
+	return EOK;	
+}
+
+/************************/
+/* get the current mode */
+/************************/
+int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+{
+	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	if (vis==NULL)
+		return -1;
+	
+	if (VIS_MODE(vis)==NULL)
+		return -1;
+
+	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+
+	return EOK;
+}

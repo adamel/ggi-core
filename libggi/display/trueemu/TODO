@@ -1,0 +1,18 @@
+
+TODO
+====
+
+-  Turn on/off syncer process based on GGIFLAG_SYNC flag.
+
+-  Implement TRUEEMU_GT_AUTO which attempts to open the best mode on the
+   parent.
+
+-  Bypassing memory target when parent_gt == child_gt.
+
+-  Work out and test 'pastel-32' mode.  If it turns out to be better
+   than pastel-21 in all cases, then kill off pastel-21.
+   
+-  Handle GGI_AUTO in setmode (checkmode ?) properly.
+
+-  Use DirectBuffer / GeneralBuffer / PutPixel(MapColor) ?
+

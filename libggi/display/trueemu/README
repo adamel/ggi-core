@@ -1,0 +1,72 @@
+
+TrueEmu README
+==============
+
+(updated 12/march/98)
+
+
+Introduction
+------------
+
+TrueEmu is a GGI display target that emulates a 24 bit visual on some
+other type of visual, which could be 32 bit, 24 bit, 16 bit, 15 bit, 
+8 bit or even 4 bit ! 
+
+Here's how it works:
+
+    1)	First you specify in the ggiOpen() call the parent graphtype,
+        the initial palette/dither mode, and the parent display target.
+	Something like:
+
+	    vis = ggiOpen("display-trueemu:15r2:(display-X)");
+
+	where 15 == GT_15BIT, and r == RGB mode, and 2 == DITHER_2.  
+	
+	The depth is optional, and when omitted, the best mode on the parent
+	will be chosen, attempted in the following order: 
+	<same as request>, GT_24BIT | GT_32BIT which != request,
+	16 bit, 15 bit, 8 bit, and then 4 bit.  [Note: not yet
+	implemented]
+	
+	The palette/dither mode is also optional, and when omitted a
+	reasonable default will be used.  The possible values for
+	palette are 'r' for RGB, 'c' for cube, 'p' for pastel, and 'd'
+	for the default.  The possible values for dither are '0', '2'
+	and '4'.
+
+    2)	Next, you call ggiSetGraphMode(vis, ..., graphtype) where graphtype 
+	is either GT_24BIT or GT_32BIT.  Other graphtypes will fail.
+
+	This will cause the parent display (e.g. a window on X) to be
+	opened with the same width & height, and subsequent drawing on
+	the 24 bit visual will be emulated on the parent visual.
+
+    3)	Two hotkeys will be recognized to change the dither/palette mode
+	on-the-fly (analogous to the X relmouse hotkey).  They are:
+	CTRL+ALT+d to cycle the dither mode, and CTRL+ALT+p to cycle the
+	palette mode.
+
+Notes
+-----
+
+    o	SYNC mode is currently always ON, which is probably not optimal
+        for some applications/targets.  This will be fixed soon.
+
+    o   There are other things still being worked on, see the TODO file
+    	for more details.
+    
+    o	Tested on 4, 8, 15, 16, 24, and 32 bit parents.
+
+The easiest way to try it is to set the LIBGGI_DISPLAY variable to
+something like the following, and run an ordinary GGI program like DUMB
+(in 24 bit mode) or the demo in libggi/demos/demo, as in:
+
+    export LIBGGI_DISPLAY=display-trueemu:8:(display-KGI:/dev/graphic)
+    libggi/demos/demo '320x200#320x200D1x1[24]'
+
+
+Cheers,
+____________________________________________  ____ 
+                                              \  /
+  Andrew Apted.   andrew@ggi-project.org       \/
+  

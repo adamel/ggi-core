@@ -1,0 +1,67 @@
+.\" Process this file with
+.\" groff -man -Tascii ggiInit.3GGI
+.\"
+.TH ggiOpen 3GGI "DECEMBER 1997" Linux "LibGGI"
+.SH NAME
+ggiOpen, ggiClose \- Open and close a visual
+.SH SYNTAX
+.B ggi_visual *ggiOpen
+(driver,...)
+.RS
+const char *driver
+.RE
+.PP
+.B int ggiClose
+(vis)
+.RS
+ggi_visual *vis
+.RE
+.SH ARGUMENTS
+.B driver
+.RS
+Pointer to a valid display\-target driver.
+.RE
+.PP
+.B vis
+.RS
+Pointer to a ggi_visual structure.
+.RE
+.SH DESCRIPTION
+.B ggiOpen
+will try to open a visual. This may be a fullscreen
+VT, X-window, printer etc. If the supplied argument,
+.B display
+is
+.B NULL
+, then
+.B ggiOpen
+will try to detect which driver to use. Once the correct driver
+to use has been identified
+.B ggiOpen
+will open a visual.
+.B ggiOpen
+will return
+.B NULL
+if LibGGI is not initialized when
+.B ggiOpen
+is called. Upon successful opening of a visual,
+a pointer to a ggi_visual structure will be returned.
+Note that
+.B ggiOpen
+always needs a NULL argument in it, so if LibGGI is to chose
+what display\-target to use, the call will be
+.B ggiOpen
+(NULL), while if a specific display\-target is needed the call
+will instead be
+.B ggiOpen
+("display\-memory",NULL). display\-memory is replaced by the
+display\-target wanted.
+.PP
+.B ggiClose
+attempts to close the visual provided as argument to it.
+It will return 0 upon success, and a nonzero value if
+an error occured.
+.SH AUTHOR
+LibGGI was originally created by Jason McMullan \- jmcc@cs.cmu.edu
+.PP
+This man page was created by Stefan Mars \- mars@lysator.liu.se
