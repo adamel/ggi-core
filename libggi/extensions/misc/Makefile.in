@@ -52,7 +52,7 @@ install:: libggimisc.conf
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
 	$(INSTALL) -m 0644 misc.h $(INST_INCLUDE)/ext
 
-clean::
+basicclean::
 	$(RM) libggimisc.conf $(SHLIBGGI) $(SHLIBGGI_A) libggimisc.$(DLLEXT)
 
 distclean::
