@@ -34,7 +34,7 @@
 @REPLACE_STRTOUL@
 
 #ifdef _GG_REPLACE_STRTOUL
-#define strtoul ggstrtoul
+#define strtoul _gg_strtoul
 GGAPIFUNC unsigned long
 strtoul(const char *nptr, char **endptr, int base);
 #endif
@@ -42,7 +42,7 @@ strtoul(const char *nptr, char **endptr, int base);
 @REPLACE_MEMCMP@
 
 #ifdef _GG_REPLACE_MEMCMP
-#define memcmp ggmemcmp
+#define memcmp _gg_memcmp
 GGAPIFUNC int
 memcmp(const void *s1, const void *s2, size_t n);
 #endif
@@ -50,12 +50,12 @@ memcmp(const void *s1, const void *s2, size_t n);
 @REPLACE_GETOPT@
 
 #ifdef _GG_REPLACE_GETOPT
-#define getopt gggetopt
-#define opterr ggopterr
-#define optind ggoptind
-#define optopt ggoptopt
-#define optreset ggoptreset
-#define optarg ggoptarg
+#define getopt   _gg_getopt
+#define opterr   _gg_opterr
+#define optind   _gg_optind
+#define optopt   _gg_optopt
+#define optreset _gg_optreset
+#define optarg   _gg_optarg
 GGAPIFUNC int
 getopt(int nargc, char * const nargv[], const char *ostr);
 GGAPIVAR int opterr;
@@ -68,7 +68,7 @@ GGAPIVAR char *optarg;
 @REPLACE_SNPRINTF@
 
 #ifdef _GG_REPLACE_SNPRINTF
-#define snprintf ggsnprintf
+#define snprintf _gg_snprintf
 GGAPIFUNC int
 snprintf(char *str, size_t count, const char *fmt, ...);
 #endif
@@ -76,7 +76,7 @@ snprintf(char *str, size_t count, const char *fmt, ...);
 @REPLACE_VSNPRINTF@
 
 #ifdef _GG_REPLACE_VSNPRINTF
-#define vsnprintf ggvsnprintf
+#define vsnprintf _gg_vsnprintf
 GGAPIFUNC int
 vsnprintf(char *str, size_t count, const char *fmt, va_list args);
 #endif

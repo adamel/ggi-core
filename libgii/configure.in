@@ -903,7 +903,7 @@ dnl Fixup exports of replacement for missing functions from libgg
 
 if test "x$ac_cv_func_memcmp_working" != "xyes"; then
 	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
-	GG_EXTRA_SYMBOLS="ggmemcmp
+	GG_EXTRA_SYMBOLS="_gg_memcmp
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -912,7 +912,7 @@ fi
 
 if test "x$ac_cv_func_strtoul" != "xyes"; then
 	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
-	GG_EXTRA_SYMBOLS="ggstrtoul
+	GG_EXTRA_SYMBOLS="_gg_strtoul
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -921,12 +921,12 @@ fi
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
-	GG_EXTRA_SYMBOLS="gggetopt
-ggopterr
-ggoptind
-ggoptopt
-ggoptreset
-ggoptarg
+	GG_EXTRA_SYMBOLS="_gg_getopt
+_gg_opterr
+_gg_optind
+_gg_optopt
+_gg_optreset
+_gg_optarg
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -940,7 +940,7 @@ if test "x$ac_cv_func_snprintf" != "xyes"; then
 	else
 		AC_LIBOBJ([snprintf])
 		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-		GG_EXTRA_SYMBOLS="ggsnprintf
+		GG_EXTRA_SYMBOLS="_gg_snprintf
 $GG_EXTRA_SYMBOLS"
 		gg_link_with_replace=yes
 	fi
@@ -958,7 +958,7 @@ if test "x$ac_cv_func_vsnprintf" != "xyes"; then
 			AC_LIBOBJ([snprintf])
 		fi
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-		GG_EXTRA_SYMBOLS="ggvsnprintf
+		GG_EXTRA_SYMBOLS="_gg_vsnprintf
 $GG_EXTRA_SYMBOLS"
 		gg_link_with_replace=yes
 	fi
