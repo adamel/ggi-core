@@ -3,7 +3,4 @@ SOURCES=visual.c child.c #pthread.c alarm.c
 
 SUBLIB=$(DIR)
 
-SHLIBLDLIBS=-Xlinker -export-dynamic
-
 include $(LIBGGI_TOPLEVEL)/Makerules
-
