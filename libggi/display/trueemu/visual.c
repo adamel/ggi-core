@@ -153,12 +153,16 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 
+	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
 	th->parent_gt = GT_AUTO;  /* !!! */
 	th->flags = 0;
 	th->mode  = 0;
 	
+	th->fb_ptr = NULL;
+
 
 	/* handle arguments */
 
@@ -204,6 +208,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->getmode = GGIgetmode;
 	vis->opdisplay->setmode = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->getapi = GGIcheckmode;
 	vis->opdisplay->flush = GGIflush;
 	vis->opdisplay->setflags = GGIsetflags;
 	
@@ -224,13 +229,10 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
-		
+	if (th->fb_ptr != NULL) {
 		trueemuClose(vis);
-
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
+		free(th->fb_ptr); 
+		th->fb_ptr = NULL;
 	}
 
 	if (th->parent != NULL) {

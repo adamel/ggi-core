@@ -180,7 +180,7 @@ static int calc_default_mode(int mode, int graphtype, int width)
 		}
 		
 		default:
-			INTERNAL_ERROR;
+			fprintf(stderr, "trueemu: INTERNAL ERROR\n");
 	}
 
 	if ((mode & TE_DITHER_MASK) == 0) {
@@ -870,7 +870,7 @@ static void setup_dithering(ggi_visual *vis)
 		}
 	}
 
-	INTERNAL_ERROR;
+	fprintf(stderr, "trueemu: INTERNAL ERROR\n");
 }
 
 
@@ -984,7 +984,7 @@ int trueemuOpen(ggi_visual *vis)
 		}
 
 		default:
-			INTERNAL_ERROR;
+			fprintf(stderr, "trueemu: INTERNAL ERROR\n");
 			return -2;
 	}
 		

@@ -124,6 +124,11 @@ typedef struct trueemu_hook
 
 	ggi_color *colormap;
 
+	/* framebuffer */
+
+	void *fb_ptr;
+	long  fb_size;
+	
 	/* 2D operations on memory buffer */
 
 	struct ggi_visual_opdraw *mem_opdraw;

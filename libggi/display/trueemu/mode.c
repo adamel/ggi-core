@@ -31,69 +31,74 @@
 #include "trueemu.h"
 
 
+
+static void _GGIfreedbs(ggi_visual *vis) 
+{
+	int i;
+
+	for (i=LIBGGI_PRIVLIST(vis)->num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(LIBGGI_PRIVLIST(vis), i);
+	}
+}
+
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+{
+	strcpy(arguments, "");
+
+	switch(num) {
+
+	case 0:
+		strcpy(apiname, "display-trueemu");
+		return 0;
+
+	case 1:
+		strcpy(apiname, "generic-stubs");
+		return 0;
+
+	case 2:
+		sprintf(apiname, "generic-linear-%d", 
+			GT_SIZE(LIBGGI_GT(vis)));
+		return 0;
+	}
+
+	return -1;
+}
+
+
 /*
  * Attempt to get the default framebuffer.
  */
 
 static int do_getmmap(ggi_visual *vis)
 {
-	int size;
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
+	th->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
+	th->fb_ptr  = malloc(th->fb_size);
 	
-		trueemuClose(vis);
-		
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-	}
+	DPRINT("display-trueemu: FB ptr=%p size=%d\n", 
+		th->fb_ptr, th->fb_size);
 
-
-	/* setup defaults for FB width, height, bpp etc. */
-
-	size = _ggiSetupMode(vis);
-
-	if (size > 0) {
-		LIBGGI_FB_LINEAR(vis) = _ggi_malloc(size);
-
-		if (LIBGGI_FB_LINEAR(vis) == NULL) {
-			DPRINT("display-trueemu: Failed to mmap a "
-				"%dK area.\n", size/1024);
-			return -1;
-		}
-		
-		LIBGGI_FB_LINEAR_SIZE(vis) = size;	
-	}
-
-	return 0;
-}
-
-
-static int do_loadstub(ggi_visual *vis, ggi_suggest *sug)
-{
-	if (_ggiOpenDL(vis, sug->name, sug->args) == NULL) {
-
-		fprintf(stderr, "display-trueemu: Unable to open the "
-			"library %s (%s).\n", sug->name, sug->args);
+	if (th->fb_ptr == NULL) {
+		fprintf(stderr, "display-trueemu: Out of memory.\n");
 		return -1;
 	}
 
-	DPRINT("display-trueemu: Loaded %s library.\n", sug->name);
+	/* set up direct buffers */
+
+	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
+
+	LIBGGI_PRIVBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
+	LIBGGI_PRIVBUFS(vis)[0]->read  = th->fb_ptr;
+	LIBGGI_PRIVBUFS(vis)[0]->write = th->fb_ptr;
+	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
+
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = 
+		(LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return 0;
-}
-
-
-static void nuke_directbuffers(ggi_visual *vis)
-{
-	while (LIBGGI_DB(vis)) {
-
-		ggi_directbuffer *db = LIBGGI_DB(vis);
-
-		LIBGGI_DB(vis) = db->next;
-
-		free(db);
-	}
 }
 
 
@@ -101,13 +106,17 @@ static int do_setmode(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
-	ggi_suggest sug;
-	int err;
+	char libname[256], libargs[256];
+
+	int err, id;
+
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
 
 	/* get mmap */
+
+	_GGIfreedbs(vis);
 
 	if ((err = do_getmmap(vis)) != 0) {
 		return err;
@@ -116,20 +125,18 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 
-	strcpy(sug.name, "generic-stubs");
-	strcpy(sug.args, "");
+	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
 
-	if ((err = do_loadstub(vis, &sug)) != 0) {
-		return err;
+		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+
+			fprintf(stderr,"display-tryeeny: Error opening the "
+				"%s (%s) library.\n", libname, libargs);
+			return -1;
+		}
+
+		DPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
-	sprintf(sug.name, "generic-linear-%d", 
-		(LIBGGI_MODE(vis)->graphtype == GT_32BIT) ? 32 : 24);
-	strcpy(sug.args, "");
-
-	if ((err = do_loadstub(vis, &sug)) != 0) {
-		return err;
-	}
 
 	/* Backup the current 2D operations, and override them with our
 	 * own (which then call on these backups to do the work).
@@ -160,14 +167,6 @@ static int do_setmode(ggi_visual *vis)
 
 	vis->opdraw->setorigin=GGIsetorigin;
 
-	/* Nuke the directbuffer -- allowing applications to directly
-	 * read/write our framebuffer is a real killer for performance
-	 * (we never know just what changed : therefore at ggiFlush()
-	 * time we must blit the whole screen to the parent).
-	 */
-
-	nuke_directbuffers(vis);
-	 
 	DPRINT("display-trueemu: Attempting to setmode on parent "
 		"visual...\n");
 
