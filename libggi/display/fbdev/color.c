@@ -97,6 +97,10 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	DPRINT("display-fbdev: SetPalVec(%d,%d)\n", start, len);
 	
+	if (start == -1) {
+		start = 0;
+	}
+
 	if ((start < 0) || (len < 0) || (start+len > 256)) {
 		return -1;
 	}

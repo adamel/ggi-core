@@ -30,6 +30,7 @@
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
 	int i;
 
+	if (start == -1) start = 0;
 	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
 		return -1;
                         

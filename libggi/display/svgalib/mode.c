@@ -254,6 +254,13 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 			_GGIgethighbpp(vis, tm, SVGA_PRIV(vis)->availmodes);
 	}
 	
+	if (tm->frames == GGI_AUTO) tm->frames = 1;
+
+	/* Multiple buffering not implemented yet... */
+	if (tm->frames > 1) {
+		tm->frames = 1;
+		err = -1;
+	}
 
 	if(tm->virt.x==GGI_AUTO) tm->virt.x = tm->visible.x;
 	if(tm->virt.y==GGI_AUTO) tm->virt.y = tm->visible.y;

@@ -32,7 +32,10 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	int x;
         struct AAhooks *AAhook=LIBGGI_PRIVATE(vis);
                                                                                         	
+
 	DPRINT("AA setpalette.\n");
+
+	if (start == -1) start = 0;
 	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
 		return -1;
 

@@ -159,6 +159,11 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	if(tm->graphtype==GT_AUTO) tm->graphtype=GT_8BIT;
 	if(tm->graphtype!=GT_8BIT) err = -1;
 
+	if (tm->frames == GGI_AUTO) tm->frames = 1;
+	if (tm->frames > 1) {
+		tm->frames = 1;
+		err = -1;
+	}
 
 	/* This is the *image* size, not the device dimensions!
 	   Default is 80x25, like aalib itself, and every four pixels to one char */
