@@ -1,0 +1,34 @@
+X11 Input
+~~~~~~~~~
+
+.. manpage:: 7 input-x
+
+
+Synopsis
+--------
+
+::
+
+  input-x [-nokeyfocus]
+
+
+Description
+-----------
+
+input-x, an input target for X11 Environments.
+In opposition to :man:`input-xwin(7)`, it is standalone usable.
+It opens a X11 window to receive input from.
+
+X11R5 is required.
+
+
+Options
+-------
+
+``-nokeyfocus``
+    Disables keyboard focus. Keyboard focus is enabled by default.
+
+See Also
+--------
+
+:man:`input-xwin(7)`
