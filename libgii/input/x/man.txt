@@ -16,7 +16,7 @@ Description
 -----------
 
 input-x, an input target for X11 Environments.
-In opposition to :man:`input-xwin(7)`, it is standalone usable.
+In opposition to :man:`input-xwin(7)`, it is usable standalone.
 It opens a X11 window to receive input from.
 
 X11R5 is required.
