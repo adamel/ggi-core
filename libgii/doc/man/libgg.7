@@ -67,7 +67,7 @@ LibGG API functions which they most affect.
 .SH RESERVED SIGNAL:
 LibGG requires the exclusive use of one signal under certain
 environments.  This signal defaults to SIGPROF, where available, but
-may be configured through the GG_OPTS option \fB'-signum=n'\fR where
+may be configured through the GG_OPTS option \f(CW-signum=n\fR where
 \fIn\fR represents the numerical value of the signal to use.  This
 signal should not be one of the fatal signals handled by the LibGG
 cleanup facilities, and must be a signal onto which a handler may be
