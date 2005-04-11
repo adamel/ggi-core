@@ -1,5 +1,5 @@
-X11 Input
-~~~~~~~~~
+X11 standalone input
+~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 7 input-x
 
