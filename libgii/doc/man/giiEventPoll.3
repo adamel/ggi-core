@@ -20,7 +20,7 @@ int giiEventRead(gii_input_t inp, gii_event *ev, gii_event_mask mask);
 
 .SH DESCRIPTION
 \fBgiiEventPoll\fR waits for specific events to become available on an
-input. This call somewhat resembles the Unix \fBselect(2)\fR call,
+input. This call somewhat resembles the Unix \f(CWselect(2)\fR call,
 but only for LibGII events and is more portable.  The function returns
 after an event matching the given event mask is available or after the
 amount of time specified by \fIt\fR has elapsed, whichever occurs
@@ -31,10 +31,10 @@ been remaining. So make sure to re-setup this value when calling
 \fBgiiEventPoll\fR in a loop.
 
 \fBgiiEventSelect\fR is the combination of \fBgiiEventPoll\fR and
-\fBselect(2)\fR allowing to wait for both LibGII events and arbitrary
+\f(CWselect(2)\fR allowing to wait for both LibGII events and arbitrary
 file descriptors in any of the three states.  However, this function
 is \*fBnot*\fR available if the operating system does not support the
-\fBselect(2)\fR call, not even as a stub.
+\f(CWselect(2)\fR call, not even as a stub.
 
 \fBgiiEventsQueued\fR returns the number of events matching the specified
 event mask that are currently queued in the input.
@@ -45,9 +45,9 @@ timestamp that matches the given mask is returned to the application.
 .SH RETURN VALUE
 \fBgiiEventPoll\fR returns a mask of available events (constrained by the
 given mask).  It is \fB0\fR if no events are available.  On error, an
-negative \fBgii-error(3)\fR code is returned.
+negative \f(CWgii-error(3)\fR code is returned.
 
-\fBgiiEventSelect\fR returns the same values as \fBselect(2)\fR.  Unlike
+\fBgiiEventSelect\fR returns the same values as \f(CWselect(2)\fR.  Unlike
 other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update
 the timeout regardless of whether or not the system call does so.
 

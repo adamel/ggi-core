@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            ggInit.3 \
            ggExit.3 \

@@ -17,42 +17,42 @@ Indicates what type of mouse is attached.  The following
 types are supported:
 .RS
 .IP \(bu 4
-\fB'ms'\fR, \fB'Microsoft'\fR : Two button Microsoft compatible mice.
+\f(CWms\fR, \f(CWMicrosoft\fR : Two button Microsoft compatible mice.
 .IP \(bu 4
-\fB'ms3'\fR, \fB'IntelliMouse'\fR, \fB'mman+'\fR : Serial Intellimouse or
+\f(CWms3\fR, \f(CWIntelliMouse\fR, \f(CWmman+\fR : Serial Intellimouse or
 compatible. Supports four buttons for mice like the Logitech
 MouseMan+.
 .IP \(bu 4
-\fB'MouseSystems'\fR, \fB'msc'\fR : MouseSystems compatible (used in
+\f(CWMouseSystems\fR, \f(CWmsc\fR : MouseSystems compatible (used in
 most 3-button mice).
 .IP \(bu 4
-\fB'Logitech'\fR, \fB'logi'\fR :  Used in older Logitech serial mice.
+\f(CWLogitech\fR, \f(CWlogi\fR :  Used in older Logitech serial mice.
 .IP \(bu 4
-\fB'mm'\fR, \fB'MMSeries'\fR :    MM series mice.
+\f(CWmm\fR, \f(CWMMSeries\fR :    MM series mice.
 .IP \(bu 4
-\fB'Sun'\fR : Sun mice. The protocol is the same as 'msc' protocol
+\f(CWSun\fR : Sun mice. The protocol is the same as 'msc' protocol
 except it used only 3 bytes per packet.
 .IP \(bu 4
-\fB'MouseMan'\fR, \fB'mman'\fR :  MouseMan protocol.
+\f(CWMouseMan\fR, \f(CWmman\fR :  MouseMan protocol.
 .IP \(bu 4
-\fB'BusMouse'\fR, \fB'bm'\fR : Non-PS/2 busmice.
+\f(CWBusMouse\fR, \f(CWbm\fR : Non-PS/2 busmice.
 .IP \(bu 4
-\fB'LinuxUSB'\fR, \fB'lnxusb'\fR : IMPS2 that doesn't choke on USB (no
+\f(CWLinuxUSB\fR, \f(CWlnxusb\fR : IMPS2 that doesn't choke on USB (no
 init attempted).
 .IP \(bu 4
-\fB'ps2'\fR, \fB'PS/2'\fR : PS/2 mice (most non-serial mice use this
+\f(CWps2\fR, \f(CWPS/2\fR : PS/2 mice (most non-serial mice use this
 protocol)
 .IP \(bu 4
-\fB'imps2'\fR, \fB'IMPS/2'\fR : PS/2 IntelliMouse and compatible (not
+\f(CWimps2\fR, \f(CWIMPS/2\fR : PS/2 IntelliMouse and compatible (not
 USB, see lnxusb for that.)
 .IP \(bu 4
-\fB'mmanps2'\fR, \fB'MouseManPlusPS/2'\fR : PS/2 Logitech MouseMan+ and
+\f(CWmmanps2\fR, \f(CWMouseManPlusPS/2\fR : PS/2 Logitech MouseMan+ and
 compatible.
 .PP
 Most of the strings supported by GPM, SVGAlib and XFree can be
 specified.  If you find one that isn't, please report.
 
-The special value \fB'auto'\fR tells \fBinput-linux-mouse\fR to read
+The special value \f(CWauto\fR tells \fBinput-linux-mouse\fR to read
 \fB~/.ggi/input/linux-mouse\fR, and if that fails,
 \fB$sysconfdir/ggi/input/linux-mouse\fR.  If none of the two files are
 found, \fBinput-linux-mouse\fR tries to auto-detect the mouse, and as
@@ -71,12 +71,12 @@ Baud rate of mouse device.
 
 .TP
 \fIrts\fR
-Turns off RTS if set to \fB'0'\fR; turns RTS on if
+Turns off RTS if set to \f(CW0\fR; turns RTS on if
 set to a number greater than 0.
 
 .TP
 \fIdtr\fR
-Turns off DTR if set to \fB'0'\fR; turns DTR on if set
+Turns off DTR if set to \f(CW0\fR; turns DTR on if set
 to a number greater than 0.
 
 .PP

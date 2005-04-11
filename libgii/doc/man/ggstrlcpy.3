@@ -14,7 +14,7 @@ size_t ggstrlcat(char *dst, const char *src, size_t siz);
 .SH DESCRIPTION
 The \fBggstrlcpy\fR and \fBggstrlcat\fR functions copy and concatenate strings
 respectively.  They are designed to be safer, more consistent, and less
-error prone replacements for \fBstrncpy(3)\fR and \fBstrncat(3)\fR.
+error prone replacements for \f(CWstrncpy(3)\fR and \f(CWstrncat(3)\fR.
 Unlike those functions, \fBggstrlcpy\fR and \fBggstrlcat\fR take the full size
 of the buffer (not just the length) and guarantee to NUL-terminate the
 result (as long as size is larger than 0 or, in the case of \fBggstrlcat\fR,
@@ -92,7 +92,7 @@ if (ggstrlcpy(pname + n, file, sizeof(pname) - n) >= sizeof(pname) - n)
 However, one may question the validity of such optimizations, as they defeat
 the whole purpose of \fBggstrlcpy\fR and \fBggstrlcat\fR.
 .SH SEE ALSO
-\fBsnprintf(3)\fR \fBstrncat(3)\fR \fBstrncpy(3)\fR
+\f(CWsnprintf(3)\fR \f(CWstrncat(3)\fR \f(CWstrncpy(3)\fR
 .SH HISTORY
 \fBstrlcpy\fR and \fBstrlcat\fR first appeared in OpenBSD 2.4, then in
 NetBSD 1.4.3 and FreeBSD 3.3.0.

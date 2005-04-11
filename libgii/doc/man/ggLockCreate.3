@@ -48,7 +48,7 @@ that when coding for both environments, there are only two situations
 where locks are appropriate to use.  These two situations are 
 described in the examples below.
 
-Cleanup handlers created with \fBggRegisterCleanup(3)\fR should not 
+Cleanup handlers created with \f(CWggRegisterCleanup(3)\fR should not 
 call any of these functions.
 
 LibGG must be compiled with threading support if multiple threads 
@@ -113,7 +113,7 @@ its internal implementation.  On failure, ggLockCreate returns NULL.
 if the lock was already locked.
 
 \fBggLockDestroy\fR returns \fB0\fR on success, otherwise
-an \fBgg-error(3)\fR code.
+an \f(CWgg-error(3)\fR code.
 .SH EXAMPLES
 One use of gglocks is to protect a critical section, for example access
 to a global variable, such that the critical section is never entered
@@ -231,4 +231,4 @@ multi-threaded-multi-processor, and single-threaded environments.
 
 (Note the above code assumes do_something_else() is reentrant)
 .SH SEE ALSO
-\fBpthread_mutex_init(3)\fR
+\f(CWpthread_mutex_init(3)\fR

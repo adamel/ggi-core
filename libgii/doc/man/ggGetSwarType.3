@@ -33,7 +33,7 @@ example of SWAR is Intel MMX technology.
 \fBggGetSwarType\fR tells which specific SWAR instruction sets the CPU
 implements.  This is useful to choose at runtime a machine-specific 
 implementation of a very calculation-intensive routine.  SWAR detection 
-is done once during \fBggInit(3)\fR and the value is cached for future use,
+is done once during \f(CWggInit(3)\fR and the value is cached for future use,
 thus it should be fast enough to choose implementations on the fly.
 However, due to this, SMP machines must have identical feature sets
 in all processors in order to ensure accurate results (see the

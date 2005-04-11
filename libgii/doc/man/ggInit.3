@@ -72,7 +72,7 @@ the \fBggRegisterCleanup(3)\fR manpage for more detail on this subject.
 The same applies to cancelation of tasks scheduled with \fBggAddTask(3)\fR.  
 See the \fBggAddTask(3)\fR manpage for more detail on that subject.
 .SH RETURN VALUE
-\fBggInit\fR returns \fB0\fR for OK, otherwise an \fBgg-error(3)\fR code.
+\fBggInit\fR returns \fB0\fR for OK, otherwise an \f(CWgg-error(3)\fR code.
 
 \fBggExit\fR returns:
 .TP
@@ -88,7 +88,7 @@ properly nested pairs, for example, the first \fBggExit\fR after two
 
 .TP
 \fB<0\fR
-If there was an \fBgg-error(3)\fR, including the case where
+If there was an \f(CWgg-error(3)\fR, including the case where
 \fBggExit\fR has been invoked more times than \fBggInit\fR has.
 
 .PP

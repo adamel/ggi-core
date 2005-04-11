@@ -67,12 +67,12 @@ Other than that there's no real meaning to the number.
 .TP
 target
 Also a device handle, but for distinguishes input devices when
-sending events \*fBto*\fR an input device via \fBgiiEventSend(3)\fR.
+sending events \*fBto*\fR an input device via \f(CWgiiEventSend(3)\fR.
 
 .TP
 time
 Indicates when the event in question has been generated. See
-\fBgettimeofday(2)\fR for more info on the \fBtimeval\fR structure.
+\f(CWgettimeofday(2)\fR for more info on the \fBtimeval\fR structure.
 
 .PP
 .SH EVENT TYPES
@@ -149,6 +149,6 @@ below sums the available event masks:
 \fBemNothing\fR        : Matches no event type
 .PP
 .SH SEE ALSO
-\fBgii_key_event(3)\fR, \fBgii_pmove_event(3)\fR,
-\fBgii_pbutton_event(3)\fR, \fBgii_cmd_event(3)\fR,
-\fBgii_val_event(3)\fR, \fBgii_expose_event(3)\fR
+\f(CWgii_key_event(3)\fR, \f(CWgii_pmove_event(3)\fR,
+\f(CWgii_pbutton_event(3)\fR, \f(CWgii_cmd_event(3)\fR,
+\f(CWgii_val_event(3)\fR, \f(CWgii_expose_event(3)\fR
