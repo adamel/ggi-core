@@ -25,7 +25,7 @@ and actuated.  The first three functions take the visual being
 manipulated as the first argument \fIvis\fR.
 
 \fBggiGACheck\fR will ask the visual if it can support all the resources
-listed in \fIrequest\fR.  If not \fB'NULL'\fR, \fIresult\fR will be pointed
+listed in \fIrequest\fR.  If not \f(CWNULL\fR, \fIresult\fR will be pointed
 to a new list filled with descriptions of the resources and whether
 they can or cannot be allocated.  If \fIresult\fR was already pointing
 at a list (make sure to initialize it!) that list will be gracefully
@@ -36,7 +36,7 @@ handle values in the list.
 In \fBggiGACheck\fR's result list, properties of the resources may have
 been adjusted according to LibGAlloc's rules for request list
 processing and automatic sizing: in a successful resource, only
-\fB'GGI_AUTO'\fRs and values in resources with caps will have been
+\f(CWGGI_AUTO\fRs and values in resources with caps will have been
 adjusted.  In a failed resource, other values are adjusted.  However,
 the properties of resources that have been flagged immutable will not
 be altered.
@@ -48,7 +48,7 @@ been checked, and their properties are not altered.  However, you are
 guaranteed even in the presence of a failure that a list consisting of
 all the requests before the first failure in the list would succeed if
 passed to \fBggiGASet\fR.  (As long as there is at least one successful
-\fB'GA_RT_FRAME'\fR resource in the list, and provided nothing is done to
+\f(CWGA_RT_FRAME\fR resource in the list, and provided nothing is done to
 alter the visual in the meantime.)
 
 \fBggiGASet\fR will \fBggiGACheck\fR a list, and, if there are no failures, it

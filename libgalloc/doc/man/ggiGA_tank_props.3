@@ -1,4 +1,4 @@
-.TH "ggiGA_tank_props" 3 "2004-11-04" "libgalloc-current" GGI
+.TH "ggiGA_tank_props" 3 "2004-11-03" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_tank_props\fR : Tank resource properties
 .SH SYNOPSIS
@@ -32,7 +32,7 @@ accessible under the union member \fBsub.tank\fR.  The common properties
 member size refers to the size of the data stored in the tank; the
 units are usually pixels, but it depends on the type of the resource.
 The qty field requests several of the same sized objects, or, if set
-to \fB'GGI_AUTO'\fR (zero), will grab as many of the resources as will
+to \f(CWGGI_AUTO\fR (zero), will grab as many of the resources as will
 fit.
 .SH BUFFER LAYOUT
 A standard \fBggi_graphtype(3)\fR for the tank data is provided for in the
@@ -52,4 +52,4 @@ restrictions, and may be addressed as a vector
 (\fBsub.tank.buf_snap.area.x\fR, \fBsub.tank.buf_snap.area.y\fR), or as a 
 linear quantity (\fBsub.tank.buf_snap.linear\fR).
 .SH SEE ALSO
-\fBggiGA_resource_props(3)\fR
+\f(CWggiGA_resource_props(3)\fR

@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_list" 3 "2004-11-04" "libgalloc-current" GGI
+.TH "ggiGA_resource_list" 3 "2004-11-03" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_list\fR, \fBggiGA_resource_handle\fR : Resource lists
 .SH SYNOPSIS
@@ -61,11 +61,11 @@ list and check again if it will fit, for as many times as it takes to
 get every item on the list approved by LibGAlloc.
 
 If a resource is submitted on the list that has a size set to
-\fB'GGI_AUTO'\fR, then that resource will be made as large as possible,
+\f(CWGGI_AUTO\fR, then that resource will be made as large as possible,
 and may consume all the available space, so that any more resources
 that need space will be failed.  This would make it very tedious to
 get a feature to be an optimal size because the application would have
-to submit the request with \fB'GGI_AUTO'\fR, find out what size the
+to submit the request with \f(CWGGI_AUTO\fR, find out what size the
 resource was budgeted at, and then reduce the size until everything
 fit.  This would result in the application needing to do a lot of the
 work LibGAlloc is supposed to take off of our hands, so we have built
@@ -73,10 +73,10 @@ in a way to get around this problem.
 
 First, there is a way which you can put a resource into the list
 multiple times with different values.  This allows you to put a
-request for, say a \fB'640x480x8'\fR video mode at the top of the list,
+request for, say a \f(CW640x480x8\fR video mode at the top of the list,
 and then request all of your features, and the put a request for
-\fB'GGI_AUTOxGGI_AUTOxGT_AUTO'\fR at the end of the list.  That would
-guarantee you to get \fB'640x480x8'\fR at least, and then if there was
+\f(CWGGI_AUTOxGGI_AUTOxGT_AUTO\fR at the end of the list.  That would
+guarantee you to get \f(CW640x480x8\fR at least, and then if there was
 space left over after the features had been allocated, the video mode
 would be upsized.  The section on \fItag groups\fR describes this process
 in more detail.
@@ -84,7 +84,7 @@ in more detail.
 Second, a resource can be flagged such that it is a \fIresource cap\fR. A
 \fIresource cap\fR immediately follows a resource of the same type, and
 any size in the cap resource must be set higher than the same value in
-the resource before it, or to \fB'GGI_AUTO'\fR. It is known that these two
+the resource before it, or to \f(CWGGI_AUTO\fR. It is known that these two
 resources refer to the same instance of a feature, and so the amount
 of space allocated for it will be at least the amount of space
 requested by the first resource, but at most the amount requested by

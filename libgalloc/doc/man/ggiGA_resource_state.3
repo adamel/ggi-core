@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_state" 3 "2004-11-04" "libgalloc-current" GGI
+.TH "ggiGA_resource_state" 3 "2004-11-03" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_state\fR : The Resource States
 .SH SYNOPSIS
@@ -14,37 +14,37 @@ The resource state is a variable that contains bitwise flags that
 represent the status of a resource during negotiation. Some of these flags
 are meant to be set only by the user, some of them are meant to be set
 only by LibGAlloc, and some of them are bi-directional.  You can find out
-which is which by masking with the values \fB'GA_STATE_REQUEST_MASK'\fR
-and \fB'GA_STATE_RESPONSE_MASK'\fR.
+which is which by masking with the values \f(CWGA_STATE_REQUEST_MASK\fR
+and \f(CWGA_STATE_RESPONSE_MASK\fR.
 .SH THE "FAILURE" FLAG MEANS THE RESOURCE USED TOO MUCH SPACE
-The \fB'RS_STATE_FAILED'\fR flag is set by LibGAlloc; it will also be
+The \f(CWRS_STATE_FAILED\fR flag is set by LibGAlloc; it will also be
 cleared by LibGAlloc, so there is no need to worry what state it is in
 when you send a resource to LibGAlloc.  This flag indicates that this
 resource is the point in the list where LibGAlloc decided that the feature
 list did not fit.
 .SH LIBGALLOC SETS THE "MODIFIED" FLAG IF IT MAKES A SUGGESTION
-The \fB'RS_STATE_MODIFIED'\fR flag is only set by LibGAlloc.  When it has
+The \f(CWRS_STATE_MODIFIED\fR flag is only set by LibGAlloc.  When it has
 been set it means LibGAlloc has altered the valus of the sizes of the
 resource.  This can be one of two cases -- if the resource contained
-\fB'GGI_AUTO'\fR sizes, then the \fB'GGI_AUTO'\fRs have been replaced by
+\f(CWGGI_AUTO\fR sizes, then the \f(CWGGI_AUTO\fRs have been replaced by
 the largest sizes that would fit.  The other case, which you can tell by
-the \fB'RS_STATE_FAILED'\fR flag returned by LibGAlloc, is that the
+the \f(CWRS_STATE_FAILED\fR flag returned by LibGAlloc, is that the
 resource failed.  In this case, the sizes have been replaced with the
 largest sizes that would succeed, whether or not they contained
-\fB'GGI_AUTO'\fR.
+\f(CWGGI_AUTO\fR.
 .SH THE "NOCHANGE" FLAG TELLS LIBGALLOC NOT TO MAKE SUGGESTIONS
-The \fB'RS_STATE_NOCHANGE'\fR flag is only set by the creator of a
+The \f(CWRS_STATE_NOCHANGE\fR flag is only set by the creator of a
 resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
 the resource is created.  This flag tells Galloc not to suggest values for
 the sizes of this resource if it fails during a ggiGACheck.  Normally, if 
-a resource fails, LibGAlloc will set \fB'RS_STATE_MODIFIED'\fR flag, 
+a resource fails, LibGAlloc will set \f(CWRS_STATE_MODIFIED\fR flag, 
 and replace the sizes in the object with smaller sizes that would succeed.  
 This is like the optional suggestion parameter passed back by ggiCheckmode.
 Note that this flag is only honored by \fBggiGACheck(3)\fR, and is ignored 
 by ggiGASet, so, the values in the reslist returned from ggiGASet may have 
 been altered regardless.
 .SH THE "SEE ABOVE" FLAGS DESIGNATES A REFERRING RESOURCE
-The \fB'RS_STATE_SEEABOVE'\fR flag is only set by the creator of a
+The \f(CWRS_STATE_SEEABOVE\fR flag is only set by the creator of a
 resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
 the resource is created.  This flag designates the resource to be a
 "referer resource" as described above.  Many of the properties fields in
@@ -52,30 +52,30 @@ this resource might be ignored in favor of the values in the first resource
 in the current compound resource, (exactly which values are overridden
 depends on the types of both resources.)
 .SH THE "CAP" FLAGS DESIGNATES A RESOURCE CAP
-The \fB'RS_STATE_CAP'\fR flag is only set by the creator of a resource.
+The \f(CWRS_STATE_CAP\fR flag is only set by the creator of a resource.
 (In rare cases, this can be LibGAlloc.)  It is not altered after the
 resource is created.  This flag designates the resource to be a "resource
 cap" as described above.  The sizes in this resource must be greater than
-the values in the resource before it in the list, (\fB'GGI_AUTO'\fR
+the values in the resource before it in the list, (\f(CWGGI_AUTO\fR
 should be considered infinity for this purpose.)  When budgeting space,
 LibGAlloc will make the resource use at least as much space as the
 resource before it, but no more than asked for by this resource.
 .SH THE "NORESET" FLAGS DESIGNATES AN IN-SERVICE FEATURE
-The \fB'RS_STATE_NORESET'\fR flag is only set by the creator of a
+The \f(CWRS_STATE_NORESET\fR flag is only set by the creator of a
 resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
 the resource is created.  This flag designates the resource to represent a
 feature that is currently being used, and cannot be reallocated.  Any
 feature anywhere in the request list which would force this resource to be
 reallocated or use of it to be interrupted in any way will fail.
 .SH THE "SHARED" FLAG DESIGNATES A SHARABLE RESOURCE
-The \fB'RS_STATE_SHARED'\fR flag is only set by LibGAlloc.  When it has
+The \f(CWRS_STATE_SHARED\fR flag is only set by LibGAlloc.  When it has
 been set it means the resource properties structure can be/is shared.
 Certain types of negotiations require a resource to appear multiple
 times in the request list; sharing the properties structure is done in
 these cases for efficiency and simplicity of internal code.
 .SH THE "TAG" FIELD DEFINES ADVANCED LIST STRUCTURE
 Resources are considered to be in a \fItag\fR group if the bits masked by
-\fB'GA_STATE_TAG_MASK'\fR are non-zero.  There are two types of tag
+\f(CWGA_STATE_TAG_MASK\fR are non-zero.  There are two types of tag
 groups, one which has tanks in it, the other which has motors and
 carbs; and they work a bit differently.
 
@@ -88,8 +88,8 @@ resource than for any of the previous resources inthe tag group, a
 larger area is requested).  The user is responsible at this point for
 not trying to use the resources simultaneously, and for initializing
 the storage areas after another resource has been using them.  Note
-that \fB'GA_RT_FRAME'\fR resources are implicitly in a tag group with any
-other \fB'GA_RT_FRAME'\fR resources.  Now, it is easy to see that the
+that \f(CWGA_RT_FRAME\fR resources are implicitly in a tag group with any
+other \f(CWGA_RT_FRAME\fR resources.  Now, it is easy to see that the
 process of \fIupsizing\fR a resource which was described earlier is
 nothing more than requesting a second, bigger resource that shares the
 same storage area, and simply not using the smaller resource.

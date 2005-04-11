@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_props" 3 "2004-11-04" "libgalloc-current" GGI
+.TH "ggiGA_resource_props" 3 "2004-11-03" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_props\fR, \fBggiGA_storage_type\fR, \fBggiGA_mode\fR : LibGAlloc resource properties
 .SH SYNOPSIS
@@ -60,13 +60,13 @@ members specific to the three resource variants: \fItank\fR, \fImotor\fR, and
 \fIcarb\fR resources, and is described in the next three sections.
 
 The \fBqty\fR member is a generic field for storing an integer attribute.
-For example, a \fB'GA_RT_SPRITE_SPRITE'\fR motor resource would use this
+For example, a \f(CWGA_RT_SPRITE_SPRITE\fR motor resource would use this
 field in negotiation of how many sprites it can display on the screen
 simultaneuously.
 
 The \fBflags\fR field is a generic variable for holding flags.  For example, 
-most motor resources will use the the two flags \fB'GA_PIXEL_MODE'\fR or 
-\fB'GA_DOT_MODE'\fR to define what units the snap grid parameters are in
+most motor resources will use the the two flags \f(CWGA_PIXEL_MODE\fR or 
+\f(CWGA_DOT_MODE\fR to define what units the snap grid parameters are in
 (see below).
 
 The \fBsize member\fR is used to define the size of the negotiated resource,
@@ -79,57 +79,57 @@ The two members \fBstorage_ok\fR and \fBstorage_need\fR check the capability
 to use certain types of data storage for the resource.  The meaning of
 \fBstorage_ok\fR and \fBstorage_need\fR are described below; Let us look at
 the values these fields may contain.  First, the special value
-\fB'GA_STORAGE_DONTCARE'\fR (which equals zero) means any type of storage
+\f(CWGA_STORAGE_DONTCARE\fR (which equals zero) means any type of storage
 is acceptable.
 
-The flag values \fB'GA_STORAGE_READ'\fR and \fB'GA_STORAGE_WRITE'\fR designate
+The flag values \f(CWGA_STORAGE_READ\fR and \f(CWGA_STORAGE_WRITE\fR designate
 that the storage is readable/writeable.  For convenience, the value
-\fB'GA_STORAGE_RW'\fR (equal to \fB'GA_STORAGE_READ | GA_STORAGE_WRITE'\fR) is
-also defined.  The flag value \fB'GA_STORAGE_DIRECT'\fR indicates that the
+\f(CWGA_STORAGE_RW\fR (equal to \f(CWGA_STORAGE_READ | GA_STORAGE_WRITE\fR) is
+also defined.  The flag value \f(CWGA_STORAGE_DIRECT\fR indicates that the
 storage may be accessed as per normal system memory (even if it is
 not.)  Unless it is set, special methods are needed to access the
-storage.  The value \fB'GA_STORAGE_NORMAL'\fR (equal to \fB'GA_STORAGE_RW |
-GA_STORAGE_DIRECT'\fR) is provided for convenience as well.
+storage.  The value \f(CWGA_STORAGE_NORMAL\fR (equal to \f(CWGA_STORAGE_RW |
+GA_STORAGE_DIRECT\fR) is provided for convenience as well.
 
-The flag value \fB'GA_STORAGE_ONBOARD'\fR indicates that storage is
+The flag value \f(CWGA_STORAGE_ONBOARD\fR indicates that storage is
 located on-board the graphics device, and does not need to be
 transferred across the system bus in order to be used in a graphics
 operation (however, on the down side, this means that actually loading
 content into the storage from regular system memory will require the
 data to be passed across the system bus.)  The value
-\fB'GA_STORAGE_VRAM'\fR (equal to \fB'GA_STORAGE_NORMAL | GA_STORAGE_ONBOARD'\fR)
+\f(CWGA_STORAGE_VRAM\fR (equal to \f(CWGA_STORAGE_NORMAL | GA_STORAGE_ONBOARD\fR)
 is more convenient to use.
 
-The flag value \fB'GA_STORAGE_RAM'\fR indicates that the storage is normal
+The flag value \f(CWGA_STORAGE_RAM\fR indicates that the storage is normal
 system memory which is stored permanently in RAM, that is, it will not
-be swapped out to secondary storage.  The value \fB'GA_STORAGE_REALRAM'\fR
-(equal to \fB'GA_STORAGE_NORMAL'\fR | \fB'GA_STORAGE_RAM'\fR) is more
+be swapped out to secondary storage.  The value \f(CWGA_STORAGE_REALRAM\fR
+(equal to \f(CWGA_STORAGE_NORMAL\fR | \f(CWGA_STORAGE_RAM\fR) is more
 convenient to use.
 
-The flag value \fB'GA_STORAGE_SECONDARY'\fR indicates that the storage is
+The flag value \f(CWGA_STORAGE_SECONDARY\fR indicates that the storage is
 located on a physical medium which is slower than system RAM, usually
-a disk drive.  Likewise, the flag value \fB'GA_STORAGE_TERTIARY'\fR
+a disk drive.  Likewise, the flag value \f(CWGA_STORAGE_TERTIARY\fR
 indicates the storage is located on a medium which may have large
 latency or very slow speed -- this usually indicates the storage is on
 a network server which lacks service guarantees.
 
-The flag value \fB'GA_STORAGE_TRANSFER'\fR indicates that the graphics
+The flag value \f(CWGA_STORAGE_TRANSFER\fR indicates that the graphics
 system is capable of using the storage without CPU assistance.  
 For example, user-space DMA-capable buffers can be gotten using
-the convenient value \fB'GA_STORAGE_DMA'\fR, which is equal to 
-\fB'GA_STORAGE_REALRAM | GA_STORAGE_TRANSFER'\fR.
+the convenient value \f(CWGA_STORAGE_DMA\fR, which is equal to 
+\f(CWGA_STORAGE_REALRAM | GA_STORAGE_TRANSFER\fR.
 
-The flag value \fB'GA_STORAGE_VIRT'\fR indicates that an automatic caching
+The flag value \f(CWGA_STORAGE_VIRT\fR indicates that an automatic caching
 system (transparent to the user) is in effect which makes slower
 storage appear to be interchangable with faster storage.  For example,
-the convenient value \fB'GA_STORAGE_SWAP'\fR represents virtual RAM which
+the convenient value \f(CWGA_STORAGE_SWAP\fR represents virtual RAM which
 may be stored in either real ram, or in \fIvirtual memory\fR on a hard
-drive.  Accordingly, \fB'GA_STORAGE_SWAP'\fR is equal to
-\fB'GA_STORAGE_REALRAM | GA_STORAGE_SECONDARY | GA_STORAGE_VIRT'\fR.
-Another convenience value \fB'GA_STORAGE_GART'\fR is provided and equals
-\fB'GA_STORAGE_REALRAM | GA_STORAGE_ONBOARD | GA_STORAGE_VIRT'\fR.
+drive.  Accordingly, \f(CWGA_STORAGE_SWAP\fR is equal to
+\f(CWGA_STORAGE_REALRAM | GA_STORAGE_SECONDARY | GA_STORAGE_VIRT\fR.
+Another convenience value \f(CWGA_STORAGE_GART\fR is provided and equals
+\f(CWGA_STORAGE_REALRAM | GA_STORAGE_ONBOARD | GA_STORAGE_VIRT\fR.
 
-The flag value \fB'GA_STORAGE_HOTPIPE'\fR indicates that read and write
+The flag value \f(CWGA_STORAGE_HOTPIPE\fR indicates that read and write
 operations to the storage do more than alter the contents of the
 storage, and may in fact trigger graphics operations.
 
@@ -138,26 +138,26 @@ flexible negotiation system. When a request is submitted to LibGAlloc
 via ggiGASet, each bit flag position is checked in both positions, and
 the following meanings apply depending on the values found:
 .TP
-\fB'storage_ok = 0'\fR, \fB'storage_need = 0'\fR
+\f(CWstorage_ok = 0\fR, \f(CWstorage_need = 0\fR
 This type of storage is not acceptable.  The resource will fail if 
 it is only available with this type of storage.
 
 .TP
-\fB'storage_ok = 0'\fR, \fB'storage_need = 1'\fR
+\f(CWstorage_ok = 0\fR, \f(CWstorage_need = 1\fR
 This type of storage is desirable, but is not entirely necessary.
 If this type of storage is not available, the resource will still
 succeed, but if it is available, LibGAlloc will try to allocate it
 before any other type of storage.
 
 .TP
-\fB'storage_ok = 1'\fR, \fB'storage_need = 0'\fR
+\f(CWstorage_ok = 1\fR, \f(CWstorage_need = 0\fR
 This type of storage is undesirable, but is acceptable.  If this
 type of storage is the only kind available, the resource will
 still succeed, but if other storage is available, LibGAlloc will
 try to allocate it first.
 
 .TP
-\fB'storage_ok = 1'\fR, \fB'storage_need = 1'\fR
+\f(CWstorage_ok = 1\fR, \f(CWstorage_need = 1\fR
 This type of storage is necessary.  The resource will fail unless
 it is available.
 
@@ -165,26 +165,26 @@ it is available.
 LibGAlloc also returns values in these fields.  The values in these
 fields will be always be altered by \fBggiGASet(3)\fR.  When \fBggiGACheck(3)\fR
 is called the values will not be altered if the resource is flagged with 
-\fB'GA_STATE_NOCHANGE'\fR (see the section on resource state).  The meanings of 
+\f(CWGA_STATE_NOCHANGE\fR (see the section on resource state).  The meanings of 
 the returned flags are as follows when a call to \fBggiGACheck(3)\fR or
 \fBggiGASet(3)\fR fails:
 .TP
-\fB'storage_ok = 0'\fR, \fB'storage_need = 0'\fR
+\f(CWstorage_ok = 0\fR, \f(CWstorage_need = 0\fR
 Any requests for this resource that have this bit set will fail.
 This type of storage is not compatible with this resource.
 
 .TP
-\fB'storage_ok = 0'\fR, \fB'storage_need = 1'\fR
+\f(CWstorage_ok = 0\fR, \f(CWstorage_need = 1\fR
 Requests for this resource will be more likely to succeed if this
 bit is set to 1.
 
 .TP
-\fB'storage_ok = 1'\fR, \fB'storage_need = 0'\fR
+\f(CWstorage_ok = 1\fR, \f(CWstorage_need = 0\fR
 Requests for this resource will be more likely to succeed if this
 bit is set to 0.
 
 .TP
-\fB'storage_ok = 1'\fR, \fB'storage_need = 1'\fR
+\f(CWstorage_ok = 1\fR, \f(CWstorage_need = 1\fR
 Any requests for this resource will fail unless this bit is set.
 Storage of this type is the only kind compatible with this resource.
 
@@ -204,6 +204,6 @@ contain the same value, which will have bit flags set accordingly to
 represent the type of storage which has actually been (or would be)
 obtained and allocated for use by this resource.
 .SH SEE ALSO
-\fBggiGA_tank_props(3)\fR,
-\fBggiGA_motor_props(3)\fR,
-\fBggiGA_carb_props(3)\fR
+\f(CWggiGA_tank_props(3)\fR,
+\f(CWggiGA_motor_props(3)\fR,
+\f(CWggiGA_carb_props(3)\fR

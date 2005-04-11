@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            ggiGAInit.3 \
            ggiGAExit.3 \
@@ -40,5 +42,3 @@ man_MANS = \
            libgalloc-usage.7
 
 EXTRA_DIST = $(man_MANS)
-
-MAINTAINERCLEANFILES = Makefile.in

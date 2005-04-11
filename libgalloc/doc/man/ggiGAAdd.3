@@ -18,7 +18,7 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 .SH DESCRIPTION
 \fBggiGAAdd\fR places a resource of type t with a copy of the properties
 pointed to by \fIprops\fR at the end of a request list.  If not
-\fB'NULL'\fR, the parameter \fIres\fR contains a handle to the resource in
+\f(CWNULL\fR, the parameter \fIres\fR contains a handle to the resource in
 the request list, for use retreiving information from it later.
 
 Usually instead of \fBggiGAAdd\fR, extensions will provide their own
@@ -26,12 +26,12 @@ function to add a request for the type of objects that they manage.
 
 \fBggiGAAddMode\fR places a resource of type \fBGA_RT_FRAME\fR with a copy of
 the ggi_mode pointed to by \fImode\fR at the end of a request list. If
-not \fB'NULL'\fR, the parameter \fIres\fR is set to a handle to the
+not \f(CWNULL\fR, the parameter \fIres\fR is set to a handle to the
 framebuffer resource in the request list, for use retreiving
 information from it later.
 
 An optional ggi_directbuffer may be supplied to \fBggiAddMode\fR via the
-pointer \fIdb\fR.  If \fIdb\fR is not \fB'NULL'\fR, the contents of that
+pointer \fIdb\fR.  If \fIdb\fR is not \f(CWNULL\fR, the contents of that
 structure will also be copied into the resource.  Doing so constitutes
 the initiation of advanced mode layout negotiation, so don't do that
 unless you really want to negotiate mode layout. (Note: LibGAlloc
