@@ -73,13 +73,15 @@ man_MANS = \
            filter-save.7 \
            filter-tcp.7 \
            input-directx.7 \
-           input-linux-kbd.7 \
-           input-mouse.7 \
            input-file.7 \
-           input-linux-mouse.7 \
-           input-tcp.7 \
            input-linux-evdev.7 \
+           input-linux-kbd.7 \
+           input-linux-mouse.7 \
            input-lk201.7 \
+           input-mouse.7 \
+           input-tcp.7 \
+           input-xwin.7 \
+           input-x.7 \
            mhub.1 \
            xsendbut.1
 
