@@ -34,10 +34,6 @@ struct gg_stem;
 struct gg_api;
 struct gg_realm;
 
-typedef struct gg_stem  * gg_stem_t;
-typedef struct gg_api   * gg_api_t;
-typedef struct gg_realm * gg_realm_t;
-
 /*
 **   [ ---------- HIDDEN ---------- ]
 **   
@@ -86,6 +82,11 @@ struct gg_api_slot {
 */
 struct gg_stem {
 	
+	/*
+	**  Not yet clear when that is used.
+	*/
+	void                  * lock;
+	
 	/*  [ ---------- HIDDEN ---------- ]  */
 	
 	/*
@@ -93,11 +94,11 @@ struct gg_stem {
 	**  hidden to all. API implementations should use the provided
 	**  macros to access API data.
 	*/
-	struct gg_api_slot *   _api_slots;
+	struct gg_api_slot    *_api_slots;
 	/* Size of the array       */
 	int                    _api_num;
 	
-	gg_realm_t             _realm;
+	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
 };
 
@@ -123,18 +124,15 @@ struct gg_stem {
 ************************************************************************
 */
 
-typedef unsigned int gg_change_code_t;
-
 #define GG_API_CHANGE_GLOBAL     (1 << 31)
 #define GG_API_CHANGE_ATTACHED   1 | GG_API_CHANGE_GLOBAL
 #define GG_API_CHANGE_DETACHED   2 | GG_API_CHANGE_GLOBAL
 
-typedef void (*ggfunc_api_op_exit_t)(gg_api_t);
-typedef int  (*ggfunc_api_op_attach_t)(gg_api_t, gg_stem_t);
-typedef int  (*ggfunc_api_op_detach_t)(gg_api_t, gg_stem_t);
-typedef void (*ggfunc_api_op_changed_t)(gg_api_t, gg_stem_t,
-					gg_api_t, gg_change_code_t);
-                                        /* XXX: extra "void *" ? */
+typedef void (*ggfunc_api_op_exit_t)(struct gg_api *);
+typedef int  (*ggfunc_api_op_attach_t)(struct gg_api *, struct gg_stem *);
+typedef int  (*ggfunc_api_op_detach_t)(struct gg_api *, struct gg_stem *);
+typedef void (*ggfunc_api_op_changed_t)(struct gg_api *, struct gg_stem *,
+					struct gg_api *, unsigned int);
 
 struct gg_api_ops {
 	/* 
@@ -219,9 +217,14 @@ struct gg_api {
 	*/
 	int _ref;
 	
+	/*
+	**  Not yet clear when that is used.
+	*/
+	void                  * lock;
+	
 	/*  [ ---------- HIDDEN ---------- ]  */
 	
-	gg_realm_t            _realm;
+	struct gg_realm      *_realm;
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
@@ -231,8 +234,8 @@ struct gg_api {
 ************************************************************************
 */
 
-typedef int  (*ggfunc_stem_init_t)(gg_stem_t);
-typedef void (*ggfunc_stem_finalize_t)(gg_stem_t);
+typedef int  (*ggfunc_stem_init_t)(struct gg_stem*);
+typedef void (*ggfunc_stem_finalize_t)(struct gg_stem*);
 
 struct gg_realm {
 	
@@ -245,6 +248,11 @@ struct gg_realm {
 	int                    _stem_alloc;
 	ggfunc_stem_init_t     _stem_init;
 	ggfunc_stem_finalize_t _stem_finalize;
+	
+	/*
+	**  Not yet clear when that is used.
+	*/
+	void                  * lock;
 	
 	GG_LIST_HEAD(gg_stem_list, gg_stem) _stems;
 	GG_LIST_HEAD(gg_api_list,  gg_api)  _apis;
@@ -274,13 +282,13 @@ struct gg_realm {
 **
 **  @stem_finalize: an optional finalizer for stems being freed.
 */
-int ggInitRealm(gg_realm_t realm,
+int ggInitRealm(struct gg_realm *realm,
 		int stem_alloc,
 		ggfunc_stem_init_t stem_init,
 		ggfunc_stem_finalize_t stem_finalize);
 
 
-gg_stem_t ggNewStem(gg_realm_t realm);
+struct gg_stem * ggNewStem(struct gg_realm *);
 
 /*
 **  Register a new API to the realm.
@@ -291,17 +299,17 @@ gg_stem_t ggNewStem(gg_realm_t realm);
 **
 **  return: the newly allocated api, or NULL, if an error occured.
 */
-gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc);
+struct gg_api * ggNewAPI(struct gg_realm *, const char *, int);
 
 
 /*
-**  Retrieve an new API by its canonical name.
+**  Retrieve an API by its canonical name.
 **
 **  @name:  canonical name of the API.
 **
 **  return: the api, or NULL if it is not registered.
 */
-gg_api_t ggGetAPI(gg_realm_t realm, const char *name);
+struct gg_api* ggGetAPI(struct gg_realm *, const char *);
 
 
 /*
@@ -316,17 +324,17 @@ gg_api_t ggGetAPI(gg_realm_t realm, const char *name);
          } while (0)
 
 
-int  ggDelAPI(gg_api_t api, int force);
+/* delete an API */
+int  ggDelAPI(struct gg_api *, int);
 
-int  ggAttachAPI(gg_api_t api, gg_stem_t stem);
+int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 
-int  ggDetachAPI(gg_api_t api, gg_stem_t stem);
+int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 
-void ggDelStem(gg_stem_t stem);
+void ggDelStem(struct gg_stem *);
 
 /*  This might become ggPostAPIMessage()? or something like this...  */
-void ggNotifyChange(gg_api_t api, gg_stem_t stem, gg_change_code_t code);
-
+void ggNotifyChange(struct gg_api *, struct gg_stem *, unsigned int);
 
 /*
 ************************************************************************
