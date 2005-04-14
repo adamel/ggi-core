@@ -1,6 +1,6 @@
-.TH "input-x" 7 "2005-04-11" "libgii-current" GGI
+.TH "input-x" 7 "2005-04-14" "libgii-current" GGI
 .SH NAME
-\fBinput-x\fR : X11 Input
+\fBinput-x\fR : X11 standalone input
 .SH SYNOPSIS
 .nb
 .nf
@@ -16,7 +16,8 @@ X11R5 is required.
 .SH OPTIONS
 .TP
 \f(CW-nokeyfocus\fR
-Disables keyboard focus. Keyboard focus is enabled by default.
+Disables keyboard focus. See the XSetInputFocus(3X11) manpage for the details
+on keyboard focus, where \fIfocus\fR is a 'window' and \fIrevert_to\fR is 'RevertToParent'.
 
 .PP
 .SH SEE ALSO
