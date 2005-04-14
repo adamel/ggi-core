@@ -1,0 +1,26 @@
+X11 Input
+~~~~~~~~~
+
+.. manpage:: 7 input-xwin
+
+
+Synopsis
+--------
+
+::
+
+  input-xwin
+
+
+Description
+-----------
+
+input-xwin, an input target for X11 Environments.
+In opposition to :man:`input-x(7)`, it is used by libggi's :man:`display-x(7)`.
+It is not intended to be directly used by applications.
+
+
+See Also
+--------
+
+:man:`input-x(7)`
