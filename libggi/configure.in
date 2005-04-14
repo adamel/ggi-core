@@ -5,7 +5,7 @@ AC_PREREQ(2.13)
 
 AC_INIT(include/ggi/ggi.h)
 
-AM_INIT_AUTOMAKE(libggi,2.1.0,-)
+AM_INIT_AUTOMAKE(libggi,2.1.1,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
