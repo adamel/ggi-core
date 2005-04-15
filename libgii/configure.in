@@ -1038,15 +1038,15 @@ AC_MSG_CHECKING(if we should build cocoa inputlib)
 if test "x$build_cocoa_input" = "xno"; then
   AC_MSG_RESULT(no)
 elif test "x$build_cocoa_input" = "xbuiltin"; then
-  AC_MSG_RESULT(builtin)
-  AC_DEFINE(BUILTIN_INPUT_COCOA, 1, [builtin input cocoa])
+  AC_MSG_RESULT(builtin is disabled for this one)
+  #AC_DEFINE(BUILTIN_INPUT_COCOA, 1, [builtin input cocoa])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS cocoa"
   AC_MSG_RESULT(yes)
 fi
-AM_CONDITIONAL(BUILTIN_INPUT_COCOA,
-	       test "x$build_cocoa_input" = "xbuiltin")
-
+#AM_CONDITIONAL(BUILTIN_INPUT_COCOA,
+#	       test "x$build_cocoa_input" = "xbuiltin")
+AM_CONDITIONAL(BUILTIN_INPUT_COCOA, false)
 
 AC_MSG_CHECKING(if we should build quartz inputlib)
 if test "x$build_quartz_input" = "xno"; then

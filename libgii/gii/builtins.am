@@ -75,10 +75,10 @@ _input_kii_input.c:
 _input_kii_kii.c:
 	cp $(inputdir)/kii/kii.c $@
 
-_input_cocoa_cocoa.m:
-	cp $(inputdir)/cocoa/cocoa.m $@
-_input_cocoa_input.m:
-	sed  "/GIIdlinit/s//input_cocoa/" $(inputdir)/cocoa/input.m > $@
+#_input_cocoa_cocoa.m:
+#	cp $(inputdir)/cocoa/cocoa.m $@
+#_input_cocoa_input.m:
+#	sed  "/GIIdlinit/s//input_cocoa/" $(inputdir)/cocoa/input.m > $@
 
 _input_quartz_input.c:
 	sed  "/GIIdlinit/s//input_quartz/" $(inputdir)/quartz/input.c > $@
@@ -204,11 +204,11 @@ builtins_sources += _input_kii_kii.c
 builtins_includes += -I$(top_srcdir)/input/kii
 endif
 
-if BUILTIN_INPUT_COCOA
-builtins_sources += _input_cocoa_cocoa.m
-builtins_sources += _input_cocoa_input.m
-builtins_includes += -I$(top_srcdir)/input/cocoa
-endif
+#if BUILTIN_INPUT_COCOA
+#builtins_sources += _input_cocoa_cocoa.m
+#builtins_sources += _input_cocoa_input.m
+#builtins_includes += -I$(top_srcdir)/input/cocoa
+#endif
 
 if BUILTIN_INPUT_QUARTZ
 builtins_sources += _input_quartz_quartz.c
