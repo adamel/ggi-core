@@ -147,53 +147,6 @@ GGAPIFUNC size_t ggstrlcpy(char *dst, const char *src, size_t siz);
  */
 GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
-
-/*
-******************************************************************************
- Configuration file handling
-******************************************************************************
-*/
-
-typedef void *gg_config;
-
-GGAPIFUNC gg_config ggLoadConfig(const char *file);
-
-GGAPIFUNC void ggFreeConfig(gg_config);
-
-GGAPIFUNC int ggMatchConfig(gg_config config, const char *name,
-			    char **location, char **symbol,
-			    void **state);
-
-/*
-GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in, 
-				  char *list_out, size_t outmax);
-*/
-
-/*
-******************************************************************************
- Dynamic module and other scope look-up abstraction
-******************************************************************************
-*/
-
-typedef void * gg_scope;
-
-typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
-typedef  void (*ggfunc_scope_del)(void * handle);
-
-/* Get a scope by its location */
-GGAPIFUNC gg_scope ggGetScope(const char * location);
-
-/* Call when a scope is not used anymore */
-GGAPIFUNC void     ggDelScope(gg_scope scope);
-
-/* Get a symbol from the scope */
-GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
-
-/* Register a new custom scope */
-GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
-			      ggfunc_scope_get get,
-			      ggfunc_scope_del del);
-
 /*
 ******************************************************************************
  Iterators definitions
@@ -220,6 +173,70 @@ struct gg_iter {
 } while(0)
 #define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
 #define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(i)
+
+/*
+******************************************************************************
+ Configuration file handling
+******************************************************************************
+*/
+
+typedef void *gg_config;
+
+GGAPIFUNC int ggLoadConfig(const char *file, gg_config *conf);
+
+GGAPIFUNC void ggFreeConfig(gg_config);
+
+struct gg_config_match_iter {
+	struct gg_iter iter;
+	char * pattern;
+	char * location;
+	char * symbol;
+	void * _state;
+};
+
+/* Prepare the given iterator to generate pattern matches */
+GGAPIFUNC int ggConfigMatchIter(gg_config config,
+				struct gg_config_match_iter * iter);
+
+/******* Legacy interface. DEPRECATED ********/
+
+/* This will return the first found location */
+GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
+				    const char *version);
+
+/*
+ * The function will always fail currently, but the symbol is there
+ * to not break builds
+ */
+GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
+				  char *list_out, size_t outmax);
+
+
+/*
+******************************************************************************
+ Dynamic module and other scope look-up abstraction
+******************************************************************************
+*/
+
+typedef void * gg_scope;
+
+typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
+typedef  void (*ggfunc_scope_del)(void * handle);
+
+/* Get a scope by its location */
+GGAPIFUNC gg_scope ggGetScope(const char * location);
+
+/* Call when a scope is not used anymore */
+GGAPIFUNC void     ggDelScope(gg_scope scope);
+
+/* Get a symbol from the scope */
+GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
+
+/* Register a new custom scope */
+GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
+			      ggfunc_scope_get get,
+			      ggfunc_scope_del del);
+
 
 /*
 ******************************************************************************

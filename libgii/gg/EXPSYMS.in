@@ -1,6 +1,8 @@
 _ggDebug
 ggAddTask
 ggCleanupForceExit
+ggConfigExpandAlias
+ggConfigMatchIter
 ggCurTime
 ggDelScope
 ggDelTask
