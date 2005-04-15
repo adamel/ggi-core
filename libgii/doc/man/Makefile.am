@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            ggInit.3 \
            ggExit.3 \
@@ -17,7 +19,6 @@ man_MANS = \
            ggFreeModule.3 \
            ggGetSymbolAddress.3 \
            ggParseOptions.3 \
-           ggSystemOptions.3 \
            ggAddTask.3 \
            ggDelTask.3 \
            ggTimeBase.3 \
@@ -179,18 +180,17 @@ man_MANS = \
            filter-save.7 \
            filter-tcp.7 \
            input-directx.7 \
-           input-linux-kbd.7 \
-           input-mouse.7 \
            input-file.7 \
-           input-linux-mouse.7 \
-           input-tcp.7 \
            input-linux-evdev.7 \
+           input-linux-kbd.7 \
+           input-linux-mouse.7 \
            input-lk201.7 \
+           input-mouse.7 \
            input-quartz.7 \
+           input-tcp.7 \
+           input-xwin.7 \
+           input-x.7 \
            mhub.1 \
            xsendbut.1
 
 EXTRA_DIST = $(man_MANS)
-
-MAINTAINERCLEANFILES = Makefile.in
-

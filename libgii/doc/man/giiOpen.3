@@ -30,7 +30,7 @@ not easily transferable in textual form.
 
 Parameters which can be represented in text format are usually
 transfered in the \fIinput\fR parameter, in the format:
-\fB'library_name:arguments'\fR
+\f(CWlibrary_name:arguments\fR
 
 \fBgiiJoinInputs\fR joins two inputs into one. From a programmers' point
 of view, this closes both \fIinp\fR and \fIinp2\fR and opens an new
@@ -62,7 +62,7 @@ default modes, etc.
 \fBImportant:\fR
 If you want to handle input while also using LibGGI, using LibGII
 functions such as \fBgiiOpen\fR is almost certainly \*fBnot*\fR what you
-want.  Use LibGGI functions such as \fBggiEventRead(3)\fR with
+want.  Use LibGGI functions such as \f(CWggiEventRead(3)\fR with
 the LibGGI visual instead.
 .RE
 .SH RETURN VALUE
@@ -71,12 +71,12 @@ for error.  The \fBgii_input_t\fR type is opaque to the programmer and can
 only be used through GII functions.
 
 \fBgiiClose\fR returns \fBGGI_OK\fR (== 0) on success, otherwise an
-\fBgii-error(3)\fR code.
+\f(CWgii-error(3)\fR code.
 
 \fBgiiSplitInputs\fR returns \fB0\fR for normal success, or \fB1\fR
 if the input which was split off was the same as the one passed in
 \fIinp\fR (in which case, \fInewhand\fR may contain a handle to a joined
-set of visuals.)  Otherwise, it returns an \fBgii-error(3)\fR code.
+set of visuals.)  Otherwise, it returns an \f(CWgii-error(3)\fR code.
 .SH EXAMPLES
 GII input management:
 
@@ -139,4 +139,4 @@ giiExit();
 .fi
 
 .SH SEE ALSO
-\fBgiiInit(3)\fR
+\f(CWgiiInit(3)\fR

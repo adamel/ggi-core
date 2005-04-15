@@ -40,7 +40,7 @@
 
 static const gg_option optlist[] =
 {
-	{ "nokeyfocus",   "yes" }
+	{ "nokeyfocus",   "no" }
 };
 
 #define OPT_NOKEYFOCUS	0

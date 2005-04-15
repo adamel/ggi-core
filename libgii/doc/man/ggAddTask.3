@@ -1,4 +1,4 @@
-.TH "ggAddTask" 3 "2005-01-16" "libgg-current" GGI
+.TH "ggAddTask" 3 "2005-04-05" "libgg-current" GGI
 .SH NAME
 \fBggAddTask\fR, \fBggDelTask\fR, \fBggTimeBase\fR, \fBGG_SCHED_TICKS2USECS\fR, \fBGG_SCHED_USECS2TICKS\fR : LibGG simple task scheduler routines
 .SH SYNOPSIS
@@ -124,7 +124,7 @@ makes every effort to ensure that drift due to runtime factors is kept
 at a minimum.  When a process is suspended, however, LibGG ticks stop 
 and resume where they left off.  Likewise, when system utilization is 
 very high or tasks are misused the LibGG scheduler may fail to count 
-ticks.  However the \fBggCurTime(3)\fR function will still be accurate
+ticks.  However the \f(CWggCurTime(3)\fR function will still be accurate
 in these cases and can be used to detect such situations.
 
 All scheduled LibGG tasks may in the worst case have to be run 
@@ -148,14 +148,14 @@ locks that may already be locked.  In addition, there may be limits
 imposed on the functions which are safe to use inside task handlers
 (that is, only reentrant functions may be safe.)  More detailed
 information on using locks inside LibGG task handlers is contained
-in the manpage for \fBggLock(3)\fR.
+in the manpage for \f(CWggLock(3)\fR.
 
 Scheduled tasks will be canceled, in a somewhat precarious fashion, by 
-a normal call to \fBggExit(3)\fR.  As such, it is considered best practice to 
+a normal call to \f(CWggExit(3)\fR.  As such, it is considered best practice to 
 use \fBggDelTask\fR to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
 .SH RETURN VALUE
-\fBggAddTask\fR and \fBggDelTask\fR return \fB0\fR on success, an \fBgg-error(3)\fR 
+\fBggAddTask\fR and \fBggDelTask\fR return \fB0\fR on success, an \f(CWgg-error(3)\fR 
 code on failure.
 
 \fBggTimeBase\fR returns an integer between 1 and 1000000, inclusive, which
@@ -165,7 +165,7 @@ scheduler.
 If the "-schedhz=speed" option is present in the \fBGG_OPTS\fR 
 environment variable when ggInit is first called, the scheduler
 time base will be set such that the scheduler executes \fIspeed\fR
-ticks per second.  If this is not possible, \fBggInit(3)\fR will fail.
+ticks per second.  If this is not possible, \f(CWggInit(3)\fR will fail.
 The default speed is 60HZ, or the maximum that the environment
 can support, whichever is less.
 

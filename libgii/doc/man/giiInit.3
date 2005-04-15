@@ -25,7 +25,7 @@ results will be undefined.
 maintained, and to completely uninitialize the library, \fBgiiExit\fR must
 be called as many times as \fBgiiInit\fR has been called beforehand.
 .SH RETURN VALUE
-\fBgiiInit\fR returns \fB0\fR for OK, otherwise an \fBgii-error(3)\fR code.
+\fBgiiInit\fR returns \fB0\fR for OK, otherwise an \f(CWgii-error(3)\fR code.
 
 \fBgiiExit\fR returns:
 .TP
@@ -41,7 +41,7 @@ after two \fBgiiInit\fR will return 1.
 
 .TP
 <0
-\fBgii-error(3)\fR, especially if more \fBgiiExit\fR calls have been done than
+\f(CWgii-error(3)\fR, especially if more \fBgiiExit\fR calls have been done than
 \fBgiiInit\fR calls.
 
 .PP
@@ -60,4 +60,4 @@ giiExit();
 .fi
 
 .SH SEE ALSO
-\fBgiiMTInit(3)\fR, \fBgiiOpen(3)\fR
+\f(CWgiiMTInit(3)\fR, \f(CWgiiOpen(3)\fR
