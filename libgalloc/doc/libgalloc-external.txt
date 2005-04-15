@@ -104,7 +104,7 @@ Description
 
 `ggiGAAdd` places a resource of type t with a copy of the properties
 pointed to by :p:`props` at the end of a request list.  If not
-``NULL``, the parameter :p:`res` contains a handle to the resource in
+``NULL``, the parameter :p:`handle` contains a handle to the resource in
 the request list, for use retreiving information from it later.
 
 
@@ -114,12 +114,12 @@ function to add a request for the type of objects that they manage.
 
 `ggiGAAddMode` places a resource of type `GA_RT_FRAME` with a copy of
 the ggi_mode pointed to by :p:`mode` at the end of a request list. If
-not ``NULL``, the parameter :p:`res` is set to a handle to the
+not ``NULL``, the parameter :p:`handle` is set to a handle to the
 framebuffer resource in the request list, for use retreiving
 information from it later.
 
 
-An optional ggi_directbuffer may be supplied to `ggiAddMode` via the
+An optional ggi_directbuffer may be supplied to `ggiGAAddMode` via the
 pointer :p:`db`.  If :p:`db` is not ``NULL``, the contents of that
 structure will also be copied into the resource.  Doing so constitutes
 the initiation of advanced mode layout negotiation, so don't do that
@@ -215,7 +215,7 @@ See the related manual pages.
 See Also
 --------
 
-:man:`ggiGGAddMode(3)`, :man:`ggiGGAddMode(3)`
+:man:`ggiGAAddMode(3)`, :man:`ggiGAAddMode(3)`
 
 
 Send and retreive a LibGAlloc request list to/from a visual
