@@ -254,3 +254,55 @@ gg_scope ggNewScope(const char * location, void * handle,
 	
 	return scope;
 }
+
+/*
+***********************************************************
+Legacy API
+***********************************************************
+*/
+
+
+gg_module ggLoadModule(const char *filename, int flags)
+{
+	DPRINT("*** ggLoadModule is deprecated\n");
+	return (gg_module)ggGetScope(filename);
+	
+}
+
+gg_module ggMLoadModule(const void *conf, const char *name,
+			const char *version, int flags)
+{
+	const char *filename;
+	DPRINT("*** ggMLoadModule is deprecated\n");
+	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
+		return GG_MODULE_NULL;
+	}
+	
+	return ggLoadModule(filename, flags);
+}
+
+void *ggGetSymbolAddress(gg_module module, const char *symbol)
+{
+#ifdef GG_SYMPREFIX
+	void *ret;
+	char *buffer;
+	int buffer_len;
+	DPRINT("*** ggGetSymbolAddress is deprecated\n");
+	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
+	buffer = malloc(buffer_len);
+	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
+	ggstrlcat(buffer, symbol, buffer_len);
+	ret = ggFromScope((gg_scope)module, buffer);
+	free(buffer);
+	return ret;
+#else
+	DPRINT("*** ggGetSymbolAddress is deprecated\n");
+	return ggFromScope((gg_scope)module, symbol);
+#endif
+}
+
+void ggFreeModule(gg_module module)
+{
+	DPRINT("*** ggFreeModule is deprecated\n");
+	ggDelScope((gg_scope)module);
+}

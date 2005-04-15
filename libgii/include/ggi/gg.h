@@ -188,7 +188,7 @@ GGAPIFUNC void ggFreeConfig(gg_config);
 
 struct gg_config_match_iter {
 	struct gg_iter iter;
-	char * pattern;
+	char * name;
 	char * location;
 	char * symbol;
 	void * _state;
@@ -236,6 +236,26 @@ GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
 GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
 			      ggfunc_scope_get get,
 			      ggfunc_scope_del del);
+
+/******* Legacy interface. DEPRECATED ********/
+
+typedef void *gg_module;
+
+#define GG_MODULE_NULL	NULL
+#define GG_MODULE_GLOBAL 1
+
+/* Dynamicly load file */
+GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
+
+/* Try to match name in conf and load the resulting filename */
+GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
+				  const char *version, int flags);
+
+/* Get Address of symbol in module */
+GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
+
+/* Unload a module and free resources */
+GGAPIFUNC void ggFreeModule(gg_module module);
 
 
 /*

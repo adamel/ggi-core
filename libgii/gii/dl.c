@@ -43,25 +43,25 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
-	struct gg_config_match_pattern match;
+	struct gg_config_match_iter match;
 	
 	/* XXX Version is not used, make it use the match state instead? */
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		    version ? version : "(NULL)");
 	
 	hp = NULL;
-	match.pattern = name;
+	match.name = name;
 	ggConfigMatchIter(_giiconfhandle, &match);
 	GG_ITER_FOREACH(&match) {
 		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",
 			    match.location, match.symbol);
 		if ((hand.handle = ggGetScope(match.location)) == NULL) {
-			DPRINT_LIBS("cannot open bundle at \"%s\".\n",loc);
+			DPRINT_LIBS("cannot open bundle at \"%s\".\n",match.location);
 			continue;
 		}
 		if (match.symbol == NULL) match.symbol = GII_DLINIT_SYM;
 		if ((hand.init = ggFromScope(hand.handle, match.symbol)) == NULL) {
-			DPRINT_LIBS("symbol \"%s\" not found.\n");
+			DPRINT_LIBS("symbol \"%s\" not found.\n", match.symbol);
 			ggDelScope(hand.handle);
 			continue;
 		}

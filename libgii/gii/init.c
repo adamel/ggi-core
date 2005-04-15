@@ -134,7 +134,7 @@ int giiInit(void)
 	}
 	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
 		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
-	if(ggLoadConfig(conffile, &_giiconfhandle) {
+	if(ggLoadConfig(conffile, &_giiconfhandle)) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
 		free(conffile);

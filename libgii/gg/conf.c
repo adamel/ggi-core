@@ -80,7 +80,8 @@ struct _gg_config {
 
 /* Split a string into at most n words. Put 0 at the relevant places
    and return the number of words */
-static int strsplit(char * s, char **r, int n) {
+static int strsplit(char * s, char **r, int n)
+{
 	int seen;
 	seen = 0;
 	while(1) {
@@ -103,7 +104,8 @@ static int strsplit(char * s, char **r, int n) {
 static void _doLoad(const char * filename,
 		    struct _gg_entry **latest,
 		    const char*oroot,
-		    int depth) {
+		    int depth)
+{
 	char line[2048], root[2048], *w[NWORDS], *c;
 	int lineno, n, l;
 	
@@ -214,13 +216,13 @@ static void _doLoad(const char * filename,
 	fclose(file);
 }
 
-int
-gg_config ggLoadConfig(const char * filename, gg_config * confptr) {
+int ggLoadConfig(const char * filename, gg_config *confptr)
+{
 	struct _gg_config * res;
 	
 	DPRINT("ggLoadConfig(\"%s\")\n", filename);
 	
-	res = (struct _gg_config *)(*gg_config);
+	res = (struct _gg_config *)(*confptr);
 	
 	if(res == NULL) {
 		res = malloc(sizeof(*res));
@@ -236,7 +238,8 @@ gg_config ggLoadConfig(const char * filename, gg_config * confptr) {
 }
 
 
-void ggFreeConfig(gg_config cfg) {
+void ggFreeConfig(gg_config cfg)
+{
 	struct _gg_entry *tmp;
 	struct _gg_config * _cfg = (struct _gg_config *)cfg;
 	
@@ -261,7 +264,8 @@ void ggFreeConfig(gg_config cfg) {
 }
 
 
-static int _wildcardMatch(const char * pattern, const char * name) {
+static int _wildcardMatch(const char * pattern, const char * name)
+{
 	int la, lb, lp, ln;
 	char * c;
 	for(lp = strlen(pattern), la = 0, c = (char*)pattern; *c; c++, la++)
@@ -277,7 +281,8 @@ static int _wildcardMatch(const char * pattern, const char * name) {
 	return !strcmp(name, pattern);
 }
 
-static int _match_next_pattern(struct gg_config_match_iter * iter) {
+static int _match_next_pattern(struct gg_config_match_iter * iter)
+{
 	struct _gg_entry *entry;
 	struct _gg_entry_module *module;
 	
@@ -286,7 +291,7 @@ static int _match_next_pattern(struct gg_config_match_iter * iter) {
 	while(entry) {
 		if (entry->type == GG_ENTRY_MODULE) {
 			module = (struct _gg_entry_module*)entry;
-			if(_wildcardMatch(module->pattern, name)) {
+			if(_wildcardMatch(module->pattern, iter->name)) {
 				iter->location = module->location;
 				iter->symbol =  module->symbol;
 				iter->_state = entry->next;
@@ -299,15 +304,18 @@ static int _match_next_pattern(struct gg_config_match_iter * iter) {
 }
 
 GGAPIFUNC int ggConfigMatchIter(gg_config config,
-				struct gg_config_match_iter * iter) {
+				struct gg_config_match_iter * iter)
+{
 	GG_ITER_PREPARE(iter, _match_next_pattern, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
 	iter->_state = ((struct _gg_config *)config)->entries;
+	return GGI_OK;
 }
 
 
-static char * _getAlias(struct _gg_config *cfg, const char * alias) {
+static char * _getAlias(struct _gg_config *cfg, const char * alias)
+{
 	struct _gg_entry *entry;
 	entry = cfg->entries;
 	
@@ -329,20 +337,21 @@ Legacy API
 ***********************************************************
 */
 
-const char *ggMatchConfig(const void *conf, const char *name,
-			  const char *version) {
-	struct gg_config_match_pattern match;
+const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
+{
+	struct gg_config_match_iter  match;
 	
-	DPRINT("*** gMatchConfig is deprecated.\n");
-	match.pattern = name;
+	DPRINT("*** ggMatchConfig is deprecated.\n");
+	match.name = name;
 	ggConfigMatchIter(conf, &match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */
-	gg_ITER_DONE(&match);
-	return match->location;
+	GG_ITER_DONE(&match);
+	return match.location;
 }
 
 int ggConfigExpandAlias(void *confhandle, const char *list_in,
-			char *list_out, size_t outmax) {
+			char *list_out, size_t outmax)
+{
 	return GGI_EUNKNOWN;
 }
