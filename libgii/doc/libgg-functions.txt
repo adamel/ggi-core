@@ -955,20 +955,27 @@ may have been altered.
 Configuration helpers
 ~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggLoadConfig ggFreeConfig ggMatchConfig
+.. manpage:: 3 ggLoadConfig ggFreeConfig 
 
 Synopsis
 --------
 
 ::
 
-  gg_config ggLoadConfig(const char *file);
+  int ggLoadConfig(const char *file, gg_config *config);
 
   void ggFreeConfig(gg_config config);
+  
+  struct gg_config_match_iter {
+	struct gg_iter iter;
+	char * name;
+	char * location;
+	char * symbol;
+	void * _state;
+  };
+  
+  int ggConfigMatchIter(gg_config config, struct gg_config_match_iter * iter);
 
-  int ggMatchConfig(gg_config config, const char *name,
-		    char **location, char **symbol,
-		    void **state);
 
 Description
 -----------
@@ -976,33 +983,33 @@ Description
 These functions provides a simple way of handling configuration files.
 
 `ggLoadConfig` tries to load the configuration file given as
-parameter. It returns an opaque configuration handle for use with the
-other functions.
+parameter. It adds the content to the config handle found at
+:p:`*config`. If the handle is NULL, a new one is created.
 
 `ggFreeConfig` deletes the internal structure for the configuration
 handle :p:`config`. This handle becomes invalid and should not be used
 anymore.
 
-`ggMatchConfig` allows to retrieve the location and symbol associated
-to canonical names. This function is mainly used together with the
-scope abstraction to enable application modules at runtime.  This
-function works as a generator that will produce all correct matches.
-:p:`config` is a configuration handle obtained through a call to
-`ggLoadConfig`. :p:`name` is the canonical name of the *module* that
-is being looked for. :p:`location` and :p:`symbol` are placeholder in
-which the results will be found when the function returns. The
-resulting strings do belong to libgg and **must not** be freed or
-altered, and are invalidated if not used right after the function
-returns. They must be copied if needed later.  :p:`state` is an
-pointer to an opaque pointer that hold the current query state.  This
-pointer must initially be set to the address of a ''void *'' variable
-which is set as NULL. Its value must not be altered after.
+`ggConfigMatchIter` allows to retrieve the location and symbol
+associated to canonical names. This function is mainly used together
+with the scope abstraction to enable application modules at runtime.
+This function will prepare the :p:`iter` structure to be used as an
+iterator that will generate correct matches.  :p:`config` is a
+configuration handle obtained through a call to `ggLoadConfig`.
+:p:`iter` is a pointer to a gg_config_match_iter structure owned by
+the caller. The :p:`name` field must be filled with the canonical name
+that is being looked for. :p:`location` and :p:`symbol` are
+placeholder in which the results will be found while iterating. The
+resulting strings **do** belong to libgg and **must not** be freed or
+altered, and they may be invalidated if not used during the iteration
+process. They must be copied if needed later.  :p:`_state` is an
+pointer to an opaque pointer that hold the current query state. Its
+value must not be touched by the caller.
 
 Return value
 ------------
 
-`ggLoadConfig` returns the newly created handle, or NULL if the file
-could not be loaded.
+`ggLoadConfig` returns GGI_OK on success,  or an error code.
 
 `ggMatchConfig` will return 0 if no more match is found. In this case
 :p:`*location` and :p:`*symbol` have no meaningful values. Note that
