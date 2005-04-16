@@ -119,6 +119,10 @@ static void _doLoad(const char * filename,
 	lineno = 0;
 	strlcpy(root, oroot, sizeof(root));
 	file = fopen(filename, "r");
+	if (file == NULL) {
+		DPRINT("file not found : \"%s\"\n", filename);
+		return;
+	}
 	while(fgets(line, (sizeof(line)), file) != NULL) {
 		lineno += 1;
 		n = strsplit(line, w, NWORDS);
