@@ -78,7 +78,7 @@ static int strsplit(char * s, char **r, int n)
 {
 	int seen = 0;
 	for(;;) {
-		while(isblank((uint8)*s)) s++;
+		while(isspace((uint8)*s)) s++;
 		if (*s == 0) break;
 		r[seen++] = s;
 		while(isalpha((uint8)*s)) s++;
