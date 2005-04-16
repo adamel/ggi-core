@@ -232,7 +232,7 @@ static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 
 static void * _builtins_get(void * _, const char *symbol) {
 	if(!strcmp(symbol,"GIIdlinit"))
-		return GIIdlinit;
+		return (void *)GIIdlinit;
 	return NULL;
 }
 
@@ -250,3 +250,4 @@ void _giiExitBuiltins(void)
 {
 	ggDelScope(_builtins);
 }
+
