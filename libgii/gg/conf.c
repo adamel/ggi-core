@@ -339,7 +339,7 @@ const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 	struct gg_config_match_iter  match;
 	
 	DPRINT("*** ggMatchConfig is deprecated.\n");
-	match.name = name;
+	match.name = (char *)name;
 	ggConfigMatchIter((gg_config *)conf, &match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */

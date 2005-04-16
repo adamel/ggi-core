@@ -50,7 +50,7 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 		    version ? version : "(NULL)");
 	
 	hp = NULL;
-	match.name = name;
+	match.name = (char *)name;
 	ggConfigMatchIter(_giiconfhandle, &match);
 	GG_ITER_FOREACH(&match) {
 		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",
