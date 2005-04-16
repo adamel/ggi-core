@@ -50,7 +50,7 @@ int                   _gii_threadsafe  = 0;
 void                 *_gii_global_lock = NULL;
 
 /* Global variables */
-void                 *_giiconfhandle	= NULL;
+gg_config            _giiconfhandle	= NULL;
 void                 *_gii_safe_lock	= NULL;
 void                 *_gii_event_lock	= NULL;
 
@@ -59,6 +59,8 @@ static int 	      _giiLibIsUp =0 ;
 static char           giiconfstub[512] = GIICONFDIR;
 static char          *giiconfdir = giiconfstub + GIITAGLEN;
 
+void _giiInitBuiltins(void);
+void _giiExitBuiltins(void);
 
 /* 
  * Returns the directory where global config files are kept
@@ -132,27 +134,28 @@ int giiInit(void)
 	}
 	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
 		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
-	err = ggLoadConfig(conffile, &_giiconfhandle);
-	if (err != GGI_OK) {
+	if(ggLoadConfig(conffile, &_giiconfhandle)) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
 		free(conffile);
 		goto out_destroy_global;
 	}
 	free(conffile);
-
+	
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
 		_giiDebug |= DEBUG_SYNC;
 	}
 	
-	str = getenv("GGI_DEBUG");
+	str = getenv("GII_DEBUG");
 	if (str != NULL) {
 		_giiDebug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("%s Debugging=%d\n",
 			    DEBUG_ISSYNC ? "sync" : "async",
 			    _giiDebug);
 	}
+	
+	_giiInitBuiltins();
 	
 	_giiLibIsUp++;
 	
@@ -175,13 +178,15 @@ int giiExit(void)
 	DPRINT_CORE("giiExit() called\n");
 	if (!_giiLibIsUp)
 		return GGI_ENOTALLOC;
-
+	
 	if (_giiLibIsUp > 1) {
 		_giiLibIsUp--;
 		return _giiLibIsUp;
 	}
 	
 	DPRINT_CORE("giiExit: really destroying.\n");
+	
+	_giiExitBuiltins();
 	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);

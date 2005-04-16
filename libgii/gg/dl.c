@@ -1,9 +1,9 @@
 /* $Id$
 ***************************************************************************
 
-   LibGG - General Module loading code
+   LibGG - General Module loading code and scope abstraction
 
-   Copyright (C) 2004  Eric Faurot [eric.faurot@gmail.com]
+   Copyright (C) 2004-2005  Eric Faurot [eric.faurot@gmail.com]
    Copyright (C) 1998  MenTaLguY   [mentalg@geocities.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -34,227 +34,115 @@
 #include <ggi/internal/gg.h>
 #include <ggi/internal/gg_debug.h>
 
-/*
-**
-** PUBLIC API
-**
-** This should go into include/ggi/gg.h when the new API will be exposed.
-**
+/* 
+**  Implementaton notes: The number of live scopes can become rather
+**  high, considering that they can be used for a lot of things. The
+**  list implementation provided here is not really effecient. If it
+**  is heavily used, it might be a good idea to reimplement it with a
+**  hash table.
 */
 
-typedef void * gg_bundle;
+#define	GG_SCOPE_CUSTOM 0
+#define	GG_SCOPE_DYNOBJ 1
 
-struct gg_symbol {
-	const char * name;
-	void *       addr;
+#define GG_SCOPE_HEADER \
+        char *location; \
+	int   type;     \
+	int   usage;    \
+	void *handle;   \
+        GG_LIST_ENTRY(_gg_scope) entries;
+
+
+struct _gg_scope {
+	GG_SCOPE_HEADER
 };
 
-/* GGAPIFUNC */
-int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
-/* GGAPIFUNC */
-void ggDelSymtable(const char * name);
-
-/* GGAPIFUNC */
-gg_bundle ggOpenBundle(const char *location);
-/* GGAPIFUNC */
-void      ggCloseBundle(gg_bundle bundle);
-/* GGAPIFUNC */
-void *    ggSearchBundle(gg_bundle bundle, const char * symbol);
-
-/*
-** End of PUBLIC API
-*/
-
-typedef enum {
-	GG_BUNDLE_DYNAMIC,
-	GG_BUNDLE_BUILTIN
-} gg_bundle_type_t;
-
-
-
-static GG_LIST_HEAD(symtable_list, _gg_symtable) symtables;
-
-struct _gg_symtable {
-	const char       * name;
-	struct gg_symbol * symbols;
-	int                usage;
-	GG_LIST_ENTRY(_gg_symtable) entries;
+struct _gg_dynobj_scope {
+	GG_SCOPE_HEADER
 };
 
-static GG_LIST_HEAD(bundle_list, _gg_bundle) bundles;
-
-struct _gg_bundle {
-	char              * name;  /* bundle location    */
-	gg_bundle_type_t    type;  /* GG_BUNDLE_DYNAMIC or GG_BUNDLE_BUILTIN */
-	int                 usage; /* reference counting */
-	void  *             hand;  /* underlying objects */
-	GG_LIST_ENTRY(_gg_bundle) entries;
-};
-
-#define FOREACH_BUNDLE(n) GG_LIST_FOREACH(n, &bundles, entries)
-#define REMOVE_BUNDLE(n)  GG_LIST_REMOVE(n, entries)
-#define APPEND_BUNDLE(n)  GG_LIST_INSERT_HEAD(&bundles, n, entries)
-
-#define FOREACH_SYMTABLE(n) GG_LIST_FOREACH(n, &symtables, entries)
-#define REMOVE_SYMTABLE(n)  GG_LIST_REMOVE(n, entries)
-#define APPEND_SYMTABLE(n)  GG_LIST_INSERT_HEAD(&symtables, n, entries)
-
-
-int _ggBundleInit(void) {
-	GG_LIST_INIT(&bundles);
-	GG_LIST_INIT(&symtables);
-	return 0;
-}
-
-/*
-** Symbol tables
-*/
-
-int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
-	struct _gg_symtable * n;
+struct _gg_custom_scope {
+	GG_SCOPE_HEADER
 	
-	FOREACH_SYMTABLE(n) {
-		if (!strcmp(n->name, name)) {
-			DPRINT_BNDL("symtable '%s' already registered\n",name);
-			return GGI_EBUSY;
-		}
+	ggfunc_scope_get  get;
+	ggfunc_scope_del  del;
+};
+
+#define FOREACH_SCOPE(n) GG_LIST_FOREACH(n, &scopes, entries)
+#define REMOVE_SCOPE(n)  GG_LIST_REMOVE(n, entries)
+#define APPEND_SCOPE(n)  GG_LIST_INSERT_HEAD(&scopes, n, entries)
+
+static GG_LIST_HEAD(scope_list, _gg_scope) scopes;
+static void * scopes_lock;
+
+int _ggScopeInit(void)
+{
+	if ((scopes_lock = ggLockCreate()) == NULL) {
+		DPRINT_CORE("could not allocate scope mutex.\n");
+		return GGI_EUNKNOWN;
 	}
 	
-	n = malloc(sizeof(*n));
-	if (n == NULL) {
-		DPRINT_BNDL("out of memory in _ggSymtable()\n");
-		return GGI_ENOMEM;
-	}
-	
-	n->name    = name;
-	n->symbols = symbols;
-	n->usage   = 0;
-	
-	APPEND_SYMTABLE(n);
+	GG_LIST_INIT(&scopes);
 	
 	return GGI_OK;
 }
 
-void ggDelSymtable(const char * name) {
-	struct _gg_symtable * n;
+static struct _gg_scope *
+_new_scope(int type, const char * location, void * handle)
+{
+	struct _gg_scope   * res;
 	
-	FOREACH_SYMTABLE(n) {
-		if (!strcmp(n->name, name)) {
-			if (n->usage) {
-				DPRINT_BNDL("symtable '%s' usecount is %i\n",
-					    name,
-					    n->usage);
-				return;
-			}
-			REMOVE_SYMTABLE(n);
-			free(n);
-			return;
-		}
-	}
-	
-	DPRINT_BNDL("symtable '%s' not registered\n", name);
-}
-
-
-static
-void * _ggSearchSymtable(const struct _gg_symtable * symtable, const char * symbol) {
-	struct gg_symbol * res;
-	
-	res = symtable->symbols;
-	while(res->name) {
-		if(!strcmp(res->name, symbol))
-			return res->addr;
-		res++;
-	}
-	
-	return NULL;
-}
-
-/*
-** Bundles
-*/
-
-static void _incUsage (struct _gg_bundle *bundle) {
-	
-	bundle->usage += 1;
-	
-	switch(bundle->type) {
-	case GG_BUNDLE_DYNAMIC:
+	switch(type) {
+	case GG_SCOPE_DYNOBJ:
+		res = calloc(1, sizeof(struct _gg_dynobj_scope));
 		break;
-	case GG_BUNDLE_BUILTIN:
-		((struct _gg_symtable *)(bundle->hand))->usage += 1;
+	case GG_SCOPE_CUSTOM:
+		res = calloc(1, sizeof(struct _gg_custom_scope));
+		break;
 	default:
-		break;
+		DPRINT_SCOPE("unknow scope type %i\n", type);
+		return NULL;
 	}
-}
-
-static void _decUsage (struct _gg_bundle *bundle) {
-	
-	bundle->usage -= 1;
-	
-	switch(bundle->type) {
-	case GG_BUNDLE_DYNAMIC:
-		break;
-	case GG_BUNDLE_BUILTIN:
-		((struct _gg_symtable *)(bundle->hand))->usage -= 1;
-	default:
-		break;
-	}
-}
-
-static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
-					const char * location, void * hand) {
-	struct _gg_bundle   * res;
-	
-	res = malloc(sizeof(*res));
-	
 	if (res == NULL) {
-		DPRINT_BNDL("out of memory in _ggNewBundle()\n");
+		DPRINT_SCOPE("out of memory in _ggNewScope()\n");
 		return NULL;
 	}
 	
-	res->name  = strdup(location);
+	res->location  = strdup(location);
 	
-	if (res->name == NULL) {
-		DPRINT_BNDL("out of memory in _ggNewBundle()\n");
+	if (res->location == NULL) {
+		DPRINT_SCOPE("out of memory in _ggNewScope()\n");
 		free(res);
 		return NULL;
 	}
-	
-	res->type  = type;
-	res->usage = 0;
-	res->hand  = hand;
-	
-	APPEND_BUNDLE(res);
-	
+	res->type   = type;
+	res->usage  = 0;
+	res->handle = handle;
+	APPEND_SCOPE(res);
 	return res;
 }
 
-gg_bundle ggOpenBundle(const char *location) {
-	struct _gg_bundle   * bundle;
-	struct _gg_symtable * symtable;
+gg_scope ggGetScope(const char *location)
+{
+	struct _gg_scope   * scope;
 	void * ret;
 	
-	DPRINT_BNDL("ggGetBundle(\"%s\")\n", location);
+	DPRINT_SCOPE("ggGetScope(\"%s\")\n", location);
 	
-	/* See if it is already there */
+        /* 
+	**  Protect to ensure that:
+	**  - a scope will not arrive after we found it is not there,
+	**  - the selected scope is not destroyed before we can refcount it.
+	*/
 	
-	FOREACH_BUNDLE(bundle) {
-		if (strcmp(bundle->name, location) == 0) {
-			DPRINT_BNDL("bundle \"%s\") already loaded\n", location);
+	ggLock(scopes_lock);
+	
+	FOREACH_SCOPE(scope) {
+		if (strcmp(scope->location, location) == 0) {
+			DPRINT_SCOPE("bundle \"%s\") already loaded\n", location);
 			goto ok;
 		}
 	}
-	
-	/* Try builtins */
-	
-	FOREACH_SYMTABLE(symtable)
-		if (!strcmp(symtable->name, location)) {
-			DPRINT_BNDL("new bundle \"%s\" from symtable \"%s\"\n",
-				    location, symtable->name);
-			bundle = _ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
-			goto ok;
-		}
 	
 	/* Fallback to system dl */
 	
@@ -265,78 +153,132 @@ gg_bundle ggOpenBundle(const char *location) {
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			DPRINT_BNDL("unable to open lib: %s\n", err);
+			DPRINT_SCOPE("unable to open lib: %s\n", err);
 		}
+		ggUnlock(scopes_lock);
 		return NULL;
 	}
 	
-	DPRINT_BNDL("new bundle \"%s\" from library\n", location);
-	bundle = _ggNewBundle(GG_BUNDLE_DYNAMIC, location, ret);
-	if (bundle) goto ok;
-	
-	GGCLOSELIB(ret);
-	
-	/* Failed */
-	
-	return NULL;
+	DPRINT_SCOPE("new scope \"%s\" from library\n", location);
+
+	if ((scope = _new_scope(GG_SCOPE_DYNOBJ, location, ret)) == NULL) {
+		DPRINT_SCOPE("could not allocate scope structure.\n");
+		GGCLOSELIB(ret);
+		ggUnlock(scopes_lock);
+		return NULL;
+	}
 	
 ok:
-	if(bundle) _incUsage(bundle);
-	return (gg_bundle)bundle;
+	scope->usage++;
+	ggUnlock(scopes_lock);
+	return (gg_scope)scope;
 }
 
 
-void ggCloseBundle(gg_bundle _bundle) {
-	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
+void ggDelScope(gg_scope scope)
+{
+	struct _gg_scope *s = (struct _gg_scope *)scope;
 	
-	_decUsage(bundle);
+	DPRINT_SCOPE("ggDelScope(%p)\n", scope);
 	
-	if(bundle->usage == 0) {
-		switch(bundle->type) {
-		case GG_BUNDLE_DYNAMIC:
-			GGCLOSELIB(bundle->hand);
+	/*
+	**  Protect to ensure that the scope is not freed twice
+	*/
+	ggLock(scopes_lock);
+	
+	if(--s->usage == 0) {
+		DPRINT_SCOPE("really closing scope\n", scope);
+		switch(s->type) {
+		case GG_SCOPE_DYNOBJ:
+			GGCLOSELIB(s->handle);
 			break;
-		case GG_BUNDLE_BUILTIN:
+		case GG_SCOPE_CUSTOM:
+			if (((struct _gg_custom_scope *)s)->del)
+			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
 		default:
 			break;
 		}
-		REMOVE_BUNDLE(bundle);
-		free(bundle->name);
-		free(bundle);
+		REMOVE_SCOPE(s);
+		free(s->location);
+		free(s);
 	}
+	
+	ggUnlock(scopes_lock);
 }
 
 
-void * ggSearchBundle(gg_bundle _bundle, const char *symbol) {
+
+void * ggFromScope(gg_scope scope, const char *symbol)
+{
+	struct _gg_scope *s = (struct _gg_scope *)scope;
 	
-	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
+	DPRINT_SCOPE("ggFromScope(%p, \"%s\")\n", scope, symbol);
 	
-	switch(bundle->type) {
-	case GG_BUNDLE_DYNAMIC:
-		return GGGETSYM(bundle->hand, symbol);
-	case GG_BUNDLE_BUILTIN:
-		return _ggSearchSymtable(bundle->hand, symbol);
+	switch(s->type) {
+	case GG_SCOPE_DYNOBJ:
+		return GGGETSYM(s->handle, symbol);
+	case GG_SCOPE_CUSTOM:
+		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
 		break;
 	}
 	return NULL;
 }
 
+gg_scope ggNewScope(const char * location, void * handle,
+		    ggfunc_scope_get get, ggfunc_scope_del del)
+{
+	struct _gg_custom_scope   * scope;
+	
+	DPRINT_SCOPE("ggNewScope(\"%s\", %p, %p, %p)\n", location, handle, get, del);
+	
+	/* 
+	**  Protect to ensure that:
+	**  - a scope will not arrive after we found it is not there,
+	**  - the selected scope is not destroyed before we can refcount it.
+	*/
+	
+	ggLock(scopes_lock);
+	
+	FOREACH_SCOPE((struct _gg_scope*)scope) {
+		if (strcmp(scope->location, location) == 0) {
+			DPRINT_SCOPE("scope \"%s\" exists\n", location);
+			ggUnlock(scopes_lock);
+			return NULL;
+		}
+	}
+	
+	if((scope = _new_scope(GG_SCOPE_CUSTOM, location, handle)) == NULL) {
+		return NULL;
+	}
+	scope->get = del;
+	scope->del = del;
+	scope->usage++;
+	ggUnlock(scopes_lock);
+	
+	return scope;
+}
+
 /*
-** Compatibility layer for the former API.
+***********************************************************
+Legacy API
+***********************************************************
 */
 
-gg_module ggLoadModule(const char *filename, int flags) {
-	
-	return (gg_module)ggOpenBundle(filename);
+
+gg_module ggLoadModule(const char *filename, int flags)
+{
+	DPRINT("*** ggLoadModule is deprecated\n");
+	return (gg_module)ggGetScope(filename);
 	
 }
 
 gg_module ggMLoadModule(const void *conf, const char *name,
-			const char *version, int flags) {
+			const char *version, int flags)
+{
 	const char *filename;
-	
+	DPRINT("*** ggMLoadModule is deprecated\n");
 	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
 		return GG_MODULE_NULL;
 	}
@@ -350,19 +292,22 @@ void *ggGetSymbolAddress(gg_module module, const char *symbol)
 	void *ret;
 	char *buffer;
 	int buffer_len;
-	
+	DPRINT("*** ggGetSymbolAddress is deprecated\n");
 	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
 	buffer = malloc(buffer_len);
 	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
 	ggstrlcat(buffer, symbol, buffer_len);
-	ret = ggSearchBundle((gg_bundle)module, buffer);
+	ret = ggFromScope((gg_scope)module, buffer);
 	free(buffer);
 	return ret;
 #else
-	return ggSearchBundle((gg_bundle)module, symbol);
+	DPRINT("*** ggGetSymbolAddress is deprecated\n");
+	return ggFromScope((gg_scope)module, symbol);
 #endif
 }
 
-void ggFreeModule(gg_module module) {
-	ggCloseBundle((gg_bundle)module);
+void ggFreeModule(gg_module module)
+{
+	DPRINT("*** ggFreeModule is deprecated\n");
+	ggDelScope((gg_scope)module);
 }

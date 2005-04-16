@@ -32,7 +32,7 @@
 #include "plat.h"
 
 
-struct gg_module_darwin_t {
+struct gg_dlhand_darwin_t {
 	NSObjectFileImage objectFileImage;
 	NSModule nsmodule;
 	int nsmodule_flags;
@@ -103,14 +103,14 @@ static void splitstring(const char *filename, char **pathname, char **modulename
 
 /* ggDarwinDLOpen implements a "dlopen" wrapper
  */
-gg_module ggDarwinDLOpen(const char *filename, int flags)
+gg_dlhand ggDarwinDLOpen(const char *filename, int flags)
 {
-	gg_module ret = NULL;
-	struct gg_module_darwin_t *darwin_ret = NULL;
+	gg_dlhand ret = NULL;
+	struct gg_dlhand_darwin_t *darwin_ret = NULL;
 	NSLinkEditErrorHandlers error_handlers;
 	char *pathname, *modulename;
 
-	darwin_ret = (struct gg_module_darwin_t *)malloc(sizeof(struct gg_module_darwin_t));
+	darwin_ret = (struct gg_dlhand_darwin_t *)malloc(sizeof(struct gg_dlhand_darwin_t));
 	if (darwin_ret == NULL) return ret;
 
 	ret = (void *)darwin_ret;
@@ -167,13 +167,13 @@ err0:
 
 /* ggDarwinDLSym implements a "dlsym" wrapper
  */
-void *ggDarwinDLSym(gg_module module, const char *symbol)
+void *ggDarwinDLSym(gg_dlhand handle, const char *symbol)
 {
 	void *nsaddr = NULL;
 	NSSymbol nssymbol = 0;
-	struct gg_module_darwin_t *darwin_module;
+	struct gg_dlhand_darwin_t *darwin_module;
 
-	darwin_module = (struct gg_module_darwin_t *)module;
+	darwin_module = (struct gg_dlhand_darwin_t *)handle;
 
 	switch (darwin_module->nsmodule_flags) {
 	case NSLINKMODULE_OPTION_NONE:
@@ -199,11 +199,11 @@ void *ggDarwinDLSym(gg_module module, const char *symbol)
 
 /* ggDarwinDLCose implements a "dlclose() wrapper
  */
-void ggDarwinDLClose(gg_module module)
+void ggDarwinDLClose(gg_dlhand handle)
 {
-	struct gg_module_darwin_t *darwin_module;
+	struct gg_dlhand_darwin_t *darwin_module;
 
-	darwin_module = (struct gg_module_darwin_t *)module;
+	darwin_module = (struct gg_dlhand_darwin_t *)handle;
 
 	NSUnLinkModule(darwin_module->nsmodule, NSUNLINKMODULE_OPTION_NONE);
 

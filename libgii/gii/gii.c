@@ -836,16 +836,16 @@ struct gii_input *giiOpen(const char *input,...)
 		_gii_origin_count += GII_MAXSUBLIBS; 
 		_gii_origin_count &= GII_MAINMASK;
 		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
-
+		
 		inp->dlhand = _giiLoadDL(target, NULL);
 		DPRINT_LIBS("_giiLoadDL returned %p\n", inp->dlhand);
 		if (inp->dlhand == NULL) {
 			_giiInputFree(inp);
 		} else {
 			giifunc_inputinit *init = (giifunc_inputinit *)inp->dlhand->init;
-			err = init(inp, args, argptr);
-			DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
-				    err, inp, args, argptr, target);
+			err = init(inp, args, argptr, target);
+			DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p,\"%s\") - %s\n",
+				    err, inp, args, argptr, target, target);
 			if (err) {
 				_giiCloseDL(inp->dlhand);
 				free(inp->dlhand);

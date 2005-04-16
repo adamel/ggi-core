@@ -43,30 +43,41 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
+	struct gg_config_match_iter match;
 	
+	/* XXX Version is not used, make it use the match state instead? */
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		    version ? version : "(NULL)");
 	
-	hand.handle = ggMLoadModule(_giiconfhandle, name, version, 0);
-
-	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
-	if (hand.handle==NULL) 
-		return NULL;
-
-	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
-	
-	DPRINT_LIBS("hand.init=%p\n",hand.init);
-	if (hand.init == NULL ||
-	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		ggFreeModule(hand.handle);
-		return NULL;
+	hp = NULL;
+	match.name = name;
+	ggConfigMatchIter(_giiconfhandle, &match);
+	GG_ITER_FOREACH(&match) {
+		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",
+			    match.location, match.symbol);
+		if ((hand.handle = ggGetScope(match.location)) == NULL) {
+			DPRINT_LIBS("cannot open bundle at \"%s\".\n",match.location);
+			continue;
+		}
+		if (match.symbol == NULL) match.symbol = GII_DLINIT_SYM;
+		if ((hand.init = ggFromScope(hand.handle, match.symbol)) == NULL) {
+			DPRINT_LIBS("symbol \"%s\" not found.\n", match.symbol);
+			ggDelScope(hand.handle);
+			continue;
+		}
+		if((hp = malloc(sizeof(*hp))) == NULL) {
+			DPRINT_LIBS("mem error.\n");
+			ggDelScope(hand.handle);
+			break;
+		}
+		memcpy(hp, &hand, sizeof(gii_dlhandle));
+		break;
 	}
-	memcpy(hp, &hand, sizeof(gii_dlhandle));
-
+	GG_ITER_DONE(&match);
 	return hp;
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	ggFreeModule(hand->handle);
+	ggDelScope(hand->handle);
 	return 0;
 }

@@ -2,13 +2,17 @@ _ggDebug
 ggAddTask
 ggCleanupForceExit
 ggConfigExpandAlias
+ggConfigMatchIter
 ggCurTime
+ggDelScope
 ggDelTask
 ggDPrintf
 ggExit
 ggFreeConfig
 ggFreeModule
+ggFromScope
 ggGetFileOpt
+ggGetScope
 ggGetSwarType
 ggGetSymbolAddress
 ggGetUserDir
@@ -20,6 +24,7 @@ ggLockCreate
 ggLockDestroy
 ggMLoadModule
 ggMatchConfig
+ggNewScope
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup

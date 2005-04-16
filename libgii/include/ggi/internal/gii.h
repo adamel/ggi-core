@@ -72,8 +72,8 @@ typedef int		(giifunc_getselectfdset)(struct gii_input *inp,
 						 fd_set *readfds);
 typedef int		(giifunc_inputclose)(struct gii_input *inp);
 typedef int		(giifunc_inputinit)(struct gii_input *inp,
-					    const char *args, void *argptr);
-
+					    const char *args, void *argptr,
+					    const char *target);
 
 /* Deviceinfo */
 typedef struct gii_deviceinfo {

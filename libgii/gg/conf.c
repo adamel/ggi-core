@@ -5,6 +5,7 @@
   
    Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 2005 Eric Faurot	[eric.faurot@gmail.com]
    
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -36,283 +37,325 @@
 #include <ctype.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_debug.h>
 
-/* Private structures */
-typedef struct gg_string_list {
-	const char *str;
-	struct gg_string_list *next;
-} gg_string_list;
+#define GG_ENTRY_MODULE  0
+#define GG_ENTRY_ALIAS   1
 
-typedef struct gg_dlconfig {
-	const char *name;
-	const char *filename;
-	gg_string_list *version;
-	struct gg_dlconfig *next;
-} gg_dlconfig;
+struct _gg_entry {
+	int               type;
+	struct _gg_entry *next;
+};
 
-static int
-_ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
+/*
+**  A module entry maps a pattern, matching canonical names to a
+**  location (scope) and symbol within that location.
+*/
+struct _gg_entry_module {
+	struct _gg_entry entry;
+	char             *pattern;
+	char             *location;
+	char             *symbol;
+};
+/*
+**  An alias maps simple names to a values, which are supposed to be
+**  list of (canonical name, options) tuples.
+*/
+struct _gg_entry_alias {
+	struct _gg_entry entry;
+	char             *name;
+	char             *value;
+};
+
+struct _gg_config {
+	struct _gg_entry *entries;
+};
+
+#define BETWEEN(x,a,b) ((x>=a) && (x<=b))
+#define is_HTAB(c)     (c == 0x09)
+#define is_SP(c)       (c == ' ')
+#define is_WSP(c)      (is_HTAB(c) || is_SP(c))
+#define is_CHAR(c)     (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
+
+
+/* Split a string into at most n words. Put 0 at the relevant places
+   and return the number of words */
+static int strsplit(char * s, char **r, int n)
 {
-	FILE *inf;
-	char root[2048], line[2048], buff[2048], *cp, *bp;
-	char *name, *fname;
-	const char *fp;
-#if CHAR_DIRDELIM != '/'
-	const char *fp2;
-#endif
-	char tmp;
-	size_t fname_len;
-	gg_dlconfig *dltmp, *dlconf;
-	root[0] = '\0';
-
-	inf = fopen(file, "r");
-	if (inf == NULL) return GGI_ENOFILE;
-
-	dlconf = *list;
-
-	if (oldroot) {
-		ggstrlcpy(root, oldroot, sizeof(root));
+	int seen;
+	seen = 0;
+	while(1) {
+		while(is_WSP(*s)) s++;
+		if (*s == 0) break;
+		r[seen++] = s;
+		while(is_CHAR(*s)) s++;
+		if (*s == 0 || seen == n) break;
+		*s = 0;
+		s++;
 	}
-
-	while (fgets(line, 2048, inf)) {
-		cp = line;
-
-		while (isspace((uint8)*cp)) cp++;
-		if (*cp == '\0' || *cp == '#' || *cp == '\n')
-			continue;
-
-		if (strncmp(cp, ".root:", 6) == 0) {
-			cp += 6;
-			while (isspace((uint8)*cp)) cp++;
-			name = cp;
-			while (*cp && !isspace((uint8)*cp)) cp++;
-			/* The .root '*' is special and denotes an alias
-			 * expansion section.
-			 */
-			if (*name == '/' || *name == '*')
-				ggstrlcpy(root, name, (size_t)(cp - name + 1));
-			else {
-				fp = strrchr(file, '/');
-				if (fp == NULL)  fp  = file;
-#if CHAR_DIRDELIM != '/'
-				fp2 = strrchr(file, CHAR_DIRDELIM);
-				if (fp2 == NULL) fp2 = file;
-				if (fp < fp2)
-					fp = fp2;
-#endif
-				if (fp != file)
-					++fp;
-				ggstrlcpy(root, file, (size_t)(fp - file + 1));
-				tmp = *cp; *cp = '\0';
-				ggstrlcat(root, name, sizeof(root));
-				*cp = tmp;
-			}
-			continue;
-		}
-		if (strncmp(cp, ".include", 8) == 0) {
-			cp += 8;
-			while (isspace((uint8)*cp)) cp++;
-			name = cp;
-			while (*cp && !isspace((uint8)*cp)) cp++;
-			if (*name == '/')
-				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
-			else {
-				fp = strrchr(file, '/');
-				if (fp == NULL)  fp  = file;
-#if CHAR_DIRDELIM != '/'
-				fp2 = strrchr(file, CHAR_DIRDELIM);
-				if (fp2 == NULL) fp2 = file;
-				if (fp < fp2)
-					fp = fp2;
-#endif
-				if (fp != file)
-					++fp;
-				ggstrlcpy(buff, file, (size_t)(fp - file + 1));
-				tmp = *cp; *cp = '\0';
-				ggstrlcat(buff, name, sizeof(buff));
-				*cp = tmp;
-			}
-			if (incl+1 < 20) {
-				*list = dlconf;
-				_ggDoLoad(buff, list, incl+1,
-					  *root != '\0' ? root : NULL);
-				dlconf = *list;
-			}
-			else {
-				fprintf(stderr,"libgg: .include recursion "
-						"too deep\n");
-			}
-			continue;
-		}	
-		bp = buff;
-		while (*cp && !isspace((uint8)*cp)) *(bp++) = *(cp++);
-		*(bp) = '\0';
-		if ((name = strdup(buff)) == NULL) {
-			return GGI_ENOMEM;
-		}
-		while (isspace((uint8)*cp)) cp++;
-		if (*cp == '\0' || *cp == '#' || *cp == '\n') {
-			free(name);
-			continue;
-		}
-		bp=buff;
-		while (*cp && !isspace((uint8)*cp)) *(bp++) =* (cp++);
-		*(bp) = '\0';
-		if (buff[0] != CHAR_DIRDELIM) {
-			fname_len = strlen(buff) + strlen(root)
-				+ strlen(STRING_DIRDELIM) + 1;
-			fname = (char *) malloc(fname_len);
-			if (fname == NULL) {
-				return GGI_ENOMEM;
-			}
-			ggstrlcpy(fname, root, fname_len);
-			ggstrlcat(fname,STRING_DIRDELIM, fname_len);
-			ggstrlcat(fname,buff, fname_len);
-		} else {
-			if ((fname = strdup(buff)) == NULL) {
-				return GGI_ENOMEM;
-			}
-		}
-		/* Add the config entry....
-		 */	
-		if ((dltmp = (gg_dlconfig *)malloc(sizeof(gg_dlconfig)))
-		    == NULL) {
-			return GGI_ENOMEM;
-		}
-		dltmp->name = name;
-		dltmp->filename = fname;
-		dltmp->version = NULL;
-		dltmp->next = dlconf;
-		dlconf = dltmp;
-
-		do {	
-			gg_string_list *vtmp;
-
-			while (isspace((uint8)*cp)) cp++;
-			if (*cp == '\0' || *cp == '#') 
-				break;
-			bp = buff;
-			while (*cp && !isspace((uint8)*cp)) *(bp++) = *(cp++);
-			*(bp) = '\0';
-			if ((vtmp = (gg_string_list *)malloc(sizeof(gg_string_list)))
-			    == NULL 
-			    || (vtmp->str = strdup(buff)) == NULL) {
-				return GGI_ENOMEM;
-			}
-			vtmp->next = dltmp->version;
-			dltmp->version = vtmp;
-		} while (*cp != '\0');
-			
-	}
-	fclose(inf);
-
-	*list = dlconf;
-
-	return 0;
+	return seen;
 }
 
-int ggLoadConfig(const char *file, void **ret)
+#define FREE(p) if (p != NULL) free(p)
+
+
+#define NWORDS 4
+#define MAX_INCLUDE_DEPTH 10
+static void _doLoad(const char * filename,
+		    struct _gg_entry **latest,
+		    const char*oroot,
+		    int depth)
 {
-	*ret = NULL;
-	return _ggDoLoad(file, (gg_dlconfig **)ret, 0, NULL);
+	char line[2048], root[2048], *w[NWORDS], *c;
+	int lineno, n, l;
+	
+	struct _gg_entry_module *module;
+	struct _gg_entry_alias  *alias;
+	
+	FILE *file;
+	
+	DPRINT("adding config from \"%s\"\n", filename);
+	
+	lineno = 0;
+	strlcpy(root, oroot, sizeof(root));
+	file = fopen(filename, "r");
+	if (file == NULL) {
+		DPRINT("file not found : \"%s\"\n", filename);
+		return;
+	}
+	while(fgets(line, (sizeof(line)), file) != NULL) {
+		lineno += 1;
+		n = strsplit(line, w, NWORDS);
+		/* count non-comments */
+		l = 0;
+		while(l < n && w[l][0] != '#') l++;
+		
+		switch(l) {
+		case 2:
+			if (!strcmp(w[0], ".root:")) {
+				/* XXX detect truncation */
+				if (w[1][0] == '/')
+					ggstrlcpy(root, w[1], sizeof(root));
+				else
+					ggstrlcat(root, w[1], sizeof(root));
+				n = strlen(root);
+				if (root[n-1] != '/')
+					ggstrlcat(root, "/", sizeof(root));
+				DPRINT("new root: \"%s\"\n", root);
+				continue;
+			}
+			
+			if (!strcmp(w[0], ".include")) {
+				if (depth < MAX_INCLUDE_DEPTH)
+					_doLoad(w[1], latest, root, depth + 1);
+				else
+					DPRINT("%s:%i: include recursion too deep.\n",filename, lineno);
+				continue;
+			}
+			
+			/* assume it is a target definition */
+			if((module = calloc(1,sizeof(*module))) == NULL)
+				goto module0;
+			
+			if ((module->pattern = strdup(w[0])) == NULL)
+				goto module1;
+			module->symbol = NULL;
+			if ((c = strchr(w[1], ':')) != NULL) {
+				*c = 0;
+				if ((module->symbol = strdup(c+1)) == NULL)
+					goto module1;
+			}
+			if(w[1][0] == '/') {
+				if((module->location = strdup(w[1])) == NULL)
+					goto module1;
+			} else {
+				n = strlen(root) + strlen(w[1]) + 1;
+				if ((module->location = malloc(n)) == NULL)
+					goto module1;
+				ggstrlcpy(module->location, root, n);
+				ggstrlcat(module->location, w[1], n);
+			}
+			DPRINT("new module: \"%s@%s:%s\"\n", module->pattern, module->location, module->symbol);
+			module->entry.type = GG_ENTRY_MODULE;
+			module->entry.next = NULL;
+			*latest = (struct _gg_entry*)module;
+			latest = &(module->entry.next);
+			continue;
+		module1:
+			FREE(module->location);
+			FREE(module->symbol);
+			FREE(module->pattern);
+			FREE(module);
+		module0:
+			DPRINT("out of mem in _doLoad.\n");
+			continue;
+		case 3:
+			if (!strcmp(w[0], "alias")) {
+				if((alias = calloc(1,sizeof(*alias))) == NULL)
+					goto alias0;
+				if((alias->name = strdup(w[1])) == NULL)
+					goto alias1;
+				if((alias->value = strdup(w[2])) == NULL)
+					goto alias1;
+				
+				DPRINT("new alias: \"%s\" as \"%s\"\n", alias->name, alias->value);
+				alias->entry.type = GG_ENTRY_ALIAS;
+				alias->entry.next = NULL;
+				*latest = (struct _gg_entry*)alias;
+				latest = &(alias->entry.next);
+				continue;
+			alias1:
+				FREE(alias->name);
+				FREE(alias->value);
+				FREE(alias);
+			alias0:
+				DPRINT("out of mem in _doLoad.\n");
+				continue;
+			}
+		default:
+			continue;
+		}
+	}
+	DPRINT("done with \"%s\"\n", filename);
+	fclose(file);
+}
+
+int ggLoadConfig(const char * filename, gg_config *confptr)
+{
+	struct _gg_config * res;
+	
+	DPRINT("ggLoadConfig(\"%s\")\n", filename);
+	
+	res = (struct _gg_config *)(*confptr);
+	
+	if(res == NULL) {
+		res = malloc(sizeof(*res));
+		if(res == NULL) {
+			DPRINT("out of mem in ggLoadConfig.\n");
+			return GGI_ENOMEM;
+		}
+		res->entries = NULL;
+		*confptr = res;
+	}
+	_doLoad(filename, &(res->entries), "", 0);
+	return GGI_OK;
+}
+
+
+void ggFreeConfig(gg_config cfg)
+{
+	struct _gg_entry *tmp;
+	struct _gg_config * _cfg = (struct _gg_config *)cfg;
+	
+	while(_cfg->entries) {
+		tmp = _cfg->entries;
+		_cfg->entries = tmp->next;
+		switch (tmp->type) {
+		case GG_ENTRY_MODULE:
+			FREE(((struct _gg_entry_module*)tmp)->pattern);
+			FREE(((struct _gg_entry_module*)tmp)->location);
+			FREE(((struct _gg_entry_module*)tmp)->symbol);
+			break;
+		case GG_ENTRY_ALIAS:
+			FREE(((struct _gg_entry_alias*)tmp)->name);
+			FREE(((struct _gg_entry_alias*)tmp)->value);
+			break;
+		default:
+			DPRINT("out of mem in _doLoad.\n");
+		}
+		FREE(tmp);
+	}
+}
+
+
+static int _wildcardMatch(const char * pattern, const char * name)
+{
+	int la, lb, lp, ln;
+	char * c;
+	for(lp = strlen(pattern), la = 0, c = (char*)pattern; *c; c++, la++)
+		if (*c == '*') {
+			if (memcmp(name, pattern, la))
+				return 0;
+			ln = strlen(name);
+			lb = lp - la - 1;
+			if (memcmp(name + ln - lb, pattern + la + 1, lb))
+				return 0;
+			return 1;
+		}
+	return !strcmp(name, pattern);
+}
+
+static int _match_next_pattern(struct gg_config_match_iter * iter)
+{
+	struct _gg_entry *entry;
+	struct _gg_entry_module *module;
+	
+	entry = iter->_state;
+	
+	while(entry) {
+		if (entry->type == GG_ENTRY_MODULE) {
+			module = (struct _gg_entry_module*)entry;
+			if(_wildcardMatch(module->pattern, iter->name)) {
+				iter->location = module->location;
+				iter->symbol =  module->symbol;
+				iter->_state = entry->next;
+				return ITER_YIELD;
+			}
+		}
+		entry = entry->next;
+	}
+	return ITER_DONE;
+}
+
+GGAPIFUNC int ggConfigMatchIter(gg_config config,
+				struct gg_config_match_iter * iter)
+{
+	GG_ITER_PREPARE(iter, _match_next_pattern, NULL);
+	iter->location = NULL;
+	iter->symbol = NULL;
+	iter->_state = ((struct _gg_config *)config)->entries;
+	return GGI_OK;
+}
+
+
+static char * _getAlias(struct _gg_config *cfg, const char * alias)
+{
+	struct _gg_entry *entry;
+	entry = cfg->entries;
+	
+	while(entry) {
+		if (entry->type == GG_ENTRY_ALIAS) {
+			if (!strcmp(alias,
+				    ((struct _gg_entry_alias*)entry)->name))
+				return ((struct _gg_entry_alias*)entry)->value;
+		}
+		entry = entry->next;
+	}
+	return NULL;
 }
 
 
 /*
- * ggFreeConfig()
- *
- * Free the entire config list
- */
+***********************************************************
+Legacy API
+***********************************************************
+*/
 
-void ggFreeConfig(void *conf)
+const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 {
-	gg_dlconfig *conftmp, *confptr = (gg_dlconfig*) conf;
+	struct gg_config_match_iter  match;
 	
-	while (confptr != NULL) {
-		gg_string_list *strlist = confptr->version, *strtmp;
-		free((char*)confptr->name);
-		free((char*)confptr->filename);
-		while (strlist != NULL) {
-			strtmp = strlist->next;
-			free((char*)strlist->str);
-			free(strlist);
-			strlist = strtmp;
-		}
-		conftmp = confptr->next;
-		free(confptr);
-		confptr = conftmp;
-	}
+	DPRINT("*** ggMatchConfig is deprecated.\n");
+	match.name = name;
+	ggConfigMatchIter(conf, &match);
+	GG_ITER_FOREACH(&match)
+		break; /* stop here */
+	GG_ITER_DONE(&match);
+	return match.location;
 }
 
-
-/* Takes a gg_dlconfig, lib name, and a version. Returns the
- * closest match (Ha!)
- */
-const char *ggMatchConfig(const void *conf, const char *name,const char *ver)
+int ggConfigExpandAlias(void *confhandle, const char *list_in,
+			char *list_out, size_t outmax)
 {
-	gg_dlconfig *dlc,*dtmp,*best = NULL;
-	gg_string_list *vtmp;
-
-	dlc = (gg_dlconfig*) conf;
-
-	for (dtmp = dlc; dtmp != NULL; dtmp = dtmp->next) {
-#ifdef HAVE_STRCASECMP
-		if (strcasecmp(name, dtmp->name) != 0) {
-#else
-		if (strcmp(name, dtmp->name) != 0) {
-#endif
-			continue;
-		}
-
-		if (dtmp->version == NULL) {
-			best = dtmp;
-			continue;
-		}
-
-		for (vtmp = dtmp->version; vtmp != NULL; vtmp = vtmp->next) 
-			if (strcmp(ver, vtmp->str) == 0) {
-				return dtmp->filename;
-			}
-	}
-
-	return (best == NULL) ? NULL : best->filename;
-}
-
-int ggConfigExpandAlias(void *confhandle, const char *list_in, 
-	char *list_out, size_t outmax) {
-	
-	char *current,*newcur;
-	const char *match;
-	char buffer[1024];
-	int loopcnt=0;
-	int matchlen,outremain;
-
-	if (outmax>0) *list_out='\0';
-	if (strlen(list_in)+1>outmax) return GGI_ENOMEM;
-	strcpy(list_out,list_in);
-	outremain=outmax-strlen(list_out)-1;
-
-	current=list_out;
-	while(*current) {
-		if (*current==':') {current++;continue;}
-		newcur=ggParseTarget(current,buffer,sizeof(buffer));
-		if (NULL==newcur) return GGI_EARGINVAL;
-		match=ggMatchConfig(confhandle, buffer, NULL);
-		if (match && match[0]=='*') {
-			if (loopcnt++>100) return GGI_EARGINVAL; /* FIXME ELOOP */
-			matchlen = strlen(match + 2);
-			if ((outremain + newcur - current - matchlen) > 0) {
-				 memmove(current + matchlen,
-					newcur,strlen(newcur)+1);
-				 memcpy(current, match+2,
-					(unsigned)matchlen);
-				 outremain += newcur - current - matchlen - 1;
-			} else {
-				return GGI_ENOMEM;
-			}
-		} else {
-			current = newcur;
-		}
-	}
-	return 0;
+	return GGI_EUNKNOWN;
 }

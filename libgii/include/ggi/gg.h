@@ -147,6 +147,32 @@ GGAPIFUNC size_t ggstrlcpy(char *dst, const char *src, size_t siz);
  */
 GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
+/*
+******************************************************************************
+ Iterators definitions
+******************************************************************************
+*/
+
+struct gg_iter;
+
+typedef int  (*ggfunc_iter_next)(struct gg_iter *);
+typedef void (*ggfunc_iter_done)(struct gg_iter *);
+
+struct gg_iter {
+	ggfunc_iter_next  next;
+	ggfunc_iter_done  done;
+};
+
+#define ITER_DONE  0 /* end of iteration reached */
+#define ITER_YIELD 1 /* got a result             */
+
+#define GG_AS_ITER(i) ((struct gg_iter *)i)
+#define GG_ITER_PREPARE(i, n, d) do {                 \
+	GG_AS_ITER(i)->next = (ggfunc_iter_next)n;    \
+	GG_AS_ITER(i)->done = (ggfunc_iter_done)d;    \
+} while(0)
+#define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
+#define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(i)
 
 /*
 ******************************************************************************
@@ -154,26 +180,68 @@ GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 ******************************************************************************
 */
 
-GGAPIFUNC int ggLoadConfig(const char *file, void **confret);
+typedef void *gg_config;
 
-GGAPIFUNC void ggFreeConfig(void *conf);
+GGAPIFUNC int ggLoadConfig(const char *file, gg_config *conf);
 
+GGAPIFUNC void ggFreeConfig(gg_config);
+
+struct gg_config_match_iter {
+	struct gg_iter iter;
+	char * name;
+	char * location;
+	char * symbol;
+	void * _state;
+};
+
+/* Prepare the given iterator to generate pattern matches */
+GGAPIFUNC int ggConfigMatchIter(gg_config config,
+				struct gg_config_match_iter * iter);
+
+/******* Legacy interface. DEPRECATED ********/
+
+/* This will return the first found location */
 GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
 				    const char *version);
 
+/*
+ * The function will always fail currently, but the symbol is there
+ * to not break builds
+ */
 GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 				  char *list_out, size_t outmax);
 
+
 /*
 ******************************************************************************
- Dynamic module loading
+ Dynamic module and other scope look-up abstraction
 ******************************************************************************
 */
+
+typedef void * gg_scope;
+
+typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
+typedef  void (*ggfunc_scope_del)(void * handle);
+
+/* Get a scope by its location */
+GGAPIFUNC gg_scope ggGetScope(const char * location);
+
+/* Call when a scope is not used anymore */
+GGAPIFUNC void     ggDelScope(gg_scope scope);
+
+/* Get a symbol from the scope */
+GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
+
+/* Register a new custom scope */
+GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
+			      ggfunc_scope_get get,
+			      ggfunc_scope_del del);
+
+/******* Legacy interface. DEPRECATED ********/
 
 typedef void *gg_module;
 
 #define GG_MODULE_NULL	NULL
-
 #define GG_MODULE_GLOBAL 1
 
 /* Dynamicly load file */

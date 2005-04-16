@@ -31,6 +31,11 @@
 #include "config.h"
 #include <ggi/system.h>
 
+/* gg_dlhand is only needed for dl_win32 and dl_darwin */
+typedef void * gg_dlhand;
+/* XXX this is just here not to break the darwin build. */
+#define GG_MODULE_GLOBAL 1
+
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
 #endif
@@ -118,7 +123,7 @@ extern void	*_gg_global_mutex;
 
 __BEGIN_DECLS
 
-gg_module ggWin32DLOpen(const char *filename);
+gg_dlhand ggWin32DLOpen(const char *filename);
 const char *ggWin32DLError(void);
 
 __END_DECLS
@@ -150,9 +155,9 @@ __END_DECLS
 
 __BEGIN_DECLS
 
-gg_module ggDarwinDLOpen(const char *filename, int flags);
-void *ggDarwinDLSym(gg_module module, const char *symbol);
-void ggDarwinDLClose(gg_module module);
+gg_dlhand ggDarwinDLOpen(const char *filename, int flags);
+void *ggDarwinDLSym(gg_dlhand handle, const char *symbol);
+void ggDarwinDLClose(gg_dlhand handle);
 const char *ggDarwinDLError(void);
 
 __END_DECLS

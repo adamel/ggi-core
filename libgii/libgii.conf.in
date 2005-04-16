@@ -57,3 +57,10 @@ filter-key			filter/keytrans.@DLLEXT@
 filter-keytrans			filter/keytrans.@DLLEXT@
 filter-save			filter/save.@DLLEXT@
 filter-tcp			filter/tcp.@DLLEXT@
+
+
+#
+# Builtins targets.
+#
+filter-*			/@gii
+input-*				/@gii

@@ -92,12 +92,11 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 
 /*
 ******************************************************************************
- Bundle infrastructure
+ Dynamic module and other scope look-up abstraction
 ******************************************************************************
 */
 
-int _ggBundleInit(void);
-
+int _ggScopeInit(void);
 
 __END_DECLS
 
