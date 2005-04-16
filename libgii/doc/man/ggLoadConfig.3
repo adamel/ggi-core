@@ -1,0 +1,118 @@
+.TH "ggLoadConfig" 3 "2005-04-16" "libgg-current" GGI
+.SH NAME
+\fBggLoadConfig\fR, \fBggFreeConfig\fR : Configuration helpers
+.SH SYNOPSIS
+.nb
+.nf
+int ggLoadConfig(const char *file, gg_config *config);
+
+void ggFreeConfig(gg_config config);
+
+struct gg_config_match_iter {
+      struct gg_iter iter;
+      char * name;
+      char * location;
+      char * symbol;
+      void * _state;
+};
+
+int ggConfigMatchIter(gg_config config, struct gg_config_match_iter * iter);
+.fi
+
+.SH DESCRIPTION
+These functions provides a simple way of handling configuration files.
+
+\fBggLoadConfig\fR tries to load the configuration file given as
+parameter. It adds the content to the config handle found at
+\fI*config\fR. If the handle is NULL, a new one is created.
+
+\fBggFreeConfig\fR deletes the internal structure for the configuration
+handle \fIconfig\fR. This handle becomes invalid and should not be used
+anymore.
+
+\fBggConfigMatchIter\fR allows to retrieve the location and symbol
+associated to canonical names. This function is mainly used together
+with the scope abstraction to enable application modules at runtime.
+This function will prepare the \fIiter\fR structure to be used as an
+iterator that will generate correct matches.  \fIconfig\fR is a
+configuration handle obtained through a call to \fBggLoadConfig\fR.
+\fIiter\fR is a pointer to a gg_config_match_iter structure owned by
+the caller. The \fIname\fR field must be filled with the canonical name
+that is being looked for. \fIlocation\fR and \fIsymbol\fR are
+placeholder in which the results will be found while iterating. The
+resulting strings \*fBdo*\fR belong to libgg and \*fBmust not*\fR be freed or
+altered, and they may be invalidated if not used during the iteration
+process. They must be copied if needed later.  \fI_state\fR is an
+pointer to an opaque pointer that hold the current query state. Its
+value must not be touched by the caller.
+.SH RETURN VALUE
+\fBggLoadConfig\fR returns GGI_OK on success,  or an error code.
+
+\fBggMatchConfig\fR will return 0 if no more match is found. In this case
+\fI*location\fR and \fI*symbol\fR have no meaningful values. Note that
+if it succeed, the symbol can be NULL if no specific symbol was given
+in the configuration file. It is then up to the caller to know the
+default value, or what to otherwise do in this case.
+.SH CONFIG FILE FORMAT
+The configuration file is line oriented. Each line may define a
+mapping between a canonical name and a location. The generic format
+is:
+
+.nb
+.nf
+<pattern>  <location>[:<symbol>]
+.fi
+
+where \f(CWpattern'' is a canonical name that may contain one ``*'' as a
+wildcard, ``location'' is a string that corresponds to a scope, and
+``symbol\fR is an optional string that gives the name of the symbol to
+retreive from the scope. If not given, NULL will be reported.
+
+In additionn the configuration file loader knowns the following
+directives:
+
+.nb
+.nf
+.root <path>
+
+.include <file>
+.fi
+
+When locations following the .root'' directive are given as relative
+path, path'' will be prepended. .include' will parse the given
+file recursively, before continuing with the current one.
+.SH EXAMPLE
+This code demonstrate how to get the first module init function
+accessible from a scope for a given name:
+
+.nb
+.nf
+int openModule(gg_config cfg, const char * moduleName,
+                              const char * defaultSymbol) {
+  char *location, *symbol;
+  void * state;
+  gg_scope scope;
+  state = NULL;
+  
+  while(ggMatchConfig(cfg, moduleName, &location, &symbol, &state) {
+     if((scope = ggGetScope(location)) == NULL)
+               continue;
+     if (symbol == NULL) symbol = defaultSymbol;
+     
+     if((init = ggFromScope(scope, symbol)) == NULL) {
+              ggDelScope(scope);
+              continue;
+     }
+     if(init() != GGI_OK) {
+              ggDelScope(scope);
+              continue;
+     }
+     return GGI_OK;
+  }
+  return GGI_ENOTFOUND;
+.fi
+
+Note that this code is not completely correct, because the scope
+cannot be deleted later if we do not remember it somewhere.
+.SH SEE ALSO
+\f(CWggGetScope(3)\fR

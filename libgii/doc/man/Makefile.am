@@ -15,10 +15,13 @@ man_MANS = \
            ggRegisterCleanup.3 \
            ggUnregisterCleanup.3 \
            ggCleanupForceExit.3 \
-           ggLoadModule.3 \
-           ggFreeModule.3 \
-           ggGetSymbolAddress.3 \
+           ggGetScope.3 \
+           ggFromScope.3 \
+           ggDelScope.3 \
+           ggNewScope.3 \
            ggParseOptions.3 \
+           ggLoadConfig.3 \
+           ggFreeConfig.3 \
            ggAddTask.3 \
            ggDelTask.3 \
            ggTimeBase.3 \
