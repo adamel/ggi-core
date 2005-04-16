@@ -1,25 +1,24 @@
 #include <ggi/gg.h>
 
 int main(int ac, char **av) {
-	void * _;
-	char * location, * symbol;
+	struct gg_config_match_iter match;
 	char buffer[1024];
-	void * cfg;
+	void * cfg = NULL;
 	
 	if (ac != 3) {
 		printf("usage: %s <config file> <target name>\n", av[0]);
 		exit(0);
 	}
 	ggInit();
-	cfg = ggLoadConfig(av[1]);
-	_ = NULL;
-	while(ggMatchConfig(cfg, av[2], &location, &symbol, &_)) {
-		printf("Found \"%s\" at \"%s\" with symbol \"%s\".\n", av[2], location, symbol);
+	ggLoadConfig(av[1], &cfg);
+	
+	match.name = av[2];
+	ggConfigMatchIter(cfg, &match);
+	GG_ITER_FOREACH(&match) {
+		printf("Found \"%s\" at \"%s\" with symbol \"%s\".\n",
+		       match.name, match.location, match.symbol);
 	}
-	/*
-	printf("%i\n", ggConfigExpandAlias(cfg, av[3], buffer, sizeof(buffer)));
-	printf("\"%s\" expands to \"\".\n", av[3], buffer);
-	*/
+	GG_ITER_DONE(&match);
 	ggFreeConfig(cfg);
 	ggExit();
 }
