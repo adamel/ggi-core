@@ -71,6 +71,12 @@ struct _gg_config {
 	struct _gg_entry *entries;
 };
 
+#define BETWEEN(x,a,b) ((x>=a) && (x<=b))
+#define is_HTAB(c)     (c == 0x09)
+#define is_SP(c)       (c == ' ')
+#define is_WSP(c)      (is_HTAB(c) || is_SP(c))
+#define is_CHAR(c)     (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
+
 
 /* Split a string into at most n words. Put 0 at the relevant places
    and return the number of words */
@@ -78,10 +84,10 @@ static int strsplit(char * s, char **r, int n)
 {
 	int seen = 0;
 	for(;;) {
-		while(isspace((uint8)*s)) s++;
+		while(is_WSP((uint8)*s)) s++;
 		if (*s == 0) break;
 		r[seen++] = s;
-		while(isalpha((uint8)*s)) s++;
+		while(is_CHAR((uint8)*s)) s++;
 		if (*s == 0 || seen == n) break;
 		*s = 0;
 		s++;
