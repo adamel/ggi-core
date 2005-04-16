@@ -317,7 +317,7 @@ GGAPIFUNC int ggConfigMatchIter(gg_config config,
 	return GGI_OK;
 }
 
-
+#if 0
 static char * _getAlias(struct _gg_config *cfg, const char * alias)
 {
 	struct _gg_entry *entry;
@@ -333,7 +333,7 @@ static char * _getAlias(struct _gg_config *cfg, const char * alias)
 	}
 	return NULL;
 }
-
+#endif
 
 /*
 ***********************************************************
