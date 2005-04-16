@@ -139,7 +139,7 @@ gg_scope ggGetScope(const char *location)
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
-			DPRINT_SCOPE("scope \"%s\") already loaded\n", location);
+			DPRINT_SCOPE("scope \"%s\" already loaded\n", location);
 			goto ok;
 		}
 	}
@@ -255,7 +255,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	if((scope = _new_scope(GG_SCOPE_CUSTOM, location, handle)) == NULL) {
 		return NULL;
 	}
-	scope->get = del;
+	scope->get = get;
 	scope->del = del;
 	scope->usage++;
 	ggUnlock(scopes_lock);
