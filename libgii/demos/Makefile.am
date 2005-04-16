@@ -1,7 +1,7 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched \
-		  bundle config iter
+		  scope config iter
 if FEATURE_GG_API
 noinst_PROGRAMS += api
 endif
@@ -16,7 +16,7 @@ LDADD = ${LIBGII}
 
 cpuinfo_LDADD = ${LIBGG}
 tasksched_LDADD = ${LIBGG}
-bundle_LDADD = ${LIBGG}
+scope_LDADD = ${LIBGG}
 config_LDADD = ${LIBGG}
 iter_LDADD = ${LIBGG}
 api_LDADD = ${LIBGG}

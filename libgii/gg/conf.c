@@ -71,24 +71,17 @@ struct _gg_config {
 	struct _gg_entry *entries;
 };
 
-#define BETWEEN(x,a,b) ((x>=a) && (x<=b))
-#define is_HTAB(c)     (c == 0x09)
-#define is_SP(c)       (c == ' ')
-#define is_WSP(c)      (is_HTAB(c) || is_SP(c))
-#define is_CHAR(c)     (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
-
 
 /* Split a string into at most n words. Put 0 at the relevant places
    and return the number of words */
 static int strsplit(char * s, char **r, int n)
 {
-	int seen;
-	seen = 0;
-	while(1) {
-		while(is_WSP(*s)) s++;
+	int seen = 0;
+	for(;;) {
+		while(isspace((uint8)*s)) s++;
 		if (*s == 0) break;
 		r[seen++] = s;
-		while(is_CHAR(*s)) s++;
+		while(isalpha((uint8)*s)) s++;
 		if (*s == 0 || seen == n) break;
 		*s = 0;
 		s++;
@@ -317,7 +310,7 @@ GGAPIFUNC int ggConfigMatchIter(gg_config config,
 	return GGI_OK;
 }
 
-
+#if 0
 static char * _getAlias(struct _gg_config *cfg, const char * alias)
 {
 	struct _gg_entry *entry;
@@ -333,7 +326,7 @@ static char * _getAlias(struct _gg_config *cfg, const char * alias)
 	}
 	return NULL;
 }
-
+#endif
 
 /*
 ***********************************************************
@@ -346,8 +339,8 @@ const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 	struct gg_config_match_iter  match;
 	
 	DPRINT("*** ggMatchConfig is deprecated.\n");
-	match.name = name;
-	ggConfigMatchIter(conf, &match);
+	match.name = (char *)name;
+	ggConfigMatchIter((gg_config *)conf, &match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */
 	GG_ITER_DONE(&match);
