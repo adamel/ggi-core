@@ -843,7 +843,7 @@ struct gii_input *giiOpen(const char *input,...)
 			_giiInputFree(inp);
 		} else {
 			giifunc_inputinit *init = (giifunc_inputinit *)inp->dlhand->init;
-			err = init(inp, target, args, argptr);
+			err = init(inp, args, argptr, target);
 			DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p,\"%s\") - %s\n",
 				    err, inp, args, argptr, target, target);
 			if (err) {

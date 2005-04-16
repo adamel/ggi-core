@@ -179,12 +179,15 @@ void ggDelScope(gg_scope scope)
 {
 	struct _gg_scope *s = (struct _gg_scope *)scope;
 	
+	DPRINT_SCOPE("ggDelScope(%p)\n", scope);
+	
 	/*
 	**  Protect to ensure that the scope is not freed twice
 	*/
 	ggLock(scopes_lock);
 	
 	if(--s->usage == 0) {
+		DPRINT_SCOPE("really closing scope\n", scope);
 		switch(s->type) {
 		case GG_SCOPE_DYNOBJ:
 			GGCLOSELIB(s->handle);
@@ -209,6 +212,8 @@ void ggDelScope(gg_scope scope)
 void * ggFromScope(gg_scope scope, const char *symbol)
 {
 	struct _gg_scope *s = (struct _gg_scope *)scope;
+	
+	DPRINT_SCOPE("ggFromScope(%p, \"%s\")\n", scope, symbol);
 	
 	switch(s->type) {
 	case GG_SCOPE_DYNOBJ:
