@@ -139,7 +139,7 @@ gg_scope ggGetScope(const char *location)
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
-			DPRINT_SCOPE("bundle \"%s\") already loaded\n", location);
+			DPRINT_SCOPE("scope \"%s\") already loaded\n", location);
 			goto ok;
 		}
 	}
@@ -187,12 +187,13 @@ void ggDelScope(gg_scope scope)
 	ggLock(scopes_lock);
 	
 	if(--s->usage == 0) {
-		DPRINT_SCOPE("really closing scope\n", scope);
 		switch(s->type) {
 		case GG_SCOPE_DYNOBJ:
+			DPRINT_SCOPE("closing dynamic scope \"%s\"\n", s->location);
 			GGCLOSELIB(s->handle);
 			break;
 		case GG_SCOPE_CUSTOM:
+			DPRINT_SCOPE("closing custom scope \"%s\"\n", s->location);
 			if (((struct _gg_custom_scope *)s)->del)
 			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
@@ -217,8 +218,10 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	
 	switch(s->type) {
 	case GG_SCOPE_DYNOBJ:
+		DPRINT_SCOPE("from dynamic scope \"%s\"\n", s->location);
 		return GGGETSYM(s->handle, symbol);
 	case GG_SCOPE_CUSTOM:
+		DPRINT_SCOPE("from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
 		break;
