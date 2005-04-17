@@ -172,7 +172,7 @@ struct gg_iter {
 	GG_AS_ITER(i)->done = (ggfunc_iter_done)d;    \
 } while(0)
 #define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
-#define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(i)
+#define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(GG_AS_ITER(i))
 
 /*
 ******************************************************************************
