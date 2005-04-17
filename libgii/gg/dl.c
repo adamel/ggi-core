@@ -139,7 +139,7 @@ gg_scope ggGetScope(const char *location)
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
-			DPRINT_SCOPE("bundle \"%s\") already loaded\n", location);
+			DPRINT_SCOPE("scope \"%s\" already loaded\n", location);
 			goto ok;
 		}
 	}
@@ -187,12 +187,13 @@ void ggDelScope(gg_scope scope)
 	ggLock(scopes_lock);
 	
 	if(--s->usage == 0) {
-		DPRINT_SCOPE("really closing scope\n", scope);
 		switch(s->type) {
 		case GG_SCOPE_DYNOBJ:
+			DPRINT_SCOPE("closing dynamic scope \"%s\"\n", s->location);
 			GGCLOSELIB(s->handle);
 			break;
 		case GG_SCOPE_CUSTOM:
+			DPRINT_SCOPE("closing custom scope \"%s\"\n", s->location);
 			if (((struct _gg_custom_scope *)s)->del)
 			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
@@ -217,8 +218,26 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	
 	switch(s->type) {
 	case GG_SCOPE_DYNOBJ:
+		DPRINT_SCOPE("from dynamic scope \"%s\"\n", s->location);
+#ifdef GG_SYMPREFIX
+		do {
+			void *ret;
+			char *buffer;
+			int buffer_len;
+		
+			buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
+			buffer = malloc(buffer_len);
+			ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
+			ggstrlcat(buffer, symbol, buffer_len);
+			ret = GGGETSYM(s->handle, buffer);
+			free(buffer);
+			return ret;
+		} while(0);
+#else
 		return GGGETSYM(s->handle, symbol);
+#endif
 	case GG_SCOPE_CUSTOM:
+		DPRINT_SCOPE("from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
 		break;
@@ -229,7 +248,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 gg_scope ggNewScope(const char * location, void * handle,
 		    ggfunc_scope_get get, ggfunc_scope_del del)
 {
-	struct _gg_custom_scope   * scope;
+	struct _gg_scope * scope;
 	
 	DPRINT_SCOPE("ggNewScope(\"%s\", %p, %p, %p)\n", location, handle, get, del);
 	
@@ -241,7 +260,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	
 	ggLock(scopes_lock);
 	
-	FOREACH_SCOPE((struct _gg_scope*)scope) {
+	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
 			DPRINT_SCOPE("scope \"%s\" exists\n", location);
 			ggUnlock(scopes_lock);
@@ -252,8 +271,8 @@ gg_scope ggNewScope(const char * location, void * handle,
 	if((scope = _new_scope(GG_SCOPE_CUSTOM, location, handle)) == NULL) {
 		return NULL;
 	}
-	scope->get = del;
-	scope->del = del;
+	((struct _gg_custom_scope*)scope)->get = get;
+	((struct _gg_custom_scope*)scope)->del = del;
 	scope->usage++;
 	ggUnlock(scopes_lock);
 	
@@ -288,22 +307,8 @@ gg_module ggMLoadModule(const void *conf, const char *name,
 
 void *ggGetSymbolAddress(gg_module module, const char *symbol)
 {
-#ifdef GG_SYMPREFIX
-	void *ret;
-	char *buffer;
-	int buffer_len;
-	DPRINT("*** ggGetSymbolAddress is deprecated\n");
-	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
-	buffer = malloc(buffer_len);
-	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
-	ggstrlcat(buffer, symbol, buffer_len);
-	ret = ggFromScope((gg_scope)module, buffer);
-	free(buffer);
-	return ret;
-#else
 	DPRINT("*** ggGetSymbolAddress is deprecated\n");
 	return ggFromScope((gg_scope)module, symbol);
-#endif
 }
 
 void ggFreeModule(gg_module module)

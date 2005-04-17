@@ -22,6 +22,7 @@ man_MANS = \
            ggParseOptions.3 \
            ggLoadConfig.3 \
            ggFreeConfig.3 \
+           ggConfigMatchIter.3 \
            ggAddTask.3 \
            ggDelTask.3 \
            ggTimeBase.3 \

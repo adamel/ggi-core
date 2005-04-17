@@ -1,4 +1,4 @@
-.TH "ggGetScope" 3 "2005-04-16" "libgg-current" GGI
+.TH "ggGetScope" 3 "2005-04-17" "libgg-current" GGI
 .SH NAME
 \fBggGetScope\fR, \fBggFromScope\fR, \fBggDelScope\fR, \fBggNewScope\fR : Portable code module loading facilities
 .SH SYNOPSIS
@@ -43,7 +43,7 @@ guarantee that the imported symbols will be seen by other modules.
 \fBggDelScope\fR unloads the symbol collection represented by the 
 handle \fIscope\fR, which must have been previously loaded with 
 \fBggGetScope\fR  (\fIscope\fR should be a return value from a previous 
-call to \fBscope\fR.)  Reference counts are kept to ensure that 
+call to \fBggGetScope\fR.)  Reference counts are kept to ensure that 
 redundantly loaded symbol collections are not discarded until their 
 last owner releases them.  Calling \fBggDelScope\fR on a handle too
 many times, or on an invalid handle, may produce undefined results.
@@ -68,8 +68,8 @@ callbacks. \fIget\fR is a function that take an opaque handle, a symbol
 name, and that must return the requested symbol address, or NULL if
 not found. \fIdel\fR is a function that will take the provided handler,
 and that must cleanup everything before the scope is removed from the
-scope registry. This schemes allows to implement all kind of scopes in
-a very flexible way. Note that ggNewScope will take a reference on the
+scope registry. This scheme allows to implement all kind of scopes in
+a very flexible way. Note that \fBggNewScope\fR will take a reference on the
 scope.
 .SH RETURN VALUE
 On success, \fBggGetScope\fR returns an opaque pointer to a handle
