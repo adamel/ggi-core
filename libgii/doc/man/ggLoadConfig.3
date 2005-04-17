@@ -1,6 +1,6 @@
-.TH "ggLoadConfig" 3 "2005-04-16" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2005-04-17" "libgg-current" GGI
 .SH NAME
-\fBggLoadConfig\fR, \fBggFreeConfig\fR : Configuration helpers
+\fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigMatchIter\fR : Configuration helpers
 .SH SYNOPSIS
 .nb
 .nf
@@ -32,19 +32,19 @@ anymore.
 
 \fBggConfigMatchIter\fR allows to retrieve the location and symbol
 associated to canonical names. This function is mainly used together
-with the scope abstraction to enable application modules at runtime.
+with the scope abstraction to query application modules at runtime.
 This function will prepare the \fIiter\fR structure to be used as an
 iterator that will generate correct matches.  \fIconfig\fR is a
 configuration handle obtained through a call to \fBggLoadConfig\fR.
 \fIiter\fR is a pointer to a gg_config_match_iter structure owned by
 the caller. The \fIname\fR field must be filled with the canonical name
 that is being looked for. \fIlocation\fR and \fIsymbol\fR are
-placeholder in which the results will be found while iterating. The
+placeholder in which the results will be found along the iteration. The
 resulting strings \*fBdo*\fR belong to libgg and \*fBmust not*\fR be freed or
 altered, and they may be invalidated if not used during the iteration
 process. They must be copied if needed later.  \fI_state\fR is an
 pointer to an opaque pointer that hold the current query state. Its
-value must not be touched by the caller.
+value must never be touched by the caller.
 .SH RETURN VALUE
 \fBggLoadConfig\fR returns GGI_OK on success,  or an error code.
 
@@ -63,12 +63,12 @@ is:
 <pattern>  <location>[:<symbol>]
 .fi
 
-where \f(CWpattern'' is a canonical name that may contain one ``*'' as a
-wildcard, ``location'' is a string that corresponds to a scope, and
-``symbol\fR is an optional string that gives the name of the symbol to
+where \f(CWpattern\fR is a canonical name that may contain one \f(CW*\fR as a
+wildcard, \f(CWlocation\fR is a string that corresponds to a scope, and
+\f(CWsymbol\fR is an optional string that gives the name of the symbol to
 retreive from the scope. If not given, NULL will be reported.
 
-In additionn the configuration file loader knowns the following
+In addition, the configuration file loader knowns the following
 directives:
 
 .nb
@@ -78,41 +78,59 @@ directives:
 .include <file>
 .fi
 
-When locations following the .root'' directive are given as relative
-path, path'' will be prepended. .include' will parse the given
+When locations following the \f(CW.root\fR directive are given as relative
+path, \f(CWpath\fR will be prepended. \f(CW.include\fR will parse the given
 file recursively, before continuing with the current one.
 .SH EXAMPLE
-This code demonstrate how to get the first module init function
-accessible from a scope for a given name:
+This code demonstrates how to get the first module init function
+accessible from a scope for a given name. It also shows how to use the
+libgg iterator scheme:
 
 .nb
 .nf
 int openModule(gg_config cfg, const char * moduleName,
                               const char * defaultSymbol) {
-  char *location, *symbol;
-  void * state;
+  struct gg_config_match_iter match;
   gg_scope scope;
-  state = NULL;
+  module_init_func *init;
   
-  while(ggMatchConfig(cfg, moduleName, &location, &symbol, &state) {
-     if((scope = ggGetScope(location)) == NULL)
+  /* prepare the iterator */
+  
+  match.name = (char *)name;
+  ggConfigMatchIter(cfg, &match);
+  
+  /* iterate over the matches */
+  
+  GG_ITER_FOREACH(&match) {
+
+     /* try to retreive the collection at suggested location */
+     if((scope = ggGetScope(match.location)) == NULL)
                continue;
-     if (symbol == NULL) symbol = defaultSymbol;
+
+     /* use default symbol if none suggested */
+     if (match.symbol == NULL) match.symbol = defaultSymbol;
      
-     if((init = ggFromScope(scope, symbol)) == NULL) {
+     /* try to retreive the symbol from that scope */
+     if((init = ggFromScope(scope, match.symbol)) == NULL) {
               ggDelScope(scope);
               continue;
      }
+     /* try to initialize the module */
      if(init() != GGI_OK) {
               ggDelScope(scope);
               continue;
      }
+     /* the module is up, abort iteration and return */
+     GG_ITER_DONE(&match);
      return GGI_OK;
   }
+  
+  /* module not found */
+  GG_ITER_DONE(&match);
   return GGI_ENOTFOUND;
 .fi
 
 Note that this code is not completely correct, because the scope
-cannot be deleted later if we do not remember it somewhere.
+cannot be deleted later if it is not remembered somewhere.
 .SH SEE ALSO
 \f(CWggGetScope(3)\fR

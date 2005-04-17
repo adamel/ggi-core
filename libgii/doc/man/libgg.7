@@ -48,14 +48,14 @@ Very basic overrun-proof string operations (\fBggstrlcpy(3)\fR, \fBggstrlcat(3)\
 which are a horrible mess for cross-platform programs to map to 
 OS-local string functions/headers.
 
-Pluggable module management functions (\fBggLoadModule(3)\fR, \fBggMLoadModule\fR,
-\fBggGetSymbolAddress(3)\fR, \fBggFreeModule(3)\fR) that allow you to create a plug-in
+Pluggable module management functions (\fBggLoadModule\fR, \fBggMLoadModule\fR,
+\fBggGetSymbolAddress\fR, \fBggFreeModule\fR) that allow you to create a plug-in
 system where code is dynamically loaded into and out of your program.
 (Support for statically linked emulation for embedded systems is also
 provided.)
 
 An option parser (\fBggParseOpts\fR, \fBggSystemOpts\fR) and plugin configuration 
-system (\fBggGetUserDir(3)\fR, \fBggParseTarget\fR, \fBggLoadConfig\fR, \fBggFreeConfig\fR, 
+system (\fBggGetUserDir(3)\fR, \fBggParseTarget\fR, \fBggLoadConfig(3)\fR, \fBggFreeConfig(3)\fR, 
 \fBggMatchConfig\fR, \fBggConfigExpandAlias\fR) which are by-products of the 
 pluggable module support but can be useful for other things if you like 
 the format.
