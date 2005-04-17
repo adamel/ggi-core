@@ -220,17 +220,19 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	case GG_SCOPE_DYNOBJ:
 		DPRINT_SCOPE("from dynamic scope \"%s\"\n", s->location);
 #ifdef GG_SYMPREFIX
-		void *ret;
-		char *buffer;
-		int buffer_len;
+		do {
+			void *ret;
+			char *buffer;
+			int buffer_len;
 		
-		buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
-		buffer = malloc(buffer_len);
-		ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
-		ggstrlcat(buffer, symbol, buffer_len);
-		ret = GGGETSYM(s->handle, buffer);
-		free(buffer);
-		return ret;
+			buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
+			buffer = malloc(buffer_len);
+			ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
+			ggstrlcat(buffer, symbol, buffer_len);
+			ret = GGGETSYM(s->handle, buffer);
+			free(buffer);
+			return ret;
+		} while(0);
 #else
 		return GGGETSYM(s->handle, symbol);
 #endif
