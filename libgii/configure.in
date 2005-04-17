@@ -1148,12 +1148,12 @@ if test "x$feature_gg_api" = "xno"; then
 else
   AM_CONDITIONAL(FEATURE_GG_API,     true)
   AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
-  GG_EXTRA_SYMBOLS="ggInitRealm
+  GG_EXTRA_SYMBOLS="ggInstallRealm
 ggNewStem
 ggDelStem
-ggNewAPI
+ggInstallAPI
 ggGetAPI
-ggDelAPI
+ggRemoveAPI
 ggAttachAPI
 ggDetachAPI
 ggNotifyChange

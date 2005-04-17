@@ -3,65 +3,77 @@
 
 /*
 ** The Listen API
- */
-static gg_api_t listen;
+*/
 
-#define LISTEN_DATA(stem) STEM_API_DATA(stem, listen,struct listen_data*)
+#define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
 
 struct listen_data {
 	char * preferred;
 };
 
-static void listenMusic(gg_stem_t stem, const char * music) {
+
+static int listen_attach(struct gg_api *, struct gg_stem *);
+static int listen_detach(struct gg_api *, struct gg_stem *);
+
+static struct gg_api listen = GG_API_INITIALIZER(
+	"listen",
+	GG_API_VERSION(0,0,1,0),
+	sizeof(struct listen_data),
+	GG_API_OPS(NULL,listen_attach, listen_detach, NULL)
+	);
+
+
+
+static int listen_attach(struct gg_api *api, struct gg_stem *stem) {
+	printf("I start listening to music.\n");
+	LISTEN_DATA(stem)->preferred = "New Model Army";
+	return GGI_OK;
+}
+
+
+static int listen_detach(struct gg_api *api, struct gg_stem *stem) {
+	printf("I don't listen to music anymore.\n");
+	return GGI_OK;
+}
+	
+static void listenMusic(struct gg_stem *stem, const char * music) {
 	if (music == NULL)
 		music = LISTEN_DATA(stem)->preferred;
 	printf("I listen to %s.\n", music);
 }
 
-static void changeTaste(gg_stem_t stem, const char * new) {
+
+static void changeTaste(struct gg_stem *stem, char * new) {
 	printf("I don't like %s anymore... I prefer %s from now.\n",
 	       LISTEN_DATA(stem)->preferred,
 	       new);
 	LISTEN_DATA(stem)->preferred = new;
 }
 
-static int listen_attach(gg_api_t api, gg_stem_t stem) {
-	printf("I start listening to music.\n");
-	LISTEN_DATA(stem)->preferred = "New Model Army";
-	return GGI_OK;
-}
-
-static int listen_detach(gg_api_t api, gg_stem_t stem) {
-	printf("I don't listen to music anymore.\n");
-	return GGI_OK;
-}
-
 
 int main(int ac, char **av) {
 	
-	gg_stem_t o1;
+	struct gg_stem *o1;
 	
 	ggInit();
-	ggInitRealm(NULL, 0, NULL, NULL);
-	
-	listen = ggNewAPI(NULL, "listen", 0);
-	ggInitAPI(listen,  sizeof(struct listen_data), NULL,
-		  listen_attach, listen_detach, NULL);
+	ggInstallRealm(NULL);
+	ggInstallAPI(NULL, &listen);
 	
 	o1 = ggNewStem(NULL);
 	
-	ggAttachAPI(listen, o1);
+	ggAttachAPI(&listen, o1);
+	
 	listenMusic(o1, "Bauhaus");
 	listenMusic(o1, NULL);
 	changeTaste(o1, "Front Line Assembly");
 	listenMusic(o1, NULL);
 	
 	/* should fail */
-	ggDelAPI(listen, 0);
+	ggRemoveAPI(&listen);
 	
-	ggDetachAPI(listen, o1);
+	ggDetachAPI(&listen, o1);
 	
-	ggDelAPI(listen, 0);
+	ggRemoveAPI(&listen);
 	
 	ggDelStem(o1);
 	
