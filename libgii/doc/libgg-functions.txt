@@ -809,7 +809,7 @@ guarantee that the imported symbols will be seen by other modules.
 `ggDelScope` unloads the symbol collection represented by the 
 handle :p:`scope`, which must have been previously loaded with 
 `ggGetScope`  (:p:`scope` should be a return value from a previous 
-call to `scope`.)  Reference counts are kept to ensure that 
+call to `ggGetScope`.)  Reference counts are kept to ensure that 
 redundantly loaded symbol collections are not discarded until their 
 last owner releases them.  Calling `ggDelScope` on a handle too
 many times, or on an invalid handle, may produce undefined results.
@@ -836,8 +836,8 @@ callbacks. :p:`get` is a function that take an opaque handle, a symbol
 name, and that must return the requested symbol address, or NULL if
 not found. :p:`del` is a function that will take the provided handler,
 and that must cleanup everything before the scope is removed from the
-scope registry. This schemes allows to implement all kind of scopes in
-a very flexible way. Note that ggNewScope will take a reference on the
+scope registry. This scheme allows to implement all kind of scopes in
+a very flexible way. Note that `ggNewScope` will take a reference on the
 scope.
 
 
@@ -955,7 +955,7 @@ may have been altered.
 Configuration helpers
 ~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggLoadConfig ggFreeConfig 
+.. manpage:: 3 ggLoadConfig ggFreeConfig ggConfigMatchIter
 
 Synopsis
 --------
@@ -992,19 +992,19 @@ anymore.
 
 `ggConfigMatchIter` allows to retrieve the location and symbol
 associated to canonical names. This function is mainly used together
-with the scope abstraction to enable application modules at runtime.
+with the scope abstraction to query application modules at runtime.
 This function will prepare the :p:`iter` structure to be used as an
 iterator that will generate correct matches.  :p:`config` is a
 configuration handle obtained through a call to `ggLoadConfig`.
 :p:`iter` is a pointer to a gg_config_match_iter structure owned by
 the caller. The :p:`name` field must be filled with the canonical name
 that is being looked for. :p:`location` and :p:`symbol` are
-placeholder in which the results will be found while iterating. The
+placeholder in which the results will be found along the iteration. The
 resulting strings **do** belong to libgg and **must not** be freed or
 altered, and they may be invalidated if not used during the iteration
 process. They must be copied if needed later.  :p:`_state` is an
 pointer to an opaque pointer that hold the current query state. Its
-value must not be touched by the caller.
+value must never be touched by the caller.
 
 Return value
 ------------
@@ -1027,54 +1027,72 @@ is::
 
   <pattern>  <location>[:<symbol>]
 
-where ``pattern'' is a canonical name that may contain one ``*'' as a
-wildcard, ``location'' is a string that corresponds to a scope, and
+where ``pattern`` is a canonical name that may contain one ``*`` as a
+wildcard, ``location`` is a string that corresponds to a scope, and
 ``symbol`` is an optional string that gives the name of the symbol to
 retreive from the scope. If not given, NULL will be reported.
 
-In additionn the configuration file loader knowns the following
+In addition, the configuration file loader knowns the following
 directives::
 
   .root <path>
 
   .include <file>
 
-When locations following the ``.root'' directive are given as relative
-path, ``path'' will be prepended. ``.include' will parse the given
+When locations following the ``.root`` directive are given as relative
+path, ``path`` will be prepended. ``.include`` will parse the given
 file recursively, before continuing with the current one.
 
 Example
 -------
 
-This code demonstrate how to get the first module init function
-accessible from a scope for a given name::
+This code demonstrates how to get the first module init function
+accessible from a scope for a given name. It also shows how to use the
+libgg iterator scheme::
 
   int openModule(gg_config cfg, const char * moduleName,
 				const char * defaultSymbol) {
-    char *location, *symbol;
-    void * state;
+    struct gg_config_match_iter match;
     gg_scope scope;
-    state = NULL;
+    module_init_func *init;
     
-    while(ggMatchConfig(cfg, moduleName, &location, &symbol, &state) {
-       if((scope = ggGetScope(location)) == NULL)
+    /* prepare the iterator */
+    
+    match.name = (char *)name;
+    ggConfigMatchIter(cfg, &match);
+    
+    /* iterate over the matches */
+    
+    GG_ITER_FOREACH(&match) {
+
+       /* try to retreive the collection at suggested location */
+       if((scope = ggGetScope(match.location)) == NULL)
 		 continue;
-       if (symbol == NULL) symbol = defaultSymbol;
+
+       /* use default symbol if none suggested */
+       if (match.symbol == NULL) match.symbol = defaultSymbol;
        
-       if((init = ggFromScope(scope, symbol)) == NULL) {
+       /* try to retreive the symbol from that scope */
+       if((init = ggFromScope(scope, match.symbol)) == NULL) {
 		ggDelScope(scope);
 		continue;
        }
+       /* try to initialize the module */
        if(init() != GGI_OK) {
 		ggDelScope(scope);
 		continue;
        }
+       /* the module is up, abort iteration and return */
+       GG_ITER_DONE(&match);
        return GGI_OK;
     }
+    
+    /* module not found */
+    GG_ITER_DONE(&match);
     return GGI_ENOTFOUND;
 
 Note that this code is not completely correct, because the scope
-cannot be deleted later if we do not remember it somewhere.
+cannot be deleted later if it is not remembered somewhere.
 
 
 See also
