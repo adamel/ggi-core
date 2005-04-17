@@ -116,7 +116,7 @@ static void _doLoad(const char * filename,
 	DPRINT("adding config from \"%s\"\n", filename);
 	
 	lineno = 0;
-	strlcpy(root, oroot, sizeof(root));
+	ggstrlcpy(root, oroot, sizeof(root));
 	file = fopen(filename, "r");
 	if (file == NULL) {
 		DPRINT("file not found : \"%s\"\n", filename);
