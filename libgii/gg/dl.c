@@ -246,7 +246,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 gg_scope ggNewScope(const char * location, void * handle,
 		    ggfunc_scope_get get, ggfunc_scope_del del)
 {
-	struct _gg_custom_scope   * scope;
+	struct _gg_scope * scope;
 	
 	DPRINT_SCOPE("ggNewScope(\"%s\", %p, %p, %p)\n", location, handle, get, del);
 	
@@ -258,7 +258,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	
 	ggLock(scopes_lock);
 	
-	FOREACH_SCOPE((struct _gg_scope*)scope) {
+	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
 			DPRINT_SCOPE("scope \"%s\" exists\n", location);
 			ggUnlock(scopes_lock);
@@ -269,8 +269,8 @@ gg_scope ggNewScope(const char * location, void * handle,
 	if((scope = _new_scope(GG_SCOPE_CUSTOM, location, handle)) == NULL) {
 		return NULL;
 	}
-	scope->get = get;
-	scope->del = del;
+	((struct _gg_custom_scope*)scope)->get = get;
+	((struct _gg_custom_scope*)scope)->del = del;
 	scope->usage++;
 	ggUnlock(scopes_lock);
 	
