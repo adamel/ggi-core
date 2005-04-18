@@ -2,7 +2,6 @@
 
 int main(int ac, char **av) {
 	struct gg_config_match_iter match;
-	char buffer[1024];
 	void * cfg = NULL;
 	
 	if (ac != 3) {
