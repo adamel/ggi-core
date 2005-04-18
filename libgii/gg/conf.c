@@ -366,7 +366,7 @@ Target spec parsing
 */
 
 #define MAXTGTLEN 1024
-
+#define MAXALIASDEPTH 20
 struct _nested_target_iter {
 	struct gg_target_iter * main;
 	struct _nested_target_iter * nested;
@@ -374,6 +374,7 @@ struct _nested_target_iter {
 	char   target[MAXTGTLEN];
 	char * options;
 	char * upopts;
+	int    depth;
 };
 
 static void _free_nested(struct _nested_target_iter* iter) {
@@ -438,6 +439,12 @@ start:
 	
 	if((alias = _getAlias(iter->main->config, iter->target)) != NULL) {
 		DPRINT("expanding alias to \"%s\".\n", alias);
+		
+		if(iter->depth == MAXALIASDEPTH) {
+			DPRINT("*** too many nested aliases.\n", alias);
+			goto start;
+		}
+		
 		iter->nested = calloc(1, sizeof(struct _nested_target_iter));
 		if(iter->nested == NULL) {
 			DPRINT("*** out of mem for expanding alias \"%s\"\n",
@@ -446,6 +453,7 @@ start:
 			iter->nested->main = iter->main;
 			iter->nested->upopts = iter->options;
 			iter->nested->input = alias;
+			iter->nested->depth = iter->depth + 1;
 		}
 		/* twisted, isn't it? */
 		goto start;
@@ -482,9 +490,8 @@ int ggConfigIterTargets(struct gg_target_iter *iter)
 	n->main = iter;
 	n->input = iter->input;
 	n->upopts = "";
+	n->depth = 0;
 	iter->nested = (void*)n;
-
 	
-
 	return GGI_OK;
 }

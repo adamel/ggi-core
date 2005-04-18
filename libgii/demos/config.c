@@ -20,6 +20,8 @@ static void test_input(void * cfg, char * input)
 {
 	struct gg_target_iter match;
 
+	printf("unrolling target \"%s\"...\n", input);
+	
 	match.config = cfg;
 	match.input  = input;
 	ggConfigIterTargets(&match);
@@ -28,6 +30,9 @@ static void test_input(void * cfg, char * input)
 		       match.target, match.options);
 	}
 	GG_ITER_DONE(&match);
+	
+	printf("done\n");
+
 }
 
 int main(int ac, char **av) {
