@@ -4,11 +4,12 @@
 
 static void test_match(void * cfg, int n, char **names)
 {
-	struct gg_config_match_iter match;
+	struct gg_location_iter match;
 	
 	while(n--) {
 		match.name = names[n];
-		ggConfigMatchIter(cfg, &match);
+		match.config = cfg;
+		ggConfigIterLocation(&match);
 		GG_ITER_FOREACH(&match) {
 			printf("Found \"%s\" at \"%s\" with symbol \"%s\".\n",
 			       match.name, match.location, match.symbol);
@@ -25,8 +26,8 @@ static void test_input(void * cfg, char * input)
 	printf("unrolling target \"%s\"...\n", input);
 	
 	match.config = cfg;
-	match.input  = input;
-	ggConfigIterTargets(&match);
+	match.input = input;
+	ggConfigIterTarget(&match);
 	GG_ITER_FOREACH(&match) {
 		printf("Target \"%s\" with options \"%s\".\n",
 		       match.target, match.options);
