@@ -416,11 +416,11 @@ start:
 	/*
 	 * append all options specified upstream
 	 */
-	if(strlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
+	if(ggstrlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
 		DPRINT("*** target buffer overflow\n");
 		goto start;
 	}
-	if(strlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
+	if(ggstrlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
 		DPRINT("*** target buffer overflow\n");
 		goto start;
 	}
@@ -465,11 +465,11 @@ start:
 	return ITER_YIELD;
 }
 
-int _target_spec_next(struct gg_target_iter *iter) {
+static int _target_spec_next(struct gg_target_iter *iter) {
 	return _iter_nested((struct _nested_target_iter*)(iter->nested));
 }
 
-void _target_spec_done(struct gg_target_iter *iter) {
+static void _target_spec_done(struct gg_target_iter *iter) {
 	_free_nested((struct _nested_target_iter*)(iter->nested));
 }
 
