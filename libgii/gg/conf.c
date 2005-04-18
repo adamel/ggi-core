@@ -403,6 +403,9 @@ start:
 	 */
 	iter->input = ggParseTarget(iter->input, iter->target, MAXTGTLEN);
 	
+	if (*iter->input == ':') /* target separator */
+		iter->input++;
+	
 	DPRINT("candidate is \"%s\".\n", iter->target);
 	
 	/* No target found, we're done. */
