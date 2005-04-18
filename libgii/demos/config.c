@@ -1,4 +1,6 @@
 #include <ggi/gg.h>
+#include <string.h>
+
 
 static void test_match(void * cfg, int n, char **names)
 {
