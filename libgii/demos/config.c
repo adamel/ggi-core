@@ -1,23 +1,55 @@
 #include <ggi/gg.h>
 
-int main(int ac, char **av) {
+static void test_match(void * cfg, int n, char **names)
+{
 	struct gg_config_match_iter match;
+	
+	while(n--) {
+		match.name = names[n];
+		ggConfigMatchIter(cfg, &match);
+		GG_ITER_FOREACH(&match) {
+			printf("Found \"%s\" at \"%s\" with symbol \"%s\".\n",
+			       match.name, match.location, match.symbol);
+		}
+		GG_ITER_DONE(&match);
+	}
+	
+}
+
+static void test_input(void * cfg, char * input)
+{
+	struct gg_target_iter match;
+
+	match.config = cfg;
+	match.input  = input;
+	ggConfigIterTargets(&match);
+	GG_ITER_FOREACH(&match) {
+		printf("Target \"%s\" with options \"%s\".\n",
+		       match.target, match.options);
+	}
+	GG_ITER_DONE(&match);
+}
+
+int main(int ac, char **av) {
+	
 	void * cfg = NULL;
 	
-	if (ac != 3) {
-		printf("usage: %s <config file> <target name>\n", av[0]);
+	if (ac < 4) {
+		printf("usage: %s <config file> -input <input name>\n",av[0]);
+		printf("usage: %s <config file> -match <target names>\n",av[0]);
 		exit(0);
 	}
 	ggInit();
 	ggLoadConfig(av[1], &cfg);
 	
-	match.name = av[2];
-	ggConfigMatchIter(cfg, &match);
-	GG_ITER_FOREACH(&match) {
-		printf("Found \"%s\" at \"%s\" with symbol \"%s\".\n",
-		       match.name, match.location, match.symbol);
+	if(!strcmp(av[2], "-input")) {
+		test_input(cfg, av[3]);
 	}
-	GG_ITER_DONE(&match);
+	if(!strcmp(av[2], "-match")) {
+		test_match(cfg, ac-3, av+3);
+	}
+	
 	ggFreeConfig(cfg);
 	ggExit();
+	return 0;
 }

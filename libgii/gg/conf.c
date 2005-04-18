@@ -316,7 +316,6 @@ GGAPIFUNC int ggConfigMatchIter(gg_config config,
 	return GGI_OK;
 }
 
-#if 0
 static char * _getAlias(struct _gg_config *cfg, const char * alias)
 {
 	struct _gg_entry *entry;
@@ -332,7 +331,6 @@ static char * _getAlias(struct _gg_config *cfg, const char * alias)
 	}
 	return NULL;
 }
-#endif
 
 /*
 ***********************************************************
@@ -357,4 +355,133 @@ int ggConfigExpandAlias(void *confhandle, const char *list_in,
 			char *list_out, size_t outmax)
 {
 	return GGI_EUNKNOWN;
+}
+
+
+
+/*
+******************************************************************************
+Target spec parsing
+******************************************************************************
+*/
+
+#define MAXTGTLEN 1024
+
+struct _nested_target_iter {
+	struct gg_target_iter * main;
+	struct _nested_target_iter * nested;
+	char * input;
+	char   target[MAXTGTLEN];
+	char * options;
+	char * upopts;
+};
+
+static void _free_nested(struct _nested_target_iter* iter) {
+	if (iter->nested)
+		_free_nested(iter->nested);
+}
+
+static int _iter_nested(struct _nested_target_iter * iter) {
+
+	char * alias;
+start:
+	/*
+	 * First, exhaust nested iterators if any.
+	 */
+	if (iter->nested) {
+		if (_iter_nested(iter->nested) == ITER_YIELD)
+			return ITER_YIELD;
+		/* this one is done */
+		_free_nested(iter->nested);
+		iter->nested = NULL;
+	}
+
+	DPRINT("next for \"%s\".\n", iter->input);
+	
+	/*
+	 * 2) Parse next target
+	 */
+	iter->input = ggParseTarget(iter->input, iter->target, MAXTGTLEN);
+	
+	DPRINT("candidate is \"%s\".\n", iter->target);
+	
+	/* No target found, we're done. */
+	if(iter->target[0] == '\0')
+		return ITER_DONE;
+	
+	/*
+	 * append all options specified upstream
+	 */
+	if(strlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
+		DPRINT("*** target buffer overflow\n");
+		goto start;
+	}
+	if(strlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
+		DPRINT("*** target buffer overflow\n");
+		goto start;
+	}
+	
+	/* Find options specified in this entry. ':' always exists */
+	iter->options = strchr(iter->target, ':');
+	*iter->options++ = '\0';
+	
+	DPRINT("target is \"%s\".\n", iter->target);
+	DPRINT("options are \"%s\".\n", iter->options);
+	
+	/* Now, if the target is an alias:
+	   - resolve it (it is a target spec)
+	   - nest a new target spec iteration where iter->options will be
+	   appended to options found there */
+	
+	if((alias = _getAlias(iter->main->config, iter->target)) != NULL) {
+		DPRINT("expanding alias to \"%s\".\n", alias);
+		iter->nested = calloc(1, sizeof(struct _nested_target_iter));
+		if(iter->nested == NULL) {
+			DPRINT("*** out of mem for expanding alias \"%s\"\n",
+			       iter->target);
+		} else {
+			iter->nested->main = iter->main;
+			iter->nested->upopts = iter->options;
+			iter->nested->input = alias;
+		}
+		/* twisted, isn't it? */
+		goto start;
+	}
+	
+	iter->main->target = iter->target;
+	iter->main->options = iter->options;
+	
+	return ITER_YIELD;
+}
+
+int _target_spec_next(struct gg_target_iter *iter) {
+	return _iter_nested((struct _nested_target_iter*)(iter->nested));
+}
+
+void _target_spec_done(struct gg_target_iter *iter) {
+	_free_nested((struct _nested_target_iter*)(iter->nested));
+}
+
+
+int ggConfigIterTargets(struct gg_target_iter *iter)
+{
+	struct _nested_target_iter* n;
+
+	DPRINT("Initializing target iterator for \"%s\".\n", iter->input);
+	
+	GG_ITER_PREPARE(iter, _target_spec_next, _target_spec_done);
+	
+	n = calloc(1, sizeof(struct _nested_target_iter));
+	if(n == NULL) {
+		DPRINT("*** out of mem\n");
+		return GGI_ENOMEM;
+	}
+	n->main = iter;
+	n->input = iter->input;
+	n->upopts = "";
+	iter->nested = (void*)n;
+
+	
+
+	return GGI_OK;
 }

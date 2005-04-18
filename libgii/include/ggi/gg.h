@@ -212,6 +212,23 @@ GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 				  char *list_out, size_t outmax);
 
 
+struct gg_target_iter {
+	struct gg_iter iter;
+	
+	/* Must be set by caller before calling ggConfigIterTargets */
+	void * config;
+	char * input;
+	
+	/* Strings retrieved by caller. **READ-ONLY** */
+	char * target;
+	char * options;
+	
+	/* internal */
+	void * nested;
+};
+
+GGAPIFUNC int ggConfigIterTargets(struct gg_target_iter *iter);
+
 /*
 ******************************************************************************
  Dynamic module and other scope look-up abstraction
