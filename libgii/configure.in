@@ -228,7 +228,7 @@ AC_ARG_ENABLE(cocoa,
 build_cocoa_input=$enableval)
 AC_ARG_ENABLE(quartz,
 [  --enable-quartz         build the quartz inputlib],
-build_cocoa_input=$enableval)
+build_quartz_input=$enableval)
 
 
 AC_ARG_ENABLE(mutexes,
@@ -299,6 +299,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/h3600_ts.h 					\
 	termios.h windows.h shlobj.h				\
 	c_asm.h							\
+	ApplicationServices/ApplicationServices.h		\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
@@ -706,17 +707,24 @@ AC_EGREP_CPP(wonkdummy,
     build_linux_joy_input="no")
 
 
-if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
-  AC_CHECK_HEADER(ApplicationServices/ApplicationServices.h,
+if test "x$build_cocoa_input" != "xno" \
+	-o "x$build_quartz_input" != "xno"; then
+  if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 	#include <ApplicationServices/ApplicationServices.h>
 ]], [[
 	CGDirectDisplayID id;
 ]])],
-	[foo=bar],[]),
+	[foo=bar],[
+		dnl Compile failed, do not build inputs
+		build_cocoa_input="no"
+		build_quartz_input="no"
+	])
+  else
+  	dnl No header, do not build inputs.
 	build_cocoa_input="no"
 	build_quartz_input="no"
-	)
+  fi
 fi
 
 
@@ -1051,7 +1059,7 @@ AM_CONDITIONAL(BUILTIN_INPUT_COCOA, false)
 AC_MSG_CHECKING(if we should build quartz inputlib)
 if test "x$build_quartz_input" = "xno"; then
   AC_MSG_RESULT(no)
-elif test "x$build_cocoa_input" = "xbuiltin"; then
+elif test "x$build_quartz_input" = "xbuiltin"; then
   AC_MSG_RESULT(builtin)
   AC_DEFINE(BUILTIN_INPUT_QUARTZ, 1, [builtin input quartz])
 else
