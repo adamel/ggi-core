@@ -284,7 +284,7 @@ static int _wildcardMatch(const char * pattern, const char * name)
 	return !strcmp(name, pattern);
 }
 
-static int _match_next_pattern(struct gg_config_match_iter * iter)
+static int _location_next(struct gg_location_iter * iter)
 {
 	struct _gg_entry *entry;
 	struct _gg_entry_module *module;
@@ -306,17 +306,15 @@ static int _match_next_pattern(struct gg_config_match_iter * iter)
 	return ITER_DONE;
 }
 
-GGAPIFUNC int ggConfigMatchIter(gg_config config,
-				struct gg_config_match_iter * iter)
+int ggConfigIterLocation(struct gg_location_iter * iter)
 {
-	GG_ITER_PREPARE(iter, _match_next_pattern, NULL);
+	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
-	iter->_state = ((struct _gg_config *)config)->entries;
+	iter->_state = ((struct _gg_config *)iter->config)->entries;
 	return GGI_OK;
 }
 
-#if 0
 static char * _getAlias(struct _gg_config *cfg, const char * alias)
 {
 	struct _gg_entry *entry;
@@ -332,7 +330,6 @@ static char * _getAlias(struct _gg_config *cfg, const char * alias)
 	}
 	return NULL;
 }
-#endif
 
 /*
 ***********************************************************
@@ -342,11 +339,12 @@ Legacy API
 
 const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 {
-	struct gg_config_match_iter  match;
+	struct gg_location_iter  match;
 	
 	DPRINT("*** ggMatchConfig is deprecated.\n");
 	match.name = (char *)name;
-	ggConfigMatchIter((gg_config *)conf, &match);
+	match.config = conf;
+	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */
 	GG_ITER_DONE(&match);
@@ -356,5 +354,139 @@ const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 int ggConfigExpandAlias(void *confhandle, const char *list_in,
 			char *list_out, size_t outmax)
 {
+	DPRINT("*** ggConfigExpandAlias is deprecated.\n");
 	return GGI_EUNKNOWN;
+}
+
+
+
+/*
+******************************************************************************
+Target spec parsing
+******************************************************************************
+*/
+
+#define MAXTGTLEN 1024
+#define MAXALIASDEPTH 20
+struct _nested_target_iter {
+	struct gg_target_iter * main;
+	struct _nested_target_iter * nested;
+	char * input;
+	char   target[MAXTGTLEN];
+	char * options;
+	char * upopts;
+	int    depth;
+};
+
+static void _free_nested(struct _nested_target_iter* iter) {
+	if (iter->nested)
+		_free_nested(iter->nested);
+}
+
+static int _iter_nested(struct _nested_target_iter * iter) {
+
+	char * alias;
+start:
+	/*
+	 * First, exhaust nested iterators if any.
+	 */
+	if (iter->nested) {
+		if (_iter_nested(iter->nested) == ITER_YIELD)
+			return ITER_YIELD;
+		/* this one is done */
+		_free_nested(iter->nested);
+		iter->nested = NULL;
+	}
+		
+	/*
+	 * 2) Parse next target
+	 */
+	iter->input = ggParseTarget(iter->input, iter->target, MAXTGTLEN);
+	
+	if (*iter->input == ':') /* target separator */
+		iter->input++;
+	
+	/* No target found, we're done. */
+	if(iter->target[0] == '\0')
+		return ITER_DONE;
+	
+	/*
+	 * append all options specified upstream
+	 */
+	if(ggstrlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
+		DPRINT("*** target buffer overflow\n");
+		goto start;
+	}
+	if(ggstrlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
+		DPRINT("*** target buffer overflow\n");
+		goto start;
+	}
+	
+	/* Find options specified in this entry. ':' always exists */
+	iter->options = strchr(iter->target, ':');
+	*iter->options++ = '\0';
+	
+	/* Now, if the target is an alias:
+	   - resolve it (it is a target spec)
+	   - nest a new target spec iteration where iter->options will be
+	   appended to options found there */
+	
+	if((alias = _getAlias(iter->main->config, iter->target)) != NULL) {
+		
+		DPRINT("expanding alias to \"%s\".\n", alias);
+		
+		if(iter->depth == MAXALIASDEPTH) {
+			DPRINT("*** too many nested aliases.\n", alias);
+			goto start;
+		}
+		
+		iter->nested = calloc(1, sizeof(struct _nested_target_iter));
+		if(iter->nested == NULL) {
+			DPRINT("*** out of mem for expanding alias \"%s\"\n",
+			       iter->target);
+		} else {
+			iter->nested->main = iter->main;
+			iter->nested->upopts = iter->options;
+			iter->nested->input = alias;
+			iter->nested->depth = iter->depth + 1;
+		}
+		/* twisted, isn't it? */
+		goto start;
+	}
+	
+	iter->main->target = iter->target;
+	iter->main->options = iter->options;
+	
+	return ITER_YIELD;
+}
+
+static int _target_next(struct gg_target_iter *iter) {
+	return _iter_nested((struct _nested_target_iter*)(iter->nested));
+}
+
+static void _target_done(struct gg_target_iter *iter) {
+	_free_nested((struct _nested_target_iter*)(iter->nested));
+}
+
+
+int ggConfigIterTarget(struct gg_target_iter *iter)
+{
+	struct _nested_target_iter* n;
+	
+	DPRINT("Initializing target iterator for \"%s\".\n", iter->input);
+	
+	GG_ITER_PREPARE(iter, _target_next, _target_done);
+	
+	n = calloc(1, sizeof(struct _nested_target_iter));
+	if(n == NULL) {
+		DPRINT("*** out of mem\n");
+		return GGI_ENOMEM;
+	}
+	n->main = iter;
+	n->input = iter->input;
+	n->upopts = "";
+	n->depth = 0;
+	iter->nested = (void*)n;
+	
+	return GGI_OK;
 }

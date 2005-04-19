@@ -43,7 +43,7 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
-	struct gg_config_match_iter match;
+	struct gg_location_iter match;
 	
 	/* XXX Version is not used, make it use the match state instead? */
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
@@ -51,7 +51,8 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	
 	hp = NULL;
 	match.name = (char *)name;
-	ggConfigMatchIter(_giiconfhandle, &match);
+	match.config = _giiconfhandle;
+	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match) {
 		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",
 			    match.location, match.symbol);

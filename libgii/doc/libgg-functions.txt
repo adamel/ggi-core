@@ -955,7 +955,7 @@ may have been altered.
 Configuration helpers
 ~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggLoadConfig ggFreeConfig ggConfigMatchIter
+.. manpage:: 3 ggLoadConfig ggFreeConfig ggConfigIterTarget ggConfigIterLocation
 
 Synopsis
 --------
@@ -966,16 +966,27 @@ Synopsis
 
   void ggFreeConfig(gg_config config);
   
-  struct gg_config_match_iter {
+  struct gg_location_iter {
 	struct gg_iter iter;
+	void * config;
 	char * name;
 	char * location;
 	char * symbol;
 	void * _state;
   };
   
-  int ggConfigMatchIter(gg_config config, struct gg_config_match_iter * iter);
-
+  int ggConfigIterLocation(struct gg_location_iter * iter);
+   
+  struct gg_target_iter {
+	struct gg_iter iter;
+	void * config;
+	char * input;
+	char * target;
+	char * options;
+	void * nested;
+  };
+  
+  int ggConfigIterTarget(struct gg_target_iter *iter);
 
 Description
 -----------
@@ -990,32 +1001,55 @@ parameter. It adds the content to the config handle found at
 handle :p:`config`. This handle becomes invalid and should not be used
 anymore.
 
-`ggConfigMatchIter` allows to retrieve the location and symbol
+`ggConfigIterLocation` allows to retreive the location and symbol
 associated to canonical names. This function is mainly used together
 with the scope abstraction to query application modules at runtime.
 This function will prepare the :p:`iter` structure to be used as an
-iterator that will generate correct matches.  :p:`config` is a
-configuration handle obtained through a call to `ggLoadConfig`.
-:p:`iter` is a pointer to a gg_config_match_iter structure owned by
-the caller. The :p:`name` field must be filled with the canonical name
-that is being looked for. :p:`location` and :p:`symbol` are
-placeholder in which the results will be found along the iteration. The
+iterator that will generate correct matches.  :p:`iter` is a pointer
+to a gg_location_iter structure owned by the caller. This user part of
+the structure must be set by the caller before calling
+`ggConfigIterLocation`. The :p:`config` field must be filled with the
+config handle which contains target information; the :p:`name` field
+must be filled with the canonical name that is being looked
+for. :p:`location` and :p:`symbol` are placeholders in which the
+results will be found along the iteration. The resulting strings
+**do** belong to libgg and **must not** be freed or altered, and they
+may be invalidated if not used during the iteration process. They must
+be copied if needed later.  :p:`_state` is an pointer to an opaque
+pointer that hold the current query state. Its value must never be
+touched by the caller.
+
+`ggConfigIterTarget` allows to iterate over canonical target names and
+options strings found in a target spec string. This function also work
+as a generator. :p:`iter` is a pointer to a gg_target_iter structure
+owned by the caller. This user part of the structure must be set by
+the caller before calling `ggConfigIterLocation`. The :p:`config`
+field must be filled with the config handle which contains target
+information; the :p:`input` field must be filled with the initial
+input spec string. :p:`target` and :p:`options` are placeholders in
+which the results will be found along the iteration. Here again, the
 resulting strings **do** belong to libgg and **must not** be freed or
 altered, and they may be invalidated if not used during the iteration
-process. They must be copied if needed later.  :p:`_state` is an
+process. They must be copied if needed later.  :p:`nested` is an
 pointer to an opaque pointer that hold the current query state. Its
 value must never be touched by the caller.
+
+
+
+
 
 Return value
 ------------
 
-`ggLoadConfig` returns GGI_OK on success,  or an error code.
+`ggLoadConfig`, `ggConfigIterLocation` and `ggConfigIterTarget` return
+GGI_OK on success, or an error code.
 
 `ggMatchConfig` will return 0 if no more match is found. In this case
 :p:`*location` and :p:`*symbol` have no meaningful values. Note that
 if it succeed, the symbol can be NULL if no specific symbol was given
 in the configuration file. It is then up to the caller to know the
 default value, or what to otherwise do in this case.
+
 
 
 Config file format
@@ -1027,10 +1061,17 @@ is::
 
   <pattern>  <location>[:<symbol>]
 
-where ``pattern`` is a canonical name that may contain one ``*`` as a
-wildcard, ``location`` is a string that corresponds to a scope, and
-``symbol`` is an optional string that gives the name of the symbol to
-retreive from the scope. If not given, NULL will be reported.
+  alias <name> <expansion>
+
+On the first line ``pattern`` is a canonical name that may contain one
+``*`` as a wildcard, ``location`` is a string that corresponds to a
+scope location, and ``symbol`` is an optional string that gives the
+name of the symbol to retreive from the scope. If not given, NULL will
+be reported. The second line defines an alias. When a target called
+``name`` is found while iterating over target spec strings, the
+iterator parse ``expansion`` as a sub-input spec, and aggregate all
+option strings that where found on upstream aliases.
+
 
 In addition, the configuration file loader knowns the following
 directives::
@@ -1052,14 +1093,15 @@ libgg iterator scheme::
 
   int openModule(gg_config cfg, const char * moduleName,
 				const char * defaultSymbol) {
-    struct gg_config_match_iter match;
+    struct gg_location_iter match;
     gg_scope scope;
     module_init_func *init;
     
     /* prepare the iterator */
     
     match.name = (char *)name;
-    ggConfigMatchIter(cfg, &match);
+    match.config = cfg;
+    ggConfigMatchIter(&match);
     
     /* iterate over the matches */
     
@@ -1092,7 +1134,23 @@ libgg iterator scheme::
     return GGI_ENOTFOUND;
 
 Note that this code is not completely correct, because the scope
-cannot be deleted later if it is not remembered somewhere.
+cannot be deleted later if it is not remembered somewhere.  This next
+example shows how to list all targets and options specified by a
+string::
+
+  static void showAllTargets(void * cfg, char * input)
+  {
+	struct gg_target_iter match;
+	
+	match.config = cfg;
+	match.input = input;
+	ggConfigIterTarget(&match);
+	GG_ITER_FOREACH(&match) {
+		printf("Target \"%s\" with options \"%s\".\n",
+		       match.target, match.options);
+	}
+	GG_ITER_DONE(&match);
+  }
 
 
 See also

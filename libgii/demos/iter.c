@@ -5,13 +5,13 @@ struct my_iter {
 	int left;
 };
 
-int myIterNext(struct my_iter * i) {
+static int myIterNext(struct my_iter * i) {
 	if(i->left--)
 		return ITER_YIELD;
 	return ITER_DONE;
 }
 
-void myIterInit(struct my_iter *i, int from) {
+static void myIterInit(struct my_iter *i, int from) {
 	GG_ITER_PREPARE(i, myIterNext, NULL);
 	i->left = from;
 }

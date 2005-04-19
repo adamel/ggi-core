@@ -186,17 +186,35 @@ GGAPIFUNC int ggLoadConfig(const char *file, gg_config *conf);
 
 GGAPIFUNC void ggFreeConfig(gg_config);
 
-struct gg_config_match_iter {
+struct gg_location_iter {
 	struct gg_iter iter;
+	/* set by the caller */
+	void * config;
 	char * name;
+	/* placeholders for results */
 	char * location;
 	char * symbol;
+	/* internal */
 	void * _state;
 };
 
 /* Prepare the given iterator to generate pattern matches */
-GGAPIFUNC int ggConfigMatchIter(gg_config config,
-				struct gg_config_match_iter * iter);
+GGAPIFUNC int ggConfigIterLocation(struct gg_location_iter * iter);
+
+struct gg_target_iter {
+	struct gg_iter iter;
+	/* set by the caller */
+	void * config;
+	char * input;
+	/* placeholders for results */
+	char * target;
+	char * options;
+	/* internal */
+	void * nested;
+};
+
+GGAPIFUNC int ggConfigIterTarget(struct gg_target_iter *iter);
+
 
 /******* Legacy interface. DEPRECATED ********/
 
@@ -210,7 +228,6 @@ GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
  */
 GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 				  char *list_out, size_t outmax);
-
 
 /*
 ******************************************************************************
