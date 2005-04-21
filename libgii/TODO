@@ -143,6 +143,12 @@ Due : ???
   their own again.
 
 
+[Documentation issues]
+
+- Possible error codes for all API functions must be explicitly
+  documented. "return an error code on failure" is not informational
+  enough.
+
 ------------------------------------------
 Long-term plan
 ------------------------------------------
