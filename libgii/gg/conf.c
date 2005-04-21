@@ -456,7 +456,7 @@ start:
 	
 	iter->main->target = iter->target;
 	iter->main->options = iter->options;
-	
+	DPRINT("next match: target=\"%s\", options=\"%s\".\n", iter->target, iter->options);
 	return ITER_YIELD;
 }
 
