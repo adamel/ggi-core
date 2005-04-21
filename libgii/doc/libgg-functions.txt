@@ -1015,42 +1015,41 @@ for. :p:`location` and :p:`symbol` are placeholders in which the
 results will be found along the iteration. The resulting strings
 **do** belong to libgg and **must not** be freed or altered, and they
 may be invalidated if not used during the iteration process. They must
-be copied if needed later.  :p:`_state` is an pointer to an opaque
-pointer that hold the current query state. Its value must never be
+be copied if needed later.  :p:`_state` is an internal opaque
+pointer that keeps track of the iterator state. Its value must never be
 touched by the caller.
 
+
 `ggConfigIterTarget` allows to iterate over canonical target names and
-options strings found in a target spec string. This function also work
-as a generator. :p:`iter` is a pointer to a gg_target_iter structure
-owned by the caller. This user part of the structure must be set by
-the caller before calling `ggConfigIterLocation`. The :p:`config`
-field must be filled with the config handle which contains target
-information; the :p:`input` field must be filled with the initial
-input spec string. :p:`target` and :p:`options` are placeholders in
-which the results will be found along the iteration. Here again, the
-resulting strings **do** belong to libgg and **must not** be freed or
-altered, and they may be invalidated if not used during the iteration
-process. They must be copied if needed later.  :p:`nested` is an
-pointer to an opaque pointer that hold the current query state. Its
-value must never be touched by the caller.
-
-
-
+options strings found in a target spec string.  This function also
+work as a generator. :p:`iter` is a pointer to a gg_target_iter
+structure owned by the caller. This user part of the structure must be
+set by the caller before calling `ggConfigIterTarget`.  The
+:p:`config` field must be filled with the config handle which contains
+target information; the :p:`input` field must be filled with the
+initial input spec string.  :p:`target` and :p:`options` are
+placeholders in which the results will be found along the iteration.
+Here again, the resulting strings **do** belong to libgg and **must
+not** be freed or altered, and they may be invalidated if not used
+during the iteration process. They must be copied if needed later.
+:p:`nested` is an internal opaque pointer that keeps track of the
+iterator state. Its value must never be touched by the caller.
 
 
 Return value
 ------------
 
-`ggLoadConfig`, `ggConfigIterLocation` and `ggConfigIterTarget` return
-GGI_OK on success, or an error code.
+All three functions return ``GGI_OK`` on success or the following
+error codes:
 
-`ggMatchConfig` will return 0 if no more match is found. In this case
-:p:`*location` and :p:`*symbol` have no meaningful values. Note that
-if it succeed, the symbol can be NULL if no specific symbol was given
-in the configuration file. It is then up to the caller to know the
-default value, or what to otherwise do in this case.
+`ggLoadConfig` will return ``GGI_ENOMEM`` if it can not allocate a new
+configuration handle; ``GGI_ENOTFOUND`` if the file does not exists.
+Note that missing file in include directives will not be reported an
+error.
 
+`ggConfigIterLocation` may return ``GGI_ENOMEM``.
 
+`ggConfigIterTarget` will never fail.
 
 Config file format
 ------------------
