@@ -59,7 +59,7 @@ GGI return code policy is usually (unless otherwise noted)::
    < 0 for errors
 
 GGI error codes are of the form GGI_* and are guaranteed to be
-negativ (except GGI_OK of course, which is guaranteed to be zero).
+negative (except GGI_OK of course, which is guaranteed to be zero).
 
 The following error codes are defined:
 
