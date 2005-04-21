@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggLockCreate" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
@@ -107,13 +107,13 @@ Remember, locking is a complicated issue (at least, when coding for
 multiple environments) and should be a last resort.
 .SH RETURN VALUE
 \fBggLockCreate\fR returns a non-NULL opaque pointer to a mutex, hiding 
-its internal implementation.  On failure, ggLockCreate returns NULL.
+its internal implementation.  On failure, ggLockCreate returns \fBNULL\fR.
 
-\fBggTryLock\fR returns \fB0\fR if the lock was unlocked, or GGI_EBUSY 
+\fBggTryLock\fR returns \fBGGI_OK\fR if the lock was unlocked, or \fBGGI_EBUSY\fR
 if the lock was already locked.
 
-\fBggLockDestroy\fR returns \fB0\fR on success, otherwise
-an \f(CWgg-error(3)\fR code.
+\fBggLockDestroy\fR returns \fBGGI_OK\fR on success or \fBGGI_EBUSY\fR if the lock
+is locked.
 .SH EXAMPLES
 One use of gglocks is to protect a critical section, for example access
 to a global variable, such that the critical section is never entered
@@ -228,7 +228,9 @@ is up-to-date.   The code in function dofoo will run do_something_else()
 after do_something() if the task happened while do_something() was 
 running.  The above code will work in multi-threaded-single-processor, 
 multi-threaded-multi-processor, and single-threaded environments.
-
-(Note the above code assumes do_something_else() is reentrant)
+.RS
+\fBNote:\fR
+The above code assumes do_something_else() is reentrant.
+.RE
 .SH SEE ALSO
 \f(CWpthread_mutex_init(3)\fR

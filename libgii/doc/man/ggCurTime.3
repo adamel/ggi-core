@@ -1,4 +1,4 @@
-.TH "ggCurTime" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggCurTime" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggCurTime\fR, \fBggUSleep\fR, \fBggUSlumber\fR : Portable Time Routines
 .SH SYNOPSIS
@@ -38,11 +38,15 @@ to use in a thread that may be cancelled during their execution.
 They are also not guaranteed to be safe to use in special contexts such 
 as LibGG task handlers, signal handlers and asyncronous procedure calls.
 .SH RETURN VALUE
-\fBggCurTime\fR returns \fB0\fR on success, or an \f(CWgg-error(3)\fR code
-on failure.
+\fBggCurTime\fR returns \fBGGI_OK\fR on success, or a negative value on
+failure. On Windows, this function will never report a failure.  On
+platforms where \f(CWgettimeofday(2)\fR is used, the error code is the
+one returned by \fBgettimeofday\fR.
 
-\fBggUSleep\fR returns \fB0\fR when the alloted time interval has elapsed,
-or a non-zero value if the sleep was interrupted.
+\fBggUSleep\fR returns \fBGGI_OK\fR when the alloted time interval has
+elapsed, or a non-zero value if the sleep was interrupted. On
+platforms where \f(CWusleep(3)\fR is used, the error code is the one
+return by \fBusleep\fR.
 .SH EXAMPLE
 A demonstration on how to measure a framerate.
 
@@ -72,3 +76,5 @@ if (time_of_frame == 0)
 printf("framerate: %i\en", 1000 / time_of_framerate);
 .fi
 
+.SH SEE ALSO
+\f(CWgettimeofday(2)\fR, \f(CWusleep(3)\fR

@@ -1,4 +1,4 @@
-.TH "ggParseOptions" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggParseOptions" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggParseOptions\fR : Option parsing
 .SH SYNOPSIS
@@ -75,6 +75,6 @@ GG_MAX_OPTION_NAME and GG_MAX_OPTION_RESULT bytes, respectively, including
 one byte for a terminating NULL character.
 .SH RETURN VALUE
 \fBggParseOptions\fR returns the position in \fIstr\fR after the last character
-of a valid option string, or NULL if \fIstr\fR was determined not to be
+of a valid option string, or \fBNULL\fR if \fIstr\fR was determined not to be
 a valid option string.  Even on failure, the contents of \fIoptlist\fR 
 may have been altered.
