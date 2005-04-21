@@ -5,44 +5,65 @@
 ** The Listen API
 */
 
-#define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
 
+/*
+**  API specific data that will be found on a stem implementing the
+**  listen API
+*/
 struct listen_data {
 	char * preferred;
 };
+
+/*
+**  The macro to retreive that structure on a stem.
+*/
+#define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
 
 
 static int listen_attach(struct gg_api *, struct gg_stem *);
 static int listen_detach(struct gg_api *, struct gg_stem *);
 
+/*
+**  The singleton structure for the listen API, registered to the
+**  realm.
+*/
 static struct gg_api listen = GG_API_INITIALIZER(
 	"listen",
 	GG_API_VERSION(0,0,1,0),
 	sizeof(struct listen_data),
 	GG_API_OPS(NULL,listen_attach, listen_detach, NULL)
-	);
+);
 
-
-
+/*
+**  Called the first time the listen API is attached on the stem
+*/
 static int listen_attach(struct gg_api *api, struct gg_stem *stem) {
 	printf("I start listening to music.\n");
 	LISTEN_DATA(stem)->preferred = "New Model Army";
 	return GGI_OK;
 }
 
-
+/*
+**  Called when the API is really detached from this stem
+*/
 static int listen_detach(struct gg_api *api, struct gg_stem *stem) {
 	printf("I don't listen to music anymore.\n");
 	return GGI_OK;
 }
-	
+
+
+/*
+**  Part of the public listen API.
+*/
 static void listenMusic(struct gg_stem *stem, const char * music) {
 	if (music == NULL)
 		music = LISTEN_DATA(stem)->preferred;
 	printf("I listen to %s.\n", music);
 }
 
-
+/*
+**  Part of the public listen API.
+*/
 static void changeTaste(struct gg_stem *stem, char * new) {
 	printf("I don't like %s anymore... I prefer %s from now.\n",
 	       LISTEN_DATA(stem)->preferred,
@@ -51,13 +72,17 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 }
 
 
+/*
+**
+*/
 int main(int ac, char **av) {
 	
 	struct gg_stem *o1;
 	
 	ggInit();
 	ggInstallRealm(NULL);
-	ggInstallAPI(NULL, &listen);
+	
+	ggInitAPI(NULL, &listen);
 	
 	o1 = ggNewStem(NULL);
 	
@@ -69,11 +94,12 @@ int main(int ac, char **av) {
 	listenMusic(o1, NULL);
 	
 	/* should fail */
-	ggRemoveAPI(&listen);
+	ggExitAPI(&listen);
 	
 	ggDetachAPI(&listen, o1);
 	
-	ggRemoveAPI(&listen);
+	/* should */
+	ggExitAPI(&listen);
 	
 	ggDelStem(o1);
 	

@@ -59,20 +59,25 @@ struct gg_realm;
 **  function.)
 */
 struct gg_api_slot {
-	
 	/*
-	**  Tell if this slot is used. If an API requires another to
+	**  Tell if this slot is used. this Correspond to the number
+	**  of times ggAttachAPI(thisstem, thisapi) as been called.
+	**  If an API requires another to
 	**  be present on a stem to operate correctly, it must
 	**  increment the use count to prevent this API from being
 	**  detached.
 	*/
-	int    _ref;
+	int    _attachcount;
 	
 	/*
 	**  Private data added to the stem by the API. 
 	*/
 	void * _priv;
 	
+	/*
+	**  List of modules bound to this stem for that API
+	*/
+	GG_LIST_HEAD(gg_module_list,  gg_module_bind)  _modules;
 };
 
 /*
@@ -108,16 +113,19 @@ struct gg_stem {
 */
 
 #define STEM_HAS_APIID(stem, id)  \
-                       (stem->_api_num>id && stem->_api_slots[id]._ref != 0)
+       (stem->_api_num>id && stem->_api_slots[id]._attachcount != 0)
 #define STEM_APIID_DATA(stem, id, cast) ((cast)(stem->_api_slots[id]._priv))
-#define STEM_REF_APIID(stem, id)   do{stem->_api_slots[id]._ref+=1;}while(0)
-#define STEM_UNREF_APIID(stem, id) do{stem->_api_slots[id]._ref-=1;}while(0)
 
 #define STEM_HAS_API(stem, api)         STEM_HAS_APIID(stem, api->id)
 #define STEM_API_DATA(stem, api, cast)  STEM_APIID_DATA(stem, api->id, cast)
+
+/* This is gg[Attach/Detach]API */
+/*
+#define STEM_REF_APIID(stem, id)   do{stem->_api_slots[id]._ref+=1;}while(0)
+#define STEM_UNREF_APIID(stem, id) do{stem->_api_slots[id]._ref-=1;}while(0)
 #define STEM_REF_API(stem, api)         STEM_REF_APIID(stem, api->id)
 #define STEM_UNREF_API(stem, api)       STEM_UNREF_APIID(stem, api->id)
-
+*/
 
 /*
 ************************************************************************
@@ -235,12 +243,12 @@ struct gg_api {
 	**  attached. Unlesss forced, the API will not be deleted
 	**  until no stem uses it.
 	*/
-	int _ref;
+	int _stemcount;
 	
 	/*
-	**  Number of time this API has been activated.
+	**  Number of time this API has been registered. (e.g. ggiInit())
 	*/
-	int _init;
+	int _initcount;
 	
 	/*
 	**  Not yet clear when that is used.
@@ -308,18 +316,18 @@ int ggInstallRealm(struct gg_realm *realm);
 **  Register a new API to the realm.
 **
 **  @realm: the realm on which this api is installed
-**  @api: the api structure. it must be correctly initialized
+**  @api: the api structure. It must be correctly initialized
 **
-**  return: GGI_OK or an error code
+**  returns the number o
 */
-int ggInstallAPI(struct gg_realm *, struct gg_api *);
+int ggInitAPI(struct gg_realm *, struct gg_api *);
 
 /*
 **  Remove the API from the realm it is registered on.
 **
 **  return: GGI_OK or an error code
 */
-int ggRemoveAPI(struct gg_api *);
+int ggExitAPI(struct gg_api *);
 
 /*
 **  Retrieve an API by its canonical name.
@@ -328,7 +336,12 @@ int ggRemoveAPI(struct gg_api *);
 **
 **  return: the api, or NULL if it is not registered.
 */
-struct gg_api* ggGetAPI(struct gg_realm*, const char *);
+struct gg_api* ggGetAPIByName(struct gg_realm*, const char *);
+
+/*
+**  Retrieve an API by its id.
+*/
+struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
 
 
 /*
@@ -343,14 +356,16 @@ void ggDelStem(struct gg_stem *);
 
 /*
 **  Attach the API to a stem.
+**  return the number of times this API has already been attached
+**  0 means first time.
 */
 int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 
 /*
 ** Detach the API from the stem
+** Return the number of times this API is still attached.
 */
 int  ggDetachAPI(struct gg_api *, struct gg_stem *);
-
 
 /*  This might become ggPostAPIMessage()? or something like this...  */
 void ggNotifyChange(struct gg_api *, struct gg_stem *, unsigned int);
