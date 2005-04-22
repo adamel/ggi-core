@@ -858,7 +858,11 @@ int tserver_open(TeleServer *s, TeleUser *u)
 	struct sockaddr_in you_in;
 
 	struct sockaddr *you = NULL;
-	int you_len = 0;
+#ifdef HAVE_SOCKLEN_T
+        socklen_t you_len = 0;
+#else
+        int you_len = 0;
+#endif
 
 
 	u->server = s;
