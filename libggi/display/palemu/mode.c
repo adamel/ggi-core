@@ -68,7 +68,7 @@ int GGI_palemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 		
 	case 4: strcpy(apiname, "generic-pseudo-stubs");
-		sprintf(arguments, "%p", PALEMU_PRIV(vis)->parent);
+		sprintf(arguments, "%p", (void *)PALEMU_PRIV(vis)->parent);
 		return 0;
 	}
 
