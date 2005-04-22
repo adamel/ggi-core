@@ -68,7 +68,7 @@ int GGI_svga_puthline(ggi_visual *vis,int x,int y,int w,const void *buffer)
 			ggiPutPixel(vis, x, y, *(buf+w));
 		}
 	}
-        vga_drawscansegment(buf, x, y, w*pixelsize);
+        vga_drawscansegment((uint8 *)buf, x, y, w*pixelsize);
 
 	return 0;
 }
