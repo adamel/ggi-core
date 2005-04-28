@@ -59,13 +59,14 @@ int ggiExtensionInit(void)
 int ggiExtensionExit(void)
 {
 	ggi_extension *tmp;
-
-	FOREACH_EXTENSION(tmp) {
+	
+	while((tmp = GG_TAILQ_FIRST(&_ggiExtension)) != NULL) {
 		REMOVE_EXTENSION(tmp);
 		free(tmp);
 	}
+	
 	LIB_ASSERT(HAVE_NO_EXTENSIONS, "ggi extension list not empty at shutdown\n");
-
+	
 	return 0;
 }
 
