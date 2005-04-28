@@ -28,7 +28,7 @@ elif test "$ac_cv_sizeof_char" = "1"; then
 elif test "$ac_cv_sizeof_short" = "1"; then
   GGI_8="short"
 else
-  AC_MSG_ERROR(No 8-bit datatype on this system???)
+  AC_MSG_ERROR([No 8-bit datatype on this system???])
 fi
 
 
@@ -41,7 +41,7 @@ elif test "$ac_cv_sizeof_short" = "2"; then
 elif test "$ac_cv_sizeof_long" = "2"; then
   GGI_16="long"
 else
-  AC_MSG_ERROR(No 16-bit datatype on this system???)
+  AC_MSG_ERROR([No 16-bit datatype on this system???])
 fi
 
 if test "$ac_cv_sizeof_int" = "4"; then
@@ -55,7 +55,7 @@ elif test "$ac_cv_sizeof_short" = "4"; then
 elif test "$ac_cv_sizeof_long_long" = "4"; then
   GGI_32="long long"
 else
-  AC_MSG_ERROR(No 32-bit datatype on this system???)
+  AC_MSG_ERROR([No 32-bit datatype on this system???])
 fi
 
 if test "$ac_cv_sizeof_int" = "8"; then
@@ -82,7 +82,7 @@ if test "x$have_64bit_int" = "xno"; then
   AC_MSG_RESULT([No working 64-bit integers.  64-bit code will be disabled.])
 else
   GGI_DEFINE_INT64="#define"
-  AC_MSG_RESULT(Using type $GGI_64 for 64-bit integers)
+  AC_MSG_RESULT([Using type $GGI_64 for 64-bit integers])
 fi
 
 
