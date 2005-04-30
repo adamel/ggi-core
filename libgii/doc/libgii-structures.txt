@@ -346,7 +346,7 @@ depending on whether the event is of type `evPtrRelative` or
 
 
 LibGII does not attempt to interpolate or keep track of the *current*
-pointer position.  (This is the application's responsability.)  LibGII
+pointer position.  (This is the application's responsibility.)  LibGII
 may also report both relative and absolute pointer motion for the same
 input, which may happen when the mouse is being emulated using a
 keyboard on an input/target that is normally reports absolute motion.
