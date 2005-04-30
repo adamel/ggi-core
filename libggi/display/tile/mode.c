@@ -62,6 +62,12 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 
 	int rowadd, stride;
 	uint8 *buf;
+
+
+	if (priv->d_frame == NULL) {
+		/* happens, when mansync flushes before a mode is set */
+		return GGI_OK;
+	}
 		
 	if(priv->use_db) {
 		MANSYNC_ignore(vis);
@@ -311,8 +317,8 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 	err = _GGIdomode(vis);
 	if (err != 0) return err;
 
-	if(priv->use_db) {
-		for(i = 0; i<tm->frames; i++)
+	if (priv->use_db) {
+		for (i = 0; i<tm->frames; i++)
 			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 		priv->d_frame = LIBGGI_APPBUFS(vis)[0];
@@ -320,7 +326,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		MANSYNC_SETFLAGS(vis, LIBGGI_FLAGS(vis));
 		MANSYNC_cont(vis);
 	}
-	
+
 	return 0;
 }
 
@@ -334,7 +340,7 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	int err, i;
 
 	/* Find out the "bounding rectangle" for GGI_AUTO values */
-	if (tm->virt.x==GGI_AUTO) {
+	if(tm->virt.x==GGI_AUTO) {
 		int x;
 		tm->virt.x=0;
 		for (i = 0; i<priv->numvis; i++) {
@@ -419,6 +425,8 @@ int GGI_tile_setflags(ggi_visual *vis,ggi_flags flags)
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 
 	LIBGGI_FLAGS(vis) = flags;
+	/* Unkown flags don't take. */
+	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC;
 
 	if (priv->use_db) {
 		MANSYNC_SETFLAGS(vis, flags);
@@ -428,8 +436,6 @@ int GGI_tile_setflags(ggi_visual *vis,ggi_flags flags)
 			ggiSetFlags(priv->vislist[i], flags);
 		}
 	}	
-
-	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
 
 	return 0;
 }
