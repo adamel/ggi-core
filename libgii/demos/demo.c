@@ -2,10 +2,10 @@
 ******************************************************************************
 
    demo.c - Author 1998 Andreas Beck   becka@ggi-project.org
- 
-   This is a demonstration of LibGII's functions and can be used as a 
+
+   This is a demonstration of LibGII's functions and can be used as a
    reference programming example.
-  
+
      This software is placed in the public domain and can be used freely
      for any purpose. It comes without any kind of warranty, either
      expressed or implied, including, but not limited to the implied
@@ -29,7 +29,7 @@
 static void test_showevent(gii_event *ev)
 {
 	unsigned int y;
-	
+
 	printf("o:%8x ", ev->any.origin);
 	switch(ev->any.type) {
 	case evKeyPress:
@@ -71,7 +71,7 @@ static void test_gii_poll(gii_input_t inp, struct timeval *tval)
 {
 	gii_event_mask	mask;
 	gii_event	event;
- 	gii_cmddata_getdevinfo devinfo;
+	gii_cmddata_getdevinfo devinfo;
 
 	mask = giiEventPoll(inp,emAll,tval);
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,
@@ -108,11 +108,11 @@ int main(int argc, char **argv)
 	int x, res;
 	struct timeval tval;
 
- 	gii_input_t inp,inp2;
+	gii_input_t inp,inp2;
 	gii_event	event;
-	
-	/* Initialize the GII library. This must be called before any other 
-	 * GII function. 
+
+	/* Initialize the GII library. This must be called before any other
+	 * GII function.
 	 */
 	if (giiInit() != 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
@@ -178,7 +178,7 @@ int main(int argc, char **argv)
 	printf("Splitting inputs.\n");
 	res = giiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
 	if (res == 1) {
-        	gii_input_t tmp;
+		gii_input_t tmp;
 		tmp = inp2;
 		inp2 = inp;
 		inp = tmp;
@@ -244,7 +244,7 @@ int main(int argc, char **argv)
 	giiClose(inp);
 
 	/* Now close down LibGII. */
-	giiExit();	
+	giiExit();
 
 	/* Terminate the program.*/
 	return 0;
