@@ -1398,8 +1398,8 @@ AC_SUBST(NETLIBS)
 AC_SUBST(FD_INCLUDE)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
-test "x$prefix" = xNONE && prefix=$ac_default_prefix
-test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+test "x$prefix" = "xNONE" && prefix=$ac_default_prefix
+test "x$exec_prefix" = "xNONE" && exec_prefix='${prefix}'
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
