@@ -16,6 +16,17 @@ AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
 			    #ifdef HAVE_WINDOWS_H
 			    #include <windows.h>
 			    #endif])
+AC_MSG_CHECKING([for type to use for ssize_t])
+if test $ac_cv_sizeof_ssize_t -ne 0; then
+  AC_MSG_RESULT([using ssize_t])
+  AC_SUBST([SSIZE_T], [ssize_t])
+elif test $ac_cv_sizeof_SSIZE_T -ne 0; then
+  AC_MSG_RESULT([using SSIZE_T])
+  AC_SUBST([SSIZE_T], [SSIZE_T])
+else
+  AC_MSG_RESULT([none, falling back to type long])
+  AC_SUBST([SSIZE_T], [long])
+fi
 
 dnl POSIX: 7.18.1.4 Integer types capable of holding object pointers
 AC_CHECK_TYPES([intptr_t, uintptr_t])
@@ -120,18 +131,6 @@ else
   if test "$ac_cv_sizeof_void_p" = "8"; then
     AC_SUBST(UINTPTR_T, ["unsigned $GGI_64"])
   fi
-fi
-
-AC_MSG_CHECKING([for ssize_t])
-if test "$ac_cv_sizeof_ssize_t" != "0"; then
-  AC_MSG_RESULT([yes])
-  AC_SUBST(SSIZE_T, [ssize_t])
-elif test "$ac_cv_sizeof_SSIZE_T" != "0"; then
-  AC_MSG_RESULT([using SSIZE_T])
-  AC_SUBST(SSIZE_T, [SSIZE_T])
-else
-  AC_MSG_RESULT([no, falling back to type long])
-  AC_SUBST(SSIZE_T, [long])
 fi
 
 ])
