@@ -6,7 +6,7 @@
    Copyright (C) 1995-1997	Steffen Seeger	[seeger@ggi-project.org]
    Copyright (C) 1998		Andrew Apted	[andrew@ggi-project.org]
    Copyright (C) 1998		Andreas Beck	[becka@ggi-project.org]
-  
+
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -40,7 +40,7 @@ typedef enum {
 	evCommand,	/* report command/do action		*/
 	evInformation,	/* notification of new information	*/
 
-	evExpose,	/* exposure event			*/	
+	evExpose,	/* exposure event			*/
 	/* empty slot */
 
 	evKeyPress=5,	/* key has been pressed			*/
@@ -97,7 +97,7 @@ typedef enum {
 #define GII_EV_ORIGIN_SENDEVENT	0x80000000	/* Event was due to
 						   SendEvent call */
 #define GII_EV_ORIGIN(id)	(id)		/* Otherwise, it's an id */
-		
+
 #define GII_EV_TARGET_ALL	0x00000000	/* Broadcast event */
 #define GII_EV_TARGET_QUEUE	0x80000000	/* Just queue the event */
 
@@ -113,7 +113,7 @@ typedef enum {
 
 /*	This information is reported with all events. Use the <any> field
 **	in a gii_event structure to access these fields.
-*/ 
+*/
 typedef struct {
 
 	COMMON_DATA;
@@ -155,12 +155,12 @@ typedef struct {
 	COMMON_DATA;
 
 	uint32	code;			/* command/request code */
-	uint8	data[GII_CMD_DATA_MAX];	/* command related data */ 
+	uint8	data[GII_CMD_DATA_MAX];	/* command related data */
 
 } gii_cmd_event;
 
 
-/* This one is posted, if at least one event has been lost due to queue 
+/* This one is posted, if at least one event has been lost due to queue
    overflow: */
 #define GII_CMDCODE_EVENTLOST		((uint32)0x01 | GII_CMDFLAG_NODATA)
 
@@ -180,10 +180,10 @@ typedef struct {
  */
 #define GII_CMDCODE_GETDEVINFO	((uint32)0x01)
 typedef struct {
-	
+
 	char		longname[75];
 	char		shortname[5];
-	
+
 	gii_event_mask	can_generate;
 
 	uint32		num_buttons;	/* Maximum number of buttons. */
@@ -201,30 +201,30 @@ typedef struct gii_valrange {
 	sint32		min, center, max;
 } gii_valrange;
 
-typedef enum { 
+typedef enum {
 	GII_PT_UNKNOWN,			/* unknown */
-	GII_PT_TIME, 			/* base unit s */
+	GII_PT_TIME,			/* base unit s */
 	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
-	GII_PT_LENGTH, 			/* base unit m */
-	GII_PT_VELOCITY, 		/* base unit m/s */
-	GII_PT_ACCELERATION, 		/* base unit m/s^2 */
+	GII_PT_LENGTH,			/* base unit m */
+	GII_PT_VELOCITY,		/* base unit m/s */
+	GII_PT_ACCELERATION,		/* base unit m/s^2 */
 	GII_PT_ANGLE,			/* base unit radian */
 	GII_PT_ANGVELOCITY,		/* base unit radian/s */
 	GII_PT_ANGACCELERATION,		/* base unit radian/s^2 */
-	GII_PT_AREA, 			/* base unit m^2 */
-	GII_PT_VOLUME, 			/* base unit m^3 */
-	GII_PT_MASS, 			/* base unit kg */
-	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
-	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
-	GII_PT_TORQUE,	 		/* base unit Nm */
+	GII_PT_AREA,			/* base unit m^2 */
+	GII_PT_VOLUME,			/* base unit m^3 */
+	GII_PT_MASS,			/* base unit kg */
+	GII_PT_FORCE,			/* base unit N (kg*m/s^2) */
+	GII_PT_PRESSURE,		/* base unit N/m^2 (Pa) */
+	GII_PT_TORQUE,			/* base unit Nm */
 	GII_PT_ENERGY,			/* base unit Nm, VAs, J */
 	GII_PT_POWER,			/* base unit Nm/s, VA, W */
 	GII_PT_TEMPERATURE,		/* base unit K */
 	GII_PT_CURRENT,			/* base unit A */
 	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
-	GII_PT_RESISTANCE, 		/* base unit V/A (Ohm) */
-	GII_PT_CAPACITY, 		/* base unit As/V (Farad) */
-	GII_PT_INDUCTIVITY, 		/* base unit Vs/A (Henry) */
+	GII_PT_RESISTANCE,		/* base unit V/A (Ohm) */
+	GII_PT_CAPACITY,		/* base unit As/V (Farad) */
+	GII_PT_INDUCTIVITY,		/* base unit Vs/A (Henry) */
 	GGI_PT_LAST
 } gii_phystype;
 
@@ -233,14 +233,14 @@ typedef enum {
  */
 #define GII_CMDCODE_GETVALINFO	((uint32)0x02)
 typedef struct {
-	
+
 	uint32		number;		/* Number of the valuator */
 /* You may send this to get all valuators at once. Not recommended. */
 #define GII_VAL_QUERY_ALL 0xffffffff
 
 	char		longname[75];
 	char		shortname[5];
-	
+
 	gii_valrange	range;
 	gii_phystype	phystype;
 
@@ -254,7 +254,7 @@ typedef struct {
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
 
-       	sint32	SI_add,SI_mul,SI_div,SI_shift;
+	sint32	SI_add,SI_mul,SI_div,SI_shift;
 
 } gii_cmddata_getvalinfo;
 
@@ -278,7 +278,7 @@ typedef struct {
 
 
 /*	key events should be used to report events obtained from keys and
-**	other switches. 
+**	other switches.
 */
 typedef struct {
 
@@ -291,7 +291,7 @@ typedef struct {
 
 } gii_key_event;
 
-/*	This is used to report change of pointer position. 
+/*	This is used to report change of pointer position.
 **	Depending on the event type, the values are either absolute
 **	or relative.
 */

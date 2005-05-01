@@ -1,8 +1,8 @@
 /* $Id$
 ******************************************************************************
-  
+
    LibGG - API header file
-  
+
    Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -21,7 +21,7 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-   
+
 ******************************************************************************
 */
 
@@ -265,7 +265,7 @@ typedef void *gg_module;
 GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
 
 /* Try to match name in conf and load the resulting filename */
-GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
+GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name,
 				  const char *version, int flags);
 
 /* Get Address of symbol in module */

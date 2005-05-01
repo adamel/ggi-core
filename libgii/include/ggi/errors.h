@@ -2,7 +2,7 @@
 ******************************************************************************
 
    GGI error definitions
- 
+
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -25,12 +25,12 @@
 ******************************************************************************
 
    GGI returncode policy is usually (unless otherwise noted):
- 
+
    ==0 on normal completion
     >0 when giving additional hints or returning positive integer data
     <0 for errors
- 
-   GGI error codes are of the form GGI_*, and are guaranteed to be 
+
+   GGI error codes are of the form GGI_*, and are guaranteed to be
    negative (except GGI_OK ofcourse, which is guaranteed to be zero).
 
 ******************************************************************************
