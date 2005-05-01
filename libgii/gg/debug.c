@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/gg.h>
-#include "plat.h"
 
 #include <stdio.h>
 #include <stdarg.h>
