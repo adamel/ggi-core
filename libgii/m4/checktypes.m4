@@ -12,20 +12,22 @@ AC_CHECK_SIZEOF(__int64)
 AC_CHECK_SIZEOF(void *, 8)
 
 AC_CHECK_SIZEOF(ssize_t)
-AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
-			    #ifdef HAVE_WINDOWS_H
-			    #include <windows.h>
-			    #endif])
-AC_MSG_CHECKING([for type to use for ssize_t])
+
 if test $ac_cv_sizeof_ssize_t -ne 0; then
-  AC_MSG_RESULT([using ssize_t])
   AC_SUBST([SSIZE_T], [ssize_t])
-elif test $ac_cv_sizeof_SSIZE_T -ne 0; then
-  AC_MSG_RESULT([using SSIZE_T])
-  AC_SUBST([SSIZE_T], [SSIZE_T])
 else
-  AC_MSG_RESULT([none, falling back to type long])
-  AC_SUBST([SSIZE_T], [long])
+  AC_MSG_CHECKING([for type to use for ssize_t])
+  AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
+			      #ifdef HAVE_WINDOWS_H
+			      #include <windows.h>
+			      #endif])
+  if test $ac_cv_sizeof_SSIZE_T -ne 0; then
+    AC_MSG_RESULT([using SSIZE_T])
+    AC_SUBST([SSIZE_T], [SSIZE_T])
+  else
+    AC_MSG_RESULT([none, falling back to type long])
+    AC_SUBST([SSIZE_T], [long])
+  fi
 fi
 
 dnl POSIX: 7.18.1.4 Integer types capable of holding object pointers
