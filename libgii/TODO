@@ -23,15 +23,22 @@ Due : ???
   and only fallback to the old typedefs ifndef HAVE_STDINT_H.
   Will fix using softfloat.
 
+- building modules as built-in is a bit hackish for now.  we need a
+  better way to describe each module build requirements and use that
+  info to:
+  - compile some of them in libgii
+  - build independent library (.la .so)
+  - build mixed libraries (several module in a library)
+  - automatically generate relevant config file portion
+
 [Common issues]
 
-- enhance config file system: aliases, in-file option strings, wildcards
+* enhance config file system: aliases, in-file option strings, wildcards
   (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
 
-- add static linking support: Work is already ongoing in the
-  branch-ggbundle.
+* static linking support. (merged from ggbundle)
 
-- enhance dl system: allow single library to serve multiple suggest strings.
+* enhance dl system: allow single library to serve multiple suggest strings.
   When you load a DL, you get a GIIdlinit symbol which defines an 
   initialization hook at .init.  Pass two additional parameters to .init:
   the dl handle and a string named "suggest".  When you open a dl, first 
@@ -48,7 +55,11 @@ Due : ???
   referring to it with a different target name.
   (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
  
-- Long term plan
+  Note: It is not implemented exactly like this but the result is the
+  roughly the same.  This is how builtins modules are activated. GII
+  modules are passed their suggest string as last argument, so they
+  are binary compatible with the old scheme.
+
 
 - Implement per-device key/value hash.
 
@@ -99,7 +110,7 @@ Due : ???
   The problem is that gii has no way of knowing how many valuators there are
   (shouldn't it be added in the devinfo structure with num_buttons and
   num_axes?). Two solutions IMHO: add this info in dev info struct, and gii
-  takes care of the copy, or assume it's the driver's responsability to
+  takes care of the copy, or assume it's the driver's responsibility to
   copy the array. I like the first one better.
 
 - Remove comment from keyboard.h to make GII_KT_RC keysyms official.
@@ -131,6 +142,12 @@ Due : ???
   using a GUI.  Applications could use this code and never have to write
   their own again.
 
+
+[Documentation issues]
+
+- Possible error codes for all API functions must be explicitly
+  documented. "return an error code on failure" is not informational
+  enough.
 
 ------------------------------------------
 Long-term plan
