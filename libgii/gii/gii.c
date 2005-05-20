@@ -784,51 +784,37 @@ int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
 struct gii_input *giiOpen(const char *input,...)
 {
 	struct gii_input *ret = NULL;
+	struct gii_input *inp;
+	struct gg_target_iter match;
+	giifunc_inputinit *init;
 	va_list	drivers;
 	void *argptr;
-	char target[1024];
-	char *args;
 	int err;
-
+	
+	
 	if (input == NULL) {
 		input = getenv("GII_INPUT");
-		if (input == NULL) {
+		if (input == NULL)
 			return NULL;
-		}
 		argptr = NULL;
 	} else {
 		va_start(drivers,input);
 		argptr = va_arg(drivers,void *);
 		va_end(drivers);
 	}
-
-	while (1) {
-		struct gii_input *inp;
+	
+	match.input  = input;
+	match.config = _giiconfhandle;
+	ggConfigIterTarget(&match);
+	GG_ITER_FOREACH(&match) {
 		
-		input = ggParseTarget(input, target, 1024);
-
-		if (input == NULL) break;
-
-		if (*target == '\0') {
-			fprintf(stderr, "giiOpen: missing input descriptor\n");
-			break;
-		}
-
-		args = strchr(target, ':');
-
-		if (args != NULL) {
-			*args++ = '\0';
-		} else {
-			args = "";
-		}
-
 		DPRINT_CORE("Allocating input structure\n");
 		
 		inp = _giiInputAlloc();
 		if (inp == NULL) break;
-
+		
 		DPRINT_LIBS("giiOpen adding \"%s\", \"%s\", %p\n",
-			    target, args, argptr);
+			    match.target, match.options, argptr);
 		
 		/* Start at next boundary.  This leaves space for up 
 		 * to 256 subsystems ...  I don't think we will 
@@ -837,48 +823,35 @@ struct gii_input *giiOpen(const char *input,...)
 		_gii_origin_count &= GII_MAINMASK;
 		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 		
-		inp->dlhand = _giiLoadDL(target, NULL);
+		inp->dlhand = _giiLoadDL(match.target, NULL);
 		DPRINT_LIBS("_giiLoadDL returned %p\n", inp->dlhand);
+		
 		if (inp->dlhand == NULL) {
 			_giiInputFree(inp);
-		} else {
-			giifunc_inputinit *init = (giifunc_inputinit *)inp->dlhand->init;
-			err = init(inp, args, argptr, target);
-			DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p,\"%s\") - %s\n",
-				    err, inp, args, argptr, target, target);
-			if (err) {
-				_giiCloseDL(inp->dlhand);
-				free(inp->dlhand);
-				_giiInputFree(inp);
-			} else {
-				inp->dlhand->identifier = ret;
-				if (ret == NULL) {
-					ret = inp;
-				} else {
-					ret = giiJoinInputs(ret, inp);
-				}
-			}
+			continue;
 		}
 		
-		while (*input && isspace((uint8)*input)) input++;
-
-		if (*input == '\0') {
-			break;
+		init = (giifunc_inputinit *)inp->dlhand->init;
+		err = init(inp, match.options, argptr, match.target);
+		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p,\"%s\") - %s\n",
+			    err, inp, match.options, argptr, match.target, match.target);
+		if (err) {
+			_giiCloseDL(inp->dlhand);
+			free(inp->dlhand);
+			_giiInputFree(inp);
+			continue;
 		}
-
-		if (*input != ':') {
-			fprintf(stderr,
-				"giiOpen: expecting ':' between targets\n");
-			return ret;
-		}
-
-		input++;  /* skip ':' */
+		inp->dlhand->identifier = ret;
+		if (ret == NULL)
+			ret = inp;
+		else 
+			ret = giiJoinInputs(ret, inp);
 	}
-
-	if (ret) {
+	GG_ITER_DONE(&match);
+	
+	if (ret)
 		_giiUpdateCache(ret);
-	}
-
+	
 	return ret;
 }
 

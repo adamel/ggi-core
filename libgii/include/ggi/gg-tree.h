@@ -92,7 +92,7 @@ struct {								\
 	GG_SPLAY_RIGHT(tmp, field) = (head)->sph_root;			\
 	(head)->sph_root = tmp;						\
 } while (/*CONSTCOND*/ 0)
-	
+
 #define GG_SPLAY_ROTATE_LEFT(head, tmp, field) do {			\
 	GG_SPLAY_RIGHT((head)->sph_root, field) = GG_SPLAY_LEFT(tmp, field);	\
 	GG_SPLAY_LEFT(tmp, field) = (head)->sph_root;			\

@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "cleanup.h"
 
 int _gg_register_os_cleanup(void)

@@ -1,4 +1,4 @@
-.TH "ggLoadConfig" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
@@ -56,33 +56,40 @@ for. \fIlocation\fR and \fIsymbol\fR are placeholders in which the
 results will be found along the iteration. The resulting strings
 \*fBdo*\fR belong to libgg and \*fBmust not*\fR be freed or altered, and they
 may be invalidated if not used during the iteration process. They must
-be copied if needed later.  \fI_state\fR is an pointer to an opaque
-pointer that hold the current query state. Its value must never be
+be copied if needed later.  \fI_state\fR is an internal opaque
+pointer that keeps track of the iterator state. Its value must never be
 touched by the caller.
 
 \fBggConfigIterTarget\fR allows to iterate over canonical target names and
-options strings found in a target spec string. This function also work
-as a generator. \fIiter\fR is a pointer to a gg_target_iter structure
-owned by the caller. This user part of the structure must be set by
-the caller before calling \fBggConfigIterLocation\fR. The \fIconfig\fR
-field must be filled with the config handle which contains target
-information; the \fIinput\fR field must be filled with the initial
-input spec string. \fItarget\fR and \fIoptions\fR are placeholders in
-which the results will be found along the iteration. Here again, the
-resulting strings \*fBdo*\fR belong to libgg and \*fBmust not*\fR be freed or
-altered, and they may be invalidated if not used during the iteration
-process. They must be copied if needed later.  \fInested\fR is an
-pointer to an opaque pointer that hold the current query state. Its
-value must never be touched by the caller.
+options strings found in a target spec string.  This function also
+work as a generator. \fIiter\fR is a pointer to a gg_target_iter
+structure owned by the caller. This user part of the structure must be
+set by the caller before calling \fBggConfigIterTarget\fR.  The
+\fIconfig\fR field must be filled with the config handle which contains
+target information; the \fIinput\fR field must be filled with the
+initial input spec string.  \fItarget\fR and \fIoptions\fR are
+placeholders in which the results will be found along the iteration.
+Here again, the resulting strings \*fBdo*\fR belong to libgg and \*fBmust
+not*\fR be freed or altered, and they may be invalidated if not used
+during the iteration process. They must be copied if needed later.
+\fInested\fR is an internal opaque pointer that keeps track of the
+iterator state. Its value must never be touched by the caller.
 .SH RETURN VALUE
-\fBggLoadConfig\fR, \fBggConfigIterLocation\fR and \fBggConfigIterTarget\fR return
-GGI_OK on success, or an error code.
+\fBggLoadConfig\fR returns \fBGGI_OK\fR on success, or:
+.IP \(bu 4
+\fBGGI_ENOMEM\fR if it can not allocate a new configuration handle.
+Note that if subsequent memory allocations fail (when feeding the
+handle), those will not be reported as an error. The handle will be
+incomplete with regard to the config file contents;
+.IP \(bu 4
+\fBGGI_ENOTFOUND\fR if the file does not exists. Note that missing files
+in include directives will not be reported an error. Also, other
+parse error in the file will simply cause the incriminated lines to
+be ignored.
+.PP
+\fBggConfigIterLocation\fR returns \fBGGI_OK\fR on success or \fBGGI_ENOMEM\fR.
 
-\fBggMatchConfig\fR will return 0 if no more match is found. In this case
-\fI*location\fR and \fI*symbol\fR have no meaningful values. Note that
-if it succeed, the symbol can be NULL if no specific symbol was given
-in the configuration file. It is then up to the caller to know the
-default value, or what to otherwise do in this case.
+\fBggConfigIterTarget\fR always return \fBGGI_OK\fR and will never fail.
 .SH CONFIG FILE FORMAT
 The configuration file is line oriented. Each line may define a
 mapping between a canonical name and a location. The generic format

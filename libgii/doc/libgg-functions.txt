@@ -96,25 +96,29 @@ See the `ggAddTask` manpage for more detail on that subject.
 Return value
 ------------
 
-`ggInit` returns `0` for OK, otherwise an :man:`gg-error(3)` code.
+`ggInit` returns:
+
+- `GGI_OK` on success;
+- `GGI_EARGINVAL` if the :var:`GG_OPTS` variable is defined but the options
+  could not be parsed correctly;
+- `GGI_EUNKNOWN` if the global libgg lock could not be created.
 
 
 `ggExit` returns:
 
-`0`
-    when LibGG has been completely, successfully, deinitialized,
+- `GGI_OK` when LibGG has been completely, successfully, deinitialized;
+- `>0` the number of *open* `ggInit` calls, if there has been more than
+  one call to `ggInit`.  As `ggInit` and `ggExit` must be used in
+  properly nested pairs, for example, the first `ggExit` after two
+  `giiInit`\ s will return `1`;
+- `GGI_ENOTALLOC` if `ggExit` has been invoked more times than
+  `ggInit` has.
 
 
-`>0`
-    the number of *open* `ggInit` calls, if there has been more than
-    one call to `ggInit`.  As `ggInit` and `ggExit` must be used in
-    properly nested pairs, for example, the first `ggExit` after two
-    `giiInit`\ s will return `1`
-    
+See also
+--------
 
-`<0`
-    If there was an :man:`gg-error(3)`, including the case where
-    `ggExit` has been invoked more times than `ggInit` has.
+:man:`gg-error(3)`
 
 
 Portable Time Routines
@@ -167,11 +171,15 @@ as LibGG task handlers, signal handlers and asyncronous procedure calls.
 Return value
 ------------
 
-`ggCurTime` returns `0` on success, or an :man:`gg-error(3)` code
-on failure.
+`ggCurTime` returns `GGI_OK` on success, or a negative value on
+failure. On Windows, this function will never report a failure.  On
+platforms where :man:`gettimeofday(2)` is used, the error code is the
+one returned by `gettimeofday`.
 
-`ggUSleep` returns `0` when the alloted time interval has elapsed,
-or a non-zero value if the sleep was interrupted.
+`ggUSleep` returns `GGI_OK` when the alloted time interval has
+elapsed, or a non-zero value if the sleep was interrupted. On
+platforms where :man:`usleep(3)` is used, the error code is the one
+return by `usleep`.
 
 
 Example
@@ -203,6 +211,12 @@ A demonstration on how to measure a framerate.
   if (time_of_frame == 0)
           time_of_frame = 1;      /* CPU too fast? */
   printf("framerate: %i\n", 1000 / time_of_framerate);
+
+
+See also
+--------
+
+:man:`gettimeofday(2)`, :man:`usleep(3)`
 
 
 
@@ -378,13 +392,13 @@ Return value
 ------------
 
 `ggLockCreate` returns a non-NULL opaque pointer to a mutex, hiding 
-its internal implementation.  On failure, ggLockCreate returns NULL.
+its internal implementation.  On failure, ggLockCreate returns `NULL`.
 
-`ggTryLock` returns `0` if the lock was unlocked, or GGI_EBUSY 
+`ggTryLock` returns `GGI_OK` if the lock was unlocked, or `GGI_EBUSY`
 if the lock was already locked.
 
-`ggLockDestroy` returns `0` on success, otherwise
-an :man:`gg-error(3)` code.
+`ggLockDestroy` returns `GGI_OK` on success or `GGI_EBUSY` if the lock
+is locked.
 
 
 Examples
@@ -502,7 +516,9 @@ after do_something() if the task happened while do_something() was
 running.  The above code will work in multi-threaded-single-processor, 
 multi-threaded-multi-processor, and single-threaded environments.
 
-(Note the above code assumes do_something_else() is reentrant)
+.. note::
+
+   The above code assumes do_something_else() is reentrant.
 
 
 See Also
@@ -600,8 +616,21 @@ from inside a LibGG cleanup handler.
 Return value
 ------------
 
-`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, an
-:man:`gg-error(3)` code on failure.
+
+`ggRegisterCleanup` returns `GGI_OK` on success, or one of these error
+codes:
+
+- `GGI_EUNKNOWN`;
+- `GGI_ENOMEM`;
+- `GGI_EBUSY`.
+
+
+`ggUnregisterCleanup` returns `GGI_OK` on success, or one of these
+error codes:
+
+- `GGI_EBUSY`;
+- `GGI_ENOTALLOC`;
+- `GGI_ENOMEM`.
 
 
 Interaction with UNIX signals
@@ -847,17 +876,17 @@ Return value
 On success, `ggGetScope` returns an opaque pointer to a handle
 representing a newly loaded symbol collection (which must be retained
 in order to use or free the collection.)  These pointers are not
-guaranteed to be unique.  On failure, `ggGetScope` returns NULL.
+guaranteed to be unique.  On failure, `ggGetScope` returns `NULL`.
 
 `ggFromScope` returns the address of the item that the named symbol
 represents, if it has been loaded into the caller's address space.
-Otherwise it returns NULL. Note that the value associated to a symbol
-really depends on the scope itself and the caller must know what is
-behind it. So a NULL value does not necessarily means failure. It
-could be a valid value for a specific scope.
+Otherwise it returns `NULL`. Note that the value associated to a
+symbol really depends on the scope itself and the caller must know
+what is behind it. So a `NULL` value does not necessarily means
+failure. It could be a valid value for a specific scope.
 
 `ggNewScope` returns an opaque pointer to a handle representing the
-custom scope.  On failure, `ggNewScope` returns NULL.
+custom scope.  On failure, `ggNewScope` returns `NULL`.
 
 
 Option parsing
@@ -947,7 +976,7 @@ Return value
 ------------
 
 `ggParseOptions` returns the position in :p:`str` after the last character
-of a valid option string, or NULL if :p:`str` was determined not to be
+of a valid option string, or `NULL` if :p:`str` was determined not to be
 a valid option string.  Even on failure, the contents of :p:`optlist` 
 may have been altered.
 
@@ -988,6 +1017,7 @@ Synopsis
   
   int ggConfigIterTarget(struct gg_target_iter *iter);
 
+
 Description
 -----------
 
@@ -1015,41 +1045,48 @@ for. :p:`location` and :p:`symbol` are placeholders in which the
 results will be found along the iteration. The resulting strings
 **do** belong to libgg and **must not** be freed or altered, and they
 may be invalidated if not used during the iteration process. They must
-be copied if needed later.  :p:`_state` is an pointer to an opaque
-pointer that hold the current query state. Its value must never be
+be copied if needed later.  :p:`_state` is an internal opaque
+pointer that keeps track of the iterator state. Its value must never be
 touched by the caller.
 
+
 `ggConfigIterTarget` allows to iterate over canonical target names and
-options strings found in a target spec string. This function also work
-as a generator. :p:`iter` is a pointer to a gg_target_iter structure
-owned by the caller. This user part of the structure must be set by
-the caller before calling `ggConfigIterLocation`. The :p:`config`
-field must be filled with the config handle which contains target
-information; the :p:`input` field must be filled with the initial
-input spec string. :p:`target` and :p:`options` are placeholders in
-which the results will be found along the iteration. Here again, the
-resulting strings **do** belong to libgg and **must not** be freed or
-altered, and they may be invalidated if not used during the iteration
-process. They must be copied if needed later.  :p:`nested` is an
-pointer to an opaque pointer that hold the current query state. Its
-value must never be touched by the caller.
-
-
-
+options strings found in a target spec string.  This function also
+work as a generator. :p:`iter` is a pointer to a gg_target_iter
+structure owned by the caller. This user part of the structure must be
+set by the caller before calling `ggConfigIterTarget`.  The
+:p:`config` field must be filled with the config handle which contains
+target information; the :p:`input` field must be filled with the
+initial input spec string.  :p:`target` and :p:`options` are
+placeholders in which the results will be found along the iteration.
+Here again, the resulting strings **do** belong to libgg and **must
+not** be freed or altered, and they may be invalidated if not used
+during the iteration process. They must be copied if needed later.
+:p:`nested` is an internal opaque pointer that keeps track of the
+iterator state. Its value must never be touched by the caller.
 
 
 Return value
 ------------
 
-`ggLoadConfig`, `ggConfigIterLocation` and `ggConfigIterTarget` return
-GGI_OK on success, or an error code.
 
-`ggMatchConfig` will return 0 if no more match is found. In this case
-:p:`*location` and :p:`*symbol` have no meaningful values. Note that
-if it succeed, the symbol can be NULL if no specific symbol was given
-in the configuration file. It is then up to the caller to know the
-default value, or what to otherwise do in this case.
+`ggLoadConfig` returns `GGI_OK` on success, or:
 
+- `GGI_ENOMEM` if it can not allocate a new configuration handle.
+  Note that if subsequent memory allocations fail (when feeding the
+  handle), those will not be reported as an error. The handle will be
+  incomplete with regard to the config file contents;
+
+- `GGI_ENOTFOUND` if the file does not exists. Note that missing files
+  in include directives will not be reported an error. Also, other
+  parse error in the file will simply cause the incriminated lines to
+  be ignored.
+
+
+`ggConfigIterLocation` returns `GGI_OK` on success or `GGI_ENOMEM`.
+
+
+`ggConfigIterTarget` always return `GGI_OK` and will never fail.
 
 
 Config file format
@@ -1343,8 +1380,19 @@ a library that uses LibGG.
 Return value
 ------------
 
-`ggAddTask` and `ggDelTask` return `0` on success, an :man:`gg-error(3)` 
-code on failure.
+`ggAddTask` returns `GGI_OK` on success or:
+
+- `GGI_EARGREQ` if called with `NULL` argument;
+- `GGI_EARGINVAL` if the task is incorrectly set;
+- `GGI_EBUSY` if the task is already added;
+- `GGI_ENOMEM` if the task lock could not be created.
+
+
+`ggDelTask` returns  `GGI_OK` on success or:
+
+- `GGI_EARGREQ` if called with `NULL` argument;
+- `GGI_EARGINVAL` if the task is not currently scheduled.
+
 
 `ggTimeBase` returns an integer between 1 and 1000000, inclusive, which
 represents the number on microseconds between each tick of the LibGG

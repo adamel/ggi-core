@@ -166,7 +166,7 @@ struct {								\
 #define	GG_LIST_REMOVE(elm, field) do {					\
 	GG_QUEUEDEBUG_LIST_OP((elm), field)				\
 	if ((elm)->field.le_next != NULL)				\
-		(elm)->field.le_next->field.le_prev = 			\
+		(elm)->field.le_next->field.le_prev =			\
 		    (elm)->field.le_prev;				\
 	*(elm)->field.le_prev = (elm)->field.le_next;			\
 	GG_QUEUEDEBUG_LIST_POSTREMOVE((elm), field)			\
@@ -195,12 +195,12 @@ struct name {								\
 
 #define	GG_SLIST_HEAD_INITIALIZER(head)					\
 	{ NULL }
- 
+
 #define	GG_SLIST_ENTRY(type)						\
 struct {								\
 	struct type *sle_next;	/* next element */			\
 }
- 
+
 /*
  * Singly-linked List functions.
  */
@@ -399,7 +399,7 @@ struct {								\
 #define	GG_TAILQ_INSERT_AFTER(head, listelm, elm, field) do {		\
 	GG_QUEUEDEBUG_TAILQ_OP((listelm), field)			\
 	if (((elm)->field.tqe_next = (listelm)->field.tqe_next) != NULL)\
-		(elm)->field.tqe_next->field.tqe_prev = 		\
+		(elm)->field.tqe_next->field.tqe_prev =			\
 		    &(elm)->field.tqe_next;				\
 	else								\
 		(head)->tqh_last = &(elm)->field.tqe_next;		\
@@ -419,7 +419,7 @@ struct {								\
 	GG_QUEUEDEBUG_TAILQ_PREREMOVE((head), (elm), field)		\
 	GG_QUEUEDEBUG_TAILQ_OP((elm), field)				\
 	if (((elm)->field.tqe_next) != NULL)				\
-		(elm)->field.tqe_next->field.tqe_prev = 		\
+		(elm)->field.tqe_next->field.tqe_prev =			\
 		    (elm)->field.tqe_prev;				\
 	else								\
 		(head)->tqh_last = (elm)->field.tqe_prev;		\

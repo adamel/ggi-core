@@ -2,7 +2,7 @@
 ******************************************************************************
 
    LibGII API header file
- 
+
    Copyright (C) 1998      Andreas Beck		[becka@ggi-project.org]
    Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
@@ -25,7 +25,7 @@
 
 ******************************************************************************
 */
-              
+
 #ifndef _GGI_GII_H
 #define _GGI_GII_H
 
@@ -77,11 +77,11 @@ GIIAPIFUNC int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
 GIIAPIFUNC gii_event_mask	giiEventPoll(gii_input_t inp,
 					     gii_event_mask mask,
 					     struct timeval *t);
-GIIAPIFUNC int 			giiEventRead(gii_input_t inp, gii_event *ev,
+GIIAPIFUNC int			giiEventRead(gii_input_t inp, gii_event *ev,
 					     gii_event_mask mask);
 GIIAPIFUNC int			giiEventsQueued(gii_input_t inp,
 						gii_event_mask mask);
-GIIAPIFUNC int	 		giiEventSend(gii_input_t inp, gii_event *ev);
+GIIAPIFUNC int			giiEventSend(gii_input_t inp, gii_event *ev);
 GIIAPIFUNC int			giiSetEventMask(gii_input_t inp,
 						gii_event_mask evm);
 GIIAPIFUNC gii_event_mask	giiGetEventMask(gii_input_t inp);

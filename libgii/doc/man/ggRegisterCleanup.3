@@ -1,4 +1,4 @@
-.TH "ggRegisterCleanup" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggRegisterCleanup" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggRegisterCleanup\fR, \fBggUnregisterCleanup\fR, \fBggCleanupForceExit\fR : Cleanup callback facilities
 .SH SYNOPSIS
@@ -68,8 +68,24 @@ LibGG tasks or any other special context such as a signal handler
 or a asyncronous procedure call.  Above all they should not be called
 from inside a LibGG cleanup handler.
 .SH RETURN VALUE
-\fBggRegisterCleanup\fR and \fBggUnregisterCleanup\fR return \fB0\fR on success, an
-\f(CWgg-error(3)\fR code on failure.
+\fBggRegisterCleanup\fR returns \fBGGI_OK\fR on success, or one of these error
+codes:
+.IP \(bu 4
+\fBGGI_EUNKNOWN\fR;
+.IP \(bu 4
+\fBGGI_ENOMEM\fR;
+.IP \(bu 4
+\fBGGI_EBUSY\fR.
+.PP
+\fBggUnregisterCleanup\fR returns \fBGGI_OK\fR on success, or one of these
+error codes:
+.IP \(bu 4
+\fBGGI_EBUSY\fR;
+.IP \(bu 4
+\fBGGI_ENOTALLOC\fR;
+.IP \(bu 4
+\fBGGI_ENOMEM\fR.
+.PP
 .SH INTERACTION WITH UNIX SIGNALS
 On UNIX systems the LibGG cleanup facilities install signal handlers
 as per \f(CWsignal(3)\fR or \f(CWsigaction(2)\fR.  It is advisible to

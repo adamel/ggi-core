@@ -172,10 +172,10 @@
 #define GIIK_Clear		GII_KEY(GII_KT_SPEC, 32)
 #define GIIK_Insert		GII_KEY(GII_KT_SPEC, 34)
 #define GIIK_Select		GII_KEY(GII_KT_SPEC, 35)
-#define GIIK_Macro	 	GII_KEY(GII_KT_SPEC, 38)
+#define GIIK_Macro		GII_KEY(GII_KT_SPEC, 38)
 #define GIIK_Help		GII_KEY(GII_KT_SPEC, 39)
 #define GIIK_Do			GII_KEY(GII_KT_SPEC, 40)
-#define GIIK_Pause	 	GII_KEY(GII_KT_SPEC, 41)
+#define GIIK_Pause		GII_KEY(GII_KT_SPEC, 41)
 #define GIIK_Stop		GIIK_Pause
 #define GIIK_SysRq		GII_KEY(GII_KT_SPEC, 42)
 #define GIIK_ModeSwitch		GII_KEY(GII_KT_SPEC, 43)
@@ -237,14 +237,14 @@
 #define GIIK_PF8		GII_KEY(GII_KT_PAD, 0x98)
 #define GIIK_PF9		GII_KEY(GII_KT_PAD, 0x99)
 
-/* Remote control, shortcut, and digi keys.  Note: corresponds to linux's 
+/* Remote control, shortcut, and digi keys.  Note: corresponds to linux's
  * linux-input, which is likely to be the dominant system eventually,
  * given most people are too lazy to make their own keymaps and lirc doesn't
  * have a base keymap, just some key symbol names.
  *
- * So, try to keep a simple mapping to linux-input if possible when 
+ * So, try to keep a simple mapping to linux-input if possible when
  * adding keys.
- * 
+ *
  * Current mapping against linux/input.h:
  * "keys" 0x140-0x19f are mapped to GII_KT_RC | (0x10 to 0x6f)
  * "keys" 0x70 and up are mapped to their code | GII_KT_RC, except
@@ -252,7 +252,7 @@
  *
  * Note that while the GII_KT_RC codes may appear in mainstream
  * sources they are not considered to be formally part of this
- * version of LibGII; they will become formally valid in the next 
+ * version of LibGII; they will become formally valid in the next
  * release of LibGII (when this comment will hopefully be deleted :-)
  *
  */
@@ -448,7 +448,7 @@
 
 /* miscellaneous */
 
-#define GIIK_NIL   	0xffff	/* used to indicate "not mapped yet" */
+#define GIIK_NIL	0xffff	/* used to indicate "not mapped yet" */
 #define GII_BUTTON_NIL	0xff	/* used for pseudo keys (composed ones) */
 
 /* ASCII keys */

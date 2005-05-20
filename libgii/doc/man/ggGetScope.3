@@ -1,4 +1,4 @@
-.TH "ggGetScope" 3 "2005-03-20" "libgg-current" GGI
+.TH "ggGetScope" 3 "2005-04-21" "libgg-current" GGI
 .SH NAME
 \fBggGetScope\fR, \fBggFromScope\fR, \fBggDelScope\fR, \fBggNewScope\fR : Portable code module loading facilities
 .SH SYNOPSIS
@@ -75,14 +75,14 @@ scope.
 On success, \fBggGetScope\fR returns an opaque pointer to a handle
 representing a newly loaded symbol collection (which must be retained
 in order to use or free the collection.)  These pointers are not
-guaranteed to be unique.  On failure, \fBggGetScope\fR returns NULL.
+guaranteed to be unique.  On failure, \fBggGetScope\fR returns \fBNULL\fR.
 
 \fBggFromScope\fR returns the address of the item that the named symbol
 represents, if it has been loaded into the caller's address space.
-Otherwise it returns NULL. Note that the value associated to a symbol
-really depends on the scope itself and the caller must know what is
-behind it. So a NULL value does not necessarily means failure. It
-could be a valid value for a specific scope.
+Otherwise it returns \fBNULL\fR. Note that the value associated to a
+symbol really depends on the scope itself and the caller must know
+what is behind it. So a \fBNULL\fR value does not necessarily means
+failure. It could be a valid value for a specific scope.
 
 \fBggNewScope\fR returns an opaque pointer to a handle representing the
-custom scope.  On failure, \fBggNewScope\fR returns NULL.
+custom scope.  On failure, \fBggNewScope\fR returns \fBNULL\fR.

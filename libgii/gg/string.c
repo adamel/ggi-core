@@ -25,8 +25,8 @@
 ***************************************************************************
 */
 
-#include <ggi/gg.h>
 #include "config.h"
+#include <ggi/gg.h>
 
 #include <limits.h>
 #include <stdio.h>

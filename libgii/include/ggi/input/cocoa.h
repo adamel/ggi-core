@@ -37,12 +37,10 @@
 @interface GGIObject : NSObject
 @end
 
- 
 typedef struct {
 	GGIApplication *GGIApp;
 	NSWindow *window;
 	void *gglock;		/* locking mutex */
 } gii_inputcocoa_arg;
-        
 
 #endif /* _GGI_INPUT_COCOA_H */

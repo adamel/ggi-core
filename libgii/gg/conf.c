@@ -100,10 +100,10 @@ static int strsplit(char * s, char **r, int n)
 
 #define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
-static void _doLoad(const char * filename,
-		    struct _gg_entry **latest,
-		    const char*oroot,
-		    int depth)
+static int _doLoad(const char * filename,
+		   struct _gg_entry **latest,
+		   const char*oroot,
+		   int depth)
 {
 	char line[2048], root[2048], *w[NWORDS], *c;
 	int lineno, n, l;
@@ -120,7 +120,7 @@ static void _doLoad(const char * filename,
 	file = fopen(filename, "r");
 	if (file == NULL) {
 		DPRINT("file not found : \"%s\"\n", filename);
-		return;
+		return GGI_ENOTFOUND;
 	}
 	while(fgets(line, (sizeof(line)), file) != NULL) {
 		lineno += 1;
@@ -217,6 +217,7 @@ static void _doLoad(const char * filename,
 	}
 	DPRINT("done with \"%s\"\n", filename);
 	fclose(file);
+	return GGI_OK;
 }
 
 int ggLoadConfig(const char * filename, gg_config *confptr)
@@ -236,8 +237,7 @@ int ggLoadConfig(const char * filename, gg_config *confptr)
 		res->entries = NULL;
 		*confptr = res;
 	}
-	_doLoad(filename, &(res->entries), "", 0);
-	return GGI_OK;
+	return _doLoad(filename, &(res->entries), "", 0);
 }
 
 
@@ -343,7 +343,7 @@ const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 	
 	DPRINT("*** ggMatchConfig is deprecated.\n");
 	match.name = (char *)name;
-	match.config = conf;
+	match.config = (void *)conf;
 	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */
@@ -456,7 +456,7 @@ start:
 	
 	iter->main->target = iter->target;
 	iter->main->options = iter->options;
-	
+	DPRINT("next match: target=\"%s\", options=\"%s\".\n", iter->target, iter->options);
 	return ITER_YIELD;
 }
 
