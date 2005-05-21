@@ -17,11 +17,17 @@
 
 #include <ggi/ggi.h>
 
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #include <sys/times.h>
+#ifdef HAVE_LIMITS_H
+#include <limits.h>
+#endif
 #ifndef CLK_TCK
 #include <time.h>
 #endif
