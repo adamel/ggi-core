@@ -158,7 +158,7 @@ rm_chunk_free(rm_chunk_list_t * rl, size_t start, size_t width)
 	 */
 
 #ifdef DEBUG_CHUNK_USE
-	printf("CHUNK_LIST %p : freeing mem at offset %i, width %i.\n", rl, start, width);
+	printf("CHUNK_LIST %p : freeing mem at offset %i, width %i.\n", (void *)rl, start, width);
 #endif
 	op = 0;
 
@@ -237,7 +237,8 @@ rm_chunk_use(rm_chunk_list_t * rl, size_t start, size_t width)
 
 
 #ifdef DEBUG_CHUNK_USE
-	printf("CHUNK_LIST %p : using mem at offset %i, width %i (end at %i).\n", rl, start, width, start + width - 1);
+	printf("CHUNK_LIST %p : using mem at offset %i, width %i (end at %i).\n",
+			(void *)rl, start, width, start + width - 1);
 #endif
 	/* find the first index concerned. */
 	for (i = 0; i < rl->count; i++) {
@@ -294,7 +295,7 @@ rm_chunk_print(rm_chunk_list_t * cl)
 	size_t          remaining;
 	int             i;
 	remaining = 0;
-	printf("RM_CHUNK %p\n", cl);
+	printf("RM_CHUNK %p\n", (void *)cl);
 	printf("chunks : %i / %i\n", cl->count, cl->allocated);
 	printf("--------------------------------------\n");
 	for (i = 0; i < cl->count; i++) {
@@ -476,7 +477,7 @@ rm_list_print(rm_range_list_t * rl, size_t size)
 	size_t          remaining;
 	int             i;
 	remaining = size;
-	printf("Memory chunk %p\n", rl);
+	printf("Memory chunk %p\n", (void *)rl);
 	printf("Ranges : %i / %i\n", rl->count, rl->allocated);
 	printf("--------------------------------------\n");
 	for (i = 0; i < rl->count; i++) {
@@ -798,7 +799,7 @@ rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max)
 
 #ifdef RM_DEBUG
 			printf("Range %p allocated at offset %lu stride %lu (%s-most, waste %lu).\n",
-				&req->range[i],
+				(void *)&req->range[i],
 				(unsigned long int)RM_START(req, i), 
 				(unsigned long int)RM_STRIDE(req, i),
 				debug_waste_pol,
@@ -827,7 +828,7 @@ rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max)
 			
 			*/
 #ifdef RM_DEBUG
-			printf("Range %p couldn't be allocated.\n", &req->range[i]);
+			printf("Range %p couldn't be allocated.\n", (void *)&req->range[i]);
 #endif
 			RM_SET_FLAGS(req, i, RANGE_NO_FIT);
 		}
