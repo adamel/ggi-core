@@ -30,6 +30,13 @@
 
 #define _INTERNAL_LIBGGI
 
+/* Platforms with a strict ANSI conform libc
+ * need this for ssize_t, (u)intptr_t, etc.
+ */
+#ifdef HAVE_SYS_TYPES_H
+#include <sys/types.h>
+#endif
+
 #include <ggi/types.h>
 #include <ggi/gg.h>
 #include <ggi/ggi-defs.h>
