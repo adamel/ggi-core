@@ -86,9 +86,9 @@ typedef s_int64_t sint64;
   the 'user flags'
  */
 typedef enum {
-	
+	/* ISO C limits enum value to range int */
 	RANGE_REQUEST_MASK    = 0x0000ffff,
-	RANGE_ANSWER_MASK     = 0xffff0000,
+	RANGE_ANSWER_MASK     = 0x7fff0000,
 
 	/* user flags, may be OR'd */
 	    
