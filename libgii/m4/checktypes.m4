@@ -11,9 +11,12 @@ AC_CHECK_SIZEOF(long long, 8)
 AC_CHECK_SIZEOF(__int64)
 AC_CHECK_SIZEOF(void *, 8)
 
+AC_CHECK_SIZEOF(__darwin_ssize_t)
 AC_CHECK_SIZEOF(ssize_t)
 
-if test $ac_cv_sizeof_ssize_t -ne 0; then
+if test $ac_cv_sizeof___darwin_ssize_t -ne 0; then
+  AC_SUBST([SSIZE_T], [__darwin_ssize_t])
+elif test $ac_cv_sizeof_ssize_t -ne 0; then
   AC_SUBST([SSIZE_T], [ssize_t])
 else
   AC_MSG_CHECKING([for type to use for ssize_t])
