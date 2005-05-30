@@ -310,8 +310,8 @@ handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 static inline void
 handle_modifier(linkbd_priv *priv, gii_event *ev)
 {
-	uint32 mask;
-		
+	uint32 mask, old_label;
+
 	/* Handle AltGr properly */
 	if (ev->key.label == GIIK_AltR) {
 		if (ev->key.sym == GIIK_VOID) {
@@ -320,6 +320,17 @@ handle_modifier(linkbd_priv *priv, gii_event *ev)
 		mask = 1 << (ev->key.sym & GII_KM_MASK);
 	} else {
 		mask = 1 << (ev->key.label & GII_KM_MASK);
+	}
+	/* Handle CapsShift properly: shift keys undo CapsLock */
+	if ((ev->key.label == GIIK_ShiftL || ev->key.label == GIIK_ShiftR) &&
+	    ev->key.sym == GIIK_CapsLock) {
+		if (priv->lockedmod & GII_MOD_CAPS) {
+			old_label = ev->key.label;
+			ev->key.label = GIIK_CapsLock;
+			handle_modifier(priv, ev);
+			ev->key.label = old_label;
+		}
+		ev->key.sym = GIIK_Shift;
 	}
 
 	if (GII_KVAL(ev->key.label) & GII_KM_LOCK) {
