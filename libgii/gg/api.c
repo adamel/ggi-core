@@ -103,6 +103,10 @@ struct gg_api *ggGetAPIByName(struct gg_realm *realm, const char *name)
 
 int ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 {
+	int err;
+	
+	if (err = ggInit())
+		return err;
 	
 	DPRINT_API("ggInitAPI(realm=%p, api=%p).\n", realm, api);
 	
@@ -168,6 +172,8 @@ int ggExitAPI(struct gg_api *api)
 	
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
+	
+	ggExit();
 	
 	return GGI_OK;
 }

@@ -186,7 +186,7 @@ struct gg_api_ops {
 	*/
 	ggfunc_api_op_changed_t *changed;
 };
-#define GG_API_OPS(ex, at, de, ch)  { ex, at, de, ch }
+#define GG_API_OPS(at, de, ex, ch)  { ex, at, de, ch }
 
 /*
 **  Describe a software version.
