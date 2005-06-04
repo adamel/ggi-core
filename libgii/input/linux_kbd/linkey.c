@@ -34,6 +34,7 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
 	int typ = KTYP(sym);
 	int val = KVAL(sym);
 
+
 	/* Handle some special cases */
 	switch (sym) {
 	case 0x1c:
@@ -219,9 +220,6 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
 	case K_CAPSON:		return GIIK_CapsLock;
 	case K_COMPOSE:		return GIIK_Compose;
 	case K_SAK:		return GIIK_SAK;
-#ifdef K_CAPSSHIFT
-	case K_CAPSSHIFT: 	return GIIK_CapsLock;
-#endif
 
 	case K_SCROLLFORW:
 		if (!islabel && label == GIIK_PageDown &&
@@ -255,10 +253,14 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
 
 int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 {
+
 	/* Set label field */
 	switch (labelval) {
 	case K_ALT:		ev->label = GIIK_AltL;		break;
 	case K_ALTGR:		ev->label = GIIK_AltR;		break;
+#ifdef K_CAPSSHIFT
+	case K_CAPSSHIFT:
+#endif
 	case K_SHIFT:
 #ifdef __i386__
 		/* If you map shift keys to K_SHIFTL and K_SHIFTR they won't
@@ -322,6 +324,11 @@ int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 	case K_CTRL:
 	case K_CTRLL:
 	case K_CTRLR:		ev->sym = GIIK_Ctrl;	break;
+
+#ifdef K_CAPSSHIFT
+	case K_CAPSSHIFT:
+			ev->sym = GIIK_CapsLock;	break;
+#endif
 		
 #ifdef K_SHIFTLOCK
 	case K_ALTLOCK:		ev->sym = GIIK_Alt;	break;
@@ -349,6 +356,7 @@ int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 				      keycode);
 		break;
 	}
+
 
 	/* Handle keys not recognized by Linux keymaps */
 	if (ev->label == GIIK_VOID && ev->sym == GIIK_VOID) {
