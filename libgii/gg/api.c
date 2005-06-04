@@ -160,7 +160,7 @@ int ggExitAPI(struct gg_api *api)
 	/*
 	  XXX it is acually a bad idea, because ggExitAPI will be
 	  called by an interface <api>Exit() that will do the clean up.
-	  Unless the API is actually a really dynamic one, and the <apiExit>
+	  Unless the API is actually a really dynamic one, and the <api>Exit
 	  function is not accessible directly.
 	*/
 	if (api->ops.exit) /* OUT */

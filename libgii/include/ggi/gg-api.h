@@ -316,16 +316,28 @@ int ggInstallRealm(struct gg_realm *realm);
 **  Register a new API to the realm.
 **
 **  @realm: the realm on which this api is installed
-**  @api: the api structure. It must be correctly initialized
+**  @api: the api structure. It must be correctly initialized.
 **
-**  returns the number o
+**  returns:
+**  - GGI_EBUSY if the API is already installed on another realm,
+**    or if another API with the same name is already installed
+**  - >= 0, API has been successfully installed on the realm, and
+**  the number of precedent attachments is returned. 0 means first
+**  time.
+** 
+
 */
 int ggInitAPI(struct gg_realm *, struct gg_api *);
 
 /*
 **  Remove the API from the realm it is registered on.
 **
-**  return: GGI_OK or an error code
+**  returns: 
+**  - GGI_ENOTALLOC if the API is not installed on a realm
+**  - GGI_EBUSY is the API must really shutdown, but is still attached
+**    on one or more stems.
+**  - >= 0, the number of time this API is still installed on the
+**  realm. 0 means the API can be safely shutdown.
 */
 int ggExitAPI(struct gg_api *);
 
