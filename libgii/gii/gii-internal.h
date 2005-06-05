@@ -29,20 +29,15 @@
 
 #define _GII_INTERNAL
 
-/* hidden to modules, unless some specific really internal modules
- * requires this to mess with gii internals.
- */
-#define STRUCT_GII_SOURCE_INTERNAL                                           \
-	struct gii_input            *inp;    /* parent                    */ \
-	GG_LIST_ENTRY(gii_source)   sources; /* siblings                  */ \
-	gg_scope                    scope;   /* where is the module codes */ \
-        GG_LIST_HEAD(, gii_device)  devs;    /* devices                   */
-
-
 #include <ggi/gg.h>
 #include <ggi/gg-queue.h>
-#include <ggi/gii3.h>
-#include <ggi/gii-module.h>
+#include <ggi/gii-events.h>
+
+/*
+************************************************************************
+**  Event management
+************************************************************************
+*/
 
 #define GII_MAXSOURCES  0x7fffff00
 #define GII_MAXDEVICES	256
@@ -50,13 +45,10 @@
 #define GII_DEVICEMASK	0x000000ff
 #define GII_SOURCEMASK	0xffffff00
 
-#define GII_SAMESOURCE(a,b) ((a&GII_SOURCEMASK)==(b&GII_SOURCEMASK))
+#define GII_SAMESOURCE(a,b) ((a&GII_SOURCEMASK) == (b&GII_SOURCEMASK))
 
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - (int)sizeof(gii_event) - 1)
-
-extern void _giiInitBuiltins(void);
-extern void _giiExitBuiltins(void);
 
 /* The threshold the point where events wrap back to the start of the
  * buffer.  Events are stored in the buffer in whole; they do not get
@@ -66,40 +58,97 @@ extern void _giiExitBuiltins(void);
  *
  * Corollary: head is always <= Q_THRESHOLD.
  */
-
 struct gii_ev_queue {
-	int count;	/* number of events in the buffer */
-	int head;	/* offset into buf[] where next event is put */
-	int tail;	/* offset into buf[] of last event */
+	int   count;	/* number of events in the buffer */
+	int   head;	/* offset into buf[] where next event is put */
+	int   tail;	/* offset into buf[] of last event */
 	uint8 buf[GII_QUEUE_SIZE];
 };
 
-
 struct gii_ev_queue_set {
-	gii_event_mask	     seen;
-	struct gii_ev_queue  *queues[evLast];
-	void		     *mutex;
+	gii_event_mask	    seen;
+	struct gii_ev_queue *queues[evLast];
+	void		    *mutex;
 };
+
+/*
+************************************************************************
+**  Reactor
+************************************************************************
+*/
+
+struct gii_input;
+struct gii_source;
+
+/* must define:
+ * struct gii_reactor;    <- per input reactor state
+ * struct gii_reactions;  <- per source registered reactions
+ */
+
+#include "gii-reactor-select.h"
+
+/* return the num*/
+typedef int (giifunc_reactor_poll)   (struct gii_input *, struct timeval *);
+typedef int (giifunc_reactor_cancel) (struct gii_source *, uint32);
+typedef int (giifunc_reactor_fd)     (struct gii_source *, uint32*, int,int);
+typedef int (giifunc_reactor_timer)  (struct gii_source *, uint32*, uint);
+typedef int (giifunc_reactor_signal) (struct gii_source *, uint32*, int);
+typedef int (giifunc_reactor_handle) (struct gii_source *, uint32*, HANDLE);
+
+struct gii_reactor_ops {
+	giifunc_reactor_poll    *poll;
+	giifunc_reactor_cancel  *cancel;
+	
+	giifunc_reactor_fd      *fd;
+	giifunc_reactor_timer   *timer;
+	giifunc_reactor_signal  *signal;
+	giifunc_reactor_handle  *handle;
+};
+
+/*
+************************************************************************
+**  Internal input implementation
+************************************************************************
+*/
+
+GG_LIST_HEAD(gii_sources, gii_source);
 
 struct gii_input {
-	
-	void                    *mutex;
-	struct gii_ev_queue_set	*queue;
-	gii_event_mask           eventmask;
-	GG_LIST_HEAD(, gii_source) sources;
+	void                   *mutex;     /* lock for this input    */
+	struct gii_ev_queue_set	queue;     /* event queue            */
+	gii_event_mask          eventmask; /* current event mask     */
+	struct gii_sources      sources;   /* list of opened sources */
+	struct gii_reactor_ops *reactop;   /* reactor ops            */
+	struct gii_reactor      reactor;   /* impl specific state    */
 };
+
+#define FOREACH_SOURCE(v,inp) GG_LIST_FOREACH(v,&inp->sources,impl.sources)
+#define ADD_SOURCE(v,inp)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.sources)
+#define REM_SOURCE(v,inp)     GG_LIST_REMOVE(v,impl.sources)
+
+/*
+************************************************************************
+**  Internal source implementation
+************************************************************************
+*/
+
+GG_LIST_HEAD(gii_devices, gii_device);
 
 struct gii_device {
-	uint32                      origin;
-	gii_cmddata_getdevinfo      *devinfo;
-	gii_cmddata_getvalinfo      *valinfo;
-	GG_LIST_ENTRY(gii_device)   devs;
+	uint32                    origin;
+	gii_cmddata_getdevinfo   *devinfo;
+	gii_cmddata_getvalinfo   *valinfo;
+	GG_LIST_ENTRY(gii_device) devices;
 };
 
-#define FOREACH_SOURCE(var, inp) GG_LIST_FOREACH(var,&inp->sources,sources)
-#define ADD_SOURCE(var, inp) GG_LIST_INSERT_HEAD(&inp->sources,var,sources)
-#define REM_SOURCE(var, inp) GG_LIST_REMOVE(var,sources)
+struct gii_source_internal {
+	struct gii_input         *inp;       /* parent                    */
+	gg_scope                  scope;     /* where is the module codes */
+	GG_LIST_ENTRY(gii_source) sources;   /* siblings                  */
+        struct gii_devices        devices;   /* devices                   */
+        struct gii_reactions      reactions; /* registers reactions       */
+};
 
-#define FOREACH_DEVICE(var, src) GG_LIST_FOREACH(var, &src->devs, devs)
-#define ADD_DEVICE(var, src) GG_LIST_INSERT_HEAD(&src->devs,var, devs)
-#define REM_DEVICE(var, src) GG_LIST_REMOVE(var,devs)
+#define FOREACH_DEVICE(v,src) GG_LIST_FOREACH(v,&src->impl.devices,devices)
+#define ADD_DEVICE(v,src)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
+#define REM_DEVICE(v,src)     GG_LIST_REMOVE(v,devices)

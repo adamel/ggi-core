@@ -33,10 +33,6 @@
 #include <ggi/gii-defs.h>
 #include <ggi/gii-events.h>
 
-#ifndef _GII_INTERNAL
-#define STRUCT_GII_SOURCE_INTERNAL
-#endif
-
 __BEGIN_DECLS
 
 /*
@@ -63,22 +59,26 @@ struct gii_source;
 
 /*  Module hook.
  */
-typedef int(giifunc_src_init)(struct gii_source *, const char *, void *);
+typedef int(giifunc_src_init) (struct gii_source *, const char *, void *);
 
 /*  Callback prototypes for source operation.
  */
-typedef int(giifunc_src)(struct gii_source *);
-typedef int(giifunc_src_event)(struct gii_source *, gii_event *);
+typedef int(giifunc_src_close)  (struct gii_source *);
+typedef int(giifunc_src_poll)   (struct gii_source *);
+typedef int(giifunc_src_filter) (struct gii_source *, gii_event *);
+typedef int(giifunc_src_event)  (struct gii_source *, gii_event *);
 
 typedef gii_event_mask(giifunc_src_getmask)(struct gii_source *);
 typedef gii_event_mask(giifunc_src_setmask)(struct gii_source *,
 					    gii_event_mask);
 
 struct gii_source_ops {
-	giifunc_src         *close;   /* close that source            */
-	giifunc_src         *poll;    /* try to generate events       */
-	giifunc_src_event   *filter;  /* filter event                 */
+	
+	giifunc_src_close   *close;   /* close that source            */
+	giifunc_src_poll    *poll;    /* try to generate events       */
+	giifunc_src_filter  *filter;  /* filter event                 */
 	giifunc_src_event   *event;   /* handle events sent to us     */
+	
 	giifunc_src_getmask *getmask;
 	giifunc_src_setmask *setmask;
 };
@@ -98,8 +98,11 @@ struct gii_source {
 	void                  *priv;    /* source private data          */
 	struct gii_source_ops ops;
 	
-	/** This is implementation specific, thus hidden. **/
-	STRUCT_GII_SOURCE_INTERNAL
+	/** The rest is implementation specific. **/
+	
+#ifdef _GII_INTERNAL
+	struct gii_source_internal impl;
+#endif
 };
 
 /*  These functions are used to add/remove logical devices.
@@ -120,18 +123,24 @@ GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
 ************************************************************************
 */
 
-/*  These functions tell libgii what lowlevel events might
- *  result in an gii event. The return value must be given
- *  to the giiCancelPoll function to unset the corresponding
- *  lowlevel event.
+/*
+ *  A link designate a registered reaction.
  */
+typedef uint32 gii_link;
 
-GIIAPIFUNC int giiPollOnFD(struct gii_source *, int, int);
-GIIAPIFUNC int giiPollOnSignal(struct gii_source *,  int);
-GIIAPIFUNC int giiPollOnTimeout(struct gii_source *, int);
-GIIAPIFUNC int giiPollOnHandle(struct gii_source *,  HANDLE);
+#define LINK_EVENT_MASK 0x0f;
+#define LINK_ERROR_MASK 0xf0;
 
-GIIAPIFUNC int giiCancelPoll(struct gii_source *, int);
+/*  These functions tell libgii what lowlevel events might result in
+ *  an gii event. The link must be a pointer to a valid gii_link that
+ *  libgii will alter to notify the source of the reaction state.
+ */
+GIIAPIFUNC int giiWatchFD     (struct gii_source *, gii_link*, int, int);
+GIIAPIFUNC int giiWatchTimer  (struct gii_source *, gii_link*, unsigned int);
+GIIAPIFUNC int giiWatchSignal (struct gii_source *, gii_link*, int);
+GIIAPIFUNC int giiWatchHandle (struct gii_source *, gii_link*, HANDLE);
+
+GIIAPIFUNC int giiCancel(struct gii_source *, gii_link);
 
 __END_DECLS
 
