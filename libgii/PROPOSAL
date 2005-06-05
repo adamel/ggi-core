@@ -118,8 +118,7 @@ void        giiCutNerve(gii_input_t inp, gii_nerve_t nerve);
 
 
 So libgii internal would be free to use different implementation where
-it make sense. It also draw a clear line between 
-
+it make sense.
 
 
 IV. Realms (further down the road to total abstraction)
@@ -207,3 +206,21 @@ Also, the way to define them as been changed to::
   alias		<name>		<value>
 
 rather than using the '*' .root hack.
+
+
+VI. New LibGII implementation
+=============================
+
+This branch provides an experimental re-definition and
+re-implementation of LibGII.
+
+The first idea is to implement gii as an API (as describe above) that
+can be attached to any stem dynamically.  This would allow to:
+- not have libggi depending on libgii
+- not having to duplicate libgii API in libggi (on visual),
+  but rather let the same stem implements both interface.
+
+The second goal is to define a module interface that further separate
+internal libgii implementation from module implementation.
+
+This implementation is called "gii3".
