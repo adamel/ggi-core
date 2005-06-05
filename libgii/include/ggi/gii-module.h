@@ -30,7 +30,8 @@
 #ifndef _GGI__GII_MODULE_H
 #define _GGI__GII_MODULE_H
 
-#include <ggi/gii3.h>
+#include <ggi/gii-defs.h>
+#include <ggi/gii-events.h>
 
 #ifndef _GII_INTERNAL
 #define STRUCT_GII_SOURCE_INTERNAL
@@ -41,12 +42,12 @@ __BEGIN_DECLS
 /*  Clears an event and timestamp it. This could actually be part
  *  of the main API.
  */
-void giiEventBlank(gii_event *, size_t size);
+GIIAPIFUNC void giiEventBlank(gii_event *, size_t size);
 
 /*  A source is something that will generate gii events from
  *  lowlevel system events. It is implemented by an gii input module.
  */
-struct  gii_source;
+struct gii_source;
 
 /*  Module hook.
  */
@@ -89,17 +90,17 @@ struct gii_source {
 	STRUCT_GII_SOURCE_INTERNAL
 };
 
-/*  These functions are used to add/remove devices.
+/*  These functions are used to add/remove logical devices.
  */
-uint32 giiAddDevice(struct gii_source *,
-		    gii_cmddata_getdevinfo *,
-		    gii_cmddata_getvalinfo *);
+GIIAPIFUNC uint32 giiAddDevice(struct gii_source *,
+			       gii_cmddata_getdevinfo *,
+			       gii_cmddata_getvalinfo *);
 
-int    giiDelDevice(struct gii_source *, uint32);
+GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32);
 
 /*  This function is used by a source to queue an event.
  */
-int    giiPushEvent(struct gii_source *, gii_event *);
+GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
 
 /*  These functions tell libgii what lowlevel events might
  *  result in an gii event. The return value must be given
@@ -107,12 +108,12 @@ int    giiPushEvent(struct gii_source *, gii_event *);
  *  lowlevel event.
  */
 
-int giiPollOnFD(struct gii_source *, int, int);
-int giiPollOnSignal(struct gii_source *,  int);
-int giiPollOnTimeout(struct gii_source *, int);
-int giiPollOnHandle(struct gii_source *,  HANDLE);
+GIIAPIFUNC int giiPollOnFD(struct gii_source *, int, int);
+GIIAPIFUNC int giiPollOnSignal(struct gii_source *,  int);
+GIIAPIFUNC int giiPollOnTimeout(struct gii_source *, int);
+GIIAPIFUNC int giiPollOnHandle(struct gii_source *,  HANDLE);
 
-int giiCancelPoll(struct gii_source *, int);
+GIIAPIFUNC int giiCancelPoll(struct gii_source *, int);
 
 __END_DECLS
 

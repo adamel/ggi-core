@@ -30,6 +30,7 @@
 #ifndef _GGI__GII_H
 #define _GGI__GII_H
 
+#include <ggi/gii-defs.h>
 #include <ggi/gii-events.h>
 
 __BEGIN_DECLS
@@ -38,57 +39,61 @@ typedef struct gg_stem *gii_input_t;
 
 /* Enter and leave the library.
  */
-int  giiInit(void);
-int  giiExit(void);
-void giiPanic(const char *format, ...);
+GIIAPIFUNC int  giiInit(void);
+GIIAPIFUNC int  giiExit(void);
+GIIAPIFUNC void giiPanic(const char *format, ...);
 
 /* Turn on thread safe operation
  */
-int giiMTInit(void);
+GIIAPIFUNC int giiMTInit(void);
 
 /* New interface
  */
-gii_input_t giiInput(void);
-int         giiAddSource(gii_input_t inp, const char *input,...);
-int         giiDelSource(gii_input_t inp, uint32 origin);
+GIIAPIFUNC gii_input_t giiInput(void);
+GIIAPIFUNC int         giiAddSource(gii_input_t inp, const char *input,...);
+GIIAPIFUNC int         giiDelSource(gii_input_t inp, uint32 origin);
 
 /* Open a new Input - use input `NULL' for autoselect.
  */
-gii_input_t giiOpen(const char *input);
-int         giiClose(gii_input_t inp);
+GIIAPIFUNC gii_input_t giiOpen(const char *input);
+GIIAPIFUNC int         giiClose(gii_input_t inp);
 
 /* Input management
  */
-int giiJoinInputs(gii_input_t inp, gii_input_t inp2);
-int giiSplitInputs(gii_input_t inp, gii_input_t inp2,
-		   uint32 origin, uint32 flags);
+GIIAPIFUNC int giiJoinInputs(gii_input_t inp, gii_input_t inp2);
+GIIAPIFUNC int giiSplitInputs(gii_input_t inp, gii_input_t inp2,
+			      uint32 origin, uint32 flags);
 
 /* Event Handling
  */
 
-gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
-			    struct timeval *t);
-int            giiEventRead(gii_input_t inp, gii_event *ev,
-			    gii_event_mask mask);
-int            giiEventsQueued(gii_input_t inp, gii_event_mask mask);
-int            giiEventSend(gii_input_t inp, gii_event *ev);
-int            giiSetEventMask(gii_input_t inp, gii_event_mask evm);
-gii_event_mask giiGetEventMask(gii_input_t inp);
-#define        giiAddEventMask(inp,mask)  \
-		      giiSetEventMask((inp), giiGetEventMask((inp)) | (mask))
-#define        giiRemoveEventMask(inp,mask)  \
-		      giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
+GIIAPIFUNC gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
+				       struct timeval *t);
+GIIAPIFUNC int            giiEventRead(gii_input_t inp, gii_event *ev,
+				       gii_event_mask mask);
+GIIAPIFUNC int            giiEventsQueued(gii_input_t inp,
+					  gii_event_mask mask);
+GIIAPIFUNC int            giiEventSend(gii_input_t inp,
+				       gii_event *ev);
+GIIAPIFUNC int            giiSetEventMask(gii_input_t inp,
+					  gii_event_mask evm);
+GIIAPIFUNC gii_event_mask giiGetEventMask(gii_input_t inp);
+
+#define                   giiAddEventMask(inp,mask)  \
+	   giiSetEventMask((inp), giiGetEventMask((inp)) | (mask))
+#define                   giiRemoveEventMask(inp,mask)  \
+	   giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
 
 /* Deviceinfo stuff
  */
-int giiQueryDeviceInfo(gii_input_t inp,
-		       uint32 origin,
-		       gii_cmddata_getdevinfo *info);
+GIIAPIFUNC int giiQueryDeviceInfo(gii_input_t inp,
+				  uint32 origin,
+				  gii_cmddata_getdevinfo *info);
 
-int giiQueryValInfo(gii_input_t inp,
-		    uint32 origin,
-		    uint32 valnumber,
-		    gii_cmddata_getvalinfo *info);
+GIIAPIFUNC int giiQueryValInfo(gii_input_t inp,
+			       uint32 origin,
+			       uint32 valnumber,
+			       gii_cmddata_getvalinfo *info);
 
 __END_DECLS
 
