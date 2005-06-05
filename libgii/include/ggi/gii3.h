@@ -35,46 +35,66 @@
 
 __BEGIN_DECLS
 
-typedef struct gg_stem *gii_input_t;
+/*
+************************************************************************
+** Administrative functions
+************************************************************************
+*/
 
 /* Enter and leave the library.
  */
 GIIAPIFUNC int  giiInit(void);
 GIIAPIFUNC int  giiExit(void);
+
+/* Abort.
+ */
 GIIAPIFUNC void giiPanic(const char *format, ...);
 
 /* Turn on thread safe operation
  */
 GIIAPIFUNC int giiMTInit(void);
 
-/* New interface
+/*
+************************************************************************
+**  Input manipulation functions
+************************************************************************
+*/
+
+/*  gii_input_t designate a stem on wich the gii api is attached.
+ */
+typedef struct gg_stem * gii_input_t;
+
+/*  Attach/Detach the gii API to/from a stem.
+ */
+GIIAPIFUNC int giiAttach(struct gg_stem *);
+GIIAPIFUNC int giiDetach(gii_input_t);
+
+/*  Creates a new stem and attach the gii api to it.
+ *  This is actually a shortcut for
+ *     s = ggNewStem();
+ *     if(giiAttach(s) < 0) { ggDelStem(s); s = NULL; }
+ *     return r
  */
 GIIAPIFUNC gii_input_t giiInput(void);
-GIIAPIFUNC int         giiAddSource(gii_input_t inp, const char *input,...);
-GIIAPIFUNC int         giiDelSource(gii_input_t inp, uint32 origin);
 
-/* Open a new Input - use input `NULL' for autoselect.
+/*  Add one or more source to an input. return the number of
+ *  Source that were added, 0 for none, or an error code.
  */
-GIIAPIFUNC gii_input_t giiOpen(const char *input);
-GIIAPIFUNC int         giiClose(gii_input_t inp);
+GIIAPIFUNC int giiOpen(gii_input_t inp, const char *input,...);
 
-/* Input management
+/*  Remove the given source from the input.
+ *  If target is GII_EV_TARGET_ALL, all sources are closed
+ *  Returns 0 on success or an error code.
  */
-GIIAPIFUNC int giiJoinInputs(gii_input_t inp, gii_input_t inp2);
-GIIAPIFUNC int giiSplitInputs(gii_input_t inp, gii_input_t inp2,
-			      uint32 origin, uint32 flags);
+GIIAPIFUNC int giiClose(gii_input_t inp, uint32 source);
 
-/* Event Handling
+/*  Transfer a source from an input to another.
+ *  `source` is the origin of the source to transfer.
  */
+GIIAPIFUNC int giiTransfer(gii_input_t src, gii_input_t dst, uint32 source);
 
-GIIAPIFUNC gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
-				       struct timeval *t);
-GIIAPIFUNC int            giiEventRead(gii_input_t inp, gii_event *ev,
-				       gii_event_mask mask);
-GIIAPIFUNC int            giiEventsQueued(gii_input_t inp,
-					  gii_event_mask mask);
-GIIAPIFUNC int            giiEventSend(gii_input_t inp,
-				       gii_event *ev);
+/* Get/set event mask
+ */
 GIIAPIFUNC int            giiSetEventMask(gii_input_t inp,
 					  gii_event_mask evm);
 GIIAPIFUNC gii_event_mask giiGetEventMask(gii_input_t inp);
@@ -84,8 +104,27 @@ GIIAPIFUNC gii_event_mask giiGetEventMask(gii_input_t inp);
 #define                   giiRemoveEventMask(inp,mask)  \
 	   giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
 
-/* Deviceinfo stuff
- */
+/*
+************************************************************************
+**  Event handling functions
+************************************************************************
+*/
+
+GIIAPIFUNC gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
+				       struct timeval *t);
+GIIAPIFUNC int            giiEventRead(gii_input_t inp, gii_event *ev,
+				       gii_event_mask mask);
+GIIAPIFUNC int            giiEventsQueued(gii_input_t inp,
+					  gii_event_mask mask);
+GIIAPIFUNC int            giiEventSend(gii_input_t inp, gii_event *ev);
+
+
+/*
+************************************************************************
+**  Miscellaneous functions
+************************************************************************
+*/
+
 GIIAPIFUNC int giiQueryDeviceInfo(gii_input_t inp,
 				  uint32 origin,
 				  gii_cmddata_getdevinfo *info);

@@ -41,6 +41,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gg-queue.h>
+#include <ggi/gii3.h>
 #include <ggi/gii-module.h>
 
 #define GII_MAXSOURCES  0x7fffff00
@@ -54,6 +55,8 @@
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - (int)sizeof(gii_event) - 1)
 
+extern void _giiInitBuiltins(void);
+extern void _giiExitBuiltins(void);
 
 /* The threshold the point where events wrap back to the start of the
  * buffer.  Events are stored in the buffer in whole; they do not get

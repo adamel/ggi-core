@@ -39,10 +39,22 @@
 
 __BEGIN_DECLS
 
+/*
+************************************************************************
+** General purpose functions
+************************************************************************
+*/
+
 /*  Clears an event and timestamp it. This could actually be part
  *  of the main API.
  */
 GIIAPIFUNC void giiEventBlank(gii_event *, size_t size);
+
+/*
+************************************************************************
+**  Source definition and manipulation
+************************************************************************
+*/
 
 /*  A source is something that will generate gii events from
  *  lowlevel system events. It is implemented by an gii input module.
@@ -101,6 +113,12 @@ GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32);
 /*  This function is used by a source to queue an event.
  */
 GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
+
+/*
+************************************************************************
+**  Lowlevel event registration
+************************************************************************
+*/
 
 /*  These functions tell libgii what lowlevel events might
  *  result in an gii event. The return value must be given
