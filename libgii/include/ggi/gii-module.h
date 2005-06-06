@@ -126,21 +126,26 @@ GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
 /*
  *  A link designate a registered reaction.
  */
+#ifndef _GII_INTERNAL
 typedef uint32 gii_link;
+#endif
 
-#define LINK_EVENT_MASK 0x0f;
-#define LINK_ERROR_MASK 0xf0;
+#define LINK_EVENT_MASK 0x0f
+#define LINK_ERROR_MASK 0xf0
+
+#define LINK_EVENT(l) (l & LINK_EVENT_MASK)
+#define LINK_ERROR(l) (l & LINK_EVENT_MASK)
 
 /*  These functions tell libgii what lowlevel events might result in
  *  an gii event. The link must be a pointer to a valid gii_link that
  *  libgii will alter to notify the source of the reaction state.
  */
-GIIAPIFUNC int giiWatchFD     (struct gii_source *, gii_link*, int, int);
-GIIAPIFUNC int giiWatchTimer  (struct gii_source *, gii_link*, unsigned int);
-GIIAPIFUNC int giiWatchSignal (struct gii_source *, gii_link*, int);
-GIIAPIFUNC int giiWatchHandle (struct gii_source *, gii_link*, HANDLE);
+GIIAPIFUNC int giiWatchFD     (struct gii_source *, gii_link *, int, int);
+GIIAPIFUNC int giiWatchTimer  (struct gii_source *, gii_link *, unsigned int);
+GIIAPIFUNC int giiWatchSignal (struct gii_source *, gii_link *, int);
+GIIAPIFUNC int giiWatchHandle (struct gii_source *, gii_link *, HANDLE);
 
-GIIAPIFUNC int giiCancel(struct gii_source *, gii_link);
+GIIAPIFUNC int giiCancelLink  (struct gii_source *, gii_link *);
 
 __END_DECLS
 

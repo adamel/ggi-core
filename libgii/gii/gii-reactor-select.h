@@ -25,14 +25,28 @@
 ******************************************************************************
 */
 
+/* included from "gii-internal.h" */
+
+enum {
+	REACTION_NONE  = 0,
+	REACTION_FD,
+	REACTION_TIMER,
+	REACTION_SIGNAL,
+	REACTION_HANDLE,
+};
+
+
 struct gii_reaction_fd {
 	int fd;
+#define GII_FD_READ    1
+#define GII_FD_WRITE   2
+#define GII_FD_EXCEPT  4
 	int mode;
 };
 
 struct gii_reaction_timer {
 	unsigned msec;  /* timeout   */
-	unsigned sched; /* next call */
+	struct timeval at;
 };
 
 struct gii_reaction_signal {
@@ -44,13 +58,13 @@ struct gii_reaction_handle {
 };
 
 struct gii_reaction {
-	int    type;
-	int    link;
+	int                type;
+	struct gii_source *src;
+	uint32            *link; /* user slot for event notification */
 	
-	/*
-	GG_LIST_ENTRY(, gii_reaction) r_src;
-	GG_LIST_ENTRY(, gii_reaction) r_inp;
-	*/
+	GG_LIST_ENTRY(gii_reaction) r_src;
+	GG_LIST_ENTRY(gii_reaction) r_inp;
+	
 	union {
 		struct gii_reaction_fd     fd;
 		struct gii_reaction_timer  timer;
@@ -62,21 +76,22 @@ struct gii_reaction {
 struct gii_reactor {
 	/* registered reactions, organized by type */
 	
-	/*
-	GG_LIST_HEAD(gii_reaction) r_fds;
-	GG_LIST_HEAD(gii_reaction) r_timers;
-	GG_LIST_HEAD(gii_reaction) r_signals;
-	*/
+	GG_LIST_HEAD(,gii_reaction) r_fds;
+	GG_LIST_HEAD(,gii_reaction) r_timers;
 	
-	fd_set     fd_rfs;
-	fd_set     fd_wfs;
-	fd_set     fd_efs;
+	int        maxfd;
+	fd_set     rfds;
+	fd_set     wfds;
+	fd_set     efds;
 };
 
 struct gii_reactions {
-	int seen; /* set to the number of reactions that were
-		   * triggered */
-	/*
-	  GG_LIST_HEAD(gii_reaction) rcts;
-	*/
+	int seen; /* set to the number of reactions that were triggered */
+	
+	GG_LIST_HEAD(,gii_reaction) rcts;
+	
 };
+
+#define FOREACH_SOURCE_REACTION(rea, src) for(;;)
+#define FOREACH_INPUT_TIMER(rea, inp) for(;;)
+#define FOREACH_INPUT_FD(rea, inp) for(;;)

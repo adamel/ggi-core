@@ -80,23 +80,27 @@ struct gii_ev_queue_set {
 struct gii_input;
 struct gii_source;
 
+typedef uint32 gii_link;
+
 /* must define:
  * struct gii_reactor;    <- per input reactor state
  * struct gii_reactions;  <- per source registered reactions
  */
-
 #include "gii-reactor-select.h"
 
-/* return the num*/
-typedef int (giifunc_reactor_poll)   (struct gii_input *, struct timeval *);
-typedef int (giifunc_reactor_cancel) (struct gii_source *, uint32);
-typedef int (giifunc_reactor_fd)     (struct gii_source *, uint32*, int,int);
-typedef int (giifunc_reactor_timer)  (struct gii_source *, uint32*, uint);
-typedef int (giifunc_reactor_signal) (struct gii_source *, uint32*, int);
-typedef int (giifunc_reactor_handle) (struct gii_source *, uint32*, HANDLE);
+/* return an errror code */
+typedef int(giifunc_reactor_poll)  (struct gii_input *, struct timeval *);
+
+typedef int(giifunc_reactor_cancel)(struct gii_source *, gii_link *);
+
+typedef int(giifunc_reactor_fd)    (struct gii_source *, gii_link *, int, int);
+typedef int(giifunc_reactor_timer) (struct gii_source *, gii_link *, uint);
+typedef int(giifunc_reactor_signal)(struct gii_source *, gii_link *, int);
+typedef int(giifunc_reactor_handle)(struct gii_source *, gii_link *, HANDLE);
 
 struct gii_reactor_ops {
 	giifunc_reactor_poll    *poll;
+
 	giifunc_reactor_cancel  *cancel;
 	
 	giifunc_reactor_fd      *fd;
@@ -119,7 +123,9 @@ struct gii_input {
 	gii_event_mask          eventmask; /* current event mask     */
 	struct gii_sources      sources;   /* list of opened sources */
 	struct gii_reactor_ops *reactop;   /* reactor ops            */
-	struct gii_reactor      reactor;   /* impl specific state    */
+	
+	/* reactor implementation specific */
+	struct gii_reactor      reactor;
 };
 
 #define FOREACH_SOURCE(v,inp) GG_LIST_FOREACH(v,&inp->sources,impl.sources)
@@ -146,7 +152,9 @@ struct gii_source_internal {
 	gg_scope                  scope;     /* where is the module codes */
 	GG_LIST_ENTRY(gii_source) sources;   /* siblings                  */
         struct gii_devices        devices;   /* devices                   */
-        struct gii_reactions      reactions; /* registers reactions       */
+
+	/* reactor implementation specific   */
+	struct gii_reactions      reactions;
 };
 
 #define FOREACH_DEVICE(v,src) GG_LIST_FOREACH(v,&src->impl.devices,devices)

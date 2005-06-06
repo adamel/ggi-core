@@ -671,13 +671,13 @@ giiWatchSignal(struct gii_source * src, gii_link* lnk, int sig)
 int
 giiWatchHandle(struct gii_source *src, gii_link* lnk, HANDLE hndl)
 {
-	if (!src->impl.inp->reactop->timer)
+	if (!src->impl.inp->reactop->handle)
 		return GGI_ENOFUNC;
 	return src->impl.inp->reactop->handle(src, lnk, hndl);
 }
 
 int
-giiCancel(struct gii_source *src, gii_link lnk)
+giiCancelLink(struct gii_source *src, gii_link *lnk)
 {
 	return src->impl.inp->reactop->cancel(src, lnk);
 }
