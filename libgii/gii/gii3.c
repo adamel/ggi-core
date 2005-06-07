@@ -57,25 +57,24 @@
 
 /*
 ******************************************************************************
- Exported variables
+**  Exported variables
 ******************************************************************************
 */
-uint32          _giiDebug;
+
+uint32 _giiDebug;
 
 /*
 ******************************************************************************
- Static variables
+**  Static variables
 ******************************************************************************
 */
 
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
 
-#define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
-
-static int _giiAttach(struct gg_api*, struct gg_stem *);
-static int _giiDetach(struct gg_api*, struct gg_stem *);
-static void _giiExit(struct gg_api*);
+static int  _giiAttach(struct gg_api *, struct gg_stem *);
+static int  _giiDetach(struct gg_api *, struct gg_stem *);
+static void _giiExit(struct gg_api *);
 
 static struct gg_api _gii_api = GG_API_INITIALIZER(
 	"gii",
@@ -83,22 +82,12 @@ static struct gg_api _gii_api = GG_API_INITIALIZER(
 	sizeof(struct gii_input),
 	GG_API_OPS(_giiAttach,_giiDetach,_giiExit,NULL)
 	);
-
-/*
-************************************************************************
-**  External functions
-************************************************************************
-*/
-
-extern int _giiReactorInstall(struct gii_input *);
-extern int _giiReactorDestroy(struct gii_input *);
-
-extern void _giiInitBuiltins(void);
-extern void _giiExitBuiltins(void);
+	
+#define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
 
 /*
 ******************************************************************************
- Internal helpers
+**  Internal helpers
 ******************************************************************************
 */
 
@@ -125,7 +114,7 @@ _giiEvTimestamp(gii_event *ev)
 
 /*
 ******************************************************************************
- EvQueue mechanisms
+**  EvQueue mechanisms
 ******************************************************************************
 */
 
@@ -136,7 +125,7 @@ _giiEvQueueSetup(void)
 {
 	struct gii_ev_queue *qp;
 	
-	DPRINT_CORE("_giiEvQueueSetup() called\n");
+	DPRINT_CORE("_giiEvQueueSetup()\n");
 	
 	if ((qp = calloc(1,sizeof(*qp))) == NULL)
 		return NULL;
@@ -232,10 +221,7 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 	struct gii_source *src;
 	int ret;
 	
-	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p)\n", src, ev);
-	
-	if(src == NULL)
-		return GGI_EARGINVAL;
+	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p)\n", inp, ev);
 	
 	/* Check if type is in range */
 	if (ev->any.type >= evLast) {
@@ -246,6 +232,10 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 	/* Tell all the filters */
 	FOREACH_SOURCE(src, inp)
 		if (src->ops.filter)
+			/*  the source is not allowed to close the input
+			 *  during the callback, but that should never append
+			 *  anyway.
+			 */
 			if (src->ops.filter(src, ev))
 				/* Event eaten by filter */
 				return 0;
@@ -374,35 +364,11 @@ _giiEvQueueRelease(struct gii_input *inp,
 	return ev->size;
 }
 
-static void 
-_giiCloseSource(struct gii_source *src)
-{
-	/* XXX remove all devices */
-	/* XXX remove all events  */
-	
-	if(src->ops.close)
-		src->ops.close(src);
-	
-	ggDelScope(src->impl.scope);
-}
-
-static struct gii_device *
-_giiFindDevice(struct gii_input *inp, uint32 origin)
-{
-	struct gii_source *src;
-	struct gii_device *dev;
-	
-	FOREACH_SOURCE(src, inp) {
-		if (GII_SAMESOURCE(src->origin,origin)) {
-			FOREACH_DEVICE(dev, src)
-				if (dev->origin == origin)
-					return dev;
-		}
-		break;
-	}
-	
-	return NULL;
-}
+/*
+******************************************************************************
+**  Internal source operations
+******************************************************************************
+*/
 
 /* Default devinfo sender
  * Most input targets implement the devinfo sender in this way.
@@ -447,7 +413,7 @@ _giiStdSendValEvent(struct gii_source *src,
 	gii_event ev;
 	size_t size;
 	
-	DPRINT_EVENTS("_giiStdSendValEvent(%p, %p, %i, %i) called\n",
+	DPRINT_EVENTS("_giiStdSendValEvent(%p, %p, %i, %i)\n",
 		      src, VI, val, maxval);
 	
 	if (val >= maxval) return GGI_EARGINVAL;
@@ -468,12 +434,43 @@ _giiStdSendValEvent(struct gii_source *src,
 	return _giiEvQueueAdd(src->impl.inp, &ev);
 }
 
+
+static void 
+_giiCloseSource(struct gii_source *src)
+{
+	struct gii_device * dev;
+	
+	/* free all devices */
+	while((dev = FIRST_DEVICE(src))) {
+		REM_DEVICE(dev, src);
+		free(dev);
+	}
+	
+	/* remove all nerves */
+	_giiCutAllNerves(src);
+	
+	/* forbid further registration on this source */
+	src->flags |= GII_SRCFLAG_CLOSING;
+	
+	if(src->ops.close)
+		src->ops.close(src);
+	
+	/* release the module */
+	ggDelScope(src->impl.scope);
+}
+
+/*
+******************************************************************************
+**  Internal input operations
+******************************************************************************
+*/
+
 /* Prepare the queue for that input. Individual queues are created on demand.
  */
 static int
 _giiEvQueueInstall(struct gii_input *inp)
 {
-	DPRINT_CORE("_giiEvQueueInstall(%p) called\n", inp);
+	DPRINT_CORE("_giiEvQueueInstall(%p)\n", inp);
 	
 	if ((inp->queue.mutex = ggLockCreate()) == NULL)
 		return GGI_EUNKNOWN;
@@ -488,7 +485,7 @@ _giiEvQueueDestroy(struct gii_input *inp)
 {
 	int queue;
 	
-	DPRINT_CORE("_giiEvQueueDestroy(%p) called\n", inp);
+	DPRINT_CORE("_giiEvQueueDestroy(%p)\n", inp);
 	
 	DPRINT2_CORE("Destroying %p, %p\n", &inp->queue, inp->queue.queues);
 	
@@ -563,9 +560,29 @@ _giiDetach(struct gg_api* api, struct gg_stem *stem)
 	api = NULL;
 }
 
+/* Find a device by its origin
+ */
+static struct gii_device *
+_giiFindDevice(struct gii_input *inp, uint32 origin)
+{
+	struct gii_source *src;
+	struct gii_device *dev;
+	
+	FOREACH_SOURCE(src, inp) {
+		if (GII_SAMESOURCE(src->origin,origin)) {
+			FOREACH_DEVICE(dev, src)
+				if (dev->origin == origin)
+					return dev;
+		}
+		break;
+	}
+	
+	return NULL;
+}
+
 /*
 ******************************************************************************
- Module API
+**  Module API
 ******************************************************************************
 */
 
@@ -595,11 +612,22 @@ giiAddDevice(struct gii_source *src,
 {
 	struct gii_device *dev;
 	
-	if((src->origin & GII_DEVICEMASK) == GII_DEVICEMASK )
-		return 0;
+	DPRINT("giiAddDevice(%p, %p, %p)\n",src, devinfo, valinfo);
 	
-	if((dev = calloc(1, sizeof(*dev))) == NULL)
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("source is being closed.");
 		return 0;
+	}
+	
+	if((src->origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
+		DPRINT_CORE("origin overflowed.");
+		return 0;
+	}
+	
+	if((dev = calloc(1, sizeof(*dev))) == NULL) {
+		DPRINT_CORE("mem error.");
+		return 0;
+	}
 	
 	dev->devinfo = devinfo;
 	dev->valinfo = valinfo;
@@ -619,22 +647,20 @@ giiAddDevice(struct gii_source *src,
 int
 giiDelDevice(struct gii_source *src, uint32 origin)
 {
-	
 	struct gii_device *dev;
+	
+	DPRINT("giiDelDevice(%p, 0x%x)\n", src, origin);
 	
 	FOREACH_DEVICE(dev, src)
 		if (dev->origin == origin) {
 			REM_DEVICE(dev, src);
 			free(dev);
-			
-			/* XXX update the input */
-			
+			/* XXX update the input mask? */
 			return GGI_OK;
 		}
 	
 	return GGI_ENOTFOUND;
 }
-
 
 int
 giiPushEvent(struct gii_source *src, gii_event *ev)
@@ -645,46 +671,85 @@ giiPushEvent(struct gii_source *src, gii_event *ev)
 }
 
 int
-giiWatchFD(struct gii_source *src, gii_link* lnk, int fd, int mode)
+giiWatchFD(struct gii_source *src, gii_nerve* nrv, int fd, int mode)
 {
-	if (!src->impl.inp->reactop->fd)
+	
+	DPRINT_MISC("giiWatchFD(%p, %p, %i, %i)\n",src,nrv,fd,mode);
+	
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("source is being closed.");
+		return GGI_EBUSY;
+	}
+	if (!src->impl.inp->reactop->fd) {
+		DPRINT_CORE("fds not supported.");
 		return GGI_ENOFUNC;
-	return src->impl.inp->reactop->fd(src, lnk, fd, mode);
+	}
+	return src->impl.inp->reactop->fd(src, nrv, fd, mode);
 }
 
 int
-giiWatchTimer(struct gii_source *src, gii_link* lnk, unsigned int msec)
+giiWatchTimer(struct gii_source *src, gii_nerve* nrv, unsigned int msec)
 {
-	if (!src->impl.inp->reactop->timer)
+	
+	DPRINT_MISC("giiWatchTimer(%p, %p, %u)\n",src,nrv,msec);
+	
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("source is being closed.");
+		return GGI_EBUSY;
+	}
+	if (!src->impl.inp->reactop->timer) {
+		DPRINT_CORE("timers not supported.");
 		return GGI_ENOFUNC;
-	return src->impl.inp->reactop->timer(src, lnk, msec);
+	}
+	return src->impl.inp->reactop->timer(src, nrv, msec);
 }
 
 int
-giiWatchSignal(struct gii_source * src, gii_link* lnk, int sig)
+giiWatchSignal(struct gii_source * src, gii_nerve* nrv, int sig)
 {
-	if (!src->impl.inp->reactop->signal)
+	
+	DPRINT_MISC("giiWatchSignal(%p, %p, %i)\n",src,nrv,sig);
+	
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("source is being closed.");
+		return GGI_EBUSY;
+	}
+	if (!src->impl.inp->reactop->signal) {
+		DPRINT_CORE("signals not supported.");
 		return GGI_ENOFUNC;
-	return src->impl.inp->reactop->signal(src, lnk, sig);
+	}
+	return src->impl.inp->reactop->signal(src, nrv, sig);
 }
 
 int
-giiWatchHandle(struct gii_source *src, gii_link* lnk, HANDLE hndl)
+giiWatchHandle(struct gii_source *src, gii_nerve *nrv, HANDLE hndl)
 {
-	if (!src->impl.inp->reactop->handle)
+	
+	DPRINT_MISC("giiWatchSignal(%p, %p, 0x%x)\n",src,nrv,hndl);
+	
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("source is being closed.");
+		return GGI_EBUSY;
+	}
+	if (!src->impl.inp->reactop->handle) {
+		DPRINT_CORE("handles not supported.");
 		return GGI_ENOFUNC;
-	return src->impl.inp->reactop->handle(src, lnk, hndl);
+	}
+	return src->impl.inp->reactop->handle(src, nrv, hndl);
 }
 
 int
-giiCancelLink(struct gii_source *src, gii_link *lnk)
+giiCutNerve(struct gii_source *src, gii_nerve *nrv)
 {
-	return src->impl.inp->reactop->cancel(src, lnk);
+	
+	DPRINT_MISC("giiCutNerve(%p, %p)\n",src,nrv);
+	
+	return src->impl.inp->reactop->cancel(src, nrv);
 }
 
 /*
 ******************************************************************************
- User API
+** User API
 ******************************************************************************
 */
 
@@ -735,9 +800,14 @@ giiClose(gii_input_t stem, uint32 target)
 	struct gii_input  *inp;
 	
 	inp = GII_INPUT(stem);
-
+	
 	if(target == GII_EV_TARGET_ALL) {
-		/* XXX close all */
+		while((src = FIRST_SOURCE(inp))) {
+			_giiCloseSource(src);
+			REM_SOURCE(src, inp);
+			free(src);
+		}
+		inp->eventmask = emNothing;
 		return GGI_OK;
 	}
 	
@@ -760,10 +830,10 @@ giiTransfer(gii_input_t s1, gii_input_t s2, uint32 target)
 {
 	struct gii_input  *inp1, *inp2;
 	
+	DPRINT_MISC("giiTransfer(%p, %p, 0x%x)\n", s1, s2, target);
+	
 	inp1 = GII_INPUT(s1);
 	inp2 = GII_INPUT(s2);
-	
-	DPRINT_MISC("giiJoinInputs(%p, %p, 0x%x)\n", inp1, inp2, target);
 	
 	return GGI_EUNKNOWN;
 }
@@ -775,7 +845,7 @@ giiEventsQueued(gii_input_t stem, gii_event_mask mask)
 	int i;
 	struct gii_input *inp;
 	
-	DPRINT_EVENTS("giiEventsQueued(%p, 0x%x)\n", inp, mask);
+	DPRINT_EVENTS("giiEventsQueued(%p, 0x%x)\n", stem, mask);
 	
 	inp = GII_INPUT(stem);
 	
@@ -816,7 +886,7 @@ giiEventRead(gii_input_t stem, gii_event *ev, gii_event_mask mask)
 {
 	struct gii_input  *inp;
 	
-	DPRINT_EVENTS("giiEventRead(%p, %p, 0x%x)\n", inp, ev, mask);
+	DPRINT_EVENTS("giiEventRead(%p, %p, 0x%x)\n", stem, ev, mask);
 	
 	inp = GII_INPUT(stem);
 	
@@ -835,12 +905,16 @@ giiSetEventMask(gii_input_t stem, gii_event_mask evm)
 	int i;
 	struct gii_input  *inp;
 	
-	DPRINT_EVENTS("giiSetEventMask(%p, 0x%x)\n", inp, evm);
+	DPRINT_EVENTS("giiSetEventMask(%p, 0x%x)\n", stem, evm);
 	
 	inp = GII_INPUT(stem);
 	
 	FOREACH_SOURCE(src, inp)
 		if(src->ops.setmask)
+			/*  This might result in devices to be
+			 *  closed or brought back, as well as
+			 *  lowlevel event (un)registrations.
+			 */
 			src->ops.setmask(src, evm);
 	
 	/* Flush any events whose bit is 0 in the new mask.
@@ -868,9 +942,9 @@ giiGetEventMask(gii_input_t stem)
 {
 	struct gii_input *inp;
 	
-	inp = GII_INPUT(stem);
+	DPRINT_EVENTS("giiGetEventMask(%p)\n", stem);
 	
-	DPRINT_EVENTS("giiGetEventMask(%p)\n", inp);
+	inp = GII_INPUT(stem);
 	
 	return inp->eventmask;
 }
@@ -880,12 +954,10 @@ giiEventSend(gii_input_t stem, gii_event *ev)
 {
 	struct gii_source *src;
 	struct gii_input *inp;
+
+	DPRINT_EVENTS("giiEventSend(%p, %p)\n", stem, ev);
 	
 	inp = GII_INPUT(stem);
-	
-	DPRINT_EVENTS("giiEventSend(%p, %p)\n", inp, ev);
-	
-	APP_ASSERT(inp != NULL, "giiEventSend: inp is NULL");
 	
 	_giiEvTimestamp(ev);
 	
@@ -898,6 +970,7 @@ giiEventSend(gii_input_t stem, gii_event *ev)
 	if(ev->any.target != GII_EV_TARGET_ALL) {
 		FOREACH_SOURCE(src, inp)
 			if(src->ops.event)
+				/* XXX OUT */
 				src->ops.event(src, ev);
 	}
 	else
@@ -930,9 +1003,11 @@ giiQueryDeviceInfo(gii_input_t stem, uint32 origin,
 	struct gii_device *dev;
 	struct gii_input  *inp;
 	
+	DPRINT_EVENTS("giiQueryDeviceInfo(%p, 0x%x, %p)\n",stem,origin,info);
+	
 	inp = GII_INPUT(stem);
 	
-	dev = _giiFindDevice(inp,origin);
+	dev = _giiFindDevice(inp, origin);
 	if (dev) {
 		*info = *dev->devinfo;
 		return 0;
@@ -948,6 +1023,9 @@ giiQueryValInfo(gii_input_t stem,
 {
 	struct gii_device *dev;
 	struct gii_input  *inp;
+	
+	DPRINT_EVENTS("giiQueryValInfo(%p, 0x%x, %i, %p)\n",
+		      stem,origin,valnumber,info);
 	
 	inp = GII_INPUT(stem);
 	
@@ -1029,7 +1107,7 @@ _giiExit(struct gg_api* api)
 int
 giiExit(void)
 {
-	DPRINT_CORE("giiExit() called\n");
+	DPRINT_CORE("giiExit()\n");
 	
 	return ggExitAPI(&_gii_api);
 }

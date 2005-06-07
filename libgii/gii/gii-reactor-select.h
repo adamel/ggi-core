@@ -60,7 +60,7 @@ struct gii_reaction_handle {
 struct gii_reaction {
 	int                type;
 	struct gii_source *src;
-	uint32            *link; /* user slot for event notification */
+	uint32            *nerve; /* user slot for event notification */
 	
 	GG_LIST_ENTRY(gii_reaction) r_src;
 	GG_LIST_ENTRY(gii_reaction) r_inp;
@@ -92,6 +92,27 @@ struct gii_reactions {
 	
 };
 
-#define FOREACH_SOURCE_REACTION(rea, src) for(;;)
-#define FOREACH_INPUT_TIMER(rea, inp) for(;;)
-#define FOREACH_INPUT_FD(rea, inp) for(;;)
+
+#define FIRST_SOURCE_REACTION(src) \
+            GG_LIST_FIRST(&src->impl.reactions.rcts)
+#define FOREACH_SOURCE_REACTION(src, rea) \
+            GG_LIST_FOREACH(rea,&src->impl.reactions.rcts,r_src)
+#define ADD_SOURCE_REACTION(src, rea) \
+            GG_LIST_INSERT_HEAD(&src->impl.reactions.rcts,rea,r_src)
+#define REM_SOURCE_REACTION(src, rea) \
+            GG_LIST_REMOVE(rea,r_src)
+
+#define FOREACH_INPUT_FD(inp, rea) \
+            GG_LIST_FOREACH(rea,&((inp)->reactor.r_fds),r_inp)
+#define ADD_INPUT_FD(inp, rea) \
+            GG_LIST_INSERT_HEAD(&((inp)->reactor.r_fds),rea,r_inp)
+#define REM_INPUT_FD(inp, rea) \
+            GG_LIST_REMOVE(rea,r_inp)
+
+#define FOREACH_INPUT_TIMER(inp, rea) \
+            GG_LIST_FOREACH(rea,&((inp)->reactor.r_timers),r_inp)
+/* XXX need to be sorted */
+#define ADD_INPUT_TIMER(inp, rea) \
+            GG_LIST_INSERT_HEAD(&((inp)->reactor.r_timers),rea,r_inp)
+#define REM_INPUT_TIMER(inp, rea) \
+            GG_LIST_REMOVE(rea,r_inp)

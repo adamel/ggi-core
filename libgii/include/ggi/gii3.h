@@ -37,7 +37,7 @@ __BEGIN_DECLS
 
 /*
 ************************************************************************
-** Administrative functions
+**  Administrative functions
 ************************************************************************
 */
 
@@ -70,10 +70,9 @@ GIIAPIFUNC int giiAttach(struct gg_stem *);
 GIIAPIFUNC int giiDetach(gii_input_t);
 
 /*  Creates a new stem and attach the gii api to it.
- *  This is actually a shortcut for
- *     s = ggNewStem();
- *     if(giiAttach(s) < 0) { ggDelStem(s); s = NULL; }
- *     return r
+ *  This is actually a conveniency shortcut for
+ *     if((s = ggNewStem())) if(giiAttach(s) < 0) {ggDelStem(s);s=NULL;}
+ *     return s
  */
 GIIAPIFUNC gii_input_t giiInput(void);
 

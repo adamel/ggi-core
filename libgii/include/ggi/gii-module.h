@@ -35,6 +35,10 @@
 
 __BEGIN_DECLS
 
+/*  Input module might want those
+ */
+GIIAPIVAR uint32 _giiDebug;
+
 /*
 ************************************************************************
 ** General purpose functions
@@ -88,13 +92,14 @@ struct gii_source {
 	/**  A source as seen by modules.                    ***/
 	
 	/** These must not be changed by the module itself. **/
+	
 	uint32                origin;   /* set by libgii, do not change */
 	gii_event_mask        mask;     /* currently set event mask     */
-	
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
 	
 	/** This can safely change anytime. **/
+	
 	void                  *priv;    /* source private data          */
 	struct gii_source_ops ops;
 	
@@ -123,29 +128,36 @@ GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
 ************************************************************************
 */
 
-/*
- *  A link designate a registered reaction.
+/*  A nerve designates a registered reaction.
  */
 #ifndef _GII_INTERNAL
-typedef uint32 gii_link;
+typedef uint32 gii_nerve;
 #endif
 
-#define LINK_EVENT_MASK 0x0f
-#define LINK_ERROR_MASK 0xf0
+#define NERVE_EVENT_MASK 0x0f
+#define NERVE_ERROR_MASK 0xf0
 
-#define LINK_EVENT(l) (l & LINK_EVENT_MASK)
-#define LINK_ERROR(l) (l & LINK_EVENT_MASK)
+#define NERVE_EVENT(l) (l & NERVE_EVENT_MASK)
+#define NERVE_ERROR(l) (l & NERVE_ERROR_MASK)
 
 /*  These functions tell libgii what lowlevel events might result in
- *  an gii event. The link must be a pointer to a valid gii_link that
- *  libgii will alter to notify the source of the reaction state.
+ *  an gii event. The nerve must be a pointer to a valid gii_nerve that
+ *  libgii will alter to notify the source that the corresponding
+ *  event has occured.
+ *
+ *  XXX consider changing these to a single API call:
+ *
+ *  giiAddNerve(struct gii_source *, gii_nerve *, struct gii_nerve_info*)
  */
-GIIAPIFUNC int giiWatchFD     (struct gii_source *, gii_link *, int, int);
-GIIAPIFUNC int giiWatchTimer  (struct gii_source *, gii_link *, unsigned int);
-GIIAPIFUNC int giiWatchSignal (struct gii_source *, gii_link *, int);
-GIIAPIFUNC int giiWatchHandle (struct gii_source *, gii_link *, HANDLE);
 
-GIIAPIFUNC int giiCancelLink  (struct gii_source *, gii_link *);
+GIIAPIFUNC int giiWatchFD    (struct gii_source *, gii_nerve *, int, int);
+GIIAPIFUNC int giiWatchTimer (struct gii_source *, gii_nerve *, unsigned int);
+GIIAPIFUNC int giiWatchSignal(struct gii_source *, gii_nerve *, int);
+GIIAPIFUNC int giiWatchHandle(struct gii_source *, gii_nerve *, HANDLE);
+
+/*  Tell libgii to ignore the correponding lowlevel event.
+ */
+GIIAPIFUNC int giiCutNerve(struct gii_source *, gii_nerve *);
 
 __END_DECLS
 

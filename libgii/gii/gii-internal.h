@@ -80,7 +80,7 @@ struct gii_ev_queue_set {
 struct gii_input;
 struct gii_source;
 
-typedef uint32 gii_link;
+typedef uint32 gii_nerve;
 
 /* must define:
  * struct gii_reactor;    <- per input reactor state
@@ -91,12 +91,12 @@ typedef uint32 gii_link;
 /* return an errror code */
 typedef int(giifunc_reactor_poll)  (struct gii_input *, struct timeval *);
 
-typedef int(giifunc_reactor_cancel)(struct gii_source *, gii_link *);
+typedef int(giifunc_reactor_cancel)(struct gii_source *, gii_nerve *);
 
-typedef int(giifunc_reactor_fd)    (struct gii_source *, gii_link *, int, int);
-typedef int(giifunc_reactor_timer) (struct gii_source *, gii_link *, uint);
-typedef int(giifunc_reactor_signal)(struct gii_source *, gii_link *, int);
-typedef int(giifunc_reactor_handle)(struct gii_source *, gii_link *, HANDLE);
+typedef int(giifunc_reactor_fd)   (struct gii_source *, gii_nerve *, int, int);
+typedef int(giifunc_reactor_timer) (struct gii_source *, gii_nerve *, uint);
+typedef int(giifunc_reactor_signal)(struct gii_source *, gii_nerve *, int);
+typedef int(giifunc_reactor_handle)(struct gii_source *, gii_nerve *, HANDLE);
 
 struct gii_reactor_ops {
 	giifunc_reactor_poll    *poll;
@@ -128,6 +128,7 @@ struct gii_input {
 	struct gii_reactor      reactor;
 };
 
+#define FIRST_SOURCE(src)     GG_LIST_FIRST(&inp->sources)
 #define FOREACH_SOURCE(v,inp) GG_LIST_FOREACH(v,&inp->sources,impl.sources)
 #define ADD_SOURCE(v,inp)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.sources)
 #define REM_SOURCE(v,inp)     GG_LIST_REMOVE(v,impl.sources)
@@ -147,6 +148,11 @@ struct gii_device {
 	GG_LIST_ENTRY(gii_device) devices;
 };
 
+#define GII_SRCFLAG_PUBLIC   0x0000ffff
+#define GII_SRCFLAG_PRIVATE  0xffff0000
+
+#define GII_SRCFLAG_CLOSING  0x00010000
+
 struct gii_source_internal {
 	struct gii_input         *inp;       /* parent                    */
 	gg_scope                  scope;     /* where is the module codes */
@@ -157,6 +163,20 @@ struct gii_source_internal {
 	struct gii_reactions      reactions;
 };
 
+#define FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
 #define FOREACH_DEVICE(v,src) GG_LIST_FOREACH(v,&src->impl.devices,devices)
 #define ADD_DEVICE(v,src)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
 #define REM_DEVICE(v,src)     GG_LIST_REMOVE(v,devices)
+
+/*
+************************************************************************
+**  Internal functions
+************************************************************************
+*/
+
+int  _giiReactorInstall(struct gii_input *);
+void _giiReactorDestroy(struct gii_input *);
+void _giiCutAllNerves(struct gii_source *);
+
+void _giiInitBuiltins(void);
+void _giiExitBuiltins(void);
