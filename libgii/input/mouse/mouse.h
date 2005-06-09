@@ -37,7 +37,7 @@
 #define GII_MIT_FALLBACK	2	/* Fall back to fbparser. */
 
 typedef struct parser_type {
-	char *names[8];				  /* Case insensitive names */
+	const char *names[8];			  /* Case insensitive names */
 	int (*parser)(gii_input *, uint8 *, int); /* Parser function */
 	int	 min_packet_len;
 	uint8	*init_data;
