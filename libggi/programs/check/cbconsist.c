@@ -222,7 +222,7 @@ static void cbtime(cbcstate * s)
  * possible pixel formats.
  */
 #define MAX_MEMVIS_FMTS 8
-static char *memvis_fmts[MAX_MEMVIS_FMTS] = {
+static const char *memvis_fmts[MAX_MEMVIS_FMTS] = {
 	"memory:-pixfmt=r5g6b5",
 	"memory:-pixfmt=r4g4b4p4",
 	"memory:-pixfmt=b5g6r5",
