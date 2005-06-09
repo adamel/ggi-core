@@ -75,7 +75,7 @@ int ggiExtensionExit(void)
   (ggi_extid) that can be used to address this extension.
 */
 ggi_extid
-ggiExtensionRegister(char *name, size_t size, int (*change)(ggi_visual_t, int))
+ggiExtensionRegister(const char *name, size_t size, int (*change)(ggi_visual_t, int))
 {
 	ggi_extension *tmp, *ext;
 

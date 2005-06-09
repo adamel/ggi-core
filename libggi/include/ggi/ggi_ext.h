@@ -41,7 +41,7 @@ typedef int ggi_extid;	/* Don't rely on that ! */
 
 __BEGIN_DECLS
 
-GGIAPIFUNC ggi_extid    ggiExtensionRegister(char *name, size_t size,
+GGIAPIFUNC ggi_extid    ggiExtensionRegister(const char *name, size_t size,
 			  int (*paramchange)(ggi_visual_t,int whatchanged));
 GGIAPIFUNC int          ggiExtensionUnregister(ggi_extid id);
 GGIAPIFUNC int          ggiExtensionAttach(ggi_visual_t vis,ggi_extid id);
