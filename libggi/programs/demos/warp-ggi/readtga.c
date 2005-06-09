@@ -67,7 +67,7 @@ static inline int RGBconv(int r, int g, int b, unsigned int bpp)
 	}
 }
 
-int readTGA(char *name, struct raw_pict *rp, uint32 udepth)
+int readTGA(const char *name, struct raw_pict *rp, uint32 udepth)
 {
 	FILE *is;
 	struct TargaHeader th;

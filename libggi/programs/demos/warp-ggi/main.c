@@ -120,7 +120,7 @@ int main(int argc, char **argv)
 	const ggi_directbuffer *dbuf = NULL;
 	struct raw_pict rp;
 	struct warp *w = NULL;
-	char *picname = NULL;
+	const char *picname = NULL;
 	uint32 swidth, sheight, smode, spixsize;
 	uint32 width, height, udepth = 0, stride;
 	sint32 err, step = 0, done = 0;
