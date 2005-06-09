@@ -33,4 +33,4 @@ int ggiTest1Attach(ggi_visual_t vis);
 int ggiTest1Detach(ggi_visual_t vis);
 
 void ggiTest1PrintLocaldata(ggi_visual_t vis);
-void ggiTest1SetLocaldata  (ggi_visual_t vis,char *content);
+void ggiTest1SetLocaldata  (ggi_visual_t vis,const char *content);

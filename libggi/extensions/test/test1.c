@@ -114,7 +114,7 @@ void ggiTest1PrintLocaldata(ggi_visual_t vis)
 	printf("%s\n",(char *)LIBGGI_EXT(vis,ggiTest1ID));
 }
 
-void ggiTest1SetLocaldata  (ggi_visual_t vis,char *content)
+void ggiTest1SetLocaldata  (ggi_visual_t vis,const char *content)
 {
 	strcpy(LIBGGI_EXT(vis,ggiTest1ID),content);
 }
