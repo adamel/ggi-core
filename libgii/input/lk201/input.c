@@ -142,12 +142,12 @@ typedef struct {
 
 #define PRIVP(inp)	((l_lk201_priv*)(inp->priv))
 
-static char *tcgetattrfailstr =
+static const char *tcgetattrfailstr =
 	"Warning: failed to get serial parameters for lk201 device.\n"
 	"         (Is it really a character device?)\n"
 	"         Your keyboard may not work as expected.\n";
 
-static char *tcsetattrfailstr =
+static const char *tcsetattrfailstr =
 	"Warning: failed to set serial parameters for lk201 device.\n"
 	"         (Proper access permisions?)\n"
 	"         Your keyboard may not work as expected.\n";
@@ -203,7 +203,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 static int 
-do_lk201_open(gii_input *inp, char *filename)
+do_lk201_open(gii_input *inp, const char *filename)
 {
 	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
 	uint8 tmp[256];
@@ -646,7 +646,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	l_lk201_priv *priv;
-	char *_devname = getenv("GII_LK201_OPTIONS");
+	const char *_devname = getenv("GII_LK201_OPTIONS");
 	int i;
 	
 	DPRINT_MISC("lk201 starting.(args=\"%s\",argptr=%p)\n",
@@ -654,7 +654,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	/* Initialize */
 	if (args && *args) {
-		_devname = (char *) args;
+		_devname = args;
 	}
 	
 	/* parse the device options here */

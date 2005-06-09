@@ -348,7 +348,7 @@ static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 
 	FILE *infile;
 	char buffer[2048],*parsepoint,*pp2;
-	char *expect="nothing";
+	const char *expect = "nothing";
 	int line=0;
 	mapping_entry entry;
 	mapping_entry **ptr;
