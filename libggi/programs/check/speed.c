@@ -430,7 +430,8 @@ static void CopyBox(void)
 /* List of tests.
  */
 static struct test 
-{	char *name;
+{
+	const char *name;
 	void (*func)(void);
 	int active;
 } tests[]=

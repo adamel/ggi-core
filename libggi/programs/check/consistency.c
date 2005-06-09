@@ -529,7 +529,8 @@ static void CopyBox(void)
  * checking and contains which checks to run.
  */
 static struct test
-{	char *name;
+{
+	const char *name;
 	void (*func)(void);
 	int active;
 } tests[]=
