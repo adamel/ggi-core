@@ -96,7 +96,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 /*
 ******************************************************************************
 
-   char *
+   const char *
    ggParseTarget(const char *str, char *target, int max);
  
  	Parses a target descriptor out of a string, and returns a
@@ -115,7 +115,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 ******************************************************************************
 */
 
-char *ggParseTarget(const char *str, char *target, int max)
+const char *ggParseTarget(const char *str, char *target, int max)
 {
 	int bracketized = 0;
 	int bracket_count = 0;
@@ -126,7 +126,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 
 	if (*str == '\0') {
 		*target = '\0';
-		return (char *)str;
+		return str;
 	}
 
 	if (*str == '(') {
@@ -173,7 +173,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 		return NULL;
 	}
 
-	return (char *)str;
+	return str;
 }
 
 /*
@@ -298,7 +298,7 @@ ggParseOptionValue(const char *str, char *buf)
 	return str;
 }
 
-char *ggParseOptions(const char *str, gg_option *optlist, int count)
+const char *ggParseOptions(const char *str, gg_option *optlist, int count)
 {
 	char name[GG_MAX_OPTION_NAME];
 	size_t len;
@@ -393,6 +393,6 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 		}
 	}
 
-	return (char *)str;
+	return str;
 }
 
