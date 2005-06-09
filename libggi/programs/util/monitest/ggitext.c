@@ -22,7 +22,7 @@
 #include "ggitext.h"
 
 
-int ggiGraphTextCharwidth(ggi_visual_t vis, char c)     
+int ggiGraphTextCharwidth(ggi_visual_t vis, const char c)     
 {
 	int w, h;
 	ggiGetCharSize(vis,&w,&h);  /* until we have some font management. */
@@ -31,7 +31,7 @@ int ggiGraphTextCharwidth(ggi_visual_t vis, char c)
 }
 
 
-int ggiGraphTextCharheight(ggi_visual_t vis, char c)
+int ggiGraphTextCharheight(ggi_visual_t vis, const char c)
 {
 	int w, h;
 	ggiGetCharSize(vis,&w,&h);  /* until we have some font management. */
@@ -39,7 +39,7 @@ int ggiGraphTextCharheight(ggi_visual_t vis, char c)
 	return h;
 }
 
-int ggiGraphTextStringwidth(ggi_visual_t vis, char * c)
+int ggiGraphTextStringwidth(ggi_visual_t vis, const char * c)
 {
 	int w;
 	w = 0;
@@ -49,7 +49,7 @@ int ggiGraphTextStringwidth(ggi_visual_t vis, char * c)
 	}
 	return w;
 }
-int ggiGraphTextStringheight(ggi_visual_t vis, char * c)
+int ggiGraphTextStringheight(ggi_visual_t vis, const char * c)
 {
 	return ggiGraphTextCharheight(vis, *c );
 }

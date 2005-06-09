@@ -17,10 +17,10 @@
 
 #include <ggi/ggi.h>
 
-int ggiGraphTextCharwidth(ggi_visual_t  vis, char c);
-int ggiGraphTextCharheight(ggi_visual_t  vis, char c);
-int ggiGraphTextStringwidth(ggi_visual_t  vis, char * c);
-int ggiGraphTextStringheight(ggi_visual_t  vis, char * c);
+int ggiGraphTextCharwidth(ggi_visual_t  vis, const char c);
+int ggiGraphTextCharheight(ggi_visual_t  vis, const char c);
+int ggiGraphTextStringwidth(ggi_visual_t  vis, const char * c);
+int ggiGraphTextStringheight(ggi_visual_t  vis, const char * c);
 
 /* int ggiGraphTextFont(vis, char * fontnameorpath, uint size, int flags ); */
 

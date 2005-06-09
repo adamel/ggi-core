@@ -33,7 +33,7 @@ struct window {
 	int borderwidth;             /* coloured border with # pixels */
 	ggi_color bordercolor;
 
-	char * title ;
+	const char *title ;
 	ggi_color titlecolor;
 };
 

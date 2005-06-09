@@ -54,12 +54,12 @@ struct menu {
 	int entrylineskip;
 	int lastlineskip;
 
-	char * toptext;
+	const char * toptext;
 	int toptextx;
 	int toptexty;
 	ggi_color toptextcolor;
 
-	char * bottomtext;
+	const char * bottomtext;
 	int bottomtextx;
 	int bottomtexty;
 	ggi_color bottomtextcolor;
