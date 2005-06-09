@@ -261,7 +261,7 @@ static void render_texture(int width, int height, Texture *t)
 
         for (y=0; (banner[y] != NULL) && (sy < height); y++, sy += dy) {
 
-                char *pos = banner[y];
+		const char *pos = banner[y];
 
                 if (sy >= 0) {
 

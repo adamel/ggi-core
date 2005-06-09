@@ -414,7 +414,7 @@ static void ge_vesa_blank3(void)
  */
 static struct scrsaver {
 	void (*func) (void);
-	char *name;
+	const char *name;
 } SaverList[] = { {
 ge_bounce, "Jumping blob"}, {
 ge_stars, "Starfield"}, {

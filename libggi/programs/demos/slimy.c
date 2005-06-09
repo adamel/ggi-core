@@ -40,7 +40,7 @@ static int show_fps = 0;
 static ggi_color black = { 0x0000, 0x0000, 0x0000 };
 
 
-static void fail(char *reason)
+static void fail(const char *reason)
 {
 	fprintf(stderr, "%s", reason);
 	if (disp != NULL) {

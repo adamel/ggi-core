@@ -108,7 +108,7 @@ static void init_client(client_t * client, ggi_mode * mode,
 
 	address.sun_family = AF_UNIX;
 	strcpy(address.sun_path, tmpnam(0));
-	strcpy((char *) client->socket, address.sun_path);
+	strcpy((char *)client->socket, address.sun_path);
 
 	if (bind(client->sockfd, (const struct sockaddr *) (&address),
 		 sizeof(struct sockaddr_un))) {

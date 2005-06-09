@@ -34,7 +34,7 @@ int main(int argc, char *argv[])
 		'8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
 	};
 	int a, b;
-	char *hello = "Hello World";
+	const char *hello = "Hello World";
 	ggi_mode mode;
 
 	if (ggiInit() != 0) {
