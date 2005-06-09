@@ -56,7 +56,7 @@ int GGI_lin4_packcolors(ggi_visual *vis, void *outbuf, const ggi_color *cols, in
  */
 int GGI_lin4_unpackpixels(ggi_visual *vis, const void *outbuf, ggi_color *cols, int len)
 {
-	uint8 *obuf = (uint8 *)outbuf;
+	const uint8 *obuf = (const uint8 *)outbuf;
 	int i;
 	ggi_pixel tmp;
 	

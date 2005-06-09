@@ -92,7 +92,7 @@ int GGI_lin4_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 		memcpy(fb,buf, (size_t)(w>>1));
 		if (w & 0x01)
 			*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F)
-				| (*((uint8 *)buf+(w>>1)) << 4);
+				| (*(buf+(w>>1)) << 4);
 		return 0;
 	}
 	
