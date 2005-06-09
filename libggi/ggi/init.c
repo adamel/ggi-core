@@ -282,7 +282,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 	DPRINT_CORE("Loading driver %s\n",driver);
 
 	do {
-		if (ggParseTarget((char *)driver,target,MAX_TARGET_LEN) == NULL) {
+		if (ggParseTarget(driver,target,MAX_TARGET_LEN) == NULL) {
 			break;
 		}
 

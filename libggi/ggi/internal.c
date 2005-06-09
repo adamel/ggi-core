@@ -241,13 +241,13 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 
 
 int _ggi_parse_pixfmtstr(const char *pixfmtstr,
-		char separator, char **endptr,
+		char separator, const char **endptr,
 		size_t pixfmtstr_len,
 		ggi_pixel *r_mask, ggi_pixel *g_mask,
 		ggi_pixel *b_mask, ggi_pixel *a_mask)
 {
 	ggi_pixel *curr = NULL;
-	char *ptr = (char *)pixfmtstr;
+	const char *ptr = pixfmtstr;
 	unsigned long nbits;
 
 	LIB_ASSERT(pixfmtstr_len > 0, "Invalid pixfmtstr_len");
