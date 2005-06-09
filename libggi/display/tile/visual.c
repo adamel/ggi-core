@@ -133,7 +133,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->vislist[i].size.x = vx;
 		priv->vislist[i].size.y = vy;
 
-		args = ggParseTarget((char *)args, target, 1024);
+		args = ggParseTarget(args, target, 1024);
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");

@@ -126,7 +126,7 @@ static int GGI_svga_make_modeline(ggi_mode *tm)
 {
 	int modenum;
 	char modestr[64];
-	char *colors;
+	const char *colors;
 
 	DPRINT("SVGAlib trying for bitdepth %d, %d.\n", tm->graphtype, GT_DEPTH(tm->graphtype));
 	/* See GGI_svga_checkmode() for details... */

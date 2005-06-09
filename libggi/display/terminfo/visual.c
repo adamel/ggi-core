@@ -198,7 +198,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
         memcpy(options, optlist, sizeof(options));
 	if (args != NULL) {
-		args = ggParseOptions((char *)args, options, NUM_OPTS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-x: error in arguments.\n");
 			return GGI_EARGINVAL;
