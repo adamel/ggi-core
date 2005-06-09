@@ -274,7 +274,7 @@ static int GIIsendevent(gii_input *inp, gii_event *ev)
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	char *str;
+	const char *str;
 	stdin_priv *priv;
 	gg_option options[NUM_OPTS];
 
@@ -295,7 +295,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	if (args) {
-		args = ggParseOptions((char *)args, options, NUM_OPTS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"arguments.\n");
