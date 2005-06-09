@@ -41,23 +41,24 @@
 #endif /* GG_USLEEP_USE_W32SLEEP */
 
 static struct gg_task Hlo, el, space, World, foobar, normal;
-static char *tstr[4] = { "Hlo", "el", " ", "World\n"};
+static const char *tstr[4] = { "Hlo", "el", " ", "World\n"};
 
-static int str_task(struct gg_task *task) {
-	char *str;
+static int str_task(struct gg_task *task)
+{
+	const char *str;
 	int n;
 	
 	n = task->ncalls + 1;
 	if (!n) n = 1;
-	str = (char *)task->hook;
+	str = (const char *)task->hook;
 	if (n > (int)(strlen(str))) return 0;
 	fprintf(stderr, "%1.1s", str + strlen(str) - n);
 	return 0;
 }
 
-static int chr_task(struct gg_task *task) {
-	char *str;
-	str = (char *)task->hook;
+static int chr_task(struct gg_task *task)
+{
+	const char *str = (const char *)task->hook;
 	fprintf(stderr, "%1.1s", str);
 	return 0;
 }
@@ -92,22 +93,22 @@ int main(void)
 
 	Hlo.pticks = 2;
 	Hlo.ncalls = 3;
-	Hlo.hook = tstr[0];
+	Hlo.hook = (void *)tstr[0];
 	Hlo.cb = str_task;
 
 	el.pticks = 1;
 	el.ncalls = 3;
-	el.hook = tstr[1];
+	el.hook = (void *)tstr[1];
 	el.cb = str_task;
 
 	space.pticks = 7;
 	space.ncalls = 1;
-	space.hook = tstr[2];
+	space.hook = (void *)tstr[2];
 	space.cb = str_task;
 
 	World.pticks = 1;
 	World.ncalls = 13;
-	World.hook = tstr[3];
+	World.hook = (void *)tstr[3];
 	World.cb = str_task;
 
 	ggAddTask(&Hlo);
