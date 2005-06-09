@@ -127,6 +127,7 @@ int main(int argc, char **argv)
 	sint32 nextarg, i, tval;
 
 	func_warpfunc	*warpfunc;
+	swidth = sheight = smode = spixsize = 0;
 
 	rp.clut = NULL;
 	while (!done)

@@ -377,6 +377,8 @@ static void doblit(Polygon3D * poly, int transp)
 		int xpos, patx, paty;
 	} min, max, hlp;
 
+	memset(&min, 0, sizeof(min));
+	memset(&max, 0, sizeof(max));
 	miny = INT_MIN;
 	maxy = INT_MAX;
 
