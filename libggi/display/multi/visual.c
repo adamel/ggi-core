@@ -65,7 +65,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	err = GGI_EARGINVAL;
 	for (;;) {
-		args = ggParseTarget((char *) args, target, 1024);
+		args = ggParseTarget(args, target, 1024);
 
 		if (args == NULL) {
 			goto out_freeall;

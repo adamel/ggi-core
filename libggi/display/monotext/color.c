@@ -37,7 +37,7 @@
 int GGI_monotext_setPalette(ggi_visual_t vis, size_t start, size_t size, const ggi_color *colormap)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
-	ggi_color *src = (ggi_color*)colormap;
+	const ggi_color *src = colormap;
 	size_t    end = start + size - 1;
 
  	DPRINT("display-monotext: SetPalette(%d,%d)\n", start, size);

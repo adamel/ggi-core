@@ -162,7 +162,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_EARGREQ;
 	}	/* if */
 
-	args = ggParseOptions((char *) args, options, NUM_OPTS);
+	args = ggParseOptions(args, options, NUM_OPTS);
 	if (args == NULL) {
 		DPRINT("display-ipc: error in arguments.\n");
 		return GGI_EARGREQ;

@@ -152,7 +152,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->inputoffset = 0;		/* Setup offset. */
 
 	if (args) {
-		args = ggParseOptions((char *) args, options, NUM_OPTS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-memory: error in "
 				"arguments.\n");
