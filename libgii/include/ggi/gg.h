@@ -189,8 +189,8 @@ GGAPIFUNC void ggFreeConfig(gg_config);
 struct gg_location_iter {
 	struct gg_iter iter;
 	/* set by the caller */
-	void * config;
-	char * name;
+	const void * config;
+	const char * name;
 	/* placeholders for results */
 	char * location;
 	char * symbol;

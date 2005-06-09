@@ -71,11 +71,11 @@ struct _gg_config {
 	struct _gg_entry *entries;
 };
 
-#define BETWEEN(x,a,b) ((x>=a) && (x<=b))
-#define is_HTAB(c)     (c == 0x09)
-#define is_SP(c)       (c == ' ')
+#define BETWEEN(x,a,b) (((x)>=a) && ((x)<=b))
+#define is_HTAB(c)     ((c) == 0x09)
+#define is_SP(c)       ((c) == ' ')
 #define is_WSP(c)      (is_HTAB(c) || is_SP(c))
-#define is_CHAR(c)     (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
+#define is_CHAR(c)     (BETWEEN((c), 0x21, 0xff) && !is_WSP(c))
 
 
 /* Split a string into at most n words. Put 0 at the relevant places
@@ -270,8 +270,8 @@ void ggFreeConfig(gg_config cfg)
 static int _wildcardMatch(const char * pattern, const char * name)
 {
 	int la, lb, lp, ln;
-	char * c;
-	for(lp = strlen(pattern), la = 0, c = (char*)pattern; *c; c++, la++)
+	const char * c;
+	for(lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
 		if (*c == '*') {
 			if (memcmp(name, pattern, la))
 				return 0;
@@ -342,8 +342,8 @@ const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
 	struct gg_location_iter  match;
 	
 	DPRINT("*** ggMatchConfig is deprecated.\n");
-	match.name = (char *)name;
-	match.config = (void *)conf;
+	match.name = name;
+	match.config = conf;
 	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match)
 		break; /* stop here */
@@ -371,10 +371,10 @@ Target spec parsing
 struct _nested_target_iter {
 	struct gg_target_iter * main;
 	struct _nested_target_iter * nested;
-	char * input;
+	const char * input;
 	char   target[MAXTGTLEN];
 	char * options;
-	char * upopts;
+	const char * upopts;
 	int    depth;
 };
 

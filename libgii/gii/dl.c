@@ -50,7 +50,7 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 		    version ? version : "(NULL)");
 	
 	hp = NULL;
-	match.name = (char *)name;
+	match.name = name;
 	match.config = _giiconfhandle;
 	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match) {
