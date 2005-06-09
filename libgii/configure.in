@@ -315,6 +315,20 @@ AC_CHECK_MEMBERS([struct stat.st_rdev],[AC_DEFINE(HAVE_ST_RDEV, 1,
 			     Deprecated, use `HAVE_STRUCT_STAT_ST_RDEV'
 			     instead.])])
 
+dnl check for socklen_t
+dnl Define HAVE_SOCKLEN_T if found.
+if test "$ac_cv_header_sys_socket_h" = "yes"; then
+
+	AC_MSG_CHECKING([whether socklen_t is available])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+		#include <sys/types.h>
+		#include <sys/socket.h>
+		#ifdef HAVE_SYS_UN_H
+		#include <sys/un.h>
+		#endif]], [[socklen_t len;]])],[AC_MSG_RESULT(yes)
+		AC_DEFINE([HAVE_SOCKLEN_T], [1],
+			[Define if socklen_t type is supported.])],[AC_MSG_RESULT(no)])
+fi
 
 
 dnl Hack for cross-compiling to win32
