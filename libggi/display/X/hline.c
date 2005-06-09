@@ -124,7 +124,7 @@ int GGI_X_puthline_draw(ggi_visual *vis, int x, int y, int w, const void *data)
 	ggi_x_priv *priv;
 	priv = GGIX_PRIV(vis);
 
-	ximg = _ggi_x_create_ximage( vis, (char*)data, w, 1 );
+	ximg = _ggi_x_create_ximage( vis, (char *)data, w, 1 );
 	if (ximg == NULL) return GGI_ENOMEM;
 
 	GGI_X_LOCK_XLIB(vis);

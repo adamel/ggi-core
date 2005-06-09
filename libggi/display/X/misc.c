@@ -410,7 +410,7 @@ int _ggi_x_dress_parentwin(ggi_visual *vis, ggi_mode *tm)
 	int rc;
 	XSizeHints      hint;
 	ggi_x_priv      *priv;
-	char *name = "GGI-on-X";
+	const char *name = "GGI-on-X";
 
 	priv = GGIX_PRIV(vis);
 
