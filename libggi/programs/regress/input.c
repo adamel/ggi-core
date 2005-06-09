@@ -112,7 +112,7 @@ static void testcase2(const char *desc)
 }
 
 static int ggi_opentestvis(ggi_visual_t *visual,ggi_originbounds_t *ori, 
-			    gii_input_t *input, char *visname) {
+			    gii_input_t *input, const char *visname) {
 
 	*visual=ggiOpen(NULL);
 	if (*visual == NULL) {
@@ -137,7 +137,7 @@ static int ggi_opentestvis(ggi_visual_t *visual,ggi_originbounds_t *ori,
 }
 
 static int ggi_closetestvis(ggi_visual_t *visual,ggi_originbounds_t *ori, 
-			    gii_input_t *input, char *visname,int islast) {
+			    gii_input_t *input, const char *visname,int islast) {
 
 	uint32 origins;
 	gii_input_t newhand;
