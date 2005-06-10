@@ -37,7 +37,7 @@
 int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_color *colormap)
 {
 	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
-	ggi_color       *src  = (ggi_color*)colormap;
+	const ggi_color *src  = colormap;
 	size_t          end   = start + len;
 
  	DPRINT("display-palemu: SetPalette(%d,%d)\n", start, len);

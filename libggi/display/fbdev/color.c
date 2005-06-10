@@ -211,7 +211,7 @@ static int GGI_fbdev_setPalette(ggi_visual *vis, size_t start, size_t size,
 	
 	int len = (int)size;
 	
-	ggi_color* src = (ggi_color*)colormap;
+	const ggi_color* src = colormap;
 	
 	DPRINT_COLOR("display-fbdev: SetPalette(%d,%d)\n", start, size);
 	
