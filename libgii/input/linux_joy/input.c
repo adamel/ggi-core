@@ -108,7 +108,7 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
 
 
 
-static int GII_joystick_init(gii_input *inp, char *filename)
+static int GII_joystick_init(gii_input *inp, const char *filename)
 {
 	JoystickHook *priv;
 	int version;
@@ -447,14 +447,14 @@ static int GII_linux_joy_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	int ret;
-	char *filename = "/dev/js0";
+	const char *filename = "/dev/js0";
 
 	DPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 
 	if (args && *args) {
-		filename = (char *) args;
+		filename = args;
 	}
 
 	if(_giiRegisterDevice(inp,&linux_joy_devinfo,linux_joy_valinfo)==0) {

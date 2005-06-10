@@ -108,7 +108,7 @@ static void sighandler(int unused)
 }
 
 static inline int
-GII_keyboard_init(gii_input *inp, char *filename)
+GII_keyboard_init(gii_input *inp, const char *filename)
 {
 	int fd;
 	struct termios tio;
@@ -699,14 +699,14 @@ static int GII_lin_kbd_close(gii_input *inp)
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	char *filename = "/dev/tty";
+	const char *filename = "/dev/tty";
 	
 	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
 	if (args && *args) {
-		filename = (char *) args;
+		filename = args;
 	}
 
 	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {

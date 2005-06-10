@@ -428,7 +428,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	memcpy(options, optlist, sizeof(options));
 
 	if (args) {
-		args = ggParseOptions((char *)args, options, NUM_OPTS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "input-x: error in "
 				"arguments.\n");
