@@ -155,21 +155,21 @@ GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
 struct gg_iter;
 
-typedef int  (*ggfunc_iter_next)(struct gg_iter *);
-typedef void (*ggfunc_iter_done)(struct gg_iter *);
+typedef int  (ggfunc_iter_next)(struct gg_iter *);
+typedef void (ggfunc_iter_done)(struct gg_iter *);
 
 struct gg_iter {
-	ggfunc_iter_next  next;
-	ggfunc_iter_done  done;
+	ggfunc_iter_next    *next;
+	ggfunc_iter_done    *done;
 };
 
 #define ITER_DONE  0 /* end of iteration reached */
 #define ITER_YIELD 1 /* got a result             */
 
 #define GG_AS_ITER(i) ((struct gg_iter *)i)
-#define GG_ITER_PREPARE(i, n, d) do {                 \
-	GG_AS_ITER(i)->next = (ggfunc_iter_next)n;    \
-	GG_AS_ITER(i)->done = (ggfunc_iter_done)d;    \
+#define GG_ITER_PREPARE(i, n, d) do {                  \
+	GG_AS_ITER(i)->next = (ggfunc_iter_next*)n;    \
+	GG_AS_ITER(i)->done = (ggfunc_iter_done*)d;    \
 } while(0)
 #define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
 #define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(GG_AS_ITER(i))
@@ -182,20 +182,25 @@ struct gg_iter {
 
 typedef void *gg_config;
 
-GGAPIFUNC int ggLoadConfig(const char *file, gg_config *conf);
+GGAPIFUNC int  ggLoadConfig(const char *file, gg_config *conf);
 
 GGAPIFUNC void ggFreeConfig(gg_config);
 
 struct gg_location_iter {
-	struct gg_iter iter;
-	/* set by the caller */
-	void * config;
-	char * name;
-	/* placeholders for results */
-	char * location;
-	char * symbol;
-	/* internal */
-	void * _state;
+	struct gg_iter       iter;
+	
+	/* These must be set by the caller before calling
+	 * ggConfigIterLocation
+	 */
+	gg_config            config;
+	char                 *name;
+	
+	/* Placeholders for results */
+	char                 *location;
+	char                 *symbol;
+	
+	/* Internal */
+	void                 *_state;
 };
 
 /* Prepare the given iterator to generate pattern matches */
@@ -203,31 +208,24 @@ GGAPIFUNC int ggConfigIterLocation(struct gg_location_iter * iter);
 
 struct gg_target_iter {
 	struct gg_iter iter;
-	/* set by the caller */
-	void * config;
-	char * input;
-	/* placeholders for results */
-	char * target;
-	char * options;
-	/* internal */
-	void * nested;
+	
+	/* These must be set by the caller before calling
+	 * ggConfigIterTarget
+	 */
+	gg_config             config;
+	char                  *input;
+	
+	/* Placeholders for results */
+	char                  *target;
+	char                  *options;
+	
+	/* Internal */
+	void                  *nested;
 };
 
+/* Prepare the given iterator to generate target specifications */
 GGAPIFUNC int ggConfigIterTarget(struct gg_target_iter *iter);
 
-
-/******* Legacy interface. DEPRECATED ********/
-
-/* This will return the first found location */
-GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
-				    const char *version);
-
-/*
- * The function will always fail currently, but the symbol is there
- * to not break builds
- */
-GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
-				  char *list_out, size_t outmax);
 
 /*
 ******************************************************************************
@@ -235,45 +233,52 @@ GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 ******************************************************************************
 */
 
-typedef void * gg_scope;
+typedef void *gg_scope;
 
-typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
-typedef  void (*ggfunc_scope_del)(void * handle);
+typedef void *(ggfunc_scope_get)(void *handle, const char *symbol);
+typedef void  (ggfunc_scope_del)(void *handle);
 
 /* Get a scope by its location */
-GGAPIFUNC gg_scope ggGetScope(const char * location);
+GGAPIFUNC gg_scope ggGetScope(const char *location);
 
 /* Call when a scope is not used anymore */
 GGAPIFUNC void     ggDelScope(gg_scope scope);
 
 /* Get a symbol from the scope */
-GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
+GGAPIFUNC void    *ggFromScope(gg_scope scope, const char *symbol);
 
 /* Register a new custom scope */
-GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
-			      ggfunc_scope_get get,
-			      ggfunc_scope_del del);
+GGAPIFUNC gg_scope ggNewScope(const char * location, void *handle,
+			      ggfunc_scope_get *get,
+			      ggfunc_scope_del *del);
 
-/******* Legacy interface. DEPRECATED ********/
 
-typedef void *gg_module;
 
-#define GG_MODULE_NULL	NULL
-#define GG_MODULE_GLOBAL 1
+typedef int (ggfunc_target_open)(void *, gg_scope, void *,
+				 const char *, const char *, void *);
 
-/* Dynamicly load file */
-GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
-
-/* Try to match name in conf and load the resulting filename */
-GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name,
-				  const char *version, int flags);
-
-/* Get Address of symbol in module */
-GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
-
-/* Unload a module and free resources */
-GGAPIFUNC void ggFreeModule(gg_module module);
-
+/* This function is a helper that will perform the location and target
+ * lookup internally. The caller provides a callback for initializing
+ * (whatever it means) the target when a hook function is retreived.
+ * it will be given a user specified argument, the scope to which the
+ * hook function belong, the hook, the target name, argument string,
+ * and the argument pointer if any.
+ * If the callback returns non-zero, the call is considered failed,
+ * and libgg will take care of releasing the scope.  On success,
+ * the scope reference is 'given' to the user, which must keep it
+ * somewhere to release it later.
+ *
+ * If flags is 0, libgg will try to open all targets that can be
+ * derived from the target spec and config handle. Otherwise it will
+ * stop once the first target is successfuly opened.
+ *
+ * The function returns the number of target that were successfuly
+ * opened.
+ */
+GGAPIFUNC int ggOpenTarget(const char *targetspec,
+			   gg_config conf, const char *defaultsym,
+			   ggfunc_target_open *func, void *arg,
+			   void *tgtargptr, int flags);
 
 /*
 ******************************************************************************

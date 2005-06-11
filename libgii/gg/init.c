@@ -84,7 +84,7 @@ int ggInit(void)
 	str = getenv("GG_DEBUG");
 	if (str != NULL) {
 		_ggDebug |= atoi(str) & DEBUG_ALL;
-		DPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("- %s debugging=%d\n",
 			    DEBUG_ISSYNC ? "sync" : "async",
 			    _ggDebug);
 	}

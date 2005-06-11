@@ -137,32 +137,43 @@ struct gg_stem {
 #define GG_API_CHANGE_ATTACHED   1 | GG_API_CHANGE_GLOBAL
 #define GG_API_CHANGE_DETACHED   2 | GG_API_CHANGE_GLOBAL
 
-typedef void (ggfunc_api_op_exit_t)(struct gg_api *);
-typedef int  (ggfunc_api_op_attach_t)(struct gg_api *, struct gg_stem *);
-typedef int  (ggfunc_api_op_detach_t)(struct gg_api *, struct gg_stem *);
-typedef void (ggfunc_api_op_changed_t)(struct gg_api *, struct gg_stem *,
-					struct gg_api *, unsigned int);
+typedef int  (ggfunc_api_op_init)(struct gg_api *);
+typedef void (ggfunc_api_op_exit)(struct gg_api *);
+typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
+typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
+typedef void (ggfunc_api_op_changed)(struct gg_api *, struct gg_stem *,
+				     struct gg_api *, unsigned int);
 
 struct gg_api_ops {
+	/*
+	**  Initialize the API the first time it is used.
+	**  Non-zero return values are considered an error,
+	**  so the API will not be installed on the realm.
+	**  In this case, the exit function will not be called,
+	**  so all cleanup must be done in init before returning
+	**  the error.
+	*/
+	ggfunc_api_op_init    *init;
+	
 	/* 
 	**  Shut down the API infrastructure. When this function is
 	**  called, implementation guarantees the API will not be
 	**  attached to any stem, so only internal clean up is
 	**  required.
 	*/
-	ggfunc_api_op_exit_t    *exit;
+	ggfunc_api_op_exit    *exit;
 	
 	/* 
 	**  Attach the API to a stem. Return GGI_OK on success or
 	**  an error code.
 	*/
-	ggfunc_api_op_attach_t  *attach;
+	ggfunc_api_op_attach  *attach;
 	
 	/*
 	**  Detach the API from a stem. Implementation guarantees
 	**  that the API is actually attached.
 	*/
-	ggfunc_api_op_detach_t  *detach;
+	ggfunc_api_op_detach  *detach;
 	
 	/*
 	**  Notification of a change on the stem at the api level. The
@@ -184,9 +195,9 @@ struct gg_api_ops {
 	**  time. It can serve as a simple communication channel
 	**  between API that are not tightly coupled.
 	*/
-	ggfunc_api_op_changed_t *changed;
+	ggfunc_api_op_changed *changed;
 };
-#define GG_API_OPS(at, de, ex, ch)  { ex, at, de, ch }
+#define GG_API_OPS(in, ex, at, de, ch)  { in, ex, at, de, ch }
 
 /*
 **  Describe a software version.
@@ -271,8 +282,8 @@ struct gg_api {
 ************************************************************************
 */
 
-typedef int  (ggfunc_stem_init_t)(struct gg_stem*);
-typedef void (ggfunc_stem_finalize_t)(struct gg_stem*);
+typedef int  (ggfunc_stem_init)(struct gg_stem*);
+typedef void (ggfunc_stem_finalize)(struct gg_stem*);
 
 struct gg_realm {
 	
@@ -282,9 +293,9 @@ struct gg_realm {
 	int _api_ids;
 	
 	/*  Size required for stem. */
-	unsigned int           _stem_alloc;
-	ggfunc_stem_init_t     *_stem_init;
-	ggfunc_stem_finalize_t *_stem_finalize;
+	unsigned int          _stem_alloc;
+	ggfunc_stem_init     *_stem_init;
+	ggfunc_stem_finalize *_stem_finalize;
 	
 	/*
 	**  Not yet clear when that is used.
@@ -359,7 +370,7 @@ struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
 /*
 **  Create a new stem object from the given realm
 */
-struct gg_stem * ggNewStem(struct gg_realm *);
+struct gg_stem* ggNewStem(struct gg_realm *);
 
 /*
 **  Delete an stem. This will detach all API attached to it.
