@@ -226,7 +226,7 @@ int ggLoadConfig(const char * filename, gg_config *confptr)
 {
 	struct _gg_config * res;
 	
-	DPRINT("ggLoadConfig(\"%s\")\n", filename);
+	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
 	
 	res = (struct _gg_config *)(*confptr);
 	
@@ -248,6 +248,8 @@ void ggFreeConfig(gg_config cfg)
 	struct _gg_entry *tmp;
 	struct _gg_config * _cfg = (struct _gg_config *)cfg;
 	
+	DPRINT("ggFreeConfig(%p)\n", cfg);
+	
 	while(_cfg->entries) {
 		tmp = _cfg->entries;
 		_cfg->entries = tmp->next;
@@ -262,7 +264,8 @@ void ggFreeConfig(gg_config cfg)
 			FREE(((struct _gg_entry_alias*)tmp)->value);
 			break;
 		default:
-			DPRINT("- out of mem in _doLoad.\n");
+			DPRINT("! unknown entry type %i.\n", tmp->type);
+			break;
 		}
 		FREE(tmp);
 	}
@@ -308,8 +311,11 @@ static int _location_next(struct gg_location_iter * iter)
 	return ITER_DONE;
 }
 
-int ggConfigIterLocation(struct gg_location_iter * iter)
+int ggConfigIterLocation(struct gg_location_iter *iter)
 {
+	
+	DPRINT("ggConfigIterLocation(%p)\n", iter);
+
 	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
@@ -446,8 +452,8 @@ int ggConfigIterTarget(struct gg_target_iter *iter)
 {
 	struct _nested_target_iter* n;
 	
-	DPRINT("- initializing target iterator for \"%s\".\n", iter->input);
-	
+	DPRINT("ggConfigIterTarget(%p)\n", iter);
+		
 	GG_ITER_PREPARE(iter, _target_next, _target_done);
 	
 	n = calloc(1, sizeof(struct _nested_target_iter));
@@ -474,6 +480,9 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 	int count, ret;
 	void *hook;
 	
+	DPRINT("ggOpenTarget(target=\"%s\", conf=%p, symbol=\"%s\",...)\n",
+	       targetspec, conf, symbol);
+	
 	count = 0;
 	target.config = conf;
 	location.config = conf;
@@ -487,6 +496,8 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 		location.name = target.target;
 		ggConfigIterLocation(&location);
 		GG_ITER_FOREACH(&location) {
+			DPRINT("- trying location \"%s:%s\"\n",
+			       location.location, location.symbol);
 			if ((scope = ggGetScope(location.location)) == NULL) {
 				DPRINT("! cannot open location \"%s\".\n",
 				       location.location);
@@ -503,8 +514,10 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 			}
 			ret = func(arg, scope, hook,
 				   target.target, target.options, tgtargptr);
+			
 		}
 		GG_ITER_DONE(&location);
+		DPRINT("- no more locations\n");
 	}
 	GG_ITER_DONE(&target);
 	

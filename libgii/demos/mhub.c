@@ -58,7 +58,7 @@ typedef struct {
 } remap;
 
 static char *progname;
-static gii_input_t inp;
+static gii_input inp;
 static int num_dataout = 0;
 static int num_butout = 0;
 static int data_fds[MAX_OUTPUTS];
@@ -531,8 +531,14 @@ main(int argc, char *argv[])
 		fprintf(stderr, "%s: unable to init LibGII\n", progname);
 		exit(1);
 	}
+
+	if ((inp = giiInput()) == NULL) {
+		fprintf(stderr, "%s: unable to create a GII input\n",
+			progname);
+		exit(1);
+	}
 	
-	if ((inp = giiOpen(NULL)) == NULL) {
+	if ((giiOpen(inp, NULL, NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to open default GII input\n",
 			progname);
 		exit(1);
@@ -574,8 +580,8 @@ main(int argc, char *argv[])
 			break;
 		}
 	}
-
-	giiClose(inp);
+	
+	giiClose(inp, GII_EV_TARGET_ALL);
 	giiExit();
 	
 	return 0;

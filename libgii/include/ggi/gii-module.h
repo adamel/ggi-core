@@ -35,6 +35,10 @@
 
 __BEGIN_DECLS
 
+#ifndef __WIN32__
+#define HANDLE int
+#endif
+
 /*  Input module might want those
  */
 /* GIIAPIVAR uint32 _giiDebug; */
@@ -63,7 +67,7 @@ struct gii_source;
 
 /*  Module hook.
  */
-typedef int(giifunc_src_init) (struct gii_source *, const char *, void *);
+typedef int(giifunc_src_init) (struct gii_source *, const char *, const char *, void *);
 
 /*  Callback prototypes for source operation.
  */
@@ -98,6 +102,7 @@ struct gii_source {
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
 	
+	gii_event_mask        sourcecan; /* whatever the source can provide */
 	/** This can safely change anytime. **/
 	
 	void                  *priv;    /* source private data          */

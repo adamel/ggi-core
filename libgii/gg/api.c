@@ -307,7 +307,8 @@ struct gg_stem *ggNewStem(struct gg_realm *realm)
 	
 	DPRINT_API("ggNewStem(%p)\n", realm);
 	
-	if (realm == NULL) realm = _realm;
+	if (realm == NULL)
+		realm = _realm;
 	
 	if ((stem = calloc(1, sizeof(*stem) + realm->_stem_alloc)) == NULL) {
 		DPRINT_API("! could no alloc stem\n");

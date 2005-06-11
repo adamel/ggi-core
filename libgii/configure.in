@@ -36,7 +36,7 @@ GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
 FD_INCLUDE=""
-TOPLEVELSUBDIRS="include gg gii input filter regress demos doc m4 dist"
+TOPLEVELSUBDIRS="include gg gii regress demos doc m4 dist"
 GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
@@ -47,7 +47,7 @@ dnl Common usable Targets
 build_file_input="auto"
 build_kii_input="auto"
 build_mouse_input="auto"
-build_null_input="auto"
+build_null_input="builtin"
 build_stdin_input="auto"
 build_tcp_input="auto"
 build_x_input="auto"
@@ -89,7 +89,7 @@ build_save_filter="auto"
 build_tcp_filter="auto"
 
 dnl experimental features
-feature_gg_api="no"
+feature_gg_api="yes"
 feature_gg_reactor="no"
 
 dnl ========================================================================

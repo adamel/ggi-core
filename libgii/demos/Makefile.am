@@ -1,6 +1,6 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
-noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched \
+noinst_PROGRAMS = inputinfo filter cpuinfo tasksched \
 		  scope config iter
 if FEATURE_GG_API
 noinst_PROGRAMS += api

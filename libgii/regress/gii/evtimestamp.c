@@ -18,7 +18,8 @@
 #include "config.h"
 
 #include <ggi/gg.h>
-#include <ggi/internal/gii.h>
+#include <ggi/gii.h>
+#include <ggi/gii-module.h>
 
 #include "../testsuite.inc.c"
 
@@ -31,12 +32,12 @@ static void testcase1(const char *desc)
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
 
-	_giiEventBlank(&ev, sizeof(gii_any_event));
+	giiEventBlank(&ev, sizeof(gii_any_event));
 
 	for(i = 0; i < 30; ++i) {
 		for(j = 0; j < 10000; ++j) {
 			old = ev;
-			_giiEventBlank(&ev, sizeof(gii_any_event));
+			giiEventBlank(&ev, sizeof(gii_any_event));
 			if(ev.any.time.tv_sec > old.any.time.tv_sec)
 				continue;
 			if(ev.any.time.tv_sec == old.any.time.tv_sec

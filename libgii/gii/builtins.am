@@ -110,7 +110,8 @@ endif
 # inputs
 #
 if BUILTIN_INPUT_NULL
-builtins_sources += _input_null.c
+#builtins_sources += _input_null.c
+builtins_sources += input_null.c
 endif
 
 #if BUILTIN_INPUT_FDSELECT
@@ -118,7 +119,7 @@ endif
 #endif
 
 if BUILTIN_INPUT_FILE
-builtins_sources += _input_file.c
+#builtins_sources += _input_file.c
 endif
 
 if BUILTIN_INPUT_IPAQ_TS
