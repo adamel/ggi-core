@@ -27,6 +27,8 @@
 
 /* included from "gii-internal.h" */
 
+
+
 enum {
 	REACTION_NONE  = 0,
 	REACTION_FD,
@@ -52,6 +54,10 @@ struct gii_reaction_timer {
 struct gii_reaction_signal {
 	int sig;
 };
+
+#ifndef __WIN32__
+#define HANDLE int
+#endif
 
 struct gii_reaction_handle {
 	HANDLE handle;
@@ -109,10 +115,23 @@ struct gii_reactions {
 #define REM_INPUT_FD(inp, rea) \
             GG_LIST_REMOVE(rea,r_inp)
 
+
+
+/* 
+ * Use LIST, because we often need to remove random elements to
+ * reschedule then later.
+ */
 #define FOREACH_INPUT_TIMER(inp, rea) \
             GG_LIST_FOREACH(rea,&((inp)->reactor.r_timers),r_inp)
-/* XXX need to be sorted */
-#define ADD_INPUT_TIMER(inp, rea) \
+#define FIRST_INPUT_TIMER(inp) \
+            GG_LIST_FIRST(&((inp)->reactor.r_timers))
+#define ADD_INPUT_TIMER_FIRST(inp, rea) \
             GG_LIST_INSERT_HEAD(&((inp)->reactor.r_timers),rea,r_inp)
+#define ADD_INPUT_TIMER_AFTER(inp, rea, ref) \
+            GG_LIST_INSERT_AFTER(ref,rea,r_inp)
+#define ADD_INPUT_TIMER_BEFORE(inp, rea, ref) \
+            GG_LIST_INSERT_BEFORE(ref,rea,r_inp)
 #define REM_INPUT_TIMER(inp, rea) \
             GG_LIST_REMOVE(rea,r_inp)
+#define NEXT_INPUT_TIMER(rea) \
+            GG_LIST_NEXT(rea,r_inp)

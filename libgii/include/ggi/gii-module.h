@@ -37,7 +37,7 @@ __BEGIN_DECLS
 
 /*  Input module might want those
  */
-GIIAPIVAR uint32 _giiDebug;
+/* GIIAPIVAR uint32 _giiDebug; */
 
 /*
 ************************************************************************

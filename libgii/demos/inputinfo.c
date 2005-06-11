@@ -15,13 +15,13 @@
 ******************************************************************************
 */
 
-
-#include <ggi/gii.h>
 #include <ggi/gg.h>
+#include <ggi/gg-api.h>
+#include <ggi/gii3.h>
 #include <stdio.h>
 
 
-static gii_input_t inp = NULL;
+static gii_input inp = NULL;
 
 
 static void show_common(gii_event *ev)
@@ -152,13 +152,17 @@ int main(void)
 	int rc;
 	gii_event ev;
 
+	ggInstallRealm(NULL);
+	
 	rc = giiInit();
 	if (rc < 0) giiPanic("Couldn't initialize libgii\n");
-
+	
 	/* open default input */
-	inp = giiOpen(NULL);
-	if (!inp) giiPanic("Couldn't open default input\n");
-
+	inp = giiInput();
+	
+	if(giiOpen(inp, NULL, NULL) < 0)
+		giiPanic("Couldn't open default input\n");
+	
 	/* The input target sends device infos
 	 * about all available devices at opening time.
 	 * So we just read them here and that's it.
@@ -173,9 +177,9 @@ int main(void)
 			show_event(&ev);
 		}
 	}
-
-	giiClose(inp);
-
+	
+	giiDetach(inp);
+	
 	giiExit();
 	return 0;
 }

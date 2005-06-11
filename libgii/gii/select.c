@@ -38,10 +38,10 @@
 static inline int
 _cmptv(struct timeval *a, struct timeval *b)
 {
-	if (a->tv_sec  > b->tv_sec)    return -1;
-	if (a->tv_sec  < b->tv_sec)    return 1;
-	if (a->tv_usec > b->tv_usec)  return -1;
-	if (a->tv_usec < b->tv_usec)  return 1;
+	if (a->tv_sec  > b->tv_sec)  return -1;
+	if (a->tv_sec  < b->tv_sec)  return 1;
+	if (a->tv_usec > b->tv_usec) return -1;
+	if (a->tv_usec < b->tv_usec) return 1;
 	return 0;
 }
 
@@ -87,16 +87,42 @@ _giiWatchFD(struct gii_source *src, gii_nerve *nrv, int  fd, int mode)
 	 *  _giiFlushReactionQueues(struct gii_input *);
 	 */
 	
+	/*  XXX the fd is set just before select.
+	    
 	if(mode & GII_FD_READ)
 		FD_SET(fd, &src->impl.inp->reactor.rfds);
 	if(mode & GII_FD_WRITE)
 		FD_SET(fd, &src->impl.inp->reactor.wfds);
 	if(mode & GII_FD_EXCEPT)
 		FD_SET(fd, &src->impl.inp->reactor.efds);
-	
+	*/
 	ADD_INPUT_FD(src->impl.inp, rea);
 	
 	return GGI_OK;
+}
+
+static void
+_schedule(struct gii_reaction *rea) {
+	struct gii_reaction *tmp;
+	
+	ggCurTime(&rea->timer.at);
+	rea->timer.at.tv_usec += (rea->timer.msec%1000) * 1000;
+	rea->timer.at.tv_sec  += rea->timer.msec/1000
+		                 + rea->timer.at.tv_usec/1000000;
+	rea->timer.at.tv_usec %= 1000000;
+	
+	/* not a nice loop */
+	FOREACH_INPUT_TIMER(rea->src->impl.inp, tmp) {
+		if(_cmptv(&tmp->timer.at,&rea->timer.at) < 0) {
+			ADD_INPUT_TIMER_BEFORE(rea->src->impl.inp,tmp,rea);
+			return;
+		}
+		if(NEXT_INPUT_TIMER(tmp) == NULL) {
+			ADD_INPUT_TIMER_AFTER(rea->src->impl.inp,tmp,rea);
+			return;
+		}
+	}
+	ADD_INPUT_TIMER_FIRST(rea->src->impl.inp, rea);
 }
 
 static int
@@ -108,15 +134,12 @@ _giiWatchTimer(struct gii_source *src, gii_nerve *nrv, unsigned int msec)
 		return GGI_ENOMEM;
 	}
 	
+#define GII_MIN_TIMER 10 /* 10ms */
+	if (msec < GII_MIN_TIMER)
+		msec = GII_MIN_TIMER;
+	
 	rea->timer.msec = msec;
-	
-	/*  XXX same as above
-	 */
-	
-	/* XXX reschedule */
-	ggCurTime(&rea->timer.at);
-	
-	ADD_INPUT_TIMER(src->impl.inp, rea);
+	_schedule(rea);
 	
 	return GGI_OK;
 }
@@ -157,15 +180,25 @@ _giiCheckTimers(struct gii_input* inp)
 {
 	struct gii_reaction * rea;
 	int timers;
-	
+	struct timeval now;
 	timers = 0;
-	FOREACH_INPUT_TIMER(inp, rea) {
-		if (!TIMER_EXHAUSTED(rea->timer.at))
+	
+	ggCurTime(&now);
+	
+	while((rea = FIRST_INPUT_TIMER(inp))) {
+		/*
+		 * This work because time is strictly monotonic, so
+		 * the timer cannot be scheduled earlier than an already 
+		 * exhausted one.
+		 */
+		if (_cmptv(&now, &rea->timer.at) < 0)
 			break;
 		timers++;
 		*rea->nerve = 1;
 		rea->src->impl.reactions.seen++;
-		/* XXX reschedule */
+		/*REM_INPUT_TIMER_FIRST(inp);*/
+		REM_INPUT_TIMER(inp,rea);
+		_schedule(rea);
 	}
 	
 	return timers;
@@ -174,46 +207,62 @@ _giiCheckTimers(struct gii_input* inp)
 static int
 _giiPoll(struct gii_input* inp, struct timeval * tv)
 {
-	struct gii_reactor * r;
 	struct gii_reaction * rea;
 	struct gii_source * src;
 	struct timeval ttv;
 	int ret, evts;
 	
-	/* 1. check for exhausted timers */
+	fd_set rfds;
+	fd_set wfds;
+	
+	/* check for exhausted timers */
 	evts = _giiCheckTimers(inp);
 	
-	/* 2. wait on all fds */
+	/* give fds a try */
 	if(evts) {
 		/* no need to wait */
 		ttv.tv_sec  = 0;
 		ttv.tv_usec = 0;
 	} else {
+		if(tv) 
+			ttv = *tv;
+		if(FIRST_INPUT_TIMER(inp)) {
+			
+		}
+		/* */
 		/* ttv = min(next timeout, tv) */
 	}
 	
-	ret = select(inp->reactor.maxfd,
-		     &inp->reactor.rfds,
-		     &inp->reactor.wfds,
-		     &inp->reactor.efds,
-		     &ttv);
+	FD_ZERO(&rfds);
+	FD_ZERO(&wfds);
+	FOREACH_INPUT_FD(inp, rea) {
+		if((rea->fd.mode & GII_FD_READ))
+			FD_SET(rea->fd.fd, &rfds);
+		if((rea->fd.mode & GII_FD_WRITE))
+			FD_SET(rea->fd.fd, &wfds);
+	}
+	
+	ret = select(inp->reactor.maxfd, &rfds, &wfds, NULL, &ttv);
 	
 	if(ret < 0) {
 		/* error in select? */
 	} else if(ret > 0) {
-		evts += ret;
+		evts += ret; /* XXX Here or evts++ in the 'if' */
 		FOREACH_INPUT_FD(inp, rea) {
-			if(GIIFDSET(rea->fd.fd)) {
+			if(((rea->fd.mode & GII_FD_READ) &&
+			    FD_ISSET(rea->fd.fd, &rfds)) ||
+			   ((rea->fd.mode & GII_FD_WRITE) &&
+			    FD_ISSET(rea->fd.fd, &wfds))) {
 				*rea->nerve = 1;
 				rea->src->impl.reactions.seen++;
 			}
 		}
 	}
 	
-	/* 3. recheck timers */
+	/* recheck timers. XXX only on select timeout?*/
 	evts += _giiCheckTimers(inp);
 	
-	/* 4. notify sources */
+	/* notify sources */
 	FOREACH_SOURCE(src, inp) {
 		if(src->impl.reactions.seen) {
 			/* Reactions can safely be

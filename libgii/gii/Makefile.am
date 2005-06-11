@@ -11,8 +11,9 @@ INCLUDES  = -I$(top_srcdir)/include -I$(top_srcdir)/gg \
 libgii_la_LIBADD = $(top_builddir)/gg/libgg.la $(SELECTLIBS) $(builtins_libs)
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = dl.c gii.c init.c unix.c builtins.c $(builtins_sources)
-libgii_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
+#libgii_la_SOURCES = dl.c gii.c init.c unix.c builtins.c $(builtins_sources)
+libgii_la_SOURCES = gii3.c select.c builtins.c $(builtins_sources)
+libgii_la_LDFLAGS = $(extra_libraries) -version-info 2:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
