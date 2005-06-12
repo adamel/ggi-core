@@ -283,7 +283,11 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 #else
 	struct sockaddr_in addr;
 #endif
+#ifdef HAVE_SOCKLEN_T
+	socklen_t size = sizeof(addr);
+#else
 	int size = sizeof(addr);
+#endif
 
 	int fd;
 

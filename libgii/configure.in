@@ -1137,9 +1137,10 @@ else
   GG_EXTRA_SYMBOLS="ggInstallRealm
 ggNewStem
 ggDelStem
-ggInstallAPI
-ggGetAPI
-ggRemoveAPI
+ggGetAPIByName
+ggGetAPIByID
+ggInitAPI
+ggExitAPI
 ggAttachAPI
 ggDetachAPI
 ggNotifyChange

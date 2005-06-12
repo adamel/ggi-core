@@ -408,7 +408,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
  * "-baud=9600", and that sort of thing...
  */
  
-static char *parse_field(char *dst, int max, char *src)
+static const char *parse_field(char *dst, int max, const char *src)
 {
 	int len=1;   /* includes trailing NUL */
 
@@ -429,7 +429,7 @@ static char *parse_field(char *dst, int max, char *src)
 }
 
 static inline void
-parse_spaceorb_specifier(char *spec, char *_devname, char *options)
+parse_spaceorb_specifier(const char *spec, char *_devname, char *options)
 {
 	*_devname = *options = 0;
 
@@ -483,7 +483,7 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 
 static inline int
-GII_spaceorb_init(gii_input *inp, char *typname)
+GII_spaceorb_init(gii_input *inp, const char *typname)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 	char _devname[256];
@@ -779,14 +779,14 @@ static int GII_spaceorb_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	int ret;
-	char *spec = "";
+	const char *spec = "";
 	
 	DPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 
 	if (args && *args) {
-		spec = (char *) args;
+		spec = args;
 	}
 	
 	if(_giiRegisterDevice(inp,&spaceorb_devinfo,spaceorb_valinfo)==0) {

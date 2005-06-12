@@ -73,7 +73,7 @@ typedef struct {
 	const char *names[MAX_MOUSE_NAMES];
 
 	/* The protocol name to pass to input-mouse */
-	char *name;
+	const char *name;
 	
 	/* Serial parameters.  If the mouse is not a serial mouse
 	 * (for example, a busmouse), then default_baud should be < 0.
@@ -158,7 +158,7 @@ static int find_baud(char *baudname)
 }
 #endif
 
-static char *serialfailstr =
+static const char *serialfailstr =
 "Warning: failed to set serial parameters for mouse device.\n"
 "         Your mouse may not work as expected.\n";
 
@@ -262,7 +262,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
  * "-type=microsoft", "-baud=9600", and that sort of thing...
  */
  
-static char *parse_field(char *dst, int max, char *src)
+static const char *parse_field(char *dst, int max, const char *src)
 {
 	int len = 1;   /* includes trailing NUL */
 
@@ -280,7 +280,7 @@ static char *parse_field(char *dst, int max, char *src)
 }
 
 
-static int get_from_file(char *fname, char *protname, char *mdev)
+static int get_from_file(const char *fname, char *protname, char *mdev)
 {
 	FILE *fp;
 	const char *options[] = { "mouse", "mdev", NULL };
@@ -427,7 +427,7 @@ static int get_from_XF86Config(const char *filename,
 }
 
 
-static void parse_mouse_specifier(char *spec, char *protname,
+static void parse_mouse_specifier(const char *spec, char *protname,
 				  char *_devname, char *options)
 {
 	*protname = *_devname = *options = '\0';
@@ -602,14 +602,14 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
 	gii_input *mouseinp;
-	char *spec = "";
+	const char *spec = "";
 	
 	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
 	if (args && *args) {
-		spec = (char *) args;
+		spec = args;
 	}
 
 	/* parse the mouse specifier */
