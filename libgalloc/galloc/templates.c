@@ -839,7 +839,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			}	/* if */
 
 
-			fprintf(stderr, "rolling back to %p\n", tmp2);
+			fprintf(stderr, "rolling back to %p\n", (void *)tmp2);
 			if (at_farthest)  {
 				/* Take a snapshot for the result */
 				ggiGACopyList(reqlist, &reslist);
@@ -1520,7 +1520,7 @@ int ggiGA_default_tank_uncheck(CALLBACK_ARGS)
 int ggiGA_default_uncheck (CALLBACK_ARGS)
 {
 #ifdef DEBUG
-	fprintf(stderr, "default uncheck %p\n", res);
+	fprintf(stderr, "default uncheck %p\n", (void *)res);
 #endif
 
 	if (ggiGAIsTagHead(res)) {
