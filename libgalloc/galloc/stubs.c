@@ -56,7 +56,7 @@ int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
 }       /* ggiGARelease */
 
 int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list request, 
-		  size_t size, char *format, char **out)
+		  size_t size, const char *format, char **out)
 {
 	return LIBGGI_GALLOCEXT(vis)->anprintf(vis,request,size,format,out);
 }	/* ggiGAanprintf */

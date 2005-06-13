@@ -132,7 +132,7 @@ GGIGAAPIFUNC int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 
 /* See manual page ggiGAanprintf(3GGI) */
 GGIGAAPIFUNC int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
-		  size_t size, char *format, char **out);
+		  size_t size, const char *format, char **out);
 
 
 #include <ggi/ga_types.h>
