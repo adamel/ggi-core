@@ -214,7 +214,10 @@ enum ggiGA_resource_type {
 
 	/* Flag -- if set this is a motor resource,
 	   otherwise it is a tank or carb resource. */
-	GA_RT_MOTOR         =   0x80000000,
+	/* Make this a define, because ISO C limits
+	 * enum to int
+	 */
+#define	GA_RT_MOTOR		0x80000000
 
 	/* Flag -- if set this is a carb resource,
 	   otherwise it is a tank or motor resource. */
@@ -345,7 +348,8 @@ enum ggiGA_flags {
 
 enum ggiGA_storage_share {
 	GA_SHARE_REQUEST_MASK	= 0x0000000F,
-	GA_SHARE_RESPONSE_MASK	= 0xFFFFFFFF,
+	/* ISO C limits enum to int */
+#define GA_SHARE_RESPONSE_MASK	  0xFFFFFFFF
 
 	/* Force resource never to share the storage */
 	GA_SHARE_FORCEDONTSHARE	= 0x00000001,
@@ -381,7 +385,8 @@ enum ggiGA_resource_state {
 	GA_STATE_REQUEST_MASK =		0x00003300,
 
 	/* Bits Galloc uses to talk back to caller. */
-	GA_STATE_RESPONSE_MASK =	0xFFFFFF00,
+	/* ISO C limits enum to int */
+#define	GA_STATE_RESPONSE_MASK		0xFFFFFF00
 
 	/* Tag for complex resources */
 	GA_STATE_TAG_MASK =		0x000000FF,
