@@ -117,14 +117,14 @@ int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
  * is returned. 
  */
 static int idx_str(char *buf, size_t size, ggiGA_resource_list list, 
-		   ggiGA_resource_handle this)
+		   ggiGA_resource_handle cthis)
 {
 	int i;
-	if (ggiGAFind(list, this)) {
-		return snprintf(buf, size, "<%p>", this);
+	if (ggiGAFind(list, cthis)) {
+		return snprintf(buf, size, "<%p>", (void *)cthis);
 	}	/* if */
 	for (i = 0; 
-	     (list != NULL) && (list != this); 
+	     (list != NULL) && (list != cthis); 
 	     i++, list = list->next);
 	return snprintf(buf, size, "(%d)", i);
 }
@@ -146,7 +146,7 @@ static int common_str(char *buf, size_t size, ggiGA_resource_handle res,
 			GA_RTSTRING(vis, res->res_type),
 			GA_RTSUBSTRING(vis, res->res_type),
 			res->res_count,
-			res,
+			(void *)res,
 			(s & GA_STATE_NORESET)	? " -resetable"	 : "",
 			(s & GA_STATE_NOCHANGE)	? " -negotiable" : "",
 			(s & GA_STATE_MODIFIED)	? " +modified"	 : "",
@@ -222,7 +222,7 @@ static int tank_str(char *buf, size_t size, struct ggiGA_resource_props *props)
 			" Advanced Buffer Format %p\n"
 			"              Buffer Read: %p Write: %p"
 			" Snap: 2D(%i,%i) or 1D(%i)\n",
-			t->gt, t->db, 
+			t->gt, (void *)t->db, 
 			t->read, t->write, 
 			t->buf_snap.area.x, t->buf_snap.area.y, 
 			t->buf_snap.linear
@@ -283,7 +283,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 		if (ptr->master != NULL) {
 			tsize = snprintf(curr, size, " master: %p",
-					 ptr->master);
+					 (void *)ptr->master);
 			POST_SNPRINTF;
 		}
 		if (ptr->left != NULL) {
