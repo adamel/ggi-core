@@ -492,12 +492,12 @@ rm_list_print(rm_range_list_t * rl, size_t size)
 static int 
 compare_setfirst(const void *aa, const void *bb)
 {
-	rm_range_t     *a, *b;
+	const rm_range_t     *a, *b;
 	size_t          starta, startb;
 	size_t          sizea, sizeb;
 
-	a = (rm_range_t *) aa;
-	b = (rm_range_t *) bb;
+	a = (const rm_range_t *) aa;
+	b = (const rm_range_t *) bb;
 
 	/* a < b => -1  */
 
@@ -561,7 +561,7 @@ rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max)
 	size_t          waste_left, waste_right;
 
 #ifdef RM_DEBUG
-	char           *debug_waste_pol;
+	const char           *debug_waste_pol;
 	size_t          debug_waste;
 
 	printf("Starting rm_list_fit.\n");
