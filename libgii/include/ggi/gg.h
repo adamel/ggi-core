@@ -193,7 +193,7 @@ struct gg_location_iter {
 	const char * name;
 	/* placeholders for results */
 	char * location;
-	char * symbol;
+	const char * symbol;
 	/* internal */
 	void * _state;
 };
@@ -205,7 +205,7 @@ struct gg_target_iter {
 	struct gg_iter iter;
 	/* set by the caller */
 	void * config;
-	char * input;
+	const char * input;
 	/* placeholders for results */
 	char * target;
 	char * options;
