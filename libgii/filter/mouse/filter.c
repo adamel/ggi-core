@@ -450,11 +450,8 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 
 	dirname = ggGetUserDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
+
 		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
-		sprintf(fname, "%s%s", dirname, appendstr);
-#endif
 		if (fmouse_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -463,11 +460,8 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 
 	dirname = giiGetConfDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
+
 		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
-		sprintf(fname, "%s%s", dirname, appendstr);
-#endif
 		if (fmouse_doload(fname,priv)
 		    == 0) {
 			return 0;
