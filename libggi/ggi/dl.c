@@ -29,8 +29,8 @@
 #include "config.h"
 #include <ggi/internal/internal.h>
 #include <ggi/internal/ggi_debug.h>
-#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 #include <stdio.h>
 #include <stdlib.h>
