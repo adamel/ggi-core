@@ -798,10 +798,13 @@ _giiAddSource(struct gii_input *inp,
 		DPRINT_CORE("! calloc failed\n");
 		return GGI_ENOMEM;
 	}
+	src->impl.inp = inp;
 	src->origin = _origins;
+	
 	_origins += GII_MAXDEVICES;
 	
 	ADD_SOURCE(src, inp);
+	
 	if(init(src, target, options, argptr) < 0) {
 		/* if init failed, close must not be called */
 		DPRINT_CORE("! init failed\n");

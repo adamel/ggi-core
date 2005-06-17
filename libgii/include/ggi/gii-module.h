@@ -155,6 +155,9 @@ typedef uint32 gii_nerve;
  *  giiAddNerve(struct gii_source *, gii_nerve *, struct gii_nerve_info*)
  */
 
+#define GII_FD_READ    0x1
+#define GII_FD_WRITE   0x2
+#define GII_FD_EXCEPT  0x4
 GIIAPIFUNC int giiWatchFD    (struct gii_source *, gii_nerve *, int, int);
 GIIAPIFUNC int giiWatchTimer (struct gii_source *, gii_nerve *, unsigned int);
 GIIAPIFUNC int giiWatchSignal(struct gii_source *, gii_nerve *, int);

@@ -40,9 +40,6 @@ enum {
 
 struct gii_reaction_fd {
 	int fd;
-#define GII_FD_READ    1
-#define GII_FD_WRITE   2
-#define GII_FD_EXCEPT  4
 	int mode;
 };
 

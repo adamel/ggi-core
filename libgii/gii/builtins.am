@@ -145,7 +145,10 @@ builtins_sources += _input_stdin.c
 endif
 
 if BUILTIN_INPUT_X
-# XXX
+builtins_sources  += input_x.c
+builtins_sources  += input_x_xev.c
+builtins_libs     += ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
+builtins_includes += ${X_CFLAGS}
 endif
 
 if BUILTIN_INPUT_XWIN
