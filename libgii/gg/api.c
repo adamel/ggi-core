@@ -77,7 +77,7 @@ int ggInstallRealm(struct gg_realm *realm)
 	if (realm->_stem_alloc < sizeof(struct gg_stem))
 		realm->_stem_alloc = sizeof(struct gg_stem);
 	
-	realm->_api_ids       = 0;
+	realm->_api_ids = 0;
 	GG_LIST_INIT(&(realm->_stems));
 	GG_LIST_INIT(&(realm->_apis));
 	
@@ -89,13 +89,30 @@ struct gg_api *ggGetAPIByName(struct gg_realm *realm, const char *name)
 {
 	struct gg_api *api;
 	
-	DPRINT_API("ggGetAPI(realm=%p, name=\"%s\")\n", realm, name);
+	DPRINT_API("ggGetAPIByName(realm=%p, name=\"%s\")\n", realm, name);
 	
 	if (realm == NULL)
 		realm = _realm;
 	
 	FOREACH_API(realm, api)
 		if(!strcmp(api->name, name))
+			break;
+	
+	return api;
+}
+
+
+struct gg_api *ggGetAPIByID(struct gg_realm *realm, int id)
+{
+	struct gg_api *api;
+	
+	DPRINT_API("ggGetAPIByID(realm=%, id=%i)\n", realm, id);
+	
+	if (realm == NULL)
+		realm = _realm;
+	
+	FOREACH_API(realm, api)
+		if(api->id == id)
 			break;
 	
 	return api;
@@ -136,8 +153,8 @@ int ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 	api->_realm = realm;
 	APPEND_API(realm, api);
 	
-	if (api->ops.init) /* OUT */
-		if((err = api->ops.init(api))) {
+	if (api->ops.init)
+		if((err = api->ops.init(api))) { /* OUT */
 			/* Only if init did not add another API.. */
 			if (api->id == realm->_api_ids - 1) 
 				realm->_api_ids--;
@@ -164,19 +181,18 @@ int ggExitAPI(struct gg_api *api)
 		return GGI_ENOTALLOC;
 	}
 	
-	left = --api->_initcount;
-	if (left)
-		return left;
-	
 	if(api->_stemcount) {
-		api->_initcount++;
 		DPRINT_API("- API is still attached on %i stem(s).\n",
 			   api->_stemcount);
 		return GGI_EBUSY;
 	}
 	
-	if (api->ops.exit) /* OUT */
-		(api->ops.exit(api));
+	left = --api->_initcount;
+	if (left)
+		return left;
+	
+	if (api->ops.exit)
+		(api->ops.exit(api)); /* OUT */
 	
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
@@ -202,12 +218,12 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	if (api->id >= stem->_api_num) {
 		DPRINT_API("- allocating %i extra slots.\n", api->id + 1 - stem->_api_num);
-		if (stem->_api_slots) {
+		if (stem->_api_slots)
 			slot = realloc(stem->_api_slots,
 				       sizeof(*slot)*(api->id+1));
-		} else {
+		else
 			slot = malloc(sizeof(*slot)*(api->id+1));
-		}
+		
 		if (slot == NULL) {
 			DPRINT_API("! could not expand api slots.\n");
 			return GGI_ENOMEM;
@@ -236,8 +252,8 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("- private data: %i bytes at %p.\n",api->alloc,slot->_priv);
 	
-	if(api->ops.attach) { /* OUT */
-		res = api->ops.attach(api, stem);
+	if(api->ops.attach) {
+		res = api->ops.attach(api, stem); /* OUT */
 		if(res) {
 			DPRINT_API("! API attach callback failed.\n");
 			if (slot->_priv)
@@ -245,8 +261,9 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 			return res;
 		}
 	}
-	
+
 	api->_stemcount++;
+	api->_initcount++;
 	
 	/* Notify all api on the stem */
 	ggNotifyChange(api, stem, GG_API_CHANGE_ATTACHED);
@@ -277,8 +294,8 @@ int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("- really detaching.\n");
 	
-	if(api->ops.detach) { /* OUT */
-		res = api->ops.detach(api, stem);
+	if(api->ops.detach) {
+		res = api->ops.detach(api, stem); /* OUT */
 		if(res) {
 			/* XXX force? */
 			DPRINT_API("! detach callback failed.\n");
@@ -291,10 +308,12 @@ int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 		free(slot->_priv);
 	
 	api->_stemcount--;
+	if (--api->_initcount == 0)
+		DPRINT_API("! api initcount down to 0.\n");
 	
 	/* Notify all api on the stem */
 	ggNotifyChange(api, stem, GG_API_CHANGE_DETACHED);
-	
+
 skip:	
 	return slot->_attachcount;
 }
@@ -316,8 +335,8 @@ struct gg_stem *ggNewStem(struct gg_realm *realm)
 	}
 	
 	stem->_realm = realm;
-	if(realm->_stem_init) { /* OUT */
-		if(realm->_stem_init(stem)) {
+	if(realm->_stem_init) {
+		if(realm->_stem_init(stem)) { /* OUT */
 			DPRINT_API("! init callback failed.\n");
 			free(stem);
 			return NULL;
@@ -332,18 +351,24 @@ struct gg_stem *ggNewStem(struct gg_realm *realm)
 void ggDelStem(struct gg_stem *stem)
 {
 	struct gg_realm *realm;
+	struct gg_api *api;
+	int i;
 	
 	DPRINT_API("ggDelStem(%p)\n", stem);
 	
 	realm = stem->_realm;
 	
-	/* XXX detach all APIs */
+	for(i = 0; i < stem->_api_num; i++)
+		if (STEM_HAS_APIID(stem, i)) {
+			api = ggGetAPIByID(realm, i);
+			DPRINT_API("- detaching api \"%s\".\n", api->name);
+			while(ggDetachAPI(api, stem));
+		}
 	
 	REMOVE_STEM(realm, stem);
-	if(realm->_stem_finalize) {
-		/* OUT */
-		realm->_stem_finalize(stem);
-	}
+	if(realm->_stem_finalize)
+		realm->_stem_finalize(stem); /* OUT */
+	
 	free(stem);
 }
 
@@ -358,10 +383,11 @@ void ggNotifyChange(struct gg_api *api,
 		   "! api and stem do not belong to the same realm.\n");
 	
 	FOREACH_API(stem->_realm, target) {
-		if (target == api) continue;
+		if (target == api)
+			continue;
 		if STEM_HAS_API(stem, target) {
-			if (target->ops.changed) /* OUT */
-				target->ops.changed(target, stem, api, code);
+			if (target->ops.changed)
+			   target->ops.changed(target, stem, api, code);/*OUT*/
 		}
 	}
 }

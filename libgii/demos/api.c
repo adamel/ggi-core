@@ -96,12 +96,15 @@ int main(int ac, char **av) {
 	/* should fail */
 	ggExitAPI(&listen);
 	
+	ggAttachAPI(&listen, o1);
 	ggDetachAPI(&listen, o1);
+	
+	ggDelStem(o1);
 	
 	/* should */
 	ggExitAPI(&listen);
 	
-	ggDelStem(o1);
+
 	
 	return 0;
 }
