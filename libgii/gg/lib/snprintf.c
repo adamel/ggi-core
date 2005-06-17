@@ -60,6 +60,8 @@
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
 
+#include <ctype.h>
+
 #if HAVE_LONG_DOUBLE
 #define LDOUBLE long double
 #else
@@ -76,15 +78,17 @@
 #define MAX(a, b) (((a)<(b))?(b):(a))
 #endif
 
+#ifndef HAVE_VSNPRINTF
 static void dopr(char *buffer, size_t maxlen, size_t *retlen,
 		    const char *format, va_list args);
 static void fmtstr(char *buffer, size_t * currlen, size_t maxlen,
-		    char *value, int min, int max, int flags);
+		    const char *value, int min, int max, int flags);
 static void fmtint(char *buffer, size_t * currlen, size_t maxlen,
 		    LLONG value, int base, int min, int max, int flags);
 static void fmtfp(char *buffer, size_t * currlen, size_t maxlen,
 		    LDOUBLE fvalue, int min, int max, int flags);
 static void dopr_outch(char *buffer, size_t * currlen, size_t maxlen, int c);
+#endif
 
 /*
  * dopr(): poor man's version of doprintf
@@ -117,6 +121,7 @@ static void dopr_outch(char *buffer, size_t * currlen, size_t maxlen, int c);
 
 #define char_to_int(p) (p - '0')
 
+#ifndef HAVE_VSNPRINTF
 static void
 dopr(char *buffer, size_t maxlen, size_t *retlen, const char *format,
 	va_list args)
@@ -378,7 +383,7 @@ dopr(char *buffer, size_t maxlen, size_t *retlen, const char *format,
 }
 
 static void
-fmtstr(char *buffer, size_t *currlen, size_t maxlen, char *value,
+fmtstr(char *buffer, size_t *currlen, size_t maxlen, const char *value,
 	int min, int max, int flags)
 {
 	int	padlen, strln;	/* amount to pad */
@@ -509,13 +514,13 @@ abs_val(LDOUBLE value)
 }
 
 static LDOUBLE
-pow10(int exp)
+pow10(int _exp)
 {
 	LDOUBLE	result = 1;
 
-	while (exp) {
+	while (_exp) {
 		result *= 10;
-		exp--;
+		_exp--;
 	}
 
 	return result;
@@ -675,7 +680,6 @@ dopr_outch(char *buffer, size_t *currlen, size_t maxlen, int c)
 		buffer[(*currlen)++] = (char)c;
 }
 
-#ifndef HAVE_VSNPRINTF
 int
 vsnprintf(char *str, size_t count, const char *fmt, va_list args)
 {
