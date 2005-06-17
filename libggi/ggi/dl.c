@@ -74,8 +74,11 @@ static int _ggiLoadDL(const char *filename, const char *symprefix,
 #ifdef HAVE_SNPRINTF
 	snprintf(symname, GGI_SYMNAME_MAX+1, "%s%s", symprefix, nameptr);
 #else
-	sprintf(symname, "%s%s", symprefix, nameptr);
+	if ((strlen(symprefix)+strlen(nameptr)) <= GGI_SYMNAME_MAX) {
+		sprintf(symname, "%s%s", symprefix, nameptr);
+	}
 #endif
+	symname[GGI_SYMNAME_MAX+1] = '\0';
 	nameptr = strrchr(symname, '.');
 	if (nameptr) {
 		*nameptr = '\0';
