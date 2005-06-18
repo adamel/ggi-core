@@ -94,7 +94,7 @@ typedef int(giifunc_reactor_poll)  (struct gii_input *, struct timeval *);
 typedef int(giifunc_reactor_cancel)(struct gii_source *, gii_nerve *);
 
 typedef int(giifunc_reactor_fd)   (struct gii_source *, gii_nerve *, int, int);
-typedef int(giifunc_reactor_timer) (struct gii_source *, gii_nerve *, uint);
+typedef int(giifunc_reactor_timer) (struct gii_source *, gii_nerve *, unsigned int);
 typedef int(giifunc_reactor_signal)(struct gii_source *, gii_nerve *, int);
 typedef int(giifunc_reactor_handle)(struct gii_source *, gii_nerve *, HANDLE);
 
