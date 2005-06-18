@@ -32,8 +32,8 @@
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/internal/ggi_debug.h>
-#include <ggi/internal/gg_replace.h>	/* for snprintf */
 #include <ggi/display/x.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf */
 #include <sys/shm.h>
 #include <X11/extensions/XShm.h>
 
