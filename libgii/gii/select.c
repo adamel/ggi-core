@@ -69,7 +69,7 @@ _giiWatchFD(struct gii_source *src, uint32 *nrv, int  fd, int mode)
 {
 	struct gii_reaction *rea;
 	
-	if (mode & (GII_NERVE_FD_READ|GII_NERVE_FD_WRITE) == 0) {
+	if ((mode & (GII_NERVE_FD_READ | GII_NERVE_FD_WRITE)) == 0) {
 		/* nothing? */
 		return GGI_EARGINVAL;
 	}

@@ -173,6 +173,15 @@ struct gii_nerve_fd {
 #define GII_NERVE_FD_EXCEPT  0x4
 	int mode;
 };
+#define GII_NERVE_PREPARE_FD(nrv, addr, fd, mode) do { \
+	        nrv->any.type = GII_NERVE_FD;     \
+		nrv->any.nerve = addr;            \
+		nrv->fd.fd = fd;                  \
+		nrv->fd.mode = mode;              \
+        } while(0)
+
+#define GII_NERVE_PREPARE_FD_READ(nrv, addr, fd) \
+         GII_NERVE_PREPARE_FD(nrv, addr, fd, GII_NERVE_FD_READ)
 
 /*
 **  Events based on timer being ready exhausted
@@ -184,6 +193,11 @@ struct gii_nerve_timer {
 
 	unsigned int freq;
 };
+#define GII_NERVE_PREPARE_TIMER(nrv, addr, freq) do { \
+	        nrv->any.type = GII_NERVE_TIME;       \
+		nrv->any.nerve = addr;                \
+		nrv->timer.freq = freq;               \
+        } while(0)
 
 /*
 **  Events based on win32 HANDLE.
@@ -195,6 +209,12 @@ struct gii_nerve_handle {
 	
 	HANDLE handle;
 };
+#define GII_NERVE_PREPARE_HANDLE(nrv, addr, handle) do { \
+	        nrv->any.type = GII_NERVE_HANDLE;        \
+		nrv->any.nerve = addr;                   \
+		nrv->handle.handle = handle;             \
+        } while(0)
+
 
 #define GII_NERVE_LAST 3
 /*
