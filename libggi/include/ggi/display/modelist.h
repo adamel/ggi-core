@@ -96,8 +96,7 @@ void _GGI_modelist_append( ggi_modelist *ml, ggi_mode_padded *m);
 int _GGI_modelist_checkmode(ggi_modelist *ml, ggi_mode_padded *tm);
 */
 
-typedef 
-int ggi_user_cmp( ggi_mode *, intptr_t, intptr_t, void *);
+typedef int (ggi_user_cmp)( ggi_mode *, intptr_t, intptr_t, void *);
 
 typedef struct {
 	ggi_mode req; /* the requested mode */
