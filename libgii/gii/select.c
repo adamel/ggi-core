@@ -47,7 +47,7 @@ _cmptv(struct timeval *a, struct timeval *b)
 
 /* TTT: keep a pool of empty reactions to avoid malloc/free calls ? */
 static struct gii_reaction*
-_giiReaction(struct gii_source *src, int type, gii_nerve *nrv)
+_giiReaction(struct gii_source *src, int type, uint32 *nrv)
 {
 	struct gii_reaction *rea;
 	
@@ -65,16 +65,21 @@ _giiReaction(struct gii_source *src, int type, gii_nerve *nrv)
 }
 
 static int
-_giiWatchFD(struct gii_source *src, gii_nerve *nrv, int  fd, int mode)
+_giiWatchFD(struct gii_source *src, uint32 *nrv, int  fd, int mode)
 {
 	struct gii_reaction *rea;
 	
-	if((rea = _giiReaction(src, REACTION_FD, nrv)) == NULL) {
+	if (mode & (GII_NERVE_FD_READ|GII_NERVE_FD_WRITE) == 0) {
+		/* nothing? */
+		return GGI_EARGINVAL;
+	}
+	
+	if((rea = _giiReaction(src, GII_NERVE_FD, nrv)) == NULL) {
 		return GGI_ENOMEM;
 	}
 	
-	rea->fd.fd   = fd;
-	rea->fd.mode = mode;
+	rea->r.fd.fd   = fd;
+	rea->r.fd.mode = mode;
 	
 	/*  XXX. If the input is currently in use (if giiWatchFD() is
 	 *  called during a poll) it is not a good idea to set those
@@ -105,15 +110,15 @@ static void
 _schedule(struct gii_reaction *rea) {
 	struct gii_reaction *tmp;
 	
-	ggCurTime(&rea->timer.at);
-	rea->timer.at.tv_usec += (rea->timer.msec%1000) * 1000;
-	rea->timer.at.tv_sec  += rea->timer.msec/1000
-		                 + rea->timer.at.tv_usec/1000000;
-	rea->timer.at.tv_usec %= 1000000;
+	ggCurTime(&rea->r.timer.at);
+	rea->r.timer.at.tv_usec += (rea->r.timer.msec%1000) * 1000;
+	rea->r.timer.at.tv_sec  += rea->r.timer.msec/1000
+		+ rea->r.timer.at.tv_usec/1000000;
+	rea->r.timer.at.tv_usec %= 1000000;
 	
 	/* not a nice loop */
 	FOREACH_INPUT_TIMER(rea->src->impl.inp, tmp) {
-		if(_cmptv(&tmp->timer.at,&rea->timer.at) < 0) {
+		if(_cmptv(&tmp->r.timer.at,&rea->r.timer.at) < 0) {
 			ADD_INPUT_TIMER_BEFORE(rea->src->impl.inp,tmp,rea);
 			return;
 		}
@@ -126,11 +131,11 @@ _schedule(struct gii_reaction *rea) {
 }
 
 static int
-_giiWatchTimer(struct gii_source *src, gii_nerve *nrv, unsigned int msec)
+_giiWatchTimer(struct gii_source *src, uint32 *nrv, unsigned int msec)
 {
 	struct gii_reaction *rea;
 	
-	if((rea = _giiReaction(src, REACTION_TIMER, nrv)) == NULL) {
+	if((rea = _giiReaction(src, GII_NERVE_TIMER, nrv)) == NULL) {
 		return GGI_ENOMEM;
 	}
 	
@@ -138,14 +143,30 @@ _giiWatchTimer(struct gii_source *src, gii_nerve *nrv, unsigned int msec)
 	if (msec < GII_MIN_TIMER)
 		msec = GII_MIN_TIMER;
 	
-	rea->timer.msec = msec;
+	rea->r.timer.msec = msec;
 	_schedule(rea);
 	
 	return GGI_OK;
 }
 
+
 static int
-_giiCutNerve(struct gii_source *src, gii_nerve *nrv)
+_giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
+{
+	switch(nrv->type) {
+	case GII_NERVE_TIMER:
+		return _giiWatchTimer(src, nrv->any.nerve,
+				      nrv->timer.freq);
+	case GII_NERVE_FD:
+		return _giiWatchFD(src, nrv->any.nerve,
+				   nrv->fd.fd, nrv->fd.mode);
+	default:
+		return GGI_ENOFUNC;
+	}
+}
+
+static int
+_giiCutNerve(struct gii_source *src, uint32 *nrv)
 {
 	struct gii_reaction *rea;
 	
@@ -161,10 +182,10 @@ _giiCutNerve(struct gii_source *src, gii_nerve *nrv)
 	 */
 	
 	switch(rea->type) {
-	case REACTION_FD:
+	case GII_NERVE_FD:
 		REM_SOURCE_REACTION(src, rea);
 		break;
-	case REACTION_TIMER:
+	case GII_NERVE_TIMER:
 		REM_INPUT_TIMER(src->impl.inp, rea);
 		break;
 	default:
@@ -191,11 +212,11 @@ _giiCheckTimers(struct gii_input* inp)
 		 * the timer cannot be scheduled earlier than an already 
 		 * exhausted one.
 		 */
-		if (_cmptv(&now, &rea->timer.at) < 0)
+		if (_cmptv(&now, &rea->r.timer.at) < 0)
 			break;
 		timers++;
 		*rea->nerve = 1;
-		rea->src->impl.reactions.seen++;
+		rea->src->impl.reactor.seen++;
 		/*REM_INPUT_TIMER_FIRST(inp);*/
 		REM_INPUT_TIMER(inp,rea);
 		_schedule(rea);
@@ -236,10 +257,10 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
 	FOREACH_INPUT_FD(inp, rea) {
-		if((rea->fd.mode & GII_FD_READ))
-			FD_SET(rea->fd.fd, &rfds);
-		if((rea->fd.mode & GII_FD_WRITE))
-			FD_SET(rea->fd.fd, &wfds);
+		if((rea->r.fd.mode & GII_NERVE_FD_READ))
+			FD_SET(rea->r.fd.fd, &rfds);
+		if((rea->r.fd.mode & GII_NERVE_FD_WRITE))
+			FD_SET(rea->r.fd.fd, &wfds);
 	}
 	
 	ret = select(inp->reactor.maxfd, &rfds, &wfds, NULL, &ttv);
@@ -249,12 +270,12 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 	} else if(ret > 0) {
 		evts += ret; /* XXX Here or evts++ in the 'if' */
 		FOREACH_INPUT_FD(inp, rea) {
-			if(((rea->fd.mode & GII_FD_READ) &&
-			    FD_ISSET(rea->fd.fd, &rfds)) ||
-			   ((rea->fd.mode & GII_FD_WRITE) &&
-			    FD_ISSET(rea->fd.fd, &wfds))) {
+			if(((rea->r.fd.mode & GII_NERVE_FD_READ) &&
+			    FD_ISSET(rea->r.fd.fd, &rfds)) ||
+			   ((rea->r.fd.mode & GII_NERVE_FD_WRITE) &&
+			    FD_ISSET(rea->r.fd.fd, &wfds))) {
 				*rea->nerve = 1;
-				rea->src->impl.reactions.seen++;
+				rea->src->impl.reactor.seen++;
 			}
 		}
 	}
@@ -264,7 +285,7 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 	
 	/* notify sources */
 	FOREACH_SOURCE(src, inp) {
-		if(src->impl.reactions.seen) {
+		if(src->impl.reactor.seen) {
 			/* Reactions can safely be
 			 * registered/unregistered during this
 			 * call. New sources can even be added to this
@@ -272,7 +293,7 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 			 * immediatly as the result of this call.
 			 */
 			src->ops.poll(src);
-			src->impl.reactions.seen = 0;
+			src->impl.reactor.seen = 0;
 			FOREACH_SOURCE_REACTION(src, rea)
 				*rea->nerve = 0;
 		}
@@ -284,16 +305,13 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 static struct gii_reactor_ops ops = {
 	&_giiPoll,
 	&_giiCutNerve,
-	&_giiWatchFD,
-	&_giiWatchTimer,
-	NULL,
-	NULL
+	&_giiSetNerve,
 };
 
 int
 _giiReactorInstall(struct gii_input * inp)
 {
-	inp->reactop = &ops;
+	inp->reactops = &ops;
 	
 	return GGI_OK;
 }
@@ -301,7 +319,7 @@ _giiReactorInstall(struct gii_input * inp)
 void
 _giiReactorDestroy(struct gii_input * inp)
 {
-	inp->reactop = NULL;
+	inp->reactops = NULL;
 }
 
 void

@@ -33,7 +33,14 @@
 #include <ggi/gii-defs.h>
 #include <ggi/gii-events.h>
 
+/*
+ *  This header defines the module API for gii for input/filter module
+ *  writers.
+ */
+
 __BEGIN_DECLS
+
+
 
 #ifndef __WIN32__
 #define HANDLE int
@@ -60,8 +67,8 @@ GIIAPIFUNC void giiEventBlank(gii_event *, size_t size);
 ************************************************************************
 */
 
-/*  A source is something that will generate gii events from
- *  lowlevel system events. It is implemented by an gii input module.
+/*  A source is something that will generate gii events from lowlevel
+ *  system events. It is implemented by an gii input module.
  */
 struct gii_source;
 
@@ -89,6 +96,7 @@ struct gii_source_ops {
 	
 	giifunc_src_getmask *getmask;
 	giifunc_src_setmask *setmask;
+	
 };
 
 struct gii_source {
@@ -115,7 +123,7 @@ struct gii_source {
 #endif
 };
 
-/*  These functions are used to add/remove logical devices.
+/*  These functions are used to add/remove logical devices on a source.
  */
 GIIAPIFUNC uint32 giiAddDevice(struct gii_source *,
 			       gii_cmddata_getdevinfo *,
@@ -125,7 +133,7 @@ GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32);
 
 /*  This function is used by a source to queue an event.
  */
-GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
+GIIAPIFUNC int    giiPostEvent(struct gii_source *, gii_event *);
 
 /*
 ************************************************************************
@@ -133,40 +141,89 @@ GIIAPIFUNC int    giiPushEvent(struct gii_source *, gii_event *);
 ************************************************************************
 */
 
-/*  A nerve designates a registered reaction.
- */
-#ifndef _GII_INTERNAL
-typedef uint32 gii_nerve;
-#endif
-
+/*  Maybe not useful...
 #define NERVE_EVENT_MASK 0x0f
 #define NERVE_ERROR_MASK 0xf0
 
 #define NERVE_EVENT(l) (l & NERVE_EVENT_MASK)
 #define NERVE_ERROR(l) (l & NERVE_ERROR_MASK)
+*/
 
-/*  These functions tell libgii what lowlevel events might result in
- *  an gii event. The nerve must be a pointer to a valid gii_nerve that
- *  libgii will alter to notify the source that the corresponding
- *  event has occured.
- *
- *  XXX consider changing these to a single API call:
- *
- *  giiAddNerve(struct gii_source *, gii_nerve *, struct gii_nerve_info*)
+#define GII_NERVE_COMMOM_DATA  \
+	int	type;		/* type of this nerver		*/\
+	uint32 *nerve;		/* for notification		*/
+
+struct gii_nerve_any {
+	
+	GII_NERVE_COMMOM_DATA
+};
+
+
+/*
+**  Events based on FD being ready for reading(/writing?)
+*/
+#define GII_NERVE_FD     0
+struct gii_nerve_fd {
+	
+	GII_NERVE_COMMOM_DATA
+	
+	int fd;
+#define GII_NERVE_FD_READ    0x1
+#define GII_NERVE_FD_WRITE   0x2
+#define GII_NERVE_FD_EXCEPT  0x4
+	int mode;
+};
+
+/*
+**  Events based on timer being ready exhausted
+*/
+#define GII_NERVE_TIMER  1
+struct gii_nerve_timer {
+	
+	GII_NERVE_COMMOM_DATA
+
+	unsigned int freq;
+};
+
+/*
+**  Events based on win32 HANDLE.
+*/
+#define GII_NERVE_HANDLE 2
+struct gii_nerve_handle {
+	
+	GII_NERVE_COMMOM_DATA
+	
+	HANDLE handle;
+};
+
+#define GII_NERVE_LAST 3
+/*
+**  All events
+*/
+union gii_nerve {
+	int    type;
+	struct gii_nerve_any    any;
+	struct gii_nerve_fd     fd;
+	struct gii_nerve_timer  timer;
+	struct gii_nerve_handle handle;
+};
+
+
+/*  This function tell libgii what lowlevel event might result in an
+ *  gii event. The gii_nerve.any.nerve must be a pointer to a valid
+ *  memory location that libgii will alter to notify the source that
+ *  the corresponding lowlevel event has occured.
  */
-
-#define GII_FD_READ    0x1
-#define GII_FD_WRITE   0x2
-#define GII_FD_EXCEPT  0x4
-GIIAPIFUNC int giiWatchFD    (struct gii_source *, gii_nerve *, int, int);
-GIIAPIFUNC int giiWatchTimer (struct gii_source *, gii_nerve *, unsigned int);
-GIIAPIFUNC int giiWatchSignal(struct gii_source *, gii_nerve *, int);
-GIIAPIFUNC int giiWatchHandle(struct gii_source *, gii_nerve *, HANDLE);
+GIIAPIFUNC int giiSetNerve(struct gii_source *, union gii_nerve *);
 
 /*  Tell libgii to ignore the correponding lowlevel event.
+ *  The second arg must be the address specified in the corresponding
+ *  gii_nerve.any.nerve
  */
-GIIAPIFUNC int giiCutNerve(struct gii_source *, gii_nerve *);
+GIIAPIFUNC int giiCutNerve(struct gii_source *, uint32 *);
+
 
 __END_DECLS
+
 
 #endif /*  _GGI__GII_MODULE_H  */

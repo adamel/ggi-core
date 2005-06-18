@@ -515,10 +515,10 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	
 	inp = GII_INPUT(stem);
 	
-	if ((err = _giiEvQueueInstall(inp)) != 0)
+	if ((err = _giiEvQueueInstall(inp)) != GGI_OK)
 		return err;
 	
-	if ((err = _giiReactorInstall(inp)) != 0) {
+	if ((err = _giiReactorInstall(inp)) != GGI_OK) {
 		_giiEvQueueDestroy(inp);
 		return err;
 	}
@@ -566,7 +566,7 @@ _giiFindDevice(struct gii_input *inp, uint32 origin)
 	struct gii_device *dev;
 	
 	FOREACH_SOURCE(src, inp) {
-		if (GII_SAMESOURCE(src->origin,origin)) {
+		if (GII_IS_SAME_SOURCE(src->origin,origin)) {
 			FOREACH_DEVICE(dev, src)
 				if (dev->origin == origin)
 					return dev;
@@ -660,7 +660,7 @@ giiDelDevice(struct gii_source *src, uint32 origin)
 }
 
 int
-giiPushEvent(struct gii_source *src, gii_event *ev)
+giiPostEvent(struct gii_source *src, gii_event *ev)
 {
 	DPRINT_EVENTS("giiPushEvent(%p, %p)\n", src, ev);
 	
@@ -668,80 +668,30 @@ giiPushEvent(struct gii_source *src, gii_event *ev)
 }
 
 int
-giiWatchFD(struct gii_source *src, gii_nerve* nrv, int fd, int mode)
+giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 {
 	
-	DPRINT_MISC("giiWatchFD(%p, %p, %i, %i)\n",src,nrv,fd,mode);
+	DPRINT_MISC("giiSetNerve(%p, %p)\n",src,nrv);
 	
 	if(src->flags & GII_SRCFLAG_CLOSING) {
 		DPRINT_CORE("! source is being closed.");
 		return GGI_EBUSY;
 	}
-	if (!src->impl.inp->reactop->fd) {
-		DPRINT_CORE("! fds not supported.");
-		return GGI_ENOFUNC;
+	if(nrv->type >= GII_NERVE_LAST) {
+		DPRINT_CORE("! invalid nerve type %i.", nrv->type);
+		return GGI_EARGINVAL;
 	}
-	return src->impl.inp->reactop->fd(src, nrv, fd, mode);
+	
+	return src->impl.inp->reactops->set_nerve(src, nrv);
 }
 
 int
-giiWatchTimer(struct gii_source *src, gii_nerve* nrv, unsigned int msec)
-{
-	
-	DPRINT_MISC("giiWatchTimer(%p, %p, %u)\n",src,nrv,msec);
-	
-	if(src->flags & GII_SRCFLAG_CLOSING) {
-		DPRINT_CORE("! source is being closed.");
-		return GGI_EBUSY;
-	}
-	if (!src->impl.inp->reactop->timer) {
-		DPRINT_CORE("! timers not supported.");
-		return GGI_ENOFUNC;
-	}
-	return src->impl.inp->reactop->timer(src, nrv, msec);
-}
-
-int
-giiWatchSignal(struct gii_source * src, gii_nerve* nrv, int sig)
-{
-	
-	DPRINT_MISC("giiWatchSignal(%p, %p, %i)\n",src,nrv,sig);
-	
-	if(src->flags & GII_SRCFLAG_CLOSING) {
-		DPRINT_CORE("! source is being closed.");
-		return GGI_EBUSY;
-	}
-	if (!src->impl.inp->reactop->signal) {
-		DPRINT_CORE("! signals not supported.");
-		return GGI_ENOFUNC;
-	}
-	return src->impl.inp->reactop->signal(src, nrv, sig);
-}
-
-int
-giiWatchHandle(struct gii_source *src, gii_nerve *nrv, HANDLE hndl)
-{
-	
-	DPRINT_MISC("giiWatchSignal(%p, %p, 0x%x)\n",src,nrv,hndl);
-	
-	if(src->flags & GII_SRCFLAG_CLOSING) {
-		DPRINT_CORE("! source is being closed.");
-		return GGI_EBUSY;
-	}
-	if (!src->impl.inp->reactop->handle) {
-		DPRINT_CORE("! handles not supported.");
-		return GGI_ENOFUNC;
-	}
-	return src->impl.inp->reactop->handle(src, nrv, hndl);
-}
-
-int
-giiCutNerve(struct gii_source *src, gii_nerve *nrv)
+giiCutNerve(struct gii_source *src, uint32 *nrv)
 {
 	
 	DPRINT_MISC("giiCutNerve(%p, %p)\n",src,nrv);
 	
-	return src->impl.inp->reactop->cancel(src, nrv);
+	return src->impl.inp->reactops->cut_nerve(src, nrv);
 }
 
 /*
@@ -924,7 +874,7 @@ giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
 	do {
 		if ((tmpmask = (mask & inp->queue.seen)))
 			break;
-	} while(inp->reactop->poll(inp, timeout) > 0);
+	} while(inp->reactops->poll(inp, timeout) > 0);
 	
 	return tmpmask;
 }
@@ -1022,7 +972,7 @@ giiEventSend(gii_input stem, gii_event *ev)
 	}
 	else
 		FOREACH_SOURCE(src, inp)
-			if(GII_SAMESOURCE(src->origin,ev->any.target))
+			if(GII_IS_SAME_SOURCE(src->origin,ev->any.target))
 				if(src->ops.event)
 					return src->ops.event(src, ev);
 	
@@ -1155,7 +1105,7 @@ giiExit(void)
 }
 
 
-void
+static void
 giiPrintInput(gii_input stem) {
 	struct gii_input  *inp;
 	struct gii_source *src;

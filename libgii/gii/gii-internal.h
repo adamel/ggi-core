@@ -45,7 +45,7 @@
 #define GII_DEVICEMASK	0x000000ff
 #define GII_SOURCEMASK	0xffffff00
 
-#define GII_SAMESOURCE(a,b) ((a&GII_SOURCEMASK) == (b&GII_SOURCEMASK))
+#define GII_IS_SAME_SOURCE(a,b) ((a&GII_SOURCEMASK) == (b&GII_SOURCEMASK))
 
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - (int)sizeof(gii_event) - 1)
@@ -79,35 +79,45 @@ struct gii_ev_queue_set {
 
 struct gii_input;
 struct gii_source;
+union  gii_nerve;
 
-typedef uint32 gii_nerve;
-
-/* must define:
- * struct gii_reactor;    <- per input reactor state
- * struct gii_reactions;  <- per source registered reactions
+/*  This will go in configure script.
  */
-#include "gii-reactor-select.h"
+#ifndef GII_REACTOR_INCLUDE
+#  define GII_REACTOR_INCLUDE "gii-reactor-select.h"
+#endif
 
-/* return an errror code */
-typedef int(giifunc_reactor_poll)  (struct gii_input *, struct timeval *);
 
-typedef int(giifunc_reactor_cancel)(struct gii_source *, gii_nerve *);
+/*
+ *  The ops structure is the (one way) opaque interface through which
+ *  libgii delegates lowlevel event handling to a specific reactor.
+ *  The idea is to have reactor optimized on different platforms,
+ *  but still use the same core input implementation.
+ */
 
-typedef int(giifunc_reactor_fd)   (struct gii_source *, gii_nerve *, int, int);
-typedef int(giifunc_reactor_timer) (struct gii_source *, gii_nerve *, unsigned int);
-typedef int(giifunc_reactor_signal)(struct gii_source *, gii_nerve *, int);
-typedef int(giifunc_reactor_handle)(struct gii_source *, gii_nerve *, HANDLE);
+/* The following function may return GGI_OK or an errror code */
+typedef int(giifunc_reactor_poll)     (struct gii_input  *, struct timeval *);
+typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
+typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32 *);
 
 struct gii_reactor_ops {
-	giifunc_reactor_poll    *poll;
-
-	giifunc_reactor_cancel  *cancel;
-	
-	giifunc_reactor_fd      *fd;
-	giifunc_reactor_timer   *timer;
-	giifunc_reactor_signal  *signal;
-	giifunc_reactor_handle  *handle;
+	giifunc_reactor_poll      *poll;
+	giifunc_reactor_cut_nerve *cut_nerve;
+	giifunc_reactor_set_nerve *set_nerve;
 };
+
+/* The header must define:
+ *   struct gii_reactor_inp;  <- per input reactor state
+ *   struct gii_reactor_src;  <- per source reaction states
+ *
+ *  We consider that the different possible reactor implementations
+ *  know the gii input implementation (this file), otherwise will
+ *  would need more abstraction between gii internals and reactor
+ *  internals, which will begin to be boring...  So, the reactor
+ *  is allowed to play with input internals, but not the opposite
+ *  of course.
+ */
+#include GII_REACTOR_INCLUDE
 
 /*
 ************************************************************************
@@ -117,15 +127,17 @@ struct gii_reactor_ops {
 
 GG_LIST_HEAD(gii_sources, gii_source);
 
+/*  An input holds a queue of events, organized per event type.
+ *  It also holds a doubly linked list of underlying sources that
+ *  generate eents and post them on the queue.
+ */
 struct gii_input {
 	void                   *mutex;     /* lock for this input    */
 	struct gii_ev_queue_set	queue;     /* event queue            */
 	gii_event_mask          eventmask; /* current event mask     */
 	struct gii_sources      sources;   /* list of opened sources */
-	struct gii_reactor_ops *reactop;   /* reactor ops            */
-	
-	/* reactor implementation specific */
-	struct gii_reactor      reactor;
+	struct gii_reactor_ops *reactops;
+	struct gii_reactor_inp  reactor;
 };
 
 #define FIRST_SOURCE(src)     GG_LIST_FIRST(&inp->sources)
@@ -141,6 +153,7 @@ struct gii_input {
 
 GG_LIST_HEAD(gii_devices, gii_device);
 
+
 struct gii_device {
 	uint32                    origin;
 	gii_cmddata_getdevinfo   *devinfo;
@@ -148,19 +161,21 @@ struct gii_device {
 	GG_LIST_ENTRY(gii_device) devices;
 };
 
+/*  In case we want to define flags on sources. It is always useful...
+ */
 #define GII_SRCFLAG_PUBLIC   0x0000ffff
 #define GII_SRCFLAG_PRIVATE  0xffff0000
 
 #define GII_SRCFLAG_CLOSING  0x00010000
 
 struct gii_source_internal {
-	struct gii_input         *inp;       /* parent                    */
-	gg_scope                  scope;     /* where is the module codes */
-	GG_LIST_ENTRY(gii_source) sources;   /* siblings                  */
-        struct gii_devices        devices;   /* devices                   */
-
-	/* reactor implementation specific   */
-	struct gii_reactions      reactions;
+	struct gii_input         *inp;       /* the input we belong to    */
+	gg_scope                  scope;     /* where is the module code  */
+	
+	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */
+        struct gii_devices        devices;   /* device list               */
+	
+	struct gii_reactor_src    reactor;   /* reactor specific data     */
 };
 
 #define FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)

@@ -33,6 +33,11 @@
 #include <ggi/gii-defs.h>
 #include <ggi/gii-events.h>
 
+/*
+ *  This header defines the main gii API, as seen by the regular
+ *  library user.
+ */
+
 __BEGIN_DECLS
 
 /*
@@ -77,7 +82,7 @@ GIIAPIFUNC int giiDetach(gii_input);
 GIIAPIFUNC gii_input giiInput(void);
 
 /*  Add one or more source to an input. return the number of
- *  Source that were added, 0 for none, or an error code.
+ *  sources that were added, 0 for none, or an error code.
  */
 GIIAPIFUNC int giiOpen(gii_input inp, const char *input, void *argptr);
 
@@ -133,8 +138,7 @@ GIIAPIFUNC int giiQueryValInfo(gii_input inp,
 			       uint32 valnumber,
 			       gii_cmddata_getvalinfo *info);
 
-GIIAPIFUNC void giiPrintInput(gii_input inp);
-
 __END_DECLS
+
 
 #endif /*  _GGI__GII_H  */

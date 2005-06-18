@@ -27,17 +27,6 @@
 
 /* included from "gii-internal.h" */
 
-
-
-enum {
-	REACTION_NONE  = 0,
-	REACTION_FD,
-	REACTION_TIMER,
-	REACTION_SIGNAL,
-	REACTION_HANDLE,
-};
-
-
 struct gii_reaction_fd {
 	int fd;
 	int mode;
@@ -48,18 +37,6 @@ struct gii_reaction_timer {
 	struct timeval at;
 };
 
-struct gii_reaction_signal {
-	int sig;
-};
-
-#ifndef __WIN32__
-#define HANDLE int
-#endif
-
-struct gii_reaction_handle {
-	HANDLE handle;
-};
-
 struct gii_reaction {
 	int                type;
 	struct gii_source *src;
@@ -68,15 +45,14 @@ struct gii_reaction {
 	GG_LIST_ENTRY(gii_reaction) r_src;
 	GG_LIST_ENTRY(gii_reaction) r_inp;
 	
-	union {
+	union _gii_reaction_any {
 		struct gii_reaction_fd     fd;
 		struct gii_reaction_timer  timer;
-		struct gii_reaction_signal signal;
-		struct gii_reaction_handle handle;
-	};
+	} r;
 };
 
-struct gii_reactor {
+struct gii_reactor_inp {
+	
 	/* registered reactions, organized by type */
 	
 	GG_LIST_HEAD(,gii_reaction) r_fds;
@@ -88,20 +64,19 @@ struct gii_reactor {
 	fd_set     efds;
 };
 
-struct gii_reactions {
-	int seen; /* set to the number of reactions that were triggered */
+struct gii_reactor_src {
+	GG_LIST_HEAD(,gii_reaction) rcts;  /* list for this source */
 	
-	GG_LIST_HEAD(,gii_reaction) rcts;
-	
+	int seen; /* number of reactions that were triggered */
 };
 
 
 #define FIRST_SOURCE_REACTION(src) \
-            GG_LIST_FIRST(&src->impl.reactions.rcts)
+            GG_LIST_FIRST(&src->impl.reactor.rcts)
 #define FOREACH_SOURCE_REACTION(src, rea) \
-            GG_LIST_FOREACH(rea,&src->impl.reactions.rcts,r_src)
+            GG_LIST_FOREACH(rea,&src->impl.reactor.rcts,r_src)
 #define ADD_SOURCE_REACTION(src, rea) \
-            GG_LIST_INSERT_HEAD(&src->impl.reactions.rcts,rea,r_src)
+            GG_LIST_INSERT_HEAD(&src->impl.reactor.rcts,rea,r_src)
 #define REM_SOURCE_REACTION(src, rea) \
             GG_LIST_REMOVE(rea,r_src)
 

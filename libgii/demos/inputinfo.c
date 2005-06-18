@@ -162,9 +162,7 @@ int main(void)
 	
 	if(giiOpen(inp, NULL, NULL) < 0)
 		giiPanic("Couldn't open default input\n");
-
-	giiPrintInput(inp);
-	
+		
 	/* The input target sends device infos
 	 * about all available devices at opening time.
 	 * So we just read them here and that's it.

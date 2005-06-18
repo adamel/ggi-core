@@ -16,13 +16,10 @@ giiInit
 giiInput
 giiOpen
 giiPanic
-giiPrintInput
-giiPushEvent
+giiPostEvent
 giiQueryDeviceInfo
 giiQueryValInfo
 giiSetEventMask
+giiSetNerve
 giiTransfer
-giiWatchFD
-giiWatchHandle
-giiWatchSignal
-giiWatchTimer
+
