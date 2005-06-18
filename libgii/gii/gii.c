@@ -1163,10 +1163,10 @@ giiPrintInput(gii_input stem) {
 	inp = GII_INPUT(stem);
 	
 	printf("--------------------\n");
-	printf("input %p\n", inp);
+	printf("input %p\n", (void*)inp);
 	
 	FOREACH_SOURCE(src, inp) {
-		printf("- source %p: origin 0x%x.\n", src, src->origin);
+		printf("- source %p: origin 0x%x.\n", (void*)src, src->origin);
 	}
 	
 	printf("--------------------\n");
