@@ -1017,7 +1017,7 @@ giiMTInit(void)
 static int
 _giiInit(struct gg_api* api)
 {
-	const char * str;
+	char * str;
 	int l;
 
 	str = getenv("GII_DEBUGSYNC");
@@ -1048,9 +1048,9 @@ _giiInit(struct gg_api* api)
 	l = strlen(getenv("HOME")) + 1 + strlen(GII_CONFIG_FILE) + 1;
 	str = malloc(l);
 	if (str) {
-		strlcpy(str, getenv("HOME"), l);
-		strlcat(str, "/", l);
-		strlcat(str, GII_CONFIG_FILE, l);
+		ggstrlcpy(str, getenv("HOME"), l);
+		ggstrlcat(str, "/", l);
+		ggstrlcat(str, GII_CONFIG_FILE, l);
 		l = ggLoadConfig(str, &_gii_confhandle);
 		free(str);
 		if(l == GGI_OK)
