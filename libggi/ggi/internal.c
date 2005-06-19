@@ -26,9 +26,9 @@
 */
 
 #include "config.h"
-#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/internal.h>
 #include <ggi/internal/ggi_debug.h>
+#include <ggi/internal/gg_replace.h>
 
 
 int _ggi_countbits(uint32 val)
