@@ -84,7 +84,7 @@ union  gii_nerve;
 /*  This will go in configure script.
  */
 #ifndef GII_REACTOR_INCLUDE
-#  define GII_REACTOR_INCLUDE "gii-reactor-select.h"
+#  define GII_REACTOR_INCLUDE "reactor_select.h"
 #endif
 
 
@@ -95,7 +95,7 @@ union  gii_nerve;
  *  but still use the same core input implementation.
  */
 
-/* The following function may return GGI_OK or an errror code */
+/* The following functions may return GGI_OK or an errror code */
 typedef int(giifunc_reactor_poll)     (struct gii_input  *, struct timeval *);
 typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
 typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32 *);
@@ -140,7 +140,8 @@ struct gii_input {
 	struct gii_reactor_inp  reactor;
 };
 
-#define FIRST_SOURCE(src)     GG_LIST_FIRST(&inp->sources)
+#define INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
+#define FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
 #define FOREACH_SOURCE(v,inp) GG_LIST_FOREACH(v,&inp->sources,impl.sources)
 #define ADD_SOURCE(v,inp)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.sources)
 #define REM_SOURCE(v,inp)     GG_LIST_REMOVE(v,impl.sources)
@@ -178,6 +179,7 @@ struct gii_source_internal {
 	struct gii_reactor_src    reactor;   /* reactor specific data     */
 };
 
+#define INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
 #define FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
 #define FOREACH_DEVICE(v,src) GG_LIST_FOREACH(v,&src->impl.devices,devices)
 #define ADD_DEVICE(v,src)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
@@ -189,7 +191,6 @@ struct gii_source_internal {
 	for ((varp) = &SLIST_FIRST((head));				\
 	    ((var) = *(varp)) != SLIST_END(head);			\
 	    (varp) = &SLIST_NEXT((var), field))
-
 
 /*
 ************************************************************************

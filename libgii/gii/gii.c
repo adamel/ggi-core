@@ -120,23 +120,6 @@ _giiEvTimestamp(gii_event *ev)
 ******************************************************************************
 */
 
-/* Allocate an event queue
- */
-static struct gii_ev_queue *
-_giiEvQueueSetup(void)
-{
-	struct gii_ev_queue *qp;
-	
-	DPRINT_CORE("_giiEvQueueSetup()\n");
-	
-	if ((qp = calloc(1,sizeof(*qp))) == NULL)
-		return NULL;
-	
-	DPRINT_CORE("- alloc %p\n", qp);
-	
-	return qp;
-}
-
 /* Add event to a queue
  */
 static inline int
@@ -144,8 +127,9 @@ _giiAddEvent(struct gii_ev_queue *qp, gii_event *ev)
 {
 	if (qp->head < qp->tail) {
 		if ((unsigned)(qp->tail - qp->head - 1) < ev->size) {
+			DPRINT_EVENTS("! event queue overflow\n");
 			return GGI_EEVOVERFLOW;
-		}	
+		}
 	} else if (qp->head > qp->tail) {
 		if ((qp->head + ev->size) > GII_Q_THRESHOLD) {
 			/* Event crosses threshold, thus we need space
@@ -153,6 +137,7 @@ _giiAddEvent(struct gii_ev_queue *qp, gii_event *ev)
 			   at 0, but head == tail means an empty buffer).
 			*/
 			if (qp->tail == 0) {
+				DPRINT_EVENTS("! event queue overflow\n");
 				return GGI_EEVOVERFLOW;
 			}
 		}
@@ -164,13 +149,11 @@ _giiAddEvent(struct gii_ev_queue *qp, gii_event *ev)
 	qp->count++;
 	qp->head += ev->size;
 	
-	if (qp->head > GII_Q_THRESHOLD) {
+	if (qp->head > GII_Q_THRESHOLD)
 		qp->head = 0;
-	}
 	
-	return 0;
+	return GGI_OK;
 }
-
 
 /* Peek at event at tail of queue
  * WARNING: The returned pointer may be misaligned.
@@ -183,7 +166,6 @@ _giiPeekEvent(struct gii_ev_queue *qp)
 {
 	return (gii_event*)(qp->buf + qp->tail);
 }
-
 
 /* Delete event at tail of queue
  */
@@ -216,6 +198,8 @@ _giiGetEvent(struct gii_ev_queue *qp, gii_event *ev)
 	}
 }
 
+/* Put an event on an input.
+ */
 static int
 _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 {
@@ -228,7 +212,7 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 	/* Check if type is in range */
 	if (ev->any.type >= evLast) {
 		DPRINT_EVENTS("! bad event type: 0x%x\n", ev->any.type );
-		return 0;
+		return GGI_EARGINVAL;
 	}
 	
 	/* Tell all the filters */
@@ -238,9 +222,12 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 			 *  during the callback, but that should never append
 			 *  anyway.
 			 */
-			if (src->ops.filter(src, ev))
+			if (src->ops.filter(src, ev)) {
 				/* Event eaten by filter */
-				return 0;
+				DPRINT_EVENTS("- event blocked by filter %p",
+					      src);
+				return GGI_OK;
+			}
 	
 	if (_gii_threadsafe)
 		ggLock(inp->queue.mutex);
@@ -248,9 +235,10 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 	if (inp->queue.queues[ev->any.type])
 		qp = inp->queue.queues[ev->any.type];
 	else {
-		qp = _giiEvQueueSetup();
-		if (qp == NULL) {
-			if (_gii_threadsafe) ggUnlock(inp->queue.mutex);
+		if ((qp = calloc(1, sizeof(*qp))) == NULL) {
+			DPRINT_EVENTS("! cannot allocate event queue.\n");
+			if (_gii_threadsafe)
+				ggUnlock(inp->queue.mutex);
 			return GGI_ENOMEM;
 		}
 		inp->queue.queues[ev->any.type] = qp;
@@ -275,12 +263,12 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 		ggUnlock(inp->queue.mutex);
 	}
 	
-	return 0;
+	return GGI_OK;
 }
 
 /* Release an event from the queue set. Select the earliest one.
-   Returns event-size. 0 = fail.
-*/
+ * Returns event-size. 0 = fail.
+ */
 static int
 _giiEvQueueRelease(struct gii_input *inp,
 		   gii_event *ev,
@@ -353,9 +341,8 @@ _giiEvQueueRelease(struct gii_input *inp,
 	
 	_giiGetEvent(qp, ev);
 	
-	if (qp->count == 0) {
+	if (qp->count == 0)
 		inp->queue.seen &= ~(1 << ev->any.type);
-	}
 	
 	if (_gii_threadsafe)
 		ggUnlock(inp->queue.mutex);
@@ -470,40 +457,6 @@ _giiCloseSource(struct gii_source *src)
 ******************************************************************************
 */
 
-/* Prepare the queue for that input. Individual queues are created on demand.
- */
-static int
-_giiEvQueueInstall(struct gii_input *inp)
-{
-	DPRINT_CORE("_giiEvQueueInstall(%p)\n", inp);
-	
-	if ((inp->queue.mutex = ggLockCreate()) == NULL)
-		return GGI_EUNKNOWN;
-	
-	return GGI_OK;
-}
-
-/* Destroy the queue for that input. Set pointer to NULL to catch late calls.
- */
-static void
-_giiEvQueueDestroy(struct gii_input *inp)
-{
-	int queue;
-	
-	DPRINT_CORE("_giiEvQueueDestroy(%p)\n", inp);
-	
-	DPRINT2_CORE("- destroying %p, %p\n", &inp->queue, inp->queue.queues);
-	
-	for (queue = 0; queue < evLast; queue++)
-		if (inp->queue.queues[queue])
-			free(inp->queue.queues[queue]);
-	
-	if (inp->queue.mutex)
-		ggLockDestroy(inp->queue.mutex);
-	
-	DPRINT_CORE("_giiEvQueueDestroy done\n");
-}
-
 /* Allocate memory for an input descriptor and initialize it.
  * It also allocates an event queue.
  */
@@ -515,18 +468,22 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	
 	inp = GII_INPUT(stem);
 	
-	if ((err = _giiEvQueueInstall(inp)) != GGI_OK)
-		return err;
+	INIT_SOURCES(inp);
+	
+	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
+		DPRINT_CORE("! could not create input queue mutex.\n");
+		return GGI_EUNKNOWN;
+	}
 	
 	if ((err = _giiReactorInstall(inp)) != GGI_OK) {
-		_giiEvQueueDestroy(inp);
+		DPRINT_CORE("! could not install reactor on input.\n");
+		if (inp->queue.mutex)
+			ggLockDestroy(inp->queue.mutex);
 		return err;
 	}
 	
 	if (_gii_threadsafe)
 		inp->mutex = ggLockCreate();
-	
-	GG_LIST_INIT(&inp->sources);
 	
 	return GGI_OK;
 	/* gcc warning */
@@ -539,16 +496,26 @@ static int
 _giiDetach(struct gg_api* api, struct gg_stem *stem)
 {
 	struct gii_input *inp;
+	int queue;
 	
 	inp = GII_INPUT(stem);
 	
-	_giiReactorDestroy(inp);
-	
-	_giiEvQueueDestroy(inp);
-	
-	/* Free the associated device info structures */
+	/* close all sources */
 	giiClose(stem, GII_EV_TARGET_ALL);
 	
+	/* destroy all queues */
+	for (queue = 0; queue < evLast; queue++)
+		if (inp->queue.queues[queue])
+			free(inp->queue.queues[queue]);
+	
+	/* destroy queue lock */
+	if (inp->queue.mutex)
+		ggLockDestroy(inp->queue.mutex);
+	
+	/* destroy reactor */
+	_giiReactorDestroy(inp);
+	
+	/* destroy input lock */
 	if (inp->mutex) 
 		ggLockDestroy(inp->mutex);
 	
@@ -748,6 +715,8 @@ _giiAddSource(struct gii_input *inp,
 		DPRINT_CORE("! calloc failed\n");
 		return GGI_ENOMEM;
 	}
+	
+	INIT_DEVICES(src);
 	src->impl.inp = inp;
 	src->origin = _origins;
 	
@@ -812,7 +781,7 @@ giiClose(gii_input stem, uint32 target)
 	target &= GII_SOURCEMASK;
 	
 	FOREACH_SOURCE(src, inp)
-		if (src->origin == target) {
+		if(GII_IS_SAME_SOURCE(src->origin, target)) {
 			_giiCloseSource(src);
 			REM_SOURCE(src, inp);
 			free(src);
@@ -889,7 +858,7 @@ giiEventRead(gii_input stem, gii_event *ev, gii_event_mask mask)
 	inp = GII_INPUT(stem);
 	
 	if (! (mask & inp->queue.seen))
-		/* Block until an event comes in */
+		/*  block until an event comes in.  */
 		giiEventPoll(stem, mask, NULL);
 	
 	return _giiEvQueueRelease(inp, ev, mask);
@@ -1051,7 +1020,7 @@ _giiInit(struct gg_api* api)
 	const char * str;
 	int l;
 
-	str = getenv("GGI_DEBUGSYNC");
+	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL)
 		_giiDebug |= DEBUG_SYNC;
 	
