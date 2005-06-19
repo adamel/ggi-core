@@ -1049,12 +1049,8 @@ static int
 _giiInit(struct gg_api* api)
 {
 	const char * str;
-	
-	if(ggLoadConfig(GIICONFFILE, &_gii_confhandle)) {
-		DPRINT_CORE("! fatal error - could not load %s\n", GIICONFFILE);
-		return GGI_ENOFILE;
-	}
-	
+	int l;
+
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL)
 		_giiDebug |= DEBUG_SYNC;
@@ -1067,6 +1063,41 @@ _giiInit(struct gg_api* api)
 			    _giiDebug);
 	}
 	
+	/*  config file:
+	 *  1) if GII_CONFIG is set, use that
+	 *  2) if $HOME/.ggi/libgii.conf exists, use that
+	 *  3) if /etc/ggi/libgii.conf exists, use that
+	 */
+	
+	/* if GII_CONFIG is set, use that */
+	str = getenv("GII_CONFIG");
+	if(str)
+		if(ggLoadConfig(str, &_gii_confhandle) == GGI_OK)
+			goto have_config;
+	/* if $HOME/.ggi/libgii.conf exists, use that */
+#define GII_CONFIG_FILE ".ggi/libgii.conf"
+	l = strlen(getenv("HOME")) + 1 + strlen(GII_CONFIG_FILE) + 1;
+	str = malloc(l);
+	if (str) {
+		strlcpy(str, getenv("HOME"), l);
+		strlcat(str, "/", l);
+		strlcat(str, GII_CONFIG_FILE, l);
+		l = ggLoadConfig(str, &_gii_confhandle);
+		free(str);
+		if(l == GGI_OK)
+			goto have_config;
+	}
+	
+	str = GIICONFFILE;
+	if(ggLoadConfig(str, &_gii_confhandle) == GGI_OK)
+		goto have_config;
+	
+	DPRINT_CORE("! fatal error - could not find libgii config\n");
+	return GGI_ENOFILE;
+	
+	
+have_config:
+
 	_giiInitBuiltins();
 	
 	return GGI_OK;

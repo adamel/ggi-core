@@ -36,6 +36,11 @@
 #endif
 #include <ctype.h>
 
+/* for stat */
+#include <sys/types.h>
+#include <sys/stat.h>
+
+
 #include <ggi/gg.h>
 #include <ggi/internal/gg_debug.h>
 
@@ -225,8 +230,21 @@ static int _doLoad(const char * filename,
 int ggLoadConfig(const char * filename, gg_config *confptr)
 {
 	struct _gg_config * res;
+	struct stat sb;
+	int err;
 	
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
+	
+	/* make sure that file is a regular file */
+	if((err = stat(filename, &sb))) {
+		DPRINT("! could not stat(2) %s (err %i).\n", filename, err);
+		return GGI_EARGINVAL;
+	}
+	
+	if ((sb.st_mode & S_IFMT) != S_IFREG) {
+		DPRINT("! %s is not a regular file\n", filename);
+		return GGI_EARGINVAL;
+	}
 	
 	res = (struct _gg_config *)(*confptr);
 	
