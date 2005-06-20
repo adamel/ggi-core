@@ -547,8 +547,5 @@ input_x(struct gii_source *src, const char * tgt, const char *args, void *argptr
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
 	
-	send_devinfo(src, X_DEV_KEY);
-	send_devinfo(src, X_DEV_MOUSE);
-	
 	return GGI_OK;
 }

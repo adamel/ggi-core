@@ -279,8 +279,7 @@ _giiEvQueueRelease(struct gii_input *inp,
 	struct timeval t_min;
 	int queue;
 	
-	DPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x)\n",
-		      inp, ev, mask);
+	DPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x)\n", inp, ev, mask);
 	
 	if (_gii_threadsafe)
 		ggLock(inp->queue.mutex);
@@ -362,30 +361,26 @@ _giiEvQueueRelease(struct gii_input *inp,
 /* Default devinfo sender
  * Most input targets implement the devinfo sender in this way.
  * It is static, and will be set by default on the source,
- * If the source wants to chaneg it but also needs the default
+ * If the source wants to change it but also needs the default
  * as fall back, it must keep a reference to it.
  */
 static int
-_giiStdSendDevInfo(struct gii_source *src, gii_cmddata_getdevinfo *data)
+_giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size;
 	
-	size = sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getdevinfo);
+#define EVSIZE sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getdevinfo)
+	giiEventBlank(&ev, EVSIZE);
 	
-	DPRINT_EVENTS("_giiStdSendDevInfo(%p, %p\n)", src, data);
-	
-	giiEventBlank(&ev, size);
-	
-	ev.any.size	= size;
+	ev.any.size	= EVSIZE;
 	ev.any.type	= evCommand;
-	ev.any.origin	= src->origin;
+	ev.any.origin	= dev->origin;
 	ev.cmd.code	= GII_CMDCODE_GETDEVINFO;
 	
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = *data;
-	
+	*dinfo = *dev->devinfo;
+#undef EVSIZE	
 	return _giiEvQueueAdd(src->impl.inp, &ev);
 }
 
@@ -431,17 +426,24 @@ _giiCloseSource(struct gii_source *src)
 	
 	DPRINT_CORE("_giiCloseSource(%p)\n",src);
 	
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("! source is aleardy being closed.\n");
+		return;
+	}
+	
+	/* forbid further registration on this source */
+	src->flags |= GII_SRCFLAG_CLOSING;
+	
 	/* free all devices */
 	while((dev = FIRST_DEVICE(src))) {
+		if(!(src->flags & GII_SRCFLAG_OPENING))
+			;/* XXX notify device gone */
 		REM_DEVICE(dev, src);
 		free(dev);
 	}
 	
 	/* remove all nerves */
 	_giiCutAllNerves(src);
-	
-	/* forbid further registration on this source */
-	src->flags |= GII_SRCFLAG_CLOSING;
 	
 	if(src->ops.close)
 		src->ops.close(src);
@@ -566,8 +568,7 @@ giiEventBlank(gii_event *ev, size_t size)
 	_giiEvTimestamp(ev);
 }
 
-/* Add a new device to an input source and
- * return its origin, or 0 on error.
+/* Add a new device to an input source and return its origin, or 0 on error.
  */
 uint32
 giiAddDevice(struct gii_source *src,
@@ -599,15 +600,18 @@ giiAddDevice(struct gii_source *src,
 	
 	ADD_DEVICE(dev, src);
 	
+	/* if the device was added outside of the source initialization */
+	if(!(src->flags & GII_SRCFLAG_OPENING))
+		_giiSendDevInfo(src, dev);
+	
 	return dev->origin;
 }
 
 /*
-  Remove a device given by its origin.
-  
-  return GGI_OK, or GGI_ENOTFOUND if no device match the origin.
-  
-*/
+ * Remove a device given by its origin.
+ * 
+ * return GGI_OK, or GGI_ENOTFOUND if no device match the origin.
+ */
 int
 giiDelDevice(struct gii_source *src, uint32 origin)
 {
@@ -617,6 +621,9 @@ giiDelDevice(struct gii_source *src, uint32 origin)
 	
 	FOREACH_DEVICE(dev, src)
 		if (dev->origin == origin) {
+			/* if removed outside of the source opening */
+			if(!(src->flags & GII_SRCFLAG_OPENING))
+				/* XXX: notify */;
 			REM_DEVICE(dev, src);
 			free(dev);
 			/* XXX update the input mask? */
@@ -637,13 +644,13 @@ giiPostEvent(struct gii_source *src, gii_event *ev)
 int
 giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 {
-	
 	DPRINT_MISC("giiSetNerve(%p, %p)\n",src,nrv);
 	
 	if(src->flags & GII_SRCFLAG_CLOSING) {
 		DPRINT_CORE("! source is being closed.");
 		return GGI_EBUSY;
 	}
+	
 	if(nrv->type >= GII_NERVE_LAST) {
 		DPRINT_CORE("! invalid nerve type %i.", nrv->type);
 		return GGI_EARGINVAL;
@@ -710,6 +717,7 @@ _giiAddSource(struct gii_input *inp,
 	      void * argptr)
 {
 	struct gii_source *src;
+	struct gii_device *dev;
 	
 	if((src = calloc(1, sizeof(*src))) == NULL) {
 		DPRINT_CORE("! calloc failed\n");
@@ -719,14 +727,15 @@ _giiAddSource(struct gii_input *inp,
 	INIT_DEVICES(src);
 	src->impl.inp = inp;
 	src->origin = _origins;
+	src->flags = GII_SRCFLAG_OPENING;
 	
 	_origins += GII_MAXDEVICES;
 	
 	ADD_SOURCE(src, inp);
 	
 	if(init(src, target, options, argptr) < 0) {
-		/* if init failed, close must not be called */
 		DPRINT_CORE("! init failed\n");
+		/* if init failed, close must not be called */
 		src->ops.close = NULL;
 		_giiCloseSource(src);
 		REM_SOURCE(src, inp);
@@ -737,6 +746,11 @@ _giiAddSource(struct gii_input *inp,
 	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
 		    target, options, argptr, src->origin);
 	
+	/* now that the source is up, send all devices event */
+	FOREACH_DEVICE(dev, src)
+		_giiSendDevInfo(src, dev);
+	
+	src->flags &= ~GII_SRCFLAG_OPENING;
 	src->impl.scope = scope;
 	return GGI_OK;
 }

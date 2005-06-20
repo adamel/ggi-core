@@ -167,7 +167,9 @@ struct gii_device {
 #define GII_SRCFLAG_PUBLIC   0x0000ffff
 #define GII_SRCFLAG_PRIVATE  0xffff0000
 
-#define GII_SRCFLAG_CLOSING  0x00010000
+#define GII_SRCFLAG_OPENING  0x00010000
+#define GII_SRCFLAG_CLOSING  0x00020000
+
 
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
