@@ -165,7 +165,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 					giiev.any.type = evKeyRepeat;
 					rc |= emKeyRepeat;
 				} else {
-					giiPushEvent(src, &releasecache);
+					giiPostEvent(src, &releasecache);
 					rc |= emKeyRelease;
 					rc |= emKeyPress;
 					if (releasecache.key.label < 0x60) {
@@ -189,7 +189,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 
 		case KeyRelease: 
 			if (havecached) {
-				giiPushEvent(src, &releasecache);
+				giiPostEvent(src, &releasecache);
 				rc |= emKeyRelease;
 			}
 			
@@ -285,7 +285,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 			break;
 		}
 		if (giiev.any.type) {
-			giiPushEvent(src, &giiev);
+			giiPostEvent(src, &giiev);
 		}
 		dont_queue_this_event:
 		/* "ANSI C forbids label at end of compound statement"
@@ -293,7 +293,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 		while(0){};
 	}
 	if (havecached) {
-		giiPushEvent(src, &releasecache);
+		giiPostEvent(src, &releasecache);
 		rc |= emKeyRelease;
 		if (releasecache.key.label < 0x60) {
 			priv->symstat[releasecache.key.label] = 0;
@@ -370,7 +370,7 @@ static void send_devinfo(struct gii_source *src, int dev)
 		return;
 	}
 	
-	giiPushEvent(src, &ev);
+	giiPostEvent(src, &ev);
 }
 
 
@@ -540,8 +540,8 @@ input_x(struct gii_source *src, const char * tgt, const char *args, void *argptr
 		return GGI_ENOMEM;
 	}
 	
-	GII_NERVE_PREPARE_FD_READ(nrv, &priv->nerve, ConnectionNumber(disp));
-	giiSetNerve(src, &priv->nerve, );
+	GII_NERVE_PREPARE_FD_READ((&nrv),&priv->nerve,ConnectionNumber(disp));
+	giiSetNerve(src, &nrv);
 	
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);

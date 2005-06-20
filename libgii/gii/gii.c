@@ -69,7 +69,7 @@ uint32 _giiDebug;
 ******************************************************************************
 */
 
-static uint32   _origins          = GII_MAXDEVICES;
+static uint32   _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
 

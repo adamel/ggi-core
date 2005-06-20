@@ -173,11 +173,11 @@ struct gii_nerve_fd {
 #define GII_NERVE_FD_EXCEPT  0x4
 	int mode;
 };
-#define GII_NERVE_PREPARE_FD(nrv, addr, fd, mode) do { \
-	        nrv->any.type = GII_NERVE_FD;     \
-		nrv->any.nerve = addr;            \
-		nrv->fd.fd = fd;                  \
-		nrv->fd.mode = mode;              \
+#define GII_NERVE_PREPARE_FD(nrv, _addr, _fd, _mode) do { \
+	        nrv->any.type = GII_NERVE_FD;      \
+		nrv->any.nerve = _addr;            \
+		nrv->fd.fd = _fd;                  \
+		nrv->fd.mode = _mode;              \
         } while(0)
 
 #define GII_NERVE_PREPARE_FD_READ(nrv, addr, fd) \

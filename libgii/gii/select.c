@@ -29,12 +29,17 @@
 
 #include "gii-internal.h"
 #include <ggi/gii-module.h>
+#include <ggi/internal/gii_debug.h>
 
 #include <sys/types.h>
 #include <sys/time.h>
 #include <string.h>
 #include <unistd.h>
 
+/* a > b  -> -1 
+ * a = b  ->  1
+ * a < b  ->  0
+ */
 static inline int
 _cmptv(struct timeval *a, struct timeval *b)
 {
@@ -45,7 +50,6 @@ _cmptv(struct timeval *a, struct timeval *b)
 	return 0;
 }
 
-/* TTT: keep a pool of empty reactions to avoid malloc/free calls ? */
 static struct gii_reaction*
 _giiReaction(struct gii_source *src, int type, uint32 *nrv)
 {
@@ -70,37 +74,18 @@ _giiWatchFD(struct gii_source *src, uint32 *nrv, int  fd, int mode)
 	struct gii_reaction *rea;
 	
 	if ((mode & (GII_NERVE_FD_READ | GII_NERVE_FD_WRITE)) == 0) {
-		/* nothing? */
+		DPRINT_CORE("! invalid mode for fd event.\n");
 		return GGI_EARGINVAL;
 	}
 	
 	if((rea = _giiReaction(src, GII_NERVE_FD, nrv)) == NULL) {
+		DPRINT_CORE("! cannot allocate reaction.\n");
 		return GGI_ENOMEM;
 	}
 	
 	rea->r.fd.fd   = fd;
 	rea->r.fd.mode = mode;
 	
-	/*  XXX. If the input is currently in use (if giiWatchFD() is
-	 *  called during a poll) it is not a good idea to set those
-	 *  now. It should rather be put into a temporary reaction
-	 *  list, that will be merged at safer time (after the input
-	 *  finishes its polling loop.
-	 *
-	 *  _giiQueueForEntering(struct gii_reaction *);
-	 *  _giiQueueForLeaving(struct gii_reaction *);
-	 *  _giiFlushReactionQueues(struct gii_input *);
-	 */
-	
-	/*  XXX the fd is set just before select.
-	    
-	if(mode & GII_FD_READ)
-		FD_SET(fd, &src->impl.inp->reactor.rfds);
-	if(mode & GII_FD_WRITE)
-		FD_SET(fd, &src->impl.inp->reactor.wfds);
-	if(mode & GII_FD_EXCEPT)
-		FD_SET(fd, &src->impl.inp->reactor.efds);
-	*/
 	ADD_INPUT_FD(src->impl.inp, rea);
 	
 	return GGI_OK;
@@ -116,7 +101,7 @@ _schedule(struct gii_reaction *rea) {
 		+ rea->r.timer.at.tv_usec/1000000;
 	rea->r.timer.at.tv_usec %= 1000000;
 	
-	/* not a nice loop */
+	/* XXX: not a nice loop */
 	FOREACH_INPUT_TIMER(rea->src->impl.inp, tmp) {
 		if(_cmptv(&tmp->r.timer.at,&rea->r.timer.at) < 0) {
 			ADD_INPUT_TIMER_BEFORE(rea->src->impl.inp,tmp,rea);
@@ -139,7 +124,8 @@ _giiWatchTimer(struct gii_source *src, uint32 *nrv, unsigned int msec)
 		return GGI_ENOMEM;
 	}
 	
-#define GII_MIN_TIMER 10 /* 10ms */
+/* XXX: make this configurable? */
+#define GII_MIN_TIMER 10 /* ms */
 	if (msec < GII_MIN_TIMER)
 		msec = GII_MIN_TIMER;
 	
@@ -161,6 +147,7 @@ _giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 		return _giiWatchFD(src, nrv->any.nerve,
 				   nrv->fd.fd, nrv->fd.mode);
 	default:
+		DPRINT_CORE("! nerve type %i not supported.\n", nrv->type);
 		return GGI_ENOFUNC;
 	}
 }
@@ -176,10 +163,6 @@ _giiCutNerve(struct gii_source *src, uint32 *nrv)
 	
 	if(rea == NULL)
 		return GGI_ENOTFOUND;
-	
-	/*  XXX same as above. consider moving those to a temporary
-	 *  'on the leaving' reaction list.
-	 */
 	
 	switch(rea->type) {
 	case GII_NERVE_FD:
@@ -217,7 +200,6 @@ _giiCheckTimers(struct gii_input* inp)
 		timers++;
 		*rea->nerve = 1;
 		rea->src->impl.reactor.seen++;
-		/*REM_INPUT_TIMER_FIRST(inp);*/
 		REM_INPUT_TIMER(inp,rea);
 		_schedule(rea);
 	}
@@ -231,28 +213,54 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 	struct gii_reaction * rea;
 	struct gii_source * src;
 	struct timeval ttv;
+	struct timeval *ptv;
 	int ret, evts;
-	
 	fd_set rfds;
 	fd_set wfds;
+	
+	/* see later */
+start_over:
 	
 	/* check for exhausted timers */
 	evts = _giiCheckTimers(inp);
 	
-	/* give fds a try */
+	/* set timer for select */
 	if(evts) {
-		/* no need to wait */
+		/* some timers have exhausted, so no need to wait */
 		ttv.tv_sec  = 0;
 		ttv.tv_usec = 0;
-	} else {
-		if(tv) 
-			ttv = *tv;
-		if(FIRST_INPUT_TIMER(inp)) {
-			
-		}
-		/* */
-		/* ttv = min(next timeout, tv) */
+		ptv = &ttv;
+		goto prepare_fds;
 	}
+	
+	rea = FIRST_INPUT_TIMER(inp);
+	if(rea == NULL) {
+		/* not timers */
+		if(tv == NULL)
+			ptv = NULL;
+		else {
+			ttv = *tv;
+			ptv = &ttv;
+		}
+		goto prepare_fds;
+	}
+	
+	if(tv == NULL) {
+		ttv = rea->r.timer.at;
+		ptv = &ttv;
+		goto prepare_fds;
+	}
+	
+	if(_cmptv(tv, &rea->r.timer.at) < 0) {
+		/* rea will happen before... */
+		ttv = rea->r.timer.at;
+		ptv = &ttv;
+		goto prepare_fds;
+	}
+	ttv = *tv;
+	ptv = &ttv;
+	
+prepare_fds:
 	
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
@@ -263,26 +271,39 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 			FD_SET(rea->r.fd.fd, &wfds);
 	}
 	
+	/* select */
 	ret = select(inp->reactor.maxfd, &rfds, &wfds, NULL, &ttv);
 	
 	if(ret < 0) {
-		/* error in select? */
+		DPRINT_CORE("! error %i in select.\n", ret);
+		/* XXX: It may be a signal interrupt, in this case we may
+		 * want to startover (becareful of evts count then):
+		 * if (ret == EINTR)
+		 *    goto start_over;
+		 */
 	} else if(ret > 0) {
-		evts += ret; /* XXX Here or evts++ in the 'if' */
 		FOREACH_INPUT_FD(inp, rea) {
 			if(((rea->r.fd.mode & GII_NERVE_FD_READ) &&
 			    FD_ISSET(rea->r.fd.fd, &rfds)) ||
 			   ((rea->r.fd.mode & GII_NERVE_FD_WRITE) &&
 			    FD_ISSET(rea->r.fd.fd, &wfds))) {
+				/* XXX: here we might want to do +=1,
+				 * so that the same nerve can be used
+				 * by different reaction, but then, it
+				 * would be impossible to distinguish
+				 * between them in giiCutNerve.
+				 */
 				*rea->nerve = 1;
 				rea->src->impl.reactor.seen++;
+				evts++;
 			}
 		}
 	}
 	
-	/* recheck timers. XXX only on select timeout?*/
+	/* XXX: Only check timers if select timeout? */
 	evts += _giiCheckTimers(inp);
 	
+notify_sources:	
 	/* notify sources */
 	FOREACH_SOURCE(src, inp) {
 		if(src->impl.reactor.seen) {
@@ -291,6 +312,10 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 			 * call. New sources can even be added to this
 			 * input, However, the source cannot be closed
 			 * immediatly as the result of this call.
+			 * Probably we want to do src->flags |= POLLING;
+			 * to detect potentially dangerous things,
+			 * mark the requested action (e.g. close),
+			 * and perform it at safe time.
 			 */
 			src->ops.poll(src);
 			src->impl.reactor.seen = 0;
