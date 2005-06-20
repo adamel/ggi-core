@@ -49,7 +49,7 @@ static void print_usage(char *fname)
 }
 
 static char tag[]=GGIPATHTAG;
-static char *newname = "libggi.so.patched";
+static const char *newname = "libggi.so.patched";
 
 int main(int argc, char *argv[])
 {
