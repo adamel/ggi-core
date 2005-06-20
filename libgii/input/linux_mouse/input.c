@@ -398,15 +398,15 @@ static int get_from_XF86Config(const char *filename,
 				break;
 			} else if (0==strncasecmp(lineptr,"Protocol",8)) {
 				lineptr+=8;
-				strncpy(protname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+				ggstrlcpy(protname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 				GotKonfig=1;
 			} else if (0==strncasecmp(lineptr,"Device",6)) {
 				lineptr+=6;
-				strncpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+				ggstrlcpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 			} else if (0==strncasecmp(lineptr,"BaudRate",8)) {
 				lineptr+=6;
 				strcat(options, "b");
-				strncat(options,get_value_from_XF86Config(lineptr),10);
+				ggstrlcat(options,get_value_from_XF86Config(lineptr),10);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearRTS",8)) {
 				strcat(options, "r0");
