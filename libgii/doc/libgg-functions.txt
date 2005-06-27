@@ -997,10 +997,10 @@ Synopsis
   
   struct gg_location_iter {
 	struct gg_iter iter;
-	void * config;
-	char * name;
+	const void * config;
+	const char * name;
 	char * location;
-	char * symbol;
+	const char * symbol;
 	void * _state;
   };
   
@@ -1009,7 +1009,7 @@ Synopsis
   struct gg_target_iter {
 	struct gg_iter iter;
 	void * config;
-	char * input;
+	const char * input;
 	char * target;
 	char * options;
 	void * nested;
@@ -1136,7 +1136,7 @@ libgg iterator scheme::
     
     /* prepare the iterator */
     
-    match.name = (char *)name;
+    match.name = name;
     match.config = cfg;
     ggConfigMatchIter(&match);
     
@@ -1175,7 +1175,7 @@ cannot be deleted later if it is not remembered somewhere.  This next
 example shows how to list all targets and options specified by a
 string::
 
-  static void showAllTargets(void * cfg, char * input)
+  static void showAllTargets(void * cfg, const char * input)
   {
 	struct gg_target_iter match;
 	
