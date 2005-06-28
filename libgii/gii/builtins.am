@@ -184,9 +184,9 @@ if BUILTIN_INPUT_VGL
 endif
 
 if BUILTIN_INPUT_DIRECTX
-builtins_sources += _input_dirextx_di.c
+builtins_sources += _input_directx_di.c
 builtins_sources += _input_directx_dxguid.c
-builtins_sources += _input_directx_dxinput.c
+builtins_sources += _input_directx_input.c
 builtins_includes += -I$(top_srcdir)/input/directx
 endif
 
