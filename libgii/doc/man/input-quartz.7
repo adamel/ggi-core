@@ -1,4 +1,4 @@
-.TH "input-quartz" 7 "2005-03-18" "libgii-current" GGI
+.TH "input-quartz" 7 "2005-07-03" "libgii-current" GGI
 .SH NAME
 \fBinput-quartz\fR : MacOSX Quartz/Carbon Input
 .SH SYNOPSIS
@@ -12,7 +12,15 @@ input-quartz, a native input library for MacOSX. It uses the
 quartz/carbon API. It is used by display-quartz(7) and not
 standalone usable.
 
-MacOSX 10.2.8 (Jaguar) is required.
+MacOSX 10.2.8 (Jaguar) or newer is required.
+.SH KNOWN BUGS
+.IP \(bu 4
+Mouse Movement and Mouse Wheel events are only received
+as long a key is hold down.
+.IP \(bu 4
+Mouse Click events are not received at all!
+.PP
+Help is wanted to fix these nasty bugs.
 .SH FEATURES
 .IP \(bu 4
 Generates evPtr* and evKey* events.
