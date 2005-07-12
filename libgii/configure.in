@@ -117,8 +117,8 @@ GGI_GENLIBTOOL
 dnl ========================================================================
 dnl tests for CPU type
 
-AC_CC_CAN_CPUID
-AC_CC_CAN_AMASK
+GGI_CC_CAN_CPUID
+GGI_CC_CAN_AMASK
 
 dnl ========================================================================
 dnl User selectable options
@@ -354,14 +354,14 @@ GGI_CHECK_TYPES
 
 cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
 if test "$have_64bit_int" = "yes"; then
-	AC_CC_CAN_INT64
-	if test "$ac_cc_can_int64" = "no"; then
+	GGI_CC_CAN_INT64
+	if test "$ggi_cv_cc_can_int64" = "no"; then
 		# We need quad!
 		cat "$srcdir/gg/EXPSYMS.quad" >> gg/EXPSYMS
 	fi
 fi
 
-AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
+AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ggi_cv_cc_can_int64" = "no")
 
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
@@ -499,8 +499,8 @@ AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
 if test "x$ac_cv_func_usleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
 	    [Define to 1 to use `usleep' for ggUSleep/ggUSlumber.])
-  AC_USLEEP_VOID
-  AC_USLEEP_999999
+  GGI_USLEEP_VOID
+  GGI_USLEEP_999999
 elif test "x$ac_cv_func_Sleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_USE_W32SLEEP, 1,
             [Define to 1 to use win32 `Sleep' for ggUSleep/ggUSlumber.])
