@@ -1177,9 +1177,16 @@ dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" != "xno"; then
-  CFLAGS="$CFLAGS -DDEBUG"
+  case " $CFLAGS " in
+  *" -DDEBUG "*) ;; # -DDEBUG already present, don't add.
+  *) CFLAGS="$CFLAGS -DDEBUG" ;;
+  esac
+
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
-    CFLAGS="$CFLAGS -g"
+    case " $CFLAGS " in
+    *" -g "*) ;; # -g already present, don't add.
+    *) CFLAGS="$CFLAGS -g" ;;
+    esac
   fi
 fi
 
