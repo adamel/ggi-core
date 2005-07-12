@@ -352,7 +352,7 @@ fi
 
 GGI_CHECK_TYPES
 
-cp "$srcdir/gg/EXPSYMS" gg/EXPSYMS
+cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
 if test "$have_64bit_int" = "yes"; then
 	AC_CC_CAN_INT64
 	if test "$ac_cc_can_int64" = "no"; then
