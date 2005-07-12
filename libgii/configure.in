@@ -352,12 +352,12 @@ fi
 
 GGI_CHECK_TYPES
 
-GG_EXTRA_SYMBOLS=""
+cp "$srcdir/gg/EXPSYMS" gg/EXPSYMS
 if test "$have_64bit_int" = "yes"; then
 	AC_CC_CAN_INT64
 	if test "$ac_cc_can_int64" = "no"; then
 		# We need quad!
-		GG_EXTRA_SYMBOLS=`cat "$srcdir/gg/EXPSYMS.quad"`
+		cat "$srcdir/gg/EXPSYMS.quad" >> gg/EXPSYMS
 	fi
 fi
 
@@ -1148,16 +1148,15 @@ if test "x$feature_gg_api" = "xno"; then
 else
   AM_CONDITIONAL(FEATURE_GG_API,     true)
   AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
-  GG_EXTRA_SYMBOLS="ggInitRealm
-ggNewStem
-ggDelStem
-ggNewAPI
-ggGetAPI
-ggDelAPI
-ggAttachAPI
-ggDetachAPI
-ggNotifyChange
-$GG_EXTRA_SYMBOLS"
+  echo ggInitRealm    >> gg/EXPSYMS
+  echo ggNewStem      >> gg/EXPSYMS
+  echo ggDelStem      >> gg/EXPSYMS
+  echo ggNewAPI       >> gg/EXPSYMS
+  echo ggGetAPI       >> gg/EXPSYMS
+  echo ggDelAPI       >> gg/EXPSYMS
+  echo ggAttachAPI    >> gg/EXPSYMS
+  echo ggDetachAPI    >> gg/EXPSYMS
+  echo ggNotifyChange >> gg/EXPSYMS
   AC_MSG_RESULT(yes)
 fi
 
@@ -1249,8 +1248,7 @@ dnl Fixup exports of replacement for missing functions from libgg
 
 if test "x$ac_cv_func_memcmp_working" != "xyes"; then
 	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
-	GG_EXTRA_SYMBOLS="_gg_memcmp
-$GG_EXTRA_SYMBOLS"
+        echo _gg_memcmp >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
@@ -1258,8 +1256,7 @@ fi
 
 if test "x$ac_cv_func_strtoul" != "xyes"; then
 	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
-	GG_EXTRA_SYMBOLS="_gg_strtoul
-$GG_EXTRA_SYMBOLS"
+	echo _gg_strtoul >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
@@ -1267,13 +1264,12 @@ fi
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
-	GG_EXTRA_SYMBOLS="_gg_getopt
-_gg_opterr
-_gg_optind
-_gg_optopt
-_gg_optreset
-_gg_optarg
-$GG_EXTRA_SYMBOLS"
+	echo _gg_getopt   >> gg/EXPSYMS
+	echo _gg_opterr   >> gg/EXPSYMS
+	echo _gg_optind   >> gg/EXPSYMS
+	echo _gg_optopt   >> gg/EXPSYMS
+	echo _gg_optreset >> gg/EXPSYMS
+	echo _gg_optarg   >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
@@ -1286,8 +1282,7 @@ if test "x$ac_cv_func_snprintf" != "xyes"; then
 	else
 		AC_LIBOBJ([snprintf])
 		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-		GG_EXTRA_SYMBOLS="_gg_snprintf
-$GG_EXTRA_SYMBOLS"
+		echo _gg_snprintf >> gg/EXPSYMS
 		gg_link_with_replace=yes
 	fi
 else
@@ -1304,8 +1299,7 @@ if test "x$ac_cv_func_vsnprintf" != "xyes"; then
 			AC_LIBOBJ([snprintf])
 		fi
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-		GG_EXTRA_SYMBOLS="_gg_vsnprintf
-$GG_EXTRA_SYMBOLS"
+		echo _gg_vsnprintf >> gg/EXPSYMS
 		gg_link_with_replace=yes
 	fi
 else
@@ -1367,15 +1361,6 @@ if test "x$ac_cv_func_pclose" != "xyes"; then
 else
 	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
 fi
-
-if test -n "$GG_EXTRA_SYMBOLS"; then
-	$mkdir_p gg
-	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
-	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
-else
-	GG_EXTRA_SYMBOLS=/dev/null
-fi
-AC_SUBST_FILE(GG_EXTRA_SYMBOLS)
 
 dnl Check if we need to build the "replace" convenience library
 
@@ -1467,7 +1452,6 @@ AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES([Makefile
 gg/Makefile
-gg/EXPSYMS
 gg/lib/Makefile
 gg/ggtick/Makefile
 gii/Makefile
