@@ -352,6 +352,8 @@ fi
 
 GGI_CHECK_TYPES
 
+dnl The gg subdirectory does not exist when $builddir != $srcdir
+mkdir -p gg
 cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
 if test "$have_64bit_int" = "yes"; then
 	GGI_CC_CAN_INT64
