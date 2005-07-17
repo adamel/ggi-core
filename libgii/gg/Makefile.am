@@ -66,15 +66,8 @@ else
 extra_src =   
 endif # NEED_QUAD
 
-if FEATURE_GG_API
-extra_src += api.c
-endif
-if FEATURE_GG_REACTOR
-extra_src += reactor.c
-endif
-
 libgg_la_SOURCES = $(cleanup_src) $(cpuid_src) conf.c debug.c dl.c \
-		init.c misc.c parse.c string.c time.c \
+		init.c misc.c parse.c string.c time.c api.c \
 		$(extra_src) $(dl_src) $(memdebug_src) $(mutex_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \

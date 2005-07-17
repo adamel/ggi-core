@@ -40,6 +40,7 @@
 
 #include <ggi/internal/gii_debug.h>
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 #include <ggi/input/kii.h>
 
@@ -68,19 +69,12 @@ static int open_event_dev(int flags)
 
 	/* Find an event device to open */
 	for (kiidev = 0; kiidev < KII_MAX_NR_DEVICES; i++) {
-#ifdef HAVE_SNPRINTF
+
 		snprintf(devname, PATH_MAX, "/dev/event%d", kiidev);
-#else
-		sprintf(devname, "/dev/event%d", kiidev);
-#endif
 		fd = open(devname, flags);
 		if (fd >= 0) return fd;
 
-#ifdef HAVE_SNPRINTF
 		snprintf(devname, PATH_MAX, "/dev/kii/event%d", kiidev);
-#else
-		sprintf(devname, "/dev/kii/event%d", kiidev);
-#endif
 		fd = open(devname, flags);
 		if (fd >= 0) return fd;
 	}	/* for */
@@ -152,11 +146,7 @@ kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options)
 	/* Close /dev/event then open the true one */
 	close(ctx->mapper.fd);
 
-#ifdef HAVE_SNPRINTF
 	snprintf(fname, 16, "/dev/event%i", get_unit.result.unit);
-#else
-	sprintf(fname, "/dev/event%i", get_unit.result.unit);
-#endif
 	ctx->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
 	if (ctx->mapper.fd < 0) {
 		perror("failed to open /dev/eventX");

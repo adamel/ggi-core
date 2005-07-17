@@ -1,4 +1,4 @@
-.TH "ggLoadConfig" 3 "2005-04-21" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2005-06-27" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
@@ -10,10 +10,10 @@ void ggFreeConfig(gg_config config);
 
 struct gg_location_iter {
       struct gg_iter iter;
-      void * config;
-      char * name;
+      const void * config;
+      const char * name;
       char * location;
-      char * symbol;
+      const char * symbol;
       void * _state;
 };
 
@@ -22,7 +22,7 @@ int ggConfigIterLocation(struct gg_location_iter * iter);
 struct gg_target_iter {
       struct gg_iter iter;
       void * config;
-      char * input;
+      const char * input;
       char * target;
       char * options;
       void * nested;
@@ -139,7 +139,7 @@ int openModule(gg_config cfg, const char * moduleName,
   
   /* prepare the iterator */
   
-  match.name = (char *)name;
+  match.name = name;
   match.config = cfg;
   ggConfigMatchIter(&match);
   
@@ -181,7 +181,7 @@ string:
 
 .nb
 .nf
-static void showAllTargets(void * cfg, char * input)
+static void showAllTargets(void * cfg, const char * input)
 {
       struct gg_target_iter match;
       

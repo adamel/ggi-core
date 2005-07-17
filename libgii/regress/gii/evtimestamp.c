@@ -18,7 +18,6 @@
 #include "config.h"
 
 #include <ggi/gg.h>
-#include <ggi/gii.h>
 #include <ggi/gii-module.h>
 
 #include "../testsuite.inc.c"

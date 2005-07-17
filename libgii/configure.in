@@ -47,7 +47,7 @@ dnl Common usable Targets
 build_file_input="auto"
 build_kii_input="auto"
 build_mouse_input="auto"
-build_null_input="builtin"
+build_null_input="auto"
 build_stdin_input="auto"
 build_tcp_input="auto"
 build_x_input="auto"
@@ -88,9 +88,6 @@ build_mouse_filter="auto"
 build_save_filter="auto"
 build_tcp_filter="auto"
 
-dnl experimental features
-feature_gg_api="yes"
-feature_gg_reactor="no"
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -117,8 +114,8 @@ GGI_GENLIBTOOL
 dnl ========================================================================
 dnl tests for CPU type
 
-AC_CC_CAN_CPUID
-AC_CC_CAN_AMASK
+GGI_CC_CAN_CPUID
+GGI_CC_CAN_AMASK
 
 dnl ========================================================================
 dnl User selectable options
@@ -217,12 +214,6 @@ AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
 
-AC_ARG_ENABLE(gg_api,
-[  --enable-gg-api         build with experimental gg api feature],
-feature_gg_api=$enableval)
-AC_ARG_ENABLE(gg_reactor,
-[  --enable-gg-reactor     build with experimental gg reactor feature],
-feature_gg_reactor=$enableval)
 
 GGI_EXTRA_PATHS
 
@@ -315,6 +306,20 @@ AC_CHECK_MEMBERS([struct stat.st_rdev],[AC_DEFINE(HAVE_ST_RDEV, 1,
 			     Deprecated, use `HAVE_STRUCT_STAT_ST_RDEV'
 			     instead.])])
 
+dnl check for socklen_t
+dnl Define HAVE_SOCKLEN_T if found.
+if test "$ac_cv_header_sys_socket_h" = "yes"; then
+
+	AC_MSG_CHECKING([whether socklen_t is available])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+		#include <sys/types.h>
+		#include <sys/socket.h>
+		#ifdef HAVE_SYS_UN_H
+		#include <sys/un.h>
+		#endif]], [[socklen_t len;]])],[AC_MSG_RESULT(yes)
+		AC_DEFINE([HAVE_SOCKLEN_T], [1],
+			[Define if socklen_t type is supported.])],[AC_MSG_RESULT(no)])
+fi
 
 
 dnl Hack for cross-compiling to win32
@@ -338,16 +343,18 @@ fi
 
 GGI_CHECK_TYPES
 
-GG_EXTRA_SYMBOLS=""
+dnl The gg subdirectory does not exist when $builddir != $srcdir
+mkdir -p gg
+cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
 if test "$have_64bit_int" = "yes"; then
-	AC_CC_CAN_INT64
-	if test "$ac_cc_can_int64" = "no"; then
+	GGI_CC_CAN_INT64
+	if test "$ggi_cv_cc_can_int64" = "no"; then
 		# We need quad!
-		GG_EXTRA_SYMBOLS=`cat "$srcdir/gg/EXPSYMS.quad"`
+		cat "$srcdir/gg/EXPSYMS.quad" >> gg/EXPSYMS
 	fi
 fi
 
-AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
+AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ggi_cv_cc_can_int64" = "no")
 
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
@@ -485,8 +492,8 @@ AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
 if test "x$ac_cv_func_usleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
 	    [Define to 1 to use `usleep' for ggUSleep/ggUSlumber.])
-  AC_USLEEP_VOID
-  AC_USLEEP_999999
+  GGI_USLEEP_VOID
+  GGI_USLEEP_999999
 elif test "x$ac_cv_func_Sleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_USE_W32SLEEP, 1,
             [Define to 1 to use win32 `Sleep' for ggUSleep/ggUSlumber.])
@@ -1125,49 +1132,22 @@ fi
 
 
 dnl ========================================================================
-dnl experimental feature
-
-AC_MSG_CHECKING(if we should build the experimental gg api feature)
-if test "x$feature_gg_api" = "xno"; then
-  AM_CONDITIONAL(FEATURE_GG_API,     false)
-  AC_MSG_RESULT(no)
-else
-  AM_CONDITIONAL(FEATURE_GG_API,     true)
-  AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
-  GG_EXTRA_SYMBOLS="ggInstallRealm
-ggNewStem
-ggDelStem
-ggGetAPIByName
-ggGetAPIByID
-ggInitAPI
-ggExitAPI
-ggAttachAPI
-ggDetachAPI
-ggNotifyChange
-$GG_EXTRA_SYMBOLS"
-  AC_MSG_RESULT(yes)
-fi
-
-AC_MSG_CHECKING(if we should build the experimental gg reactor feature)
-if test "x$feature_gg_reactor" = "xno"; then
-  AM_CONDITIONAL(FEATURE_GG_REACTOR,     false)
-  AC_MSG_RESULT(no)
-else
-  AM_CONDITIONAL(FEATURE_GG_REACTOR,     true)
-  AC_DEFINE(FEATURE_GG_REACTOR,   1, [enable gg reactor feature])
-  AC_MSG_RESULT(yes)
-fi
-
-dnl ========================================================================
 dnl Finally add some flags
 
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" != "xno"; then
-  CFLAGS="$CFLAGS -DDEBUG"
+  case " $CFLAGS " in
+  *" -DDEBUG "*) ;; # -DDEBUG already present, don't add.
+  *) CFLAGS="$CFLAGS -DDEBUG" ;;
+  esac
+
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
-    CFLAGS="$CFLAGS -g"
+    case " $CFLAGS " in
+    *" -g "*) ;; # -g already present, don't add.
+    *) CFLAGS="$CFLAGS -g" ;;
+    esac
   fi
 fi
 
@@ -1183,6 +1163,7 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
     if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
       CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
     fi
@@ -1235,8 +1216,7 @@ dnl Fixup exports of replacement for missing functions from libgg
 
 if test "x$ac_cv_func_memcmp_working" != "xyes"; then
 	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
-	GG_EXTRA_SYMBOLS="_gg_memcmp
-$GG_EXTRA_SYMBOLS"
+        echo _gg_memcmp >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
@@ -1244,8 +1224,7 @@ fi
 
 if test "x$ac_cv_func_strtoul" != "xyes"; then
 	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
-	GG_EXTRA_SYMBOLS="_gg_strtoul
-$GG_EXTRA_SYMBOLS"
+	echo _gg_strtoul >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
@@ -1253,13 +1232,12 @@ fi
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
-	GG_EXTRA_SYMBOLS="_gg_getopt
-_gg_opterr
-_gg_optind
-_gg_optopt
-_gg_optreset
-_gg_optarg
-$GG_EXTRA_SYMBOLS"
+	echo _gg_getopt   >> gg/EXPSYMS
+	echo _gg_opterr   >> gg/EXPSYMS
+	echo _gg_optind   >> gg/EXPSYMS
+	echo _gg_optopt   >> gg/EXPSYMS
+	echo _gg_optreset >> gg/EXPSYMS
+	echo _gg_optarg   >> gg/EXPSYMS
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
@@ -1272,8 +1250,7 @@ if test "x$ac_cv_func_snprintf" != "xyes"; then
 	else
 		AC_LIBOBJ([snprintf])
 		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-		GG_EXTRA_SYMBOLS="_gg_snprintf
-$GG_EXTRA_SYMBOLS"
+		echo _gg_snprintf >> gg/EXPSYMS
 		gg_link_with_replace=yes
 	fi
 else
@@ -1290,8 +1267,7 @@ if test "x$ac_cv_func_vsnprintf" != "xyes"; then
 			AC_LIBOBJ([snprintf])
 		fi
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-		GG_EXTRA_SYMBOLS="_gg_vsnprintf
-$GG_EXTRA_SYMBOLS"
+		echo _gg_vsnprintf >> gg/EXPSYMS
 		gg_link_with_replace=yes
 	fi
 else
@@ -1353,15 +1329,6 @@ if test "x$ac_cv_func_pclose" != "xyes"; then
 else
 	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
 fi
-
-if test -n "$GG_EXTRA_SYMBOLS"; then
-	$mkdir_p gg
-	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
-	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
-else
-	GG_EXTRA_SYMBOLS=/dev/null
-fi
-AC_SUBST_FILE(GG_EXTRA_SYMBOLS)
 
 dnl Check if we need to build the "replace" convenience library
 
@@ -1453,7 +1420,6 @@ AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES([Makefile
 gg/Makefile
-gg/EXPSYMS
 gg/lib/Makefile
 gg/ggtick/Makefile
 gii/Makefile

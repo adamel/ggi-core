@@ -42,6 +42,7 @@
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -377,11 +378,8 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
 	if (val >= 2) {
 		char buf[20];
 	
-#ifdef HAVE_SNPRINTF
 		snprintf(buf, 20, "%u", val);
-#else
-		sprintf(buf, "%u", val);
-#endif
+
 		VI->number = val;
 		ggstrlcat(VI->longname, buf, sizeof(VI->longname));
 		ggstrlcat(VI->shortname, buf, sizeof(VI->shortname));

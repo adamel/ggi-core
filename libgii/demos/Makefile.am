@@ -1,10 +1,7 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = inputinfo filter cpuinfo tasksched \
-		  scope config iter
-if FEATURE_GG_API
-noinst_PROGRAMS += api
-endif
+		scope config iter api
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 	-I${top_builddir} ${extra_includes} ${X_CFLAGS}

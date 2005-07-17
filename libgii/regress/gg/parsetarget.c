@@ -26,9 +26,9 @@
 static void testcase1(const char *desc)
 {
 	char buffer[1024];
-	char *str = " \t";
-	char *retstr;
-	char *expected = "";
+	const char *str = " \t";
+	const char *retstr;
+	const char *expected = "";
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
@@ -54,9 +54,9 @@ static void testcase1(const char *desc)
 static void testcase2(const char *desc)
 {
 	char buffer[3];
-	char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
-	char *retstr;
-	char *expected = "d";
+	const char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
+	const char *retstr;
+	const char *expected = "d";
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
@@ -91,9 +91,9 @@ static void testcase2(const char *desc)
 static void testcase3(const char *desc)
 {
 	char buffer[1024];
-	char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
-	char *retstr;
-	char *expected = "display-x:-noshm";
+	const char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
+	const char *retstr;
+	const char *expected = "display-x:-noshm";
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
@@ -127,9 +127,9 @@ static void testcase3(const char *desc)
 static void testcase4(const char *desc)
 {
 	char buffer[1024];
-	char *str = " \tdisplay-multi:(display-x:-noshm)):(display-aa)";
-	char *retstr;
-	char *expected = "display-multi:(display-x:-noshm)";
+	const char *str = " \tdisplay-multi:(display-x:-noshm)):(display-aa)";
+	const char *retstr;
+	const char *expected = "display-multi:(display-x:-noshm)";
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
@@ -161,9 +161,9 @@ static void testcase4(const char *desc)
 static void testcase5(const char *desc)
 {
 	char buffer[1024];
-	char *str = " \tdisplay-multi:((display-x:-noshm):()display-aa)";
-	char *retstr;
-	char *expected = "display-multi:((display-x:-noshm):()display-aa)";
+	const char *str = " \tdisplay-multi:((display-x:-noshm):()display-aa)";
+	const char *retstr;
+	const char *expected = "display-multi:((display-x:-noshm):()display-aa)";
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;

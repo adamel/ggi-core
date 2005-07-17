@@ -28,6 +28,7 @@
 #include "config.h"
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -397,15 +398,15 @@ static int get_from_XF86Config(const char *filename,
 				break;
 			} else if (0==strncasecmp(lineptr,"Protocol",8)) {
 				lineptr+=8;
-				strncpy(protname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+				ggstrlcpy(protname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 				GotKonfig=1;
 			} else if (0==strncasecmp(lineptr,"Device",6)) {
 				lineptr+=6;
-				strncpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+				ggstrlcpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 			} else if (0==strncasecmp(lineptr,"BaudRate",8)) {
 				lineptr+=6;
 				strcat(options, "b");
-				strncat(options,get_value_from_XF86Config(lineptr),10);
+				ggstrlcat(options,get_value_from_XF86Config(lineptr),10);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearRTS",8)) {
 				strcat(options, "r0");
@@ -647,12 +648,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = 0;
 
 	/* protname length is (guaranteed to have been) checked above */
-#ifdef HAVE_SNPRINTF
 	snprintf(argstring, MAX_OPTLEN+1+128,
 		"input-mouse:%d,%s", mhook->fd, mhook->type->name);
-#else
-	sprintf(argstring, "input-mouse:%d,%s", mhook->fd, mhook->type->name);
-#endif
+
 	if ((mouseinp = giiOpen(argstring, NULL)) == NULL) {
 		GII_mouse_close(inp);
 		return GGI_ENODEVICE;
