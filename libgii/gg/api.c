@@ -245,7 +245,7 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	if(api->alloc) {
 		slot->_priv = calloc(1, api->alloc);
 		if (slot->_priv == NULL) {
-			DPRINT_API("! could no alloc mem for api priv data.\n");
+			DPRINT_API("! could not alloc mem for api priv data.\n");
 			return GGI_ENOMEM;
 		}
 	}
@@ -261,9 +261,8 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 			return res;
 		}
 	}
-
+	
 	api->_stemcount++;
-	api->_initcount++;
 	
 	/* Notify all api on the stem */
 	ggNotifyChange(api, stem, GG_API_CHANGE_ATTACHED);
@@ -280,7 +279,7 @@ int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	DPRINT_API("ggDetachAPI(\"%s\", %p)\n", api->name, stem);
 	
 	APP_ASSERT((api->_realm == stem->_realm),
-		   "- api and stem do not belong to the same realm.\n");
+		   "! api and stem do not belong to the same realm.\n");
 	
 	if (!STEM_HAS_API(stem, api)) {
 		DPRINT_API("! api not attached.\n");
@@ -308,8 +307,6 @@ int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 		free(slot->_priv);
 	
 	api->_stemcount--;
-	if (--api->_initcount == 0)
-		DPRINT_API("! api initcount down to 0.\n");
 	
 	/* Notify all api on the stem */
 	ggNotifyChange(api, stem, GG_API_CHANGE_DETACHED);

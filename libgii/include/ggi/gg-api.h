@@ -119,14 +119,6 @@ struct gg_stem {
 #define STEM_HAS_API(stem, api)         STEM_HAS_APIID(stem, api->id)
 #define STEM_API_DATA(stem, api, cast)  STEM_APIID_DATA(stem, api->id, cast)
 
-/* This is gg[Attach/Detach]API */
-/*
-#define STEM_REF_APIID(stem, id)   do{stem->_api_slots[id]._ref+=1;}while(0)
-#define STEM_UNREF_APIID(stem, id) do{stem->_api_slots[id]._ref-=1;}while(0)
-#define STEM_REF_API(stem, api)         STEM_REF_APIID(stem, api->id)
-#define STEM_UNREF_API(stem, api)       STEM_UNREF_APIID(stem, api->id)
-*/
-
 /*
 ************************************************************************
 **  API definition
@@ -165,13 +157,17 @@ struct gg_api_ops {
 	
 	/* 
 	**  Attach the API to a stem. Return GGI_OK on success or
-	**  an error code.
+	**  an error code.  When this handler is called, space for
+	**  stem private data (slot->_priv) is already alloc'ed if
+	**  api->alloc is not 0.
 	*/
 	ggfunc_api_op_attach  *attach;
 	
 	/*
 	**  Detach the API from a stem. Implementation guarantees
-	**  that the API is actually attached.
+	**  that the API is actually attached. Stem private data
+	**  will be freed if not NULL, so the handler does not need
+	**  to free it; if it does, it must set the pointer to NULL.
 	*/
 	ggfunc_api_op_detach  *detach;
 	
