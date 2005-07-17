@@ -88,9 +88,6 @@ build_mouse_filter="auto"
 build_save_filter="auto"
 build_tcp_filter="auto"
 
-dnl experimental features
-feature_gg_api="no"
-feature_gg_reactor="no"
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -217,12 +214,6 @@ AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
 
-AC_ARG_ENABLE(gg_api,
-[  --enable-gg-api         build with experimental gg api feature],
-feature_gg_api=$enableval)
-AC_ARG_ENABLE(gg_reactor,
-[  --enable-gg-reactor     build with experimental gg reactor feature],
-feature_gg_reactor=$enableval)
 
 GGI_EXTRA_PATHS
 
@@ -1139,38 +1130,6 @@ if test "$use_memdebug" = "yes"; then
   AC_DEFINE(GG_MEMDEBUG, 1, [Define if you want memory usage debugging code])
 fi
 
-
-dnl ========================================================================
-dnl experimental feature
-
-AC_MSG_CHECKING(if we should build the experimental gg api feature)
-if test "x$feature_gg_api" = "xno"; then
-  AM_CONDITIONAL(FEATURE_GG_API,     false)
-  AC_MSG_RESULT(no)
-else
-  AM_CONDITIONAL(FEATURE_GG_API,     true)
-  AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
-  echo ggInitRealm    >> gg/EXPSYMS
-  echo ggNewStem      >> gg/EXPSYMS
-  echo ggDelStem      >> gg/EXPSYMS
-  echo ggNewAPI       >> gg/EXPSYMS
-  echo ggGetAPI       >> gg/EXPSYMS
-  echo ggDelAPI       >> gg/EXPSYMS
-  echo ggAttachAPI    >> gg/EXPSYMS
-  echo ggDetachAPI    >> gg/EXPSYMS
-  echo ggNotifyChange >> gg/EXPSYMS
-  AC_MSG_RESULT(yes)
-fi
-
-AC_MSG_CHECKING(if we should build the experimental gg reactor feature)
-if test "x$feature_gg_reactor" = "xno"; then
-  AM_CONDITIONAL(FEATURE_GG_REACTOR,     false)
-  AC_MSG_RESULT(no)
-else
-  AM_CONDITIONAL(FEATURE_GG_REACTOR,     true)
-  AC_DEFINE(FEATURE_GG_REACTOR,   1, [enable gg reactor feature])
-  AC_MSG_RESULT(yes)
-fi
 
 dnl ========================================================================
 dnl Finally add some flags
