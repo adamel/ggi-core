@@ -150,7 +150,7 @@ ModeCallback(LPDDSURFACEDESC sd, LPVOID ctx)
 {
 	matchmode *mm = (matchmode *)ctx;
 	ggi_mode *mode = mm->mode;
-	char *msg;
+	const char *msg;
 	int ndx, bdx, ndy, bdy;
 
 	if (GT_DEPTH(mode->graphtype) != GT_AUTO) {
