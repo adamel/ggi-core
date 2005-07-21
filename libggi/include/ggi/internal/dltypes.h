@@ -103,7 +103,7 @@ typedef int (ggifunc_getgammamap)(struct ggi_visual *vis,int start,int len,ggi_c
 typedef int (ggifunc_setorigin)(struct ggi_visual *vis,int x,int y);
 
 typedef int (ggifunc_putc)(struct ggi_visual *vis,int x,int y,char c);
-typedef int (ggifunc_puts)(struct ggi_visual *vis,int x,int y,const char *string);
+typedef int (ggifunc_puts)(struct ggi_visual *vis,int x,int y,const char *str);
 typedef int (ggifunc_getcharsize)(struct ggi_visual *vis,int *width,int *height);
 
 /* Generic drawing routines
