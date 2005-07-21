@@ -158,7 +158,8 @@ static inline void update_winparam(xwin_priv *priv)
 		XGetGeometry(priv->disp, priv->win, &dummywin,
 			     (int *)&dummy, (int *)&dummy,
 			     &w, &h, &dummy, &dummy);
-		DPRINT_MISC("update_winparam: done\n");
+		DPRINT_MISC("update_winparam: XGetGeometry() done, w=%u, h=%u\n",
+				w, h);
 		priv->width = w;
 		priv->height = h;
 		priv->oldx = w/2;
