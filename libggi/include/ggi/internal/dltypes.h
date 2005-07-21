@@ -47,7 +47,7 @@
 typedef int (ggifunc_dlentry)(int func, void **funcptr);
 
 typedef int (ggifunc_open)(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
-			   const char *arg, void *argptr, uint32 *dlret);
+			   const char *args, void *argptr, uint32 *dlret);
 typedef int (ggifunc_exit)(struct ggi_visual *vis,
 			   struct ggi_dlhandle *dlh);
 typedef int (ggifunc_close)(struct ggi_visual *vis,
