@@ -1271,12 +1271,13 @@ int GGI_X_setmode(ggi_visual * vis, ggi_mode * tm)
 		unsigned long win_attribmask;
 		unsigned int win_height;
 
-		/* XXX: our priv->win height is multiplied by the number
-		 * of frames only if we are not -inwin or fullscreen...
-		 * Is this proper??? */
-		win_height = (unsigned) tm->virt.y;
-		win_height *=  priv->ok_to_resize ? tm->frames : 1;
 
+		if (!priv->ok_to_resize) {
+			/* -inwin or fullscreen window */
+			win_height = (unsigned) tm->virt.y;
+		} else {
+			win_height = (unsigned) tm->virt.y * tm->frames;
+		}
 		attrib.border_pixel = BlackPixel(priv->disp, vi->screen);
 
 		win_attribmask = CWColormap;
