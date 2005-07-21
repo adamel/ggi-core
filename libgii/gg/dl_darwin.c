@@ -83,16 +83,17 @@ static void ggDarwinErrorLinkEdit(NSLinkEditErrors errorClass, int errorNumber,
 }	/* ggDarwinErrorLinkEdit */
 
 
-static void splitstring(const char *filename, char **pathname, char **modulename)
+static void splitstring(const char *filename,
+			const char **pathname, const char **modulename)
 {
-	char *tmp;
+	const char *tmp;
 
-	tmp = strrchr(filename, '/');
+	tmp = (const char *)strrchr(filename, '/');
 	if (tmp == NULL) {
 		pathname[0] = "./";
-		modulename[0] = (char *)filename;
+		modulename[0] = filename;
 	} else {
-		pathname[0] = (char *)filename;
+		pathname[0] = filename;
 		modulename[0] = &tmp[1];
 	}	/* if */
 
@@ -108,7 +109,7 @@ gg_dlhand ggDarwinDLOpen(const char *filename, int flags)
 	gg_dlhand ret = NULL;
 	struct gg_dlhand_darwin_t *darwin_ret = NULL;
 	NSLinkEditErrorHandlers error_handlers;
-	char *pathname, *modulename;
+	const char *pathname, *modulename;
 
 	darwin_ret = (struct gg_dlhand_darwin_t *)malloc(sizeof(struct gg_dlhand_darwin_t));
 	if (darwin_ret == NULL) return ret;
