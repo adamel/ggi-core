@@ -69,6 +69,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	vis->opdraw->putc = GGI_sub_putc;
 	vis->opdraw->puts = GGI_sub_puts;
+	vis->opdraw->getcharsize = GGI_sub_getcharsize;
 
 	vis->opdraw->drawpixel_nc = GGI_sub_drawpixel;
 	vis->opdraw->drawpixel = GGI_sub_drawpixel;

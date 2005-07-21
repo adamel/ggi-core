@@ -181,6 +181,14 @@ int GGI_sub_puts(ggi_visual *vis, int x, int y, const char *str)
 	return err;
 }
 
+
+int GGI_sub_getcharsize(ggi_visual *vis, int *width, int *height)
+{
+	ggi_sub_priv *priv = SUB_PRIV(vis);
+
+	return ggiGetCharSize(priv->parent, width, height);
+}
+
 int GGI_sub_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	ggi_sub_priv *priv = SUB_PRIV(vis);
