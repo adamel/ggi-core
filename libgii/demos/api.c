@@ -72,12 +72,21 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 }
 
 
+int _apiChange(void *arg, struct gg_api_change * change) {
+	printf("API CHANGE: api %s on stem %p code %i\n",
+	       change->api->name,
+	       change->stem,
+	       change->code);
+	return 0;
+}
+
 /*
 **
 */
 int main(int ac, char **av) {
 	
 	struct gg_stem *o1;
+	struct gg_observer *obs;
 	
 	ggInit();
 	ggInstallRealm(NULL);
@@ -85,6 +94,10 @@ int main(int ac, char **av) {
 	ggInitAPI(NULL, &listen);
 	
 	o1 = ggNewStem(NULL);
+	
+	obs = ggObserve(ggGetObservable(NULL, o1, "apiChange"),
+			&_apiChange,
+			NULL);
 	
 	ggAttachAPI(&listen, o1);
 	
@@ -103,8 +116,6 @@ int main(int ac, char **av) {
 	
 	/* should */
 	ggExitAPI(&listen);
-	
-
 	
 	return 0;
 }

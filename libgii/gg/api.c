@@ -63,7 +63,8 @@
 
 static struct gg_realm *_realm = NULL;
 
-int ggInstallRealm(struct gg_realm *realm)
+int
+ggInstallRealm(struct gg_realm *realm)
 {
 	DPRINT_API("ggInstallRealm(realm=%p)\n", realm);
 	
@@ -85,7 +86,8 @@ int ggInstallRealm(struct gg_realm *realm)
 }
 
 
-struct gg_api *ggGetAPIByName(struct gg_realm *realm, const char *name)
+struct gg_api *
+ggGetAPIByName(struct gg_realm *realm, const char *name)
 {
 	struct gg_api *api;
 	
@@ -102,7 +104,8 @@ struct gg_api *ggGetAPIByName(struct gg_realm *realm, const char *name)
 }
 
 
-struct gg_api *ggGetAPIByID(struct gg_realm *realm, int id)
+struct gg_api *
+ggGetAPIByID(struct gg_realm *realm, int id)
 {
 	struct gg_api *api;
 	
@@ -119,7 +122,8 @@ struct gg_api *ggGetAPIByID(struct gg_realm *realm, int id)
 }
 
 
-int ggInitAPI(struct gg_realm *realm, struct gg_api* api)
+int
+ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 {
 	int err;
 	
@@ -170,7 +174,8 @@ skip:
 }
 
 
-int ggExitAPI(struct gg_api *api)
+int
+ggExitAPI(struct gg_api *api)
 {
 	int left;
 	
@@ -204,9 +209,11 @@ int ggExitAPI(struct gg_api *api)
 
 
 
-int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
+int
+ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
+	struct gg_api_change obs_data;
 	int res;
 	
 	DPRINT_API("ggAttachAPI(\"%s\", stem=%p)\n", api->name, stem);
@@ -264,16 +271,20 @@ int ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	api->_stemcount++;
 	
-	/* Notify all api on the stem */
-	ggNotifyChange(api, stem, GG_API_CHANGE_ATTACHED);
+	/* Notify all observers */
+	obs_data.api = api;
+	obs_data.code = GG_API_ATTACHED;
+	ggTellObservers(&stem->_api_change, &obs_data);
 skip:
 	return slot->_attachcount++;
 }
 
 
-int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
+int
+ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
+	struct gg_api_change obs_data;
 	int res;
 	
 	DPRINT_API("ggDetachAPI(\"%s\", %p)\n", api->name, stem);
@@ -308,16 +319,20 @@ int ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	api->_stemcount--;
 	
-	/* Notify all api on the stem */
-	ggNotifyChange(api, stem, GG_API_CHANGE_DETACHED);
-
+	/* Notify all observers */
+	/* XXX: do this before? */
+	obs_data.api = api;
+	obs_data.code = GG_API_DETACHED;
+	ggTellObservers(&stem->_api_change, &obs_data);
+	
 skip:	
 	return slot->_attachcount;
 }
 
 
 
-struct gg_stem *ggNewStem(struct gg_realm *realm)
+struct gg_stem *
+ggNewStem(struct gg_realm *realm)
 {
 	struct gg_stem *stem;
 	
@@ -330,6 +345,8 @@ struct gg_stem *ggNewStem(struct gg_realm *realm)
 		DPRINT_API("! could no alloc stem\n");
 		return NULL;
 	}
+	
+	GG_LIST_INIT(&(stem->_api_change.observers));
 	
 	stem->_realm = realm;
 	if(realm->_stem_init) {
@@ -345,10 +362,12 @@ struct gg_stem *ggNewStem(struct gg_realm *realm)
 }
 
 
-void ggDelStem(struct gg_stem *stem)
+void
+ggDelStem(struct gg_stem *stem)
 {
 	struct gg_realm *realm;
 	struct gg_api *api;
+	struct gg_observer * observer;
 	int i;
 	
 	DPRINT_API("ggDelStem(%p)\n", stem);
@@ -362,7 +381,14 @@ void ggDelStem(struct gg_stem *stem)
 			while(ggDetachAPI(api, stem));
 		}
 	
+	/* No observer should be left */
+	while((observer = GG_LIST_FIRST(&(stem->_api_change.observers)))) {
+		DPRINT_API("! warning: deleting observer at %p.\n",observer);
+		ggDelObserver(observer);
+	}
+	
 	REMOVE_STEM(realm, stem);
+	
 	if(realm->_stem_finalize)
 		realm->_stem_finalize(stem); /* OUT */
 	
@@ -370,21 +396,59 @@ void ggDelStem(struct gg_stem *stem)
 }
 
 
-void ggNotifyChange(struct gg_api *api,
-		    struct gg_stem *stem,
-		    unsigned int code)
+struct gg_observer *
+ggObserve(struct gg_observable *observable,
+	  ggfunc_observer_callback *cb,
+	  void *arg)
 {
-	struct gg_api *target;
+	struct gg_observer * observer;
 	
-	APP_ASSERT((api->_realm == stem->_realm),
-		   "! api and stem do not belong to the same realm.\n");
+	if((observer = calloc(1, sizeof(*observer))) == NULL)
+		return NULL;
 	
-	FOREACH_API(stem->_realm, target) {
-		if (target == api)
-			continue;
-		if STEM_HAS_API(stem, target) {
-			if (target->ops.changed)
-			   target->ops.changed(target, stem, api, code);/*OUT*/
+	observer->arg = arg;
+	observer->cb = cb;
+	GG_LIST_INSERT_HEAD(&(observable->observers), observer, _others);
+	
+	return observer;
+}
+
+void
+ggTellObservers(struct gg_observable *observable, void *data)
+{
+	struct gg_observer *curr, *next;
+	for (curr = GG_LIST_FIRST(&(observable->observers));
+	     curr != NULL;
+	     curr = next) {
+		next = GG_LIST_NEXT(curr, _others);
+		if(curr->cb(curr->arg, data)) {
+			GG_LIST_REMOVE(curr, _others);
+			free(curr);
 		}
 	}
+}
+
+void
+ggDelObserver(struct gg_observer *observer)
+{
+	GG_LIST_REMOVE(observer, _others);
+	free(observer);
+}
+
+
+struct gg_observable *
+ggGetObservable(struct gg_api * api, struct gg_stem * stem, const char * name)
+{
+	if (api == NULL) {
+		if (stem) {
+			if (!strcmp(name, "apiChange"))
+				return &stem->_api_change;
+		}
+		return NULL;
+	}
+	
+	if (api->ops.get_observable)
+		return api->ops.get_observable(api, stem, name);
+	
+	return NULL;
 }

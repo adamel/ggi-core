@@ -42,6 +42,80 @@ struct gg_realm;
 **   directly. As a visual clue, they are prefixed with _.
 */
 
+/*
+************************************************************************
+**  Observer pattern
+************************************************************************
+*/
+
+/*
+**  Observer pattern is used by API that want to inform potential
+**  listeners (other API) that a specific event occured or to notify a
+**  state change on the stem, without libraries depending strictly on
+**  one another. For example, mode setting in libggi should be
+**  observable.
+**
+**  The rule for the observer pattern is the observer callback should
+**  'act' on the observable or alter its state in a way that may lead
+**  it to fire the event again.  In case this observer relation
+**  between two libraries is not one-way, extra care should be taken
+**  to ensure that no cycle occurs.
+*/
+
+/*
+**  return non zero to delete this observer form the callback.
+*/
+typedef int (ggfunc_observer_callback)(void *arg, void *data);
+
+struct gg_observer {
+	ggfunc_observer_callback   *cb;
+	void                       *arg;
+	GG_LIST_ENTRY(gg_observer) _others;
+};
+
+/*
+**  Something on which observers can be registered.
+*/
+struct gg_observable {
+	GG_LIST_HEAD(gg_observer_list,  gg_observer)  observers;
+};
+
+struct gg_observer *
+ggObserve(struct gg_observable *, ggfunc_observer_callback *, void *);
+
+
+/*
+**  Do not use this from within the callback. return non-zero instead.
+*/
+void
+ggDelObserver(struct gg_observer *);
+
+/*
+**  pass data to all observers.
+*/
+void
+ggTellObservers(struct gg_observable *, void *);
+
+/*
+**  This function is used to retreive a particular observable for a
+**  stem.
+**
+**  Examples:
+**
+**  1) Retreive the observable that tells when API are attached
+**  or detached from a stem.
+**
+**  ggGetObservable(NULL, this, "apiChange");
+**
+**  2) Retreive the observable that is triggered when the ggi mode is
+**  changed on a visual.
+**
+**  ggGetObservable(ggi_api, visual, "modeChange");
+**
+*/
+struct gg_observable *
+ggGetObservable(struct gg_api *, struct gg_stem *, const char *);
+
 
 /*
 ************************************************************************
@@ -60,12 +134,12 @@ struct gg_realm;
 */
 struct gg_api_slot {
 	/*
-	**  Tell if this slot is used. this Correspond to the number
+	**  Tell if this slot is used. This correspond to the number
 	**  of times ggAttachAPI(thisstem, thisapi) as been called.
 	**  If an API requires another to
 	**  be present on a stem to operate correctly, it must
 	**  increment the use count to prevent this API from being
-	**  detached.
+	**  detached (this is done by calling ggAttachAPI)
 	*/
 	int    _attachcount;
 	
@@ -103,6 +177,8 @@ struct gg_stem {
 	/* Size of the array       */
 	int                    _api_num;
 	
+	struct gg_observable   _api_change;
+	
 	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
 };
@@ -125,16 +201,21 @@ struct gg_stem {
 ************************************************************************
 */
 
-#define GG_API_CHANGE_GLOBAL     (1 << 31)
-#define GG_API_CHANGE_ATTACHED   1 | GG_API_CHANGE_GLOBAL
-#define GG_API_CHANGE_DETACHED   2 | GG_API_CHANGE_GLOBAL
-
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
-typedef void (ggfunc_api_op_changed)(struct gg_api *, struct gg_stem *,
-				     struct gg_api *, unsigned int);
+typedef struct gg_observable* (ggfunc_api_op_get_observable)(struct gg_api *,
+							     struct gg_stem *,
+							     const char *);
+
+struct gg_api_change {
+#define GG_API_ATTACHED 0
+#define GG_API_DETACHED 1
+	int            code;
+	struct gg_api  *api;
+	struct gg_stem *stem;
+};
 
 struct gg_api_ops {
 	/*
@@ -172,6 +253,11 @@ struct gg_api_ops {
 	ggfunc_api_op_detach  *detach;
 	
 	/*
+	**  function to retreive api-specific observables.
+	*/
+	ggfunc_api_op_get_observable *get_observable;
+	
+	/*
 	**  Notification of a change on the stem at the api level. The
 	**  approach chosen is to notify all api when something
 	**  changed on a stem by calling the function for all API,
@@ -190,8 +276,14 @@ struct gg_api_ops {
 	**  without having to know the other api internals at compile
 	**  time. It can serve as a simple communication channel
 	**  between API that are not tightly coupled.
+	**
+	**  UPDATE: use getObservable(NULL, stem, "apiChange");
+	**  and register a new observer to be notifed when APIs
+	**  are attached/detached.
 	*/
-	ggfunc_api_op_changed *changed;
+	/*
+	  ggfunc_api_op_changed *changed;
+	*/
 };
 #define GG_API_OPS(in, ex, at, de, ch)  { in, ex, at, de, ch }
 
@@ -322,7 +414,7 @@ int ggInstallRealm(struct gg_realm *realm);
 /*
 **  Register a new API to the realm.
 **
-**  @realm: the realm on which this api is installed
+**  @realm: the realm on which this api is installed.
 **  @api: the api structure. It must be correctly initialized.
 **
 **  returns:
@@ -331,8 +423,9 @@ int ggInstallRealm(struct gg_realm *realm);
 **  - >= 0, API has been successfully installed on the realm, and
 **  the number of precedent attachments is returned. 0 means first
 **  time.
-** 
-
+**
+**  Code that successfully calls ggInitAPI on an API is responsible
+**  for calling ggExitAPI "symetrically" later.
 */
 int ggInitAPI(struct gg_realm *, struct gg_api *);
 
@@ -377,6 +470,9 @@ void ggDelStem(struct gg_stem *);
 **  Attach the API to a stem.
 **  return the number of times this API has already been attached
 **  0 means first time.
+**
+**  Code that successfully calls ggAttachPI on an stem is responsible
+**  for calling ggDetachAPI "symetrically" later.
 */
 int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 
@@ -385,6 +481,8 @@ int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 ** Return the number of times this API is still attached.
 */
 int  ggDetachAPI(struct gg_api *, struct gg_stem *);
+
+
 
 /*  This might become ggPostAPIMessage()? or something like this...  */
 void ggNotifyChange(struct gg_api *, struct gg_stem *, unsigned int);

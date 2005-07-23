@@ -6,6 +6,7 @@ ggConfigIterLocation
 ggConfigIterTarget
 ggCurTime
 ggDPrintf
+ggDelObserver
 ggDelScope
 ggDelStem
 ggDelTask
@@ -17,6 +18,7 @@ ggFromScope
 ggGetAPIByID
 ggGetAPIByName
 ggGetFileOpt
+ggGetObservable
 ggGetScope
 ggGetSwarType
 ggGetUserDir
@@ -29,11 +31,12 @@ ggLockCreate
 ggLockDestroy
 ggNewScope
 ggNewStem
-ggNotifyChange
+ggObserve
 ggOpenTarget
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
+ggTellObservers
 ggTimeBase
 ggTryLock
 ggUSleep
