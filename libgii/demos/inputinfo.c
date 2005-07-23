@@ -35,30 +35,31 @@ static void show_common(gii_event *ev)
 static void show_devinfo(gii_cmd_event *ev)
 {
 	gii_event qev;
-	gii_cmddata_getdevinfo *DI = (void *) ev->data;
-	gii_cmddata_getvalinfo *VI = (void *) &qev.cmd.data;
-
+	struct gii_cmddata_devinfo *DI = (void *) ev->data;
+	struct gii_cmddata_valinfo *VI = (void *) &qev.cmd.data;
+	
 	if (ev->origin & GII_EV_ORIGIN_SENDEVENT) {
 		printf("(empty query)\n");
 		return;
 	}
 
-	printf("short='%s' long='%s'\n"
-		"    axes=%d buttons=%d generate=0x%06x\n", 
-		DI->shortname, DI->longname,
-		DI->num_axes, DI->num_buttons, DI->can_generate);
-
+	printf("devname=\"%s\" vendorId=%x productId=%x\n"
+	       "    axes=%d buttons=%d valuators=%d generate=0x%06x\n", 
+	       DI->devname, DI->vendor_id, DI->product_id,
+	       DI->num_axes, DI->num_buttons, DI->num_valuators,
+	       DI->can_generate);
+	
 	/* ask device for valuator info */
-
+	
 	if (DI->num_axes > 0) {
 		qev.any.size   = sizeof(gii_cmd_event);
 		qev.any.type   = evCommand;
 		qev.any.origin = GII_EV_ORIGIN_NONE;
 		qev.any.target = GII_EV_TARGET_ALL;
-		qev.cmd.code   = GII_CMDCODE_GETVALINFO;
-
+		qev.cmd.code   = GII_CMDCODE_DEVICE_VALUATOR_INFO;
+		
 		VI->number = GII_VAL_QUERY_ALL;
-
+		
 		giiEventSend(inp, &qev);
 	}
 }
@@ -66,8 +67,8 @@ static void show_devinfo(gii_cmd_event *ev)
 
 static void show_valinfo(gii_cmd_event *ev)
 {
-	gii_cmddata_getvalinfo *VI = (void *) ev->data;
-
+	struct gii_cmddata_valinfo *VI = (void *) ev->data;
+	
 	if (ev->origin & GII_EV_ORIGIN_SENDEVENT) {
 		printf("(empty query)\n");
 		return;
@@ -111,17 +112,17 @@ static void show_valinfo(gii_cmd_event *ev)
 static void show_command(gii_cmd_event *ev)
 {
 	switch (ev->code) {
-	case GII_CMDCODE_GETDEVINFO:
-		printf("GetDevInfo: ");
+	case GII_CMDCODE_DEVICE_INFO:
+		printf("DeviceInfo: ");
 		show_devinfo(ev);
 		return;
 
-	case GII_CMDCODE_GETVALINFO:
-		printf("GetValInfo: ");
+	case GII_CMDCODE_DEVICE_VALUATOR_INFO:
+		printf("ValuatorInfo: ");
 		show_valinfo(ev);
 		return;
 	}
-
+	
 	printf("code=%0x08x\n", ev->code);
 }
 

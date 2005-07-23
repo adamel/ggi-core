@@ -368,17 +368,17 @@ static int
 _giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
 {
 	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
+	struct gii_cmddata_devinfo *dinfo;
 	
-#define EVSIZE sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getdevinfo)
+#define EVSIZE sizeof(gii_cmd_nodata_event)+sizeof(struct gii_cmddata_devinfo)
 	giiEventBlank(&ev, EVSIZE);
 	
 	ev.any.size	= EVSIZE;
 	ev.any.type	= evCommand;
 	ev.any.origin	= dev->origin;
-	ev.cmd.code	= GII_CMDCODE_GETDEVINFO;
+	ev.cmd.code	= GII_CMDCODE_DEVICE_INFO;
 	
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
+	dinfo = (struct gii_cmddata_devinfo *) ev.cmd.data;
 	*dinfo = *dev->devinfo;
 #undef EVSIZE	
 	return _giiEvQueueAdd(src->impl.inp, &ev);
@@ -389,11 +389,11 @@ _giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
  */
 static int
 _giiStdSendValEvent(struct gii_source *src,
-		    gii_cmddata_getvalinfo *vi,
+		    struct gii_cmddata_valinfo *vi,
 		    int val,
 		    int maxval)
 {
-	gii_cmddata_getvalinfo *VI = NULL;
+	struct gii_cmddata_valinfo *VI = NULL;
 	gii_event ev;
 	size_t size;
 	
@@ -402,16 +402,16 @@ _giiStdSendValEvent(struct gii_source *src,
 	
 	if (val >= maxval) return GGI_EARGINVAL;
 	
-	size = sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getvalinfo);
+	size = sizeof(gii_cmd_nodata_event)+sizeof(struct gii_cmddata_valinfo);
 	
 	giiEventBlank(&ev, size);
 	
 	ev.any.size	= size;
 	ev.any.type	= evCommand;
 	ev.any.origin	= src->origin;
-	ev.cmd.code	= GII_CMDCODE_GETVALINFO;
+	ev.cmd.code	= GII_CMDCODE_DEVICE_VALUATOR_INFO;
 	
-	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
+	VI = (struct gii_cmddata_valinfo *) ev.cmd.data;
 	
 	*VI = vi[val];
 	
@@ -572,8 +572,8 @@ giiEventBlank(gii_event *ev, size_t size)
  */
 uint32
 giiAddDevice(struct gii_source *src,
-	     gii_cmddata_getdevinfo  *devinfo,
-	     gii_cmddata_getvalinfo  *valinfo)
+	     struct gii_cmddata_devinfo *devinfo,
+	     struct gii_cmddata_valinfo *valinfo)
 {
 	struct gii_device *dev;
 	
@@ -978,7 +978,7 @@ giiPanic(const char *format, ...)
 
 int
 giiQueryDeviceInfo(gii_input stem, uint32 origin,
-		   gii_cmddata_getdevinfo *info)
+		   struct gii_cmddata_devinfo *info)
 {
 	struct gii_device *dev;
 	struct gii_input  *inp;
@@ -999,7 +999,7 @@ int
 giiQueryValInfo(gii_input stem,
 		uint32 origin,
 		uint32 valnumber,
-		gii_cmddata_getvalinfo *info)
+		struct gii_cmddata_valinfo *info)
 {
 	struct gii_device *dev;
 	struct gii_input  *inp;

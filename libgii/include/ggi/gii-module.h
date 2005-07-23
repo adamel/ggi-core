@@ -126,8 +126,8 @@ struct gii_source {
 /*  These functions are used to add/remove logical devices on a source.
  */
 GIIAPIFUNC uint32 giiAddDevice(struct gii_source *,
-			       gii_cmddata_getdevinfo *,
-			       gii_cmddata_getvalinfo *);
+			       struct gii_cmddata_devinfo *,
+			       struct gii_cmddata_valinfo *);
 
 GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32);
 

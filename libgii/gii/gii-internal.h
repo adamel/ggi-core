@@ -156,9 +156,9 @@ GG_LIST_HEAD(gii_devices, gii_device);
 
 
 struct gii_device {
-	uint32                    origin;
-	gii_cmddata_getdevinfo   *devinfo;
-	gii_cmddata_getvalinfo   *valinfo;
+	uint32                         origin;
+	struct gii_cmddata_devinfo *devinfo;
+	struct gii_cmddata_valinfo *valinfo;
 	GG_LIST_ENTRY(gii_device) devices;
 };
 

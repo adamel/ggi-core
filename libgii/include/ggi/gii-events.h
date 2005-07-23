@@ -127,78 +127,96 @@ typedef struct {
 ******************************************************************************
 */
 
+/* commands not defined by libgii must set this flag */
+#define GII_CMDFLAG_PRIVATE     ((uint32)(1<<31))
 
-#define GII_CMDFLAG_NODATA   ((uint32)(1<<31))  /* Event has no data */
-#define GII_CMDFLAG_PRIVATE  ((uint32)(1<<30))  /* The code is
-						 * specific to a
-						 * certain inputlib */
-
-#define GII_CMDFLAG_EXTERNAL ((uint32)(1<<29))	/* Event is sent
-						   to/from an external
-						   system (like LibGGI) */
-
-/*	These are used internally or to/from the application.
-	The same event is used for both Command and Information	events.
-	The recipient must not store references to the data. If	the data
-	information is needed afterwards, copy it!
-*/
 
 typedef struct {
-
+	
 	GII_EV_COMMON_DATA;
-
-	uint32	code;		/* command/request code		*/
-
+	
+	uint32	code;	               /* command/request code  */
+	uint32  seqnum;                /* user specified sequence number */
+	
 } gii_cmd_nodata_event;
 
 
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 typedef struct {
-
 	GII_EV_COMMON_DATA;
-
+	
 	uint32	code;			/* command/request code */
+	uint32  seqnum;
+	
 	uint8	data[GII_CMD_DATA_MAX];	/* command related data */
-
 } gii_cmd_event;
 
+/*
+**  GII Commands
+*/
 
-/* This one is posted, if at least one event has been lost due to queue
-   overflow: */
-#define GII_CMDCODE_EVENTLOST		((uint32)0x01 | GII_CMDFLAG_NODATA)
+/*  General GII command codes  */
+/* <- information */
+#define GII_CMDCODE_EVENTLOST          0x00001
 
-/* This event tell inputlibs that the application prefer absolute pointer
-   events. */
-#define GII_CMDCODE_PREFER_ABSPTR	((uint32)0x02 | GII_CMDFLAG_NODATA)
+/* -> request (no data) */
+#define GII_CMDCODE_PREFER_ABSPTR      0x00002
+#define GII_CMDCODE_PREFER_RELPTR      0x00003
 
-/* This event tell inputlibs that the application prefer relative pointer
-   events. */
-#define GII_CMDCODE_PREFER_RELPTR	((uint32)0x03 | GII_CMDFLAG_NODATA)
+/*  Input related command codes   */
 
-/* This event is sent/received to require/get the capabilities of a device
- * as specified in target/origin.
- * An event stating num_buttons=num_axes=0 says, that the device is inactive,
- * unplugged, whatever. Devices automatically report (detectable) state
- * changes via devinfo. But you need to re-query the valinfo records.
- */
-#define GII_CMDCODE_GETDEVINFO	((uint32)0x01)
-typedef struct {
+/*  Device related command codes  */
 
-	char		longname[75];
-	char		shortname[5];
+#define GII_CMDCODE_DEVICE_INFO           0x10001
+/* -> request device information (no data) */
+/* <- respond to devinfo request OR notify new device OR notify change */
+struct gii_cmddata_devinfo {
+#define MAX_DEVNAME   16
+	char            devname[MAX_DEVNAME];
+#define GII_VENDOR_EXTERNAL     ((uint32)(1<<31))
+#define GII_PRODUCT_EXTERNAL    ((uint32)(1<<31))
+	uint32          vendor_id;
+	uint32          product_id;
+	gii_event_mask  can_generate;
+	uint32          num_valuators;
+	uint32          num_buttons;
+	uint32          num_axes;
+};
 
-	gii_event_mask	can_generate;
+/*  ->  tell a device to stop operating (forever)      */
+/*  <-  report that a device is not available anymore  */
+#define GII_CMDCODE_DEVICE_CLOSE          0x10002
 
-	uint32		num_buttons;	/* Maximum number of buttons. */
-	uint32		num_axes;	/* Maximum number of axes. */
-} gii_cmddata_getdevinfo;
-#define GII_NUM_MAX		0xfffeffff /* If num_buttons or num_axes is
-					      more than this they should not
-					      be interpreted as absolute
-					      values (see below for what they
-					      mean). */
-#define GII_NUM_UNKNOWN		0xffffffff /* Number is unknown. */
+/* -> request  */
+/* <- report   */
+#define GII_CMDCODE_DEVICE_ENABLE         0x10003
+#define GII_CMDCODE_DEVICE_DISABLE        0x10004
 
+#define GII_CMDCODE_DEVICE_SET_REGISTER   0x10005
+#define GII_CMDCODE_DEVICE_GET_REGISTER   0x10006
+/* -> start a transfer */
+/* <- notify that the transfer is done (or check error) */
+struct gii_cmddata_devreg {
+	uint32 vendor_id;
+	uint32 product_id;
+#define GIIREG_VENDOR_SPECIFIC  (1<<31)
+#define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
+	uint32 register_id;
+	char   *data;
+};
+
+#define GIIREG_DEVICE_LONGNAME            1
+
+#define GII_CMDCODE_DEVICE_REGISTER_INFO  0x10007
+/* -> request register information */
+/* <- respond to reginfo request */
+struct gii_cmddata_devreginfo {
+#define MAX_REGNAME   32
+	char    regname[MAX_REGNAME]; /* name of this register */
+	uint32  size;                 /* size of this register */
+	char   *data;         /* if set, a buffer that the user may use,
+				 shared between the device and the user. */
+};
 
 typedef struct gii_valrange {
 	sint32		min, center, max;
@@ -234,8 +252,8 @@ typedef enum {
 /* This event is sent/received to require/get detailed data about valuator
  * axis.
  */
-#define GII_CMDCODE_GETVALINFO	((uint32)0x02)
-typedef struct {
+#define GII_CMDCODE_DEVICE_VALUATOR_INFO    0x10008
+struct gii_cmddata_valinfo{
 
 	uint32		number;		/* Number of the valuator */
 /* You may send this to get all valuators at once. Not recommended. */
@@ -259,7 +277,7 @@ typedef struct {
 
 	sint32	SI_add,SI_mul,SI_div,SI_shift;
 
-} gii_cmddata_getvalinfo;
+};
 
 
 /*
@@ -348,6 +366,7 @@ typedef struct {
 	sint32	value[32];	/* absolute/relative values	*/
 
 } gii_val_event;
+
 
 typedef union {
 
