@@ -149,11 +149,17 @@ static inline void update_winparam(xwin_priv *priv)
 		unsigned int w, h, dummy;
 
 		if (priv->cursor == None) {
+			DPRINT_MISC("update_winparam: call make_cursor(%p,%i)\n",
+					priv->disp, priv->win);
 			priv->cursor = make_cursor(priv->disp, priv->win);
 		}
+		DPRINT_MISC("update_winparam: call XGetGeometry with disp=%p, win=%i\n",
+				priv->disp, priv->win);
 		XGetGeometry(priv->disp, priv->win, &dummywin,
 			     (int *)&dummy, (int *)&dummy,
 			     &w, &h, &dummy, &dummy);
+		DPRINT_MISC("update_winparam: XGetGeometry() done, w=%u, h=%u\n",
+				w, h);
 		priv->width = w;
 		priv->height = h;
 		priv->oldx = w/2;
@@ -165,6 +171,8 @@ static inline void update_winparam(xwin_priv *priv)
 	}
 	priv->xim = XOpenIM(priv->disp, NULL, NULL, NULL);
 	if (priv->xim) {
+		DPRINT_MISC("update_winparam: call XCreateIC with priv->win = %i\n",
+				priv->win);
 		priv->xic = XCreateIC(priv->xim, XNInputStyle,
 				      XIMPreeditNothing | XIMStatusNothing,
 				      XNClientWindow, priv->win,
