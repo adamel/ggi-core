@@ -173,7 +173,6 @@ struct gii_device {
 
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
-	gii_event_mask            mask;      /* */
 	gg_scope                  scope;     /* where is the module code  */
 	
 	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */

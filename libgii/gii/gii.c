@@ -1159,21 +1159,43 @@ giiExit(void)
 	return ggExitAPI(&_gii_api);
 }
 
+static void
+_giiShowDevice(struct gii_device *dev) {
+	struct gii_cmddata_devinfo *DI;
+	
+	DI = dev->devinfo;
+	
+	printf("    [device] origin=%x\n"
+	       "      name=\"%s\" vendor=%x product=%x generate=0x%06x\n"
+	       "      registers=%d axes=%d buttons=%d valuators=%d", 
+	       DI->devname, DI->vendor_id, DI->product_id, DI->can_generate,
+	       DI->num_registers, DI->num_axes, DI->num_buttons, DI->num_valuators);
+}
 
 static void
-giiPrintInput(gii_input stem) {
-	struct gii_input  *inp;
+_giiShowSource(struct gii_source *src) {
+	struct gii_device *dev;
+	
+	printf("  [source] origin=%x mask=%x flags=%x priv=%p scope=%p\n",
+	       src->origin, src->mask, src->flags, src->priv, src->impl.scope);
+	
+	FOREACH_DEVICE(dev, src)
+		_giiShowDevice(dev);
+}
+
+static void
+_giiShowInput(struct gii_input *inp) {
 	struct gii_source *src;
 	
-	inp = GII_INPUT(stem);
+	printf("[input] %p\n", inp);
 	
-	printf("--------------------\n");
-	printf("input %p\n", (void*)inp);
-	
-	FOREACH_SOURCE(src, inp) {
-		printf("- source %p: origin 0x%x.\n", (void*)src, src->origin);
-	}
-	
-	printf("--------------------\n");
-	
+	FOREACH_SOURCE(src, inp)
+		_giiShowSource(src);
+}
+
+void _giiDumpInput(gii_input);
+
+void
+_giiDumpInput(gii_input stem) {
+	_giiShowInput(GII_INPUT(stem));
 }
