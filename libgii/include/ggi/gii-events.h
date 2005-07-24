@@ -130,13 +130,12 @@ typedef struct {
 /* commands not defined by libgii must set this flag */
 #define GII_CMDFLAG_PRIVATE     ((uint32)(1<<31))
 
-
 typedef struct {
 	
 	GII_EV_COMMON_DATA;
 	
 	uint32	code;	               /* command/request code  */
-	uint32  seqnum;                /* user specified sequence number */
+	uint32  seqnum;
 	
 } gii_cmd_nodata_event;
 
@@ -152,81 +151,129 @@ typedef struct {
 } gii_cmd_event;
 
 /*
-**  GII Commands
+**  ->  None
+**
+**  <-  Inform that an event was lost due to queue overflow. No data
 */
-
-/*  General GII command codes  */
-/* <- information */
 #define GII_CMDCODE_EVENTLOST          0x00001
 
-/* -> request (no data) */
+/*
+**  ->  Tell sources that they should try to generate ABS/REL pointer
+**      events. No data.
+**
+**  <-  None
+*/
 #define GII_CMDCODE_PREFER_ABSPTR      0x00002
 #define GII_CMDCODE_PREFER_RELPTR      0x00003
 
-/*  Input related command codes   */
-
-/*  Device related command codes  */
-
+/*
+**  ->  Request device information. No data.
+**
+**  <-  Respond to information request, notify new device or device
+**      state change. Data is "gii_cmddata_devinfo"
+*/
 #define GII_CMDCODE_DEVICE_INFO           0x10001
-/* -> request device information (no data) */
-/* <- respond to devinfo request OR notify new device OR notify change */
 struct gii_cmddata_devinfo {
-#define MAX_DEVNAME   16
-	char            devname[MAX_DEVNAME];
-#define GII_VENDOR_EXTERNAL  ((uint32)(1<<31))
-#define GII_PRODUCT_EXTERNAL ((uint32)(1<<31))
+
+#       define GII_MAX_DEVNAME   16
+	char            devname[GII_MAX_DEVNAME];
+	
+#       define GII_VENDOR_EXTERNAL  ((uint32)(1<<31))
+#       define GII_PRODUCT_EXTERNAL ((uint32)(1<<31))
 	uint32          vendor_id;
 	uint32          product_id;
-	uint32          num_registers;
 	
 	gii_event_mask  can_generate;
 	
+	uint32          num_registers;
 	uint32          num_valuators;
 	uint32          num_buttons;
 	uint32          num_axes;
 };
 
-/*  ->  tell a device to stop operating (forever)      */
-/*  <-  report that a device is not available anymore  */
+/*
+**  ->  Tell a device to stop operating (forever). No data
+**
+**  <-  Report that a device is not available anymore. No data
+*/
 #define GII_CMDCODE_DEVICE_CLOSE          0x10002
 
-/* -> request  */
-/* <- report   */
+/*
+**  ->  Enable/disable a device. No data. A disabled device
+**      is still there but does not generate event.
+**
+**  <-  Confirm device enabling/disabling. No data.
+*/
 #define GII_CMDCODE_DEVICE_ENABLE         0x10003
 #define GII_CMDCODE_DEVICE_DISABLE        0x10004
 
-
+/*
+**  ->  Initiate an io operation on a device register.
+**      Data is struct gii_cmddata_ioreg
+**
+**  <-  Notify that the io operation is completed or that an error
+**      occured if ev.any.error is set. Data is struct gii_cmddata_ioreg.
+*/
 #define GII_CMDCODE_SET_REGISTER   0x10005
 #define GII_CMDCODE_GET_REGISTER   0x10006
-/* -> start a transfer */
-/* <- notify that the transfer is done (or check error) */
 struct gii_cmddata_ioreg {
-#define GIIREG_VENDOR_SPECIFIC  (1<<31)
-#define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
-	uint32 register_id;
-	uint32 vendor_id;   /* ignored if the register_id is      */
-	uint32 product_id;  /* not vendor/product specific        */
-	char  *data; /* src/dst address */
-	uint32 size; /* src/dst size    */
+	
+#       define GIIREG_VENDOR_SPECIFIC  (1<<31)
+#       define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
+	uint32   register_id;
+	uint32   vendor_id;   /* ignored if the register_id is      */
+	uint32   product_id;  /* not vendor/product specific        */
+	
+	/*  for SET_REGISTER, size and address of the buffer
+	 *  containing the new data for this register;
+	 *  for GET_REGISTER, size and address of the buffer
+	 *  where libgii must write the result.
+	 */
+	uint32   size;
+	char    *data;
 };
 
-#define GIIREG_DEVICE_LONGNAME            1
+#define GIIREG_DEVICE_LONGNAME  1
 
+/*
+**  ->  Request register information.
+**      Data is struct gii_cmddata_reginfo with only number set.
+**
+**  <-  Notify that the io operation is completed or that an error
+**      occured if ev.any.error is set. Data is struct gii_cmddata_ioreg.
+*/
 #define GII_CMDCODE_REGISTER_INFO  0x10007
-/* -> request register information */
-/* <- respond to reginfo request */
 struct gii_cmddata_reginfo {
-	uint32  number;    /* user will set this for quering */
-#define GII_REG_QUERY_ALL 0xffffffff
-	uint32  vendor_id;
-	uint32  product_id;
-	uint32  register_id;
-#define MAX_REGNAME   32
-	char    regname[MAX_REGNAME]; /* name of this register */
-	uint32  size;                 /* size of this register */
-	char   *data;         /* if set, a buffer that the user may use,
-				 shared between the device and the user. */
+	
+	uint32  number;    /* Number of the register */
+#       define GII_REG_QUERY_ALL 0xffffffff
+        /*  You may send this to get all registers at once, but is it
+	 *  not recommended, as some events might be lost.  The
+	 *  correct way is to get the number of valuators and query
+	 *  them one by one in a gii loop to avoid overflowing the
+	 *  queue.
+	 */
+	
+	uint32   vendor_id;
+	uint32   product_id;
+	uint32   register_id;
+	
+	/* name of this register */
+#       define GII_MAX_REGNAME   32
+	char     regname[GII_MAX_REGNAME];
+	
+	/*  size in bytes of this register */
+	uint32   size;
+	
+	/*  if set, the address of a buffer owned by the device that
+	 *  may be used by the user to read/write this register. The
+	 *  GET/SET command must be used anyway to notify the device
+	 *  of the change.
+	 */
+	char    *data;
+	
 };
+
 
 typedef struct gii_valrange {
 	sint32		min, center, max;
@@ -259,22 +306,31 @@ typedef enum {
 	GGI_PT_LAST
 } gii_phystype;
 
-/* This event is sent/received to require/get detailed data about valuator
- * axis.
- */
+/*
+**  ->  Request valuator information.
+**      Data is struct gii_cmddata_valinfo with only the number field set.
+**
+**  <-  Respond to valuator information request.
+**      Data is struct gii_cmddata_valinfo.
+*/
 #define GII_CMDCODE_VALUATOR_INFO    0x10008
-struct gii_cmddata_valinfo{
-
+struct gii_cmddata_valinfo {
+	
 	uint32		number;		/* Number of the valuator */
-/* You may send this to get all valuators at once. Not recommended. */
 #define GII_VAL_QUERY_ALL 0xffffffff
-
+        /*  You may send this to get all valuators at once, but is it
+	 *  not recommended, as some events might be lost.  The
+	 *  correct way is to get the number of valuators and query
+	 *  them one by one in a gii loop to avoid overflowing the
+	 *  queue.
+	 */
+	
 	char		longname[75];
 	char		shortname[5];
-
+	
 	gii_valrange	range;
 	gii_phystype	phystype;
-
+	
 	/* The SI value can be computed using the values below
 	 * and the following formula (unless SI_mul is 0, which
 	 * means the device is non-linear or the factor is unknown).
@@ -284,9 +340,9 @@ struct gii_cmddata_valinfo{
 	 *   SI = (float) (SI_add + value[n]) * (float) SI_mul
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
-
+	
 	sint32	SI_add,SI_mul,SI_div,SI_shift;
-
+	
 };
 
 
