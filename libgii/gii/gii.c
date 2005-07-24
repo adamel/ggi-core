@@ -591,7 +591,7 @@ giiAddDevice(struct gii_source *src,
 		return 0;
 	}
 	
-	if((src->origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
+	if((src->impl.next_origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
 		DPRINT_CORE("! origin overflowed.");
 		return 0;
 	}
@@ -603,7 +603,7 @@ giiAddDevice(struct gii_source *src,
 	
 	dev->devinfo = devinfo;
 	dev->valinfo = valinfo;
-	dev->origin = src->origin++;
+	dev->origin = ++src->impl.next_origin;
 	
 	ADD_DEVICE(dev, src);
 	
@@ -768,6 +768,7 @@ _giiAddSource(struct gii_input *inp,
 	INIT_DEVICES(src);
 	src->impl.inp = inp;
 	src->origin = _origins;
+	src->impl.next_origin = _origins;
 	src->flags = GII_SRCFLAG_OPENING;
 	
 	_origins += GII_MAXDEVICES;
@@ -1165,10 +1166,13 @@ _giiShowDevice(struct gii_device *dev) {
 	
 	DI = dev->devinfo;
 	
-	printf("    [device] origin=%x\n"
-	       "      name=\"%s\" vendor=%x product=%x generate=0x%06x\n"
-	       "      registers=%d axes=%d buttons=%d valuators=%d", 
-	       DI->devname, DI->vendor_id, DI->product_id, DI->can_generate,
+	printf("        [device] origin=0x%08x\n"
+	       "                 name=\"%s\"\n"
+	       "                 vendor=0x%08x product=0x%08x generate=0x%08x\n"
+	       "                 registers=%d axes=%d buttons=%d valuators=%d\n", 
+	       dev->origin,
+	       DI->devname,
+	       DI->vendor_id, DI->product_id, DI->can_generate,
 	       DI->num_registers, DI->num_axes, DI->num_buttons, DI->num_valuators);
 }
 
@@ -1176,7 +1180,9 @@ static void
 _giiShowSource(struct gii_source *src) {
 	struct gii_device *dev;
 	
-	printf("  [source] origin=%x mask=%x flags=%x priv=%p scope=%p\n",
+	printf("    [source] origin=0x%08x\n"
+	       "             mask=0x%08x flags=0x%08x\n"
+	       "             priv=%p scope=%p\n",
 	       src->origin, src->mask, src->flags, src->priv, src->impl.scope);
 	
 	FOREACH_DEVICE(dev, src)

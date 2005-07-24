@@ -322,22 +322,28 @@ static int GII_x_close(struct gii_source *src)
 }
 
 
-static gii_cmddata_getdevinfo mouse_devinfo =
+static struct gii_cmddata_devinfo mouse_devinfo =
 {
-	"X Mouse",	/* long device name */
-	"xmse",		/* shorthand */
-	emPointer,	/* can_generate */
-	0,		/* num_buttons	(filled in runtime) */
-	0		/* num_axes 	(only for valuators) */
+	"X11 Mouse",	/* device name    */
+	0,              /* vendor id      */
+	0,              /* product id     */
+	emPointer,	/* can_generate   */
+	0,              /* num_registers  */
+	0,              /* num_valuators  */
+	0,		/* num_buttons    */
+	0		/* num_axes       */
 };
 
-static gii_cmddata_getdevinfo key_devinfo =
+static struct gii_cmddata_devinfo key_devinfo =
 {
-	"X Keyboard",/* long device name */
-	"xkbd",		/* shorthand */
-	emKey,		/* can_generate */
-	0,		/* num_buttons	(filled in runtime) */
-	0		/* num_axes 	(only for valuators) */
+	"X11 Keyboard",	/* device name    */
+	0,              /* vendor id      */
+	0,              /* product id     */
+	emKey,	        /* can_generate   */
+	0,              /* num_registers  */
+	0,              /* num_valuators  */
+	0,		/* num_buttons    */
+	0		/* num_axes       */
 };
 
 /* dev 0 is keyboard, dev 1 is mouse */
@@ -345,20 +351,20 @@ static void send_devinfo(struct gii_source *src, int dev)
 {
 	
 	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
+	struct gii_cmddata_devinfo *dinfo;
 	x_priv  *priv = X_PRIV(src);
 	size_t size;
 
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size = sizeof(gii_cmd_nodata_event)+sizeof(struct gii_cmddata_devinfo);
 
 	giiEventBlank(&ev, size);
 	
 	ev.any.size   = size;
 	ev.any.type   = evCommand;
 	ev.any.origin = priv->origin[dev];
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+	ev.cmd.code   = GII_CMDCODE_DEVICE_INFO;
 
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
+	dinfo = (struct gii_cmddata_devinfo *) ev.cmd.data;
 	switch (dev) {
 	case X_DEV_MOUSE:
 		*dinfo = mouse_devinfo;
@@ -387,7 +393,7 @@ static int GIIsendevent(struct gii_source *src, gii_event *ev)
 		return GGI_EEVUNKNOWN;
 	}
 
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+	if (ev->cmd.code == GII_CMDCODE_DEVICE_INFO) {
 		if (ev->any.target == GII_EV_TARGET_ALL) {
 			send_devinfo(src, X_DEV_KEY);
 			send_devinfo(src, X_DEV_MOUSE);
@@ -518,7 +524,7 @@ input_x(struct gii_source *src, const char * tgt, const char *args, void *argptr
 	src->ops.poll  = GII_x_eventpoll;
 	src->ops.close = GII_x_close;
 	
-	src->sourcecan = emKey | emPointer;
+	/*src->sourcecan = emKey | emPointer;*/
 	/*inp->curreventmask = emKey | emPointer; */
 	
 	if (tolower((uint8)options[OPT_NOKEYFOCUS].result[0]) == 'n')

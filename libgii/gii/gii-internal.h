@@ -174,7 +174,7 @@ struct gii_device {
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
 	gg_scope                  scope;     /* where is the module code  */
-	
+	uint32                    next_origin;
 	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */
         struct gii_devices        devices;   /* device list               */
 	
