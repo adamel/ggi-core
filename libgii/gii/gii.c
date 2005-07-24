@@ -409,7 +409,7 @@ _giiStdSendValEvent(struct gii_source *src,
 	ev.any.size	= size;
 	ev.any.type	= evCommand;
 	ev.any.origin	= src->origin;
-	ev.cmd.code	= GII_CMDCODE_DEVICE_VALUATOR_INFO;
+	ev.cmd.code	= GII_CMDCODE_VALUATOR_INFO;
 	
 	VI = (struct gii_cmddata_valinfo *) ev.cmd.data;
 	

@@ -43,25 +43,54 @@ static void show_devinfo(gii_cmd_event *ev)
 		return;
 	}
 
-	printf("devname=\"%s\" vendorId=%x productId=%x\n"
+	printf("deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
 	       "    axes=%d buttons=%d valuators=%d generate=0x%06x\n", 
-	       DI->devname, DI->vendor_id, DI->product_id,
+	       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
 	       DI->num_axes, DI->num_buttons, DI->num_valuators,
 	       DI->can_generate);
 	
+	/* ask device for register info */
+	if (DI->num_axes > 0) {
+		qev.any.size   = sizeof(gii_cmd_event);
+		qev.any.type   = evCommand;
+		qev.any.origin = GII_EV_ORIGIN_NONE;
+		qev.any.target = ev->origin;
+		qev.cmd.code   = GII_CMDCODE_REGISTER_INFO;
+		
+		VI->number = GII_REG_QUERY_ALL;
+		
+		giiEventSend(inp, &qev);
+	}
+
 	/* ask device for valuator info */
 	
 	if (DI->num_axes > 0) {
 		qev.any.size   = sizeof(gii_cmd_event);
 		qev.any.type   = evCommand;
 		qev.any.origin = GII_EV_ORIGIN_NONE;
-		qev.any.target = GII_EV_TARGET_ALL;
-		qev.cmd.code   = GII_CMDCODE_DEVICE_VALUATOR_INFO;
+		qev.any.target = ev->origin;
+		qev.cmd.code   = GII_CMDCODE_VALUATOR_INFO;
 		
 		VI->number = GII_VAL_QUERY_ALL;
 		
 		giiEventSend(inp, &qev);
 	}
+}
+
+
+static void show_reginfo(gii_cmd_event *ev)
+{
+	struct gii_cmddata_reginfo *RI = (void *) ev->data;
+	
+	if (ev->origin & GII_EV_ORIGIN_SENDEVENT) {
+		printf("(empty query)\n");
+		return;
+	}
+	
+	printf("num=0x%02x name=\"%s\" size=%i map=%p\n"
+	       "    registerId=%x vendorId=%x productId=%x\n",
+	       RI->number, RI->regname, RI->size, RI->data,
+	       RI->register_id, RI->vendor_id, RI->product_id);
 }
 
 
@@ -74,7 +103,7 @@ static void show_valinfo(gii_cmd_event *ev)
 		return;
 	}
 
-	printf("num=0x%02x short='%s' long='%s'\n"
+	printf("num=0x%02x short=\"%s\" long=\"%s\"\n"
 		"    raw_range=%d..%d..%d unit=",
 		VI->number, VI->shortname, VI->longname,
 		VI->range.min, VI->range.center, VI->range.max);
@@ -116,10 +145,13 @@ static void show_command(gii_cmd_event *ev)
 		printf("DeviceInfo: ");
 		show_devinfo(ev);
 		return;
-
-	case GII_CMDCODE_DEVICE_VALUATOR_INFO:
+	case GII_CMDCODE_VALUATOR_INFO:
 		printf("ValuatorInfo: ");
 		show_valinfo(ev);
+		return;
+	case GII_CMDCODE_REGISTER_INFO:
+		printf("RegisterInfo: ");
+		show_reginfo(ev);
 		return;
 	}
 	

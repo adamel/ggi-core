@@ -173,11 +173,14 @@ typedef struct {
 struct gii_cmddata_devinfo {
 #define MAX_DEVNAME   16
 	char            devname[MAX_DEVNAME];
-#define GII_VENDOR_EXTERNAL     ((uint32)(1<<31))
-#define GII_PRODUCT_EXTERNAL    ((uint32)(1<<31))
+#define GII_VENDOR_EXTERNAL  ((uint32)(1<<31))
+#define GII_PRODUCT_EXTERNAL ((uint32)(1<<31))
 	uint32          vendor_id;
 	uint32          product_id;
+	uint32          num_registers;
+	
 	gii_event_mask  can_generate;
+	
 	uint32          num_valuators;
 	uint32          num_buttons;
 	uint32          num_axes;
@@ -192,25 +195,32 @@ struct gii_cmddata_devinfo {
 #define GII_CMDCODE_DEVICE_ENABLE         0x10003
 #define GII_CMDCODE_DEVICE_DISABLE        0x10004
 
-#define GII_CMDCODE_DEVICE_SET_REGISTER   0x10005
-#define GII_CMDCODE_DEVICE_GET_REGISTER   0x10006
+
+#define GII_CMDCODE_SET_REGISTER   0x10005
+#define GII_CMDCODE_GET_REGISTER   0x10006
 /* -> start a transfer */
 /* <- notify that the transfer is done (or check error) */
-struct gii_cmddata_devreg {
-	uint32 vendor_id;
-	uint32 product_id;
+struct gii_cmddata_ioreg {
 #define GIIREG_VENDOR_SPECIFIC  (1<<31)
 #define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
 	uint32 register_id;
-	char   *data;
+	uint32 vendor_id;   /* ignored if the register_id is      */
+	uint32 product_id;  /* not vendor/product specific        */
+	char  *data; /* src/dst address */
+	uint32 size; /* src/dst size    */
 };
 
 #define GIIREG_DEVICE_LONGNAME            1
 
-#define GII_CMDCODE_DEVICE_REGISTER_INFO  0x10007
+#define GII_CMDCODE_REGISTER_INFO  0x10007
 /* -> request register information */
 /* <- respond to reginfo request */
-struct gii_cmddata_devreginfo {
+struct gii_cmddata_reginfo {
+	uint32  number;    /* user will set this for quering */
+#define GII_REG_QUERY_ALL 0xffffffff
+	uint32  vendor_id;
+	uint32  product_id;
+	uint32  register_id;
 #define MAX_REGNAME   32
 	char    regname[MAX_REGNAME]; /* name of this register */
 	uint32  size;                 /* size of this register */
@@ -252,7 +262,7 @@ typedef enum {
 /* This event is sent/received to require/get detailed data about valuator
  * axis.
  */
-#define GII_CMDCODE_DEVICE_VALUATOR_INFO    0x10008
+#define GII_CMDCODE_VALUATOR_INFO    0x10008
 struct gii_cmddata_valinfo{
 
 	uint32		number;		/* Number of the valuator */
