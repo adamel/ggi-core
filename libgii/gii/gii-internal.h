@@ -156,7 +156,7 @@ GG_LIST_HEAD(gii_devices, gii_device);
 
 
 struct gii_device {
-	uint32                         origin;
+	uint32                     origin;
 	struct gii_cmddata_devinfo *devinfo;
 	struct gii_cmddata_valinfo *valinfo;
 	GG_LIST_ENTRY(gii_device) devices;
@@ -173,6 +173,7 @@ struct gii_device {
 
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
+	gii_event_mask            mask;      /* */
 	gg_scope                  scope;     /* where is the module code  */
 	
 	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */

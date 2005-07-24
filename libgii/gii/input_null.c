@@ -12,8 +12,6 @@ input_null(struct gii_source *src,
 {
 	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
 	
-	src->sourcecan = emNothing;
-	
 	DPRINT_MISC("input-null fully up\n");
 	
 	return GGI_OK;

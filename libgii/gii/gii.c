@@ -423,6 +423,7 @@ static void
 _giiCloseSource(struct gii_source *src)
 {
 	struct gii_device * dev;
+	gii_cmd_nodata_event ev;
 	
 	DPRINT_CORE("_giiCloseSource(%p)\n",src);
 	
@@ -436,8 +437,13 @@ _giiCloseSource(struct gii_source *src)
 	
 	/* free all devices */
 	while((dev = FIRST_DEVICE(src))) {
-		if(!(src->flags & GII_SRCFLAG_OPENING))
-			;/* XXX notify device gone */
+		if(!(src->flags & GII_SRCFLAG_OPENING)) {
+			giiEventBlank((gii_event*)&ev, sizeof(ev));
+			ev.origin = dev->origin;
+			ev.type   = evCommand;
+			ev.code   = GII_CMDCODE_DEVICE_CLOSE;
+			giiPostEvent(src, (gii_event*)&ev);
+		}
 		REM_DEVICE(dev, src);
 		free(dev);
 	}
@@ -576,6 +582,7 @@ giiAddDevice(struct gii_source *src,
 	     struct gii_cmddata_valinfo *valinfo)
 {
 	struct gii_device *dev;
+	gii_event_mask mask;
 	
 	DPRINT("giiAddDevice(%p, %p, %p)\n",src, devinfo, valinfo);
 	
@@ -600,9 +607,20 @@ giiAddDevice(struct gii_source *src,
 	
 	ADD_DEVICE(dev, src);
 	
-	/* if the device was added outside of the source initialization */
+	mask = src->mask | devinfo->can_generate;
+	
+	/*  If the device was added during the source initialization,
+	 *  we do not want to send the device info right now in case
+	 *  initialisation fails later. Instead, we wait for
+	 *  initialization completion to send all device at once.
+	 */
 	if(!(src->flags & GII_SRCFLAG_OPENING))
 		_giiSendDevInfo(src, dev);
+	
+	if(src->mask != mask) {
+		src->mask = mask;
+		/* XXX update the input mask */
+	}
 	
 	return dev->origin;
 }
@@ -615,28 +633,51 @@ giiAddDevice(struct gii_source *src,
 int
 giiDelDevice(struct gii_source *src, uint32 origin)
 {
-	struct gii_device *dev;
+	struct gii_device *dev, *tmp;
+	gii_cmd_nodata_event ev;
+	
+	gii_event_mask mask;
 	
 	DPRINT("giiDelDevice(%p, 0x%x)\n", src, origin);
 	
-	FOREACH_DEVICE(dev, src)
-		if (dev->origin == origin) {
-			/* if removed outside of the source opening */
-			if(!(src->flags & GII_SRCFLAG_OPENING))
-				/* XXX: notify */;
-			REM_DEVICE(dev, src);
-			free(dev);
-			/* XXX update the input mask? */
-			return GGI_OK;
-		}
+	tmp = NULL;
+	mask = emNothing;
 	
-	return GGI_ENOTFOUND;
+	FOREACH_DEVICE(dev, src)
+		if (dev->origin == origin)
+			tmp = dev;
+		else
+			mask |= dev->devinfo->can_generate;
+	
+	if (tmp == NULL) {
+		return GGI_ENOTFOUND;
+	}
+	
+	/*  Report if removed outside of the source initialization. */
+	if(!(src->flags & GII_SRCFLAG_OPENING)) {
+		giiEventBlank((gii_event*)&ev, sizeof(ev));
+		ev.origin = tmp->origin;
+		ev.type   = evCommand;
+		ev.code   = GII_CMDCODE_DEVICE_CLOSE;
+		giiPostEvent(src, (gii_event*)&ev);
+	}
+	
+	REM_DEVICE(tmp, src);
+	free(tmp);
+	
+	if(src->mask != mask) {
+		src->mask = mask;
+		/* XXX update the input mask */
+	}
+	
+	return GGI_OK;
+	
 }
 
 int
 giiPostEvent(struct gii_source *src, gii_event *ev)
 {
-	DPRINT_EVENTS("giiPushEvent(%p, %p)\n", src, ev);
+	DPRINT_EVENTS("giiPostEvent(%p, %p)\n", src, ev);
 	
 	return _giiEvQueueAdd(src->impl.inp, ev);
 }
