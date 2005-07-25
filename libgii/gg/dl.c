@@ -110,7 +110,7 @@ _new_scope(int type, const char * location, void * handle)
 		res = calloc(1, sizeof(struct _gg_custom_scope));
 		break;
 	default:
-		DPRINT_SCOPE("unknow scope type %i\n", type);
+		DPRINT_SCOPE("unknown scope type %i\n", type);
 		return NULL;
 	}
 	if (res == NULL) {
@@ -217,6 +217,7 @@ void ggDelScope(gg_scope scope)
 			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
 		default:
+			DPRINT_SCOPE("unknown scope type %i\n", s->type);
 			break;
 		}
 		REMOVE_SCOPE(s);
@@ -261,6 +262,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 		DPRINT_SCOPE("from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
+		DPRINT_SCOPE("unknown scope type %i\n", s->type);
 		break;
 	}
 	return NULL;
