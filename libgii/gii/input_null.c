@@ -11,6 +11,9 @@ input_null(struct gii_source *src,
 		void *argptr)
 {
 	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
+
+	src->driver  = "input-null";
+	src->version = "1.0.0";
 	
 	DPRINT_MISC("input-null fully up\n");
 	

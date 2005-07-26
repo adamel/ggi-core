@@ -73,7 +73,7 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 
 
 int _apiChange(void *arg, struct gg_api_change * change) {
-	printf("API CHANGE: api %s on stem %p code %i\n",
+	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
 	       change->api->name,
 	       change->stem,
 	       change->code);
@@ -95,7 +95,7 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem(NULL);
 	
-	obs = ggObserve(ggGetObservable(NULL, o1, "apiChange"),
+	obs = ggObserve(ggGetObservable(NULL, o1, GG_OBSERVABLE_API_CHANGE),
 			&_apiChange,
 			NULL);
 	

@@ -69,14 +69,21 @@ ggInstallRealm(struct gg_realm *realm)
 	DPRINT_API("ggInstallRealm(realm=%p)\n", realm);
 	
 	if (realm == NULL) {
-		if (_realm)
+		if (_realm) {
+			DPRINT_API("! default realm %p already installed.\n", _realm);
 			return GGI_EBUSY;
-		if((realm = _realm = calloc(1, sizeof(*realm))) == NULL)
+		}
+		
+		if((realm = _realm = calloc(1, sizeof(*realm))) == NULL) {
+			DPRINT_API("! can not alloc new default realm.\n");
 			return GGI_ENOMEM;
+		}
 	}
 	
 	if (realm->_stem_alloc < sizeof(struct gg_stem))
 		realm->_stem_alloc = sizeof(struct gg_stem);
+	
+	DPRINT_API("- realm %p installed with stem size %i.\n", realm, realm->_stem_alloc);
 	
 	realm->_api_ids = 0;
 	GG_LIST_INIT(&(realm->_stems));
@@ -94,7 +101,10 @@ ggGetAPIByName(struct gg_realm *realm, const char *name)
 	DPRINT_API("ggGetAPIByName(realm=%p, name=\"%s\")\n", realm, name);
 	
 	if (realm == NULL)
-		realm = _realm;
+		if ((realm = _realm) == NULL) {
+			DPRINT_API("! default realm not installed.\n");
+			return NULL;
+		}
 	
 	FOREACH_API(realm, api)
 		if(!strcmp(api->name, name))
@@ -108,11 +118,15 @@ struct gg_api *
 ggGetAPIByID(struct gg_realm *realm, int id)
 {
 	struct gg_api *api;
+
 	
-	DPRINT_API("ggGetAPIByID(realm=%, id=%i)\n", realm, id);
+	DPRINT_API("ggGetAPIByID(realm=%p, id=%i)\n", realm, id);
 	
 	if (realm == NULL)
-		realm = _realm;
+		if ((realm = _realm) == NULL) {
+			DPRINT_API("! default realm not installed.\n");
+			return NULL;
+		}
 	
 	FOREACH_API(realm, api)
 		if(api->id == id)
@@ -127,24 +141,24 @@ ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 {
 	int err;
 	
-	if ((err = ggInit()))
-		return err;
-	
 	DPRINT_API("ggInitAPI(realm=%p, api=%p)\n", realm, api);
 	
 	if (realm == NULL)
-		realm = _realm;
+		if ((realm = _realm) == NULL) {
+			DPRINT_API("! default realm not installed.\n");
+			return NULL;
+		}
 	
 	if (api->_realm != NULL) {
 		if (api->_realm == realm)
 			goto skip;
-		DPRINT_API("! API \"%s\" already bound to realm %p.\n",
+		DPRINT_API("! api \"%s\" already bound to realm %p.\n",
 			   api->name, api->_realm);
 		return GGI_EBUSY;
 	}
 	
 	if(ggGetAPIByName(realm, api->name)) {
-		DPRINT_API("! API named \"%s\" already in realm.\n",api->name);
+		DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
 		return GGI_EBUSY;
 	}
 	
@@ -159,7 +173,11 @@ ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 	
 	if (api->ops.init)
 		if((err = api->ops.init(api))) { /* OUT */
-			/* Only if init did not add another API.. */
+			DPRINT_API("! init failed with error %i.\n",err);
+			/* Here we try to avoid wasting ids. So if the
+			 * next id is this one plus one, we can reuse
+			 * it. Otherwise it means another API was
+			 * added during init */
 			if (api->id == realm->_api_ids - 1) 
 				realm->_api_ids--;
 			REMOVE_API(realm, api);
@@ -167,7 +185,7 @@ ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 			return GGI_EUNKNOWN;
 		}
 	
-	DPRINT_API("- new API \"%s\" registered with id %i.\n",api->name,api->id);
+	DPRINT_API("- new api \"%s\" registered with id %i.\n",api->name,api->id);
 	
 skip:
 	return api->_initcount++;
@@ -179,30 +197,33 @@ ggExitAPI(struct gg_api *api)
 {
 	int left;
 	
-	DPRINT_API("ggExitAPI(\"%s\")\n", api->name);
+	DPRINT_API("ggExitAPI(api=%p)\n", api);
 	
 	if(api->_realm == NULL) {
-		DPRINT_API("! API \"%s\" is not installed.\n", api->name);
+		DPRINT_API("! api \"%s\" is not installed.\n", api->name);
 		return GGI_ENOTALLOC;
 	}
 	
 	if(api->_stemcount) {
-		DPRINT_API("- API is still attached on %i stem(s).\n",
+		DPRINT_API("- api \"%s\" is still attached on %i stem(s).\n",
+			   api->name,
 			   api->_stemcount);
 		return GGI_EBUSY;
 	}
 	
 	left = --api->_initcount;
-	if (left)
+	if (left) {
+		DPRINT_API("- api \"%s\" has %i invication left.\n", api->name, left);
 		return left;
+	}
+	
+	DPRINT_API("- really closing api \"%s\".\n", api->name);
 	
 	if (api->ops.exit)
 		(api->ops.exit(api)); /* OUT */
 	
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
-	
-	ggExit();
 	
 	return GGI_OK;
 }
@@ -216,7 +237,7 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	struct gg_api_change obs_data;
 	int res;
 	
-	DPRINT_API("ggAttachAPI(\"%s\", stem=%p)\n", api->name, stem);
+	DPRINT_API("ggAttachAPI(api=%p, stem=%p)\n", api, stem);
 	
 	APP_ASSERT((api->_realm == stem->_realm),
 		   "- api and stem do not belong to the same realm.\n");
@@ -262,7 +283,7 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	if(api->ops.attach) {
 		res = api->ops.attach(api, stem); /* OUT */
 		if(res) {
-			DPRINT_API("! API attach callback failed.\n");
+			DPRINT_API("! api attach callback failed.\n");
 			if (slot->_priv)
 				free(slot->_priv);
 			return res;
@@ -287,7 +308,7 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	struct gg_api_change obs_data;
 	int res;
 	
-	DPRINT_API("ggDetachAPI(\"%s\", %p)\n", api->name, stem);
+	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
 	
 	APP_ASSERT((api->_realm == stem->_realm),
 		   "! api and stem do not belong to the same realm.\n");
@@ -336,7 +357,7 @@ ggNewStem(struct gg_realm *realm)
 {
 	struct gg_stem *stem;
 	
-	DPRINT_API("ggNewStem(%p)\n", realm);
+	DPRINT_API("ggNewStem(realm=%p)\n", realm);
 	
 	if (realm == NULL)
 		realm = _realm;
@@ -370,7 +391,7 @@ ggDelStem(struct gg_stem *stem)
 	struct gg_observer * observer;
 	int i;
 	
-	DPRINT_API("ggDelStem(%p)\n", stem);
+	DPRINT_API("ggDelStem(stem=%p)\n", stem);
 	
 	realm = stem->_realm;
 	
@@ -378,10 +399,24 @@ ggDelStem(struct gg_stem *stem)
 		if (STEM_HAS_APIID(stem, i)) {
 			api = ggGetAPIByID(realm, i);
 			DPRINT_API("- detaching api \"%s\".\n", api->name);
+			/* XXX: this may be a problem, since some
+			   library may depend on one another, so
+			   cleanup is expected to occur in a specific
+			   order, (depth-first tranversal of the
+			   dependency graph). A better solution would
+			   be to iterate over the installed api, find
+			   the first one with only one (or the least)
+			   attachement count, uninstall it (it may
+			   release reference to other api), then start
+			   all over until no api are left.  Take
+			   coercitive action if nothing changed in one
+			   step.
+			*/
 			while(ggDetachAPI(api, stem));
 		}
 	
-	/* No observer should be left */
+	/* At this point, no observer should be left, at least if they
+	 * were installed by an api. */
 	while((observer = GG_LIST_FIRST(&(stem->_api_change.observers)))) {
 		DPRINT_API("! warning: deleting observer at %p.\n",observer);
 		ggDelObserver(observer);
@@ -403,8 +438,12 @@ ggObserve(struct gg_observable *observable,
 {
 	struct gg_observer * observer;
 	
-	if((observer = calloc(1, sizeof(*observer))) == NULL)
+	DPRINT_API("ggObserve(observable=%p, callback=%p, arg=%p)\n", observable, cb, arg);
+	
+	if((observer = calloc(1, sizeof(*observer))) == NULL) {
+		DPRINT_API("! can not alloc mem for observable.\n");
 		return NULL;
+	}
 	
 	observer->arg = arg;
 	observer->cb = cb;
@@ -417,6 +456,9 @@ void
 ggTellObservers(struct gg_observable *observable, void *data)
 {
 	struct gg_observer *curr, *next;
+	
+	DPRINT_API("ggTellObservers(observable=%p, data=%p)\n", observable, data);
+	
 	for (curr = GG_LIST_FIRST(&(observable->observers));
 	     curr != NULL;
 	     curr = next) {
@@ -431,24 +473,47 @@ ggTellObservers(struct gg_observable *observable, void *data)
 void
 ggDelObserver(struct gg_observer *observer)
 {
+	
+	DPRINT_API("ggDelObserver(observer=%p)\n", observer);
+	
 	GG_LIST_REMOVE(observer, _others);
 	free(observer);
 }
 
 
 struct gg_observable *
-ggGetObservable(struct gg_api * api, struct gg_stem * stem, const char * name)
+ggGetObservable(struct gg_api * api, struct gg_stem * stem, int code)
 {
+	struct gg_observable * obs;
+	
+	DPRINT_API("ggGetObservable(api=%p, stem=%p, code=%i)\n", api, stem, code);
+	
 	if (api == NULL) {
-		if (stem) {
-			if (!strcmp(name, "apiChange"))
+		if (stem)
+			switch(code) {
+			case GG_OBSERVABLE_API_CHANGE:
 				return &stem->_api_change;
+			default:
+				DPRINT("! unknown generic stem observable %i\n", code);
+				return NULL;
+			}
+		
+		switch(code) {
+			/* generic observable goes there */
+		default:
+			DPRINT("! unknown generic observable %i\n", code);
 		}
 		return NULL;
 	}
 	
-	if (api->ops.get_observable)
-		return api->ops.get_observable(api, stem, name);
+	if (api->ops.get_observable == NULL) {
+		DPRINT("! api \"%s\" has no known observables.\n", api->name);
+		return NULL;
+	}
 	
-	return NULL;
+	if((obs = api->ops.get_observable(api, stem, code)) == NULL) {
+		DPRINT("! no observable with code %i on api \"%s\".\n",
+		       code, api->name);
+	}
+	return obs;
 }

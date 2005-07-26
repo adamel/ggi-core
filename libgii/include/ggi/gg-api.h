@@ -105,16 +105,16 @@ ggTellObservers(struct gg_observable *, void *);
 **  1) Retreive the observable that tells when API are attached
 **  or detached from a stem.
 **
-**  ggGetObservable(NULL, this, "apiChange");
+**  ggGetObservable(NULL, this, GG_OBSERVABLE_API_CHANGE);
 **
 **  2) Retreive the observable that is triggered when the ggi mode is
 **  changed on a visual.
 **
-**  ggGetObservable(ggi_api, visual, "modeChange");
+**  ggGetObservable(ggi_api, visual, GGI_OBSERVABLE_MODE_CHANGE);
 **
 */
 struct gg_observable *
-ggGetObservable(struct gg_api *, struct gg_stem *, const char *);
+ggGetObservable(struct gg_api *, struct gg_stem *, int code);
 
 
 /*
@@ -207,8 +207,9 @@ typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef struct gg_observable* (ggfunc_api_op_get_observable)(struct gg_api *,
 							     struct gg_stem *,
-							     const char *);
+							     int);
 
+#define GG_OBSERVABLE_API_CHANGE 0
 struct gg_api_change {
 #define GG_API_ATTACHED 0
 #define GG_API_DETACHED 1

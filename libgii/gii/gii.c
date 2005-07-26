@@ -1147,6 +1147,12 @@ _giiExit(struct gg_api* api)
 int
 giiInit(void)
 {
+	/* XXX not clear yet whose responsability */
+	if(ggInit() < 0) {
+		printf("*** could not initialize libgg.\n");
+		return -1;
+	}
+	
 	DPRINT_CORE("giiInit()\n");
 	
 	return ggInitAPI(NULL, &_gii_api);
@@ -1156,6 +1162,8 @@ int
 giiExit(void)
 {
 	DPRINT_CORE("giiExit()\n");
+	
+	ggExit();
 	
 	return ggExitAPI(&_gii_api);
 }
@@ -1181,9 +1189,13 @@ _giiShowSource(struct gii_source *src) {
 	struct gii_device *dev;
 	
 	printf("    [source] origin=0x%08x\n"
+	       "             driver=\"%s\" version=\"%s\"\n"
 	       "             mask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
-	       src->origin, src->mask, src->flags, src->priv, src->impl.scope);
+	       src->origin,
+	       src->driver, src->version,
+	       src->mask, src->flags,
+	       src->priv, src->impl.scope);
 	
 	FOREACH_DEVICE(dev, src)
 		_giiShowDevice(dev);

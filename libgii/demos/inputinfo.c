@@ -19,7 +19,7 @@
 #include <ggi/gg-api.h>
 #include <ggi/gii.h>
 #include <stdio.h>
-
+#include <string.h>
 
 static gii_input inp = NULL;
 
@@ -177,14 +177,21 @@ static void show_event(gii_event *ev)
 }
 
 
+void _giiDumpInput(gii_input);
 
-
-int main(void)
+int main(int ac, char** av)
 {
-	int n;
-	int rc;
+	int i, n, rc, dump;
 	gii_event ev;
-
+	
+	
+	dump = 0;
+	for(i=1;i<ac;i++)
+		if(!strcmp(av[i], "-dump")) {
+			dump = 1;
+			break;
+		}
+	
 	ggInstallRealm(NULL);
 	
 	rc = giiInit();
@@ -195,7 +202,14 @@ int main(void)
 	
 	if(giiOpen(inp, NULL, NULL) < 0)
 		giiPanic("Couldn't open default input\n");
-		
+	
+	
+	if (dump) {
+		/* show internal input state*/
+		_giiDumpInput(inp);
+		goto done;
+	}
+	
 	/* The input target sends device infos
 	 * about all available devices at opening time.
 	 * So we just read them here and that's it.
@@ -210,7 +224,7 @@ int main(void)
 			show_event(&ev);
 		}
 	}
-	
+done:
 	giiDetach(inp);
 	
 	giiExit();

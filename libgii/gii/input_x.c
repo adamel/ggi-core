@@ -431,6 +431,9 @@ input_x(struct gii_source *src, const char * tgt, const char *args, void *argptr
 	int minkey, maxkey;
 	gg_option options[NUM_OPTS];
 	union gii_nerve nrv;
+
+	src->driver = "input-x";
+	src->version = "0.0.1";
 	
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
