@@ -490,6 +490,9 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 		return err;
 	}
 	
+	/* By default, we listen to all events */
+	inp->eventmask = emAll;
+	
 	if (_gii_threadsafe)
 		inp->mutex = ggLockCreate();
 	
@@ -678,6 +681,13 @@ int
 giiPostEvent(struct gii_source *src, gii_event *ev)
 {
 	DPRINT_EVENTS("giiPostEvent(%p, %p)\n", src, ev);
+	
+	/* block event if not in the current event mask */
+	if(!(src->impl.inp->eventmask & (1 << ev->any.type))) {
+		DPRINT_EVENTS("! blocking event type=%i origin=0x%08x\n",
+			     ev->any.type, ev->any.origin);
+		return GGI_EARGINVAL;
+	}
 	
 	return _giiEvQueueAdd(src->impl.inp, ev);
 }

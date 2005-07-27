@@ -110,7 +110,7 @@ struct gii_source {
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
 	
-	const char            *driver;  
+	const char            *driver;
 	const char            *version;
 	
 	/** This can safely change anytime. **/
