@@ -138,6 +138,10 @@ GIIAPIFUNC int giiQueryValInfo(gii_input inp,
 			       uint32 valnumber,
 			       struct gii_cmddata_valinfo *info);
 
+/* This will disappear */
+GIIAPIFUNC void _giiDumpInput(gii_input);
+
+
 __END_DECLS
 
 

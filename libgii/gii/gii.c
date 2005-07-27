@@ -1205,13 +1205,11 @@ static void
 _giiShowInput(struct gii_input *inp) {
 	struct gii_source *src;
 	
-	printf("[input] %p\n", inp);
+	printf("[input] %p\n", (void*)inp);
 	
 	FOREACH_SOURCE(src, inp)
 		_giiShowSource(src);
 }
-
-void _giiDumpInput(gii_input);
 
 void
 _giiDumpInput(gii_input stem) {

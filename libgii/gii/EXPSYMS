@@ -1,4 +1,5 @@
 _giiDebug
+_giiDumpInput
 giiAddDevice
 giiAttach
 giiClose

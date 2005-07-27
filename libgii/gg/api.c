@@ -146,7 +146,7 @@ ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 	if (realm == NULL)
 		if ((realm = _realm) == NULL) {
 			DPRINT_API("! default realm not installed.\n");
-			return NULL;
+			return GGI_ENOTFOUND;
 		}
 	
 	if (api->_realm != NULL) {

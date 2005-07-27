@@ -176,9 +176,6 @@ static void show_event(gii_event *ev)
 	fflush(stdout);
 }
 
-
-void _giiDumpInput(gii_input);
-
 int main(int ac, char** av)
 {
 	int i, n, rc, dump;
