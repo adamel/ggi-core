@@ -1,0 +1,54 @@
+Dynamic Interface Management
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggInstallRealm ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIByID ggGetObservable
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg-api.h>
+
+  int ggInstallRealm(struct gg_realm *realm);
+
+  int ggInitAPI(struct gg_realm *, struct gg_api *);
+
+  int ggExitAPI(struct gg_api *);
+  
+  struct gg_api* ggGetAPIByName(struct gg_realm*, const char *);
+
+  struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
+
+  struct gg_stem* ggNewStem(struct gg_realm *);
+  
+  void ggDelStem(struct gg_stem *);
+
+  int  ggAttachAPI(struct gg_api *, struct gg_stem *);
+
+  int  ggDetachAPI(struct gg_api *, struct gg_stem *);
+
+  struct gg_observable *
+	 ggGetObservable(struct gg_api *, struct gg_stem *, int code);
+
+
+Description
+-----------
+
+
+TODO
+
+
+Return value
+------------
+
+
+TODO
+
+
+See also
+--------
+
+
+man:`ggObserve(3)`, man:`ggDelObserver(3)`, man:`ggTellObservers(3)`
