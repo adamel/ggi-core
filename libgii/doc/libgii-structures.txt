@@ -16,7 +16,7 @@ Synopsis
 
   typedef union gii_event {
 
-      uint8                   size;
+      uint8_t                   size;
 
       gii_any_event           any;
       gii_cmd_event           cmd;
@@ -28,11 +28,11 @@ Synopsis
   } gii_event;
 
   #define COMMON_DATA  \
-  uint8   size;           /* size of event in bytes       */\
-  uint8   type;           /* type of this event           */\
-  sint16  error;          /* error (for replies)          */\
-  uint32  origin;         /* origin device (etc)          */\
-  uint32  target;         /* target device (etc)          */\
+  uint8_t   size;           /* size of event in bytes       */\
+  uint8_t   type;           /* type of this event           */\
+  int16_t   error;          /* error (for replies)          */\
+  uint32_t  origin;         /* origin device (etc)          */\
+  uint32_t  target;         /* target device (etc)          */\
   struct  timeval time     /* timestamp                    */
 
   typedef struct {
@@ -163,10 +163,10 @@ Synopsis
 
       COMMON_DATA;
       
-      uint32  modifiers;
-      uint32  sym;
-      uint32  label;
-      uint32  button;
+      uint32_t  modifiers;
+      uint32_t  sym;
+      uint32_t  label;
+      uint32_t  button;
 
   } gii_key_event;
 
@@ -314,8 +314,8 @@ Synopsis
 
       COMMON_DATA;
 
-      sint32  x, y;           /* absolute/relative position   */
-      sint32  z, wheel;
+      int32_t  x, y;           /* absolute/relative position   */
+      int32_t  z, wheel;
 
   } gii_pmove_event;
 
@@ -425,7 +425,7 @@ Synopsis
 
       COMMON_DATA;
 
-      uint32  button;
+      uint32_t  button;
 
   } gii_pbutton_event;
 
@@ -489,7 +489,7 @@ Synopsis
 
       COMMON_DATA;
 
-      uint32	code;
+      uint32_t	code;
 
   } gii_cmd_nodata_event;
 
@@ -499,8 +499,8 @@ Synopsis
 
       COMMON_DATA;
 
-      uint32  code;
-      uint8   data[GII_CMD_DATA_MAX];
+      uint32_t  code;
+      uint8_t   data[GII_CMD_DATA_MAX];
 
   } gii_cmd_event;
 
@@ -567,9 +567,9 @@ Synopsis
 
       COMMON_DATA;
 
-      uint32  first;          /* first valuator reported      */
-      uint32  count;          /* number reported              */
-      sint32  value[32];      /* absolute/relative values     */
+      uint32_t  first;          /* first valuator reported      */
+      uint32_t  count;          /* number reported              */
+      int32_t  value[32];      /* absolute/relative values     */
 
   } gii_val_event;
 
@@ -628,8 +628,8 @@ Synopsis
 
       COMMON_DATA;
 
-      uint32  x,y;
-      uint32  h,w;
+      uint32_t  x,y;
+      uint32_t  h,w;
 
   } gii_expose_event;
 
@@ -708,8 +708,8 @@ Synopsis
       char		longname[75];
       char		shortname[5];
       gii_event_mask	can_generate;
-      uint32		num_button;
-      uint32		num_axes;
+      uint32_t		num_button;
+      uint32_t		num_axes;
   } gii_cmddata_getdevinfo;
 
 
@@ -763,16 +763,16 @@ Synopsis
   #include <ggi/events.h>
 
   typedef struct gii_valrange {
-      sint32		min, center, max;
+      int32_t		min, center, max;
   } gii_valrange;
 
   typedef struct {
-      uint32		number;
+      uint32_t		number;
       char		longname[75];
       char		shortname[5];
       gii_valrange	range;
       gii_phystype	phystype;
-      sint32	SI_add,SI_mul,SI_div,SI_shift;
+      int32_t		SI_add,SI_mul,SI_div,SI_shift;
   } gii_cmddata_getvalinfo;
 
 

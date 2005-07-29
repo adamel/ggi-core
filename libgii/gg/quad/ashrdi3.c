@@ -47,7 +47,7 @@
 /*
  * Shift a (signed) quad value right (arithmetic shift right).
  */
-sint64 __ashrdi3(sint64 a, qshift_t shift)
+int64_t __ashrdi3(int64_t a, qshift_t shift)
 {
 	union uu aa;
 

@@ -48,16 +48,16 @@
  * Convert double to (signed) quad.
  * We clamp anything that is out of range.
  */
-sint64 __fixdfdi(double x)
+int64_t __fixdfdi(double x)
 {
 	if (x < 0)
 		if (x <= QUAD_MIN)
 			return (QUAD_MIN);
 		else
-			return ((sint64)-(uint64)-x);
+			return ((int64_t)-(uint64_t)-x);
 	else
 		if (x >= QUAD_MAX)
 			return (QUAD_MAX);
 		else
-			return ((sint64)(uint64)x);
+			return ((int64_t)(uint64_t)x);
 }

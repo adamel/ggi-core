@@ -49,7 +49,7 @@
  * Both a and b are considered signed---which means only the high word is
  * signed.
  */
-int __cmpdi2(sint64 a, sint64 b)
+int __cmpdi2(int64_t a, int64_t b)
 {
 	union uu aa, bb;
 

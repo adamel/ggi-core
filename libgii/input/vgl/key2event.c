@@ -30,7 +30,7 @@
 #include "input-vgl.h"
 #include "keycodes.h"
 
-static uint32 ggi_labels[] = {
+static uint32_t ggi_labels[] = {
 	GIIK_NIL, GIIUC_Escape, GIIUC_1, GIIUC_2, GIIUC_3, GIIUC_4, GIIUC_5,
 	GIIUC_6, GIIUC_7, GIIUC_8, GIIUC_9, GIIUC_0, GIIUC_Minus, GIIUC_Equal,
 	GIIUC_BackSpace, GIIUC_Tab, GIIUC_Q, GIIUC_W, GIIUC_E, GIIUC_R,

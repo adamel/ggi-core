@@ -47,7 +47,7 @@
 /*
  * Convert (signed) quad to float.
  */
-float __floatdisf(sint64 x)
+float __floatdisf(int64_t x)
 {
 	float f;
 	union uu u;

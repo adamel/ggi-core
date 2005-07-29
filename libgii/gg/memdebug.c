@@ -41,8 +41,8 @@
 #define MEMTAG1 0x12345678
 #define MEMTAG2 0x09876543
 #define MEMTAG3 0x4321ffe4
-#define set32idx8(ptr,i,val) *((uint32*)(((uint8*)(ptr))+(i)))=val
-#define get32idx8(ptr,i) *((uint32*)(((uint8*)(ptr))+(i)))
+#define set32idx8(ptr,i,val) *((uint32_t*)(((uint8_t*)(ptr))+(i)))=val
+#define get32idx8(ptr,i) *((uint32_t*)(((uint8_t*)(ptr))+(i)))
 
 static void *(*_gg_old_realloc) (void *ptr, size_t size);
 static void *(*_gg_old_malloc)  (size_t);
@@ -63,7 +63,7 @@ static void _gg_panic(char *arg)
 static void *
 _gg_malloc_hook(size_t size)
 {
-	uint32 *mem;
+	uint32_t *mem;
 	__malloc_hook = _gg_old_malloc;
 	if ((mem = malloc(size+16)) == NULL) {
 		_gg_panic("_gg_malloc_hook failed!\n");
@@ -84,7 +84,7 @@ _gg_malloc_hook(size_t size)
 static void *
 _gg_realloc_hook(void *ptr, size_t size)
 {
-	uint32 *ret = ptr;
+	uint32_t *ret = ptr;
 
 	if (ret != NULL) {
 		ret--;
@@ -132,7 +132,7 @@ _gg_freesighandler(int unused)
 static void
 _gg_free_hook(void *ptr)
 {
-	uint32 *ptr32 = ptr;
+	uint32_t *ptr32 = ptr;
 
 	if (ptr32 == NULL) {
 		_gg_panic("free() called with NULL argument!\n");

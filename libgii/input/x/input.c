@@ -63,11 +63,11 @@ typedef struct {
 	XIM		xim;
 	XIC		xic;
 	unsigned int    oldcode;
-	uint32		symstat[0x60];
+	uint32_t       	symstat[0x60];
 	int      width, height;
 	int      oldx, oldy;
 
-	uint32   origin[X_DEV_MAX];
+	uint32_t origin[X_DEV_MAX];
 
 	int	keyfocus;
 } x_priv;
@@ -521,7 +521,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	if (tolower((uint8)options[OPT_NOKEYFOCUS].result[0]) == 'n') {
+	if (tolower((uint8_t)options[OPT_NOKEYFOCUS].result[0]) == 'n') {
 		priv->keyfocus = 1;
 	} else {
 		priv->keyfocus = 0;

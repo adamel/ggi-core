@@ -71,7 +71,7 @@ static void shl (digit *p, int len, int sh);
  * divisor are 4 `digits' in this base (they are shorter if they have
  * leading zeros).
  */
-uint64 __qdivrem(uint64 uq, uint64 vq, uint64 *arq)
+uint64_t __qdivrem(uint64_t uq, uint64_t vq, uint64_t *arq)
 {
 	union uu tmp;
 	digit *u, *v, *q;

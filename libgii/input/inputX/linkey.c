@@ -29,8 +29,8 @@
 #include "linkey.h"
 #include <ctype.h>
 
-static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
-			  uint32 label, int keycode)
+static uint32_t basic_trans(int sym, int islabel, uint32_t *modifiers,
+			    uint32_t label, int keycode)
 {
 	int typ = KTYP(sym);
 	int val = KVAL(sym);

@@ -40,7 +40,7 @@ struct gii_reaction_timer {
 struct gii_reaction {
 	int                type;
 	struct gii_source *src;
-	uint32            *nerve; /* user slot for event notification */
+	uint32_t          *nerve; /* user slot for event notification */
 	
 	GG_LIST_ENTRY(gii_reaction) r_src;
 	GG_LIST_ENTRY(gii_reaction) r_inp;

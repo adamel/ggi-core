@@ -350,7 +350,7 @@ static int GII_linux_joy_senddevinfo(gii_input *inp)
 	return _giiEvQueueAdd(inp, &ev);
 }
 
-static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
+static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32_t val)
 {
 	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	
@@ -408,7 +408,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 
 	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
 	
-		uint32 i;
+		uint32_t i;
 		gii_cmddata_getvalinfo *vi;
 		
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;

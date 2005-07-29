@@ -90,12 +90,12 @@ GIIAPIFUNC int giiOpen(gii_input inp, const char *input, void *argptr);
  *  If target is GII_EV_TARGET_ALL, all sources are closed
  *  Returns 0 on success or an error code.
  */
-GIIAPIFUNC int giiClose(gii_input inp, uint32 source);
+GIIAPIFUNC int giiClose(gii_input inp, uint32_t source);
 
 /*  Transfer a source from an input to another.
  *  `source` is the origin of the source to transfer.
  */
-GIIAPIFUNC int giiTransfer(gii_input src, gii_input dst, uint32 source);
+GIIAPIFUNC int giiTransfer(gii_input src, gii_input dst, uint32_t source);
 
 /* Get/set event mask
  */
@@ -130,12 +130,12 @@ GIIAPIFUNC int            giiEventSend(gii_input inp, gii_event *ev);
 */
 
 GIIAPIFUNC int giiQueryDeviceInfo(gii_input inp,
-				  uint32 origin,
+				  uint32_t origin,
 				  struct gii_cmddata_devinfo *info);
 
 GIIAPIFUNC int giiQueryValInfo(gii_input inp,
-			       uint32 origin,
-			       uint32 valnumber,
+			       uint32_t origin,
+			       uint32_t valnumber,
 			       struct gii_cmddata_valinfo *info);
 
 /* This will disappear */

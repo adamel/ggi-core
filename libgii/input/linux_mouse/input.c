@@ -309,7 +309,7 @@ static void libvga_to_options(char *str, char *options)
 	options[0] = '\0';
 
 	/* skip protocol name */
-	while (*str != '\0' && ! isspace((uint8) *str)) {
+	while (*str != '\0' && ! isspace((uint8_t) *str)) {
 		str++;
 	}
 	if (*str == '\0') return;
@@ -349,7 +349,7 @@ static void libvga_to_options(char *str, char *options)
 
 #define COMMENT_CHAR '#'
 
-#define SKIPWHITE(str)  {while (isspace((uint8)*(str)) && *(str) != '\0' \
+#define SKIPWHITE(str)  {while (isspace((uint8_t)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
 
 static char *get_value_from_XF86Config(char *str) 
@@ -365,9 +365,9 @@ static char *get_value_from_XF86Config(char *str)
 		return str;
 	} else {
 		hlp=str;
-		while (!isspace((uint8)*hlp) && *hlp != '\0' && *hlp != COMMENT_CHAR) 
+		while (!isspace((uint8_t)*hlp) && *hlp != '\0' && *hlp != COMMENT_CHAR) 
 			hlp++;
-		if (isspace((uint8)*hlp)) *hlp=0;
+		if (isspace((uint8_t)*hlp)) *hlp=0;
 		return str;
 	}
 }
@@ -538,7 +538,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt != '\0' && isdigit((uint8)*opt); opt++) {
+	for (; *opt != '\0' && isdigit((uint8_t)*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 

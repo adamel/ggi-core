@@ -34,7 +34,7 @@
 #include <ggi/internal/gg.h>
 #include <ggi/internal/gg_debug.h>
 
-uint32           _ggDebug   = 0;
+uint32_t         _ggDebug   = 0;
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;

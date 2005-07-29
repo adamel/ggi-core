@@ -54,9 +54,9 @@ GGAPIFUNC int ggExit(void);
 
 GGAPIFUNC int ggCurTime(struct timeval *tv);
 
-GGAPIFUNC int ggUSleep(sint32 usecs);
+GGAPIFUNC int ggUSleep(int32_t usecs);
 
-GGAPIFUNC void ggUSlumber(sint32 usecs);
+GGAPIFUNC void ggUSlumber(int32_t usecs);
 
 /*
 ******************************************************************************
@@ -112,7 +112,7 @@ struct gg_task {
 
 GGAPIFUNC int ggAddTask(struct gg_task *task);
 GGAPIFUNC int ggDelTask(struct gg_task *task);
-GGAPIFUNC uint32 ggTimeBase(void);
+GGAPIFUNC uint32_t ggTimeBase(void);
 
 
 /*
@@ -346,9 +346,9 @@ GGAPIFUNC int ggTryLock(void *lock);
  */
 
 #ifdef GG_HAVE_INT64
-typedef uint64 gg_swartype;
+typedef uint64_t gg_swartype;
 #else
-typedef uint32 gg_swartype;
+typedef uint32_t gg_swartype;
 #endif
 
 #define GG_SWAR_NONE		0x00000001 /* Vanilla C implementation */

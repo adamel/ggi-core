@@ -40,9 +40,9 @@
 #define COMMENT_CHAR	'#'
 #define QUOTE_CHARS     "'\""
 
-#define SKIPWHITE(str)	{while (isspace((uint8)*(str)) && *(str) != '\0' \
+#define SKIPWHITE(str)	{while (isspace((uint8_t)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
-#define SKIPNONWHITE(str) {while (!isspace((uint8)*(str)) && *(str) != '\0' \
+#define SKIPNONWHITE(str) {while (!isspace((uint8_t)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
 #define SKIPTOEND(str)	{while (*(str) != '\0' && *(str) != '\n' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
@@ -66,7 +66,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 				continue;
 			}
 			lineptr += len;
-			if (! isspace((uint8)*lineptr)) continue;
+			if (! isspace((uint8_t)*lineptr)) continue;
 			SKIPWHITE(lineptr);
 			if (*lineptr == '\0' || *lineptr == COMMENT_CHAR) {
 				continue;
@@ -120,7 +120,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 	int bracketized = 0;
 	int bracket_count = 0;
 
-	while (*str != '\0' && isspace((uint8)*str)) {
+	while (*str != '\0' && isspace((uint8_t)*str)) {
 		str++;
 	}
 
@@ -258,7 +258,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 ******************************************************************************
 */
 
-#define TERMINATOR(c)  (((c) == '\0') || isspace((uint8)c) || ((c) == ':'))
+#define TERMINATOR(c)  (((c) == '\0') || isspace((uint8_t)c) || ((c) == ':'))
 
 static inline const char *
 ggParseOptionValue(const char *str, char *buf)
@@ -311,7 +311,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 
 	for (;;) {
 
-		while (*str != '\0' && isspace((uint8)*str)) 
+		while (*str != '\0' && isspace((uint8_t)*str)) 
 			str++;
 
 		if (*str != '-')

@@ -90,10 +90,10 @@ static int strsplit(char * s, char **r, int n)
 {
 	int seen = 0;
 	for(;;) {
-		while(is_WSP((uint8)*s)) s++;
+		while(is_WSP((uint8_t)*s)) s++;
 		if (*s == 0) break;
 		r[seen++] = s;
-		while(is_CHAR((uint8)*s)) s++;
+		while(is_CHAR((uint8_t)*s)) s++;
 		if (*s == 0 || seen == n) break;
 		*s = 0;
 		s++;

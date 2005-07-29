@@ -59,10 +59,10 @@
  * Corollary: head is always <= Q_THRESHOLD.
  */
 struct gii_ev_queue {
-	int   count;	/* number of events in the buffer */
-	int   head;	/* offset into buf[] where next event is put */
-	int   tail;	/* offset into buf[] of last event */
-	uint8 buf[GII_QUEUE_SIZE];
+	int     count;	/* number of events in the buffer */
+	int     head;	/* offset into buf[] where next event is put */
+	int     tail;	/* offset into buf[] of last event */
+	uint8_t buf[GII_QUEUE_SIZE];
 };
 
 struct gii_ev_queue_set {
@@ -98,7 +98,7 @@ union  gii_nerve;
 /* The following functions may return GGI_OK or an errror code */
 typedef int(giifunc_reactor_poll)     (struct gii_input  *, struct timeval *);
 typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
-typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32 *);
+typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32_t *);
 
 struct gii_reactor_ops {
 	giifunc_reactor_poll      *poll;
@@ -156,7 +156,7 @@ GG_LIST_HEAD(gii_devices, gii_device);
 
 
 struct gii_device {
-	uint32                     origin;
+	uint32_t                   origin;
 	struct gii_cmddata_devinfo *devinfo;
 	struct gii_cmddata_valinfo *valinfo;
 	GG_LIST_ENTRY(gii_device) devices;
@@ -174,7 +174,7 @@ struct gii_device {
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
 	gg_scope                  scope;     /* where is the module code  */
-	uint32                    next_origin;
+	uint32_t                  next_origin;
 	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */
         struct gii_devices        devices;   /* device list               */
 	

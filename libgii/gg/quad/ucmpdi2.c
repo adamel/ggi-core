@@ -48,7 +48,7 @@
  * Return 0, 1, or 2 as a <, =, > b respectively.
  * Neither a nor b are considered signed.
  */
-int __ucmpdi2(uint64 a, uint64 b)
+int __ucmpdi2(uint64_t a, uint64_t b)
 {
 	union uu aa, bb;
 

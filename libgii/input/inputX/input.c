@@ -70,14 +70,14 @@ typedef struct keyboard_hook
 	struct termios old_termios;
 	char old_kbled;
 	
-	uint8  keydown_buf[128];
-	uint32 keydown_sym[128];
-	uint32 keydown_label[128];
+	uint8_t  keydown_buf[128];
+	uint32_t keydown_sym[128];
+	uint32_t keydown_label[128];
 
-	uint32  modifiers;
-	uint32  normalmod;
-	uint32  lockedmod;
-	uint32  lockedmod2;
+	uint32_t  modifiers;
+	uint32_t  normalmod;
+	uint32_t  lockedmod;
+	uint32_t  lockedmod2;
 
 	unsigned char	accent;
 	struct kbdiacrs	accent_table;
@@ -312,7 +312,7 @@ handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 static inline void
 handle_modifier(linkbd_priv *priv, gii_event *ev)
 {
-	uint32 mask;
+	uint32_t mask;
 		
 	/* Handle AltGr properly */
 	if (ev->key.label == GIIK_AltR) {

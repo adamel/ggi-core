@@ -61,7 +61,7 @@
 ******************************************************************************
 */
 
-uint32 _giiDebug;
+uint32_t _giiDebug;
 
 /*
 ******************************************************************************
@@ -69,7 +69,7 @@ uint32 _giiDebug;
 ******************************************************************************
 */
 
-static uint32   _origins          = GII_MAXDEVICES; /* next available */
+static uint32_t   _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
 
@@ -185,7 +185,7 @@ _giiDeleteEvent(struct gii_ev_queue *qp)
 static inline void
 _giiGetEvent(struct gii_ev_queue *qp, gii_event *ev)
 {
-	uint8 size = qp->buf[qp->tail];
+	uint8_t size = qp->buf[qp->tail];
 	
 	/* Pull event out of queue.. */
 	memcpy(ev, qp->buf + qp->tail, size);
@@ -310,7 +310,7 @@ _giiEvQueueRelease(struct gii_input *inp,
 			       inp->queue.queues[queue]);
 		qp_tmp = inp->queue.queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
-			uint8 *e_tmp = (uint8 *)_giiPeekEvent(qp_tmp);
+			uint8_t *e_tmp = (uint8_t *)_giiPeekEvent(qp_tmp);
 			struct timeval t_tmp;
 			
 			/* Assure aligned memory access. Some platforms
@@ -538,7 +538,7 @@ _giiDetach(struct gg_api* api, struct gg_stem *stem)
 /* Find a device by its origin
  */
 static struct gii_device *
-_giiFindDevice(struct gii_input *inp, uint32 origin)
+_giiFindDevice(struct gii_input *inp, uint32_t origin)
 {
 	struct gii_source *src;
 	struct gii_device *dev;
@@ -579,7 +579,7 @@ giiEventBlank(gii_event *ev, size_t size)
 
 /* Add a new device to an input source and return its origin, or 0 on error.
  */
-uint32
+uint32_t
 giiAddDevice(struct gii_source *src,
 	     struct gii_cmddata_devinfo *devinfo,
 	     struct gii_cmddata_valinfo *valinfo)
@@ -634,7 +634,7 @@ giiAddDevice(struct gii_source *src,
  * return GGI_OK, or GGI_ENOTFOUND if no device match the origin.
  */
 int
-giiDelDevice(struct gii_source *src, uint32 origin)
+giiDelDevice(struct gii_source *src, uint32_t origin)
 {
 	struct gii_device *dev, *tmp;
 	gii_cmd_nodata_event ev;
@@ -711,7 +711,7 @@ giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 }
 
 int
-giiCutNerve(struct gii_source *src, uint32 *nrv)
+giiCutNerve(struct gii_source *src, uint32_t *nrv)
 {
 	
 	DPRINT_MISC("giiCutNerve(%p, %p)\n",src,nrv);
@@ -825,7 +825,7 @@ giiOpen(gii_input stem, const char *input, void *argptr)
 }
 
 int
-giiClose(gii_input stem, uint32 target)
+giiClose(gii_input stem, uint32_t target)
 {
 	struct gii_source *src;
 	struct gii_input  *inp;
@@ -859,7 +859,7 @@ giiClose(gii_input stem, uint32 target)
 }
 
 int
-giiTransfer(gii_input s1, gii_input s2, uint32 target)
+giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 {
 	struct gii_input  *inp1, *inp2;
 	
@@ -1029,7 +1029,7 @@ giiPanic(const char *format, ...)
 }
 
 int
-giiQueryDeviceInfo(gii_input stem, uint32 origin,
+giiQueryDeviceInfo(gii_input stem, uint32_t origin,
 		   struct gii_cmddata_devinfo *info)
 {
 	struct gii_device *dev;
@@ -1049,8 +1049,8 @@ giiQueryDeviceInfo(gii_input stem, uint32 origin,
 
 int
 giiQueryValInfo(gii_input stem,
-		uint32 origin,
-		uint32 valnumber,
+		uint32_t origin,
+		uint32_t valnumber,
 		struct gii_cmddata_valinfo *info)
 {
 	struct gii_device *dev;

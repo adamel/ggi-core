@@ -85,11 +85,11 @@ typedef struct mapping_entry {
 	struct mapping_entry *next;
 
 	enum maptype from;
-	uint32	modifier_mask;	/* all modifiers in mask */
-	uint32	modifier_value;	/* must match value */
+	uint32_t     modifier_mask;	/* all modifiers in mask */
+	uint32_t     modifier_value;	/* must match value */
 	union	{
 		struct key {
-			uint32 button, label, symbol;
+			uint32_t button, label, symbol;
 		} key;
 		enum axis axis;
 		unsigned int button;
@@ -103,10 +103,10 @@ typedef struct mapping_entry {
 
 typedef struct {
 	mapping_entry *entry;
-	uint32 modifiers;
+	uint32_t modifiers;
 } fmouse_priv;
 
-static void fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
+static void fmouse_send_pbutton(gii_input *inp, uint8_t type, uint32_t nr)
 {
 	gii_event ev;
 
@@ -120,7 +120,7 @@ static void fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 }
 
 
-static sint32 getaxis(gii_pmove_event *move,enum axis axis) {
+static int32_t getaxis(gii_pmove_event *move,enum axis axis) {
 	switch(axis) {
 		case AX_X:	return move->x;
 		case AX_Y:	return move->y;
@@ -131,7 +131,7 @@ static sint32 getaxis(gii_pmove_event *move,enum axis axis) {
 	return 0;	/* shouldn't happen. */
 }
 
-static void setaxis(gii_pmove_event *move,enum axis axis,sint32 value) {
+static void setaxis(gii_pmove_event *move,enum axis axis,int32_t value) {
 	switch(axis) {
 	case AX_X:	move->x=value;break;
 	case AX_Y:	move->y=value;break;
@@ -141,7 +141,7 @@ static void setaxis(gii_pmove_event *move,enum axis axis,sint32 value) {
 	}
 }
 
-static sint32 gettrans(struct transform *tf,double invalue) {
+static int32_t gettrans(struct transform *tf,double invalue) {
 	return invalue * tf->factor +
 		((fabs(invalue)>tf->treshold) ? (invalue > 0.0 ? invalue-tf->treshold : invalue+tf->treshold)*tf->higher : 0) ;
 }
@@ -333,7 +333,7 @@ static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) 
 	int x;
 
 	if (endptr) *endptr=str;
-	while(isspace((uint8)*str)) str++;
+	while(isspace((uint8_t)*str)) str++;
 
 	for(x=0;x<numlist;x++) {
 		if (0==strncasecmp(str, list[x], strlen(list[x]))) {

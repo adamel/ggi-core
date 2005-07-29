@@ -51,7 +51,7 @@ _cmptv(struct timeval *a, struct timeval *b)
 }
 
 static struct gii_reaction*
-_giiReaction(struct gii_source *src, int type, uint32 *nrv)
+_giiReaction(struct gii_source *src, int type, uint32_t *nrv)
 {
 	struct gii_reaction *rea;
 	
@@ -69,7 +69,7 @@ _giiReaction(struct gii_source *src, int type, uint32 *nrv)
 }
 
 static int
-_giiWatchFD(struct gii_source *src, uint32 *nrv, int  fd, int mode)
+_giiWatchFD(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 {
 	struct gii_reaction *rea;
 	
@@ -116,7 +116,7 @@ _schedule(struct gii_reaction *rea) {
 }
 
 static int
-_giiWatchTimer(struct gii_source *src, uint32 *nrv, unsigned int msec)
+_giiWatchTimer(struct gii_source *src, uint32_t *nrv, unsigned int msec)
 {
 	struct gii_reaction *rea;
 	
@@ -153,7 +153,7 @@ _giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 }
 
 static int
-_giiCutNerve(struct gii_source *src, uint32 *nrv)
+_giiCutNerve(struct gii_source *src, uint32_t *nrv)
 {
 	struct gii_reaction *rea;
 	

@@ -105,10 +105,10 @@
  * one or more of the following formats.
  */
 union uu {
-	sint64	q;		/* as a (signed) quad */
-	uint64 uq;		/* as an unsigned quad */
-	int	sl[2];		/* as two signed ints */
-	u_int	ul[2];		/* as two unsigned ints */
+	int64_t  q;		/* as a (signed) quad */
+	uint64_t uq;		/* as an unsigned quad */
+	int	 sl[2];		/* as two signed ints */
+	u_int	 ul[2];		/* as two unsigned ints */
 };
 
 /*
@@ -142,32 +142,32 @@ union uu {
 typedef unsigned int	qshift_t;
 
 __BEGIN_DECLS
-sint64 __adddi3 (sint64, sint64);
-sint64 __anddi3 (sint64, sint64);
-sint64 __ashldi3 (sint64, qshift_t);
-sint64 __ashrdi3 (sint64, qshift_t);
-int __cmpdi2 (sint64, sint64);
-sint64 __divdi3 (sint64, sint64);
-sint64 __fixdfdi (double);
-sint64 __fixsfdi (float);
-uint64 __fixunsdfdi (double);
-uint64 __fixunssfdi (float);
-double __floatdidf (sint64);
-float __floatdisf (sint64);
-double __floatunsdidf (uint64);
-sint64 __iordi3 (sint64, sint64);
-sint64 __lshldi3 (sint64, qshift_t);
-sint64 __lshrdi3 (sint64, qshift_t);
-sint64 __moddi3 (sint64, sint64);
-sint64 __muldi3 (sint64, sint64);
-sint64 __negdi2 (sint64);
-sint64 __one_cmpldi2 (sint64);
-uint64 __qdivrem (uint64, uint64, uint64 *);
-sint64 __subdi3 (sint64, sint64);
-int __ucmpdi2 (uint64, uint64);
-uint64 __udivdi3 (uint64, uint64);
-uint64 __umoddi3 (uint64, uint64);
-sint64 __xordi3 (sint64, sint64);
+int64_t __adddi3 (int64_t, int64_t);
+int64_t __anddi3 (int64_t, int64_t);
+int64_t __ashldi3 (int64_t, qshift_t);
+int64_t __ashrdi3 (int64_t, qshift_t);
+int __cmpdi2 (int64_t, int64_t);
+int64_t __divdi3 (int64_t, int64_t);
+int64_t __fixdfdi (double);
+int64_t __fixsfdi (float);
+uint64_t __fixunsdfdi (double);
+uint64_t __fixunssfdi (float);
+double __floatdidf (int64_t);
+float __floatdisf (int64_t);
+double __floatunsdidf (uint64_t);
+int64_t __iordi3 (int64_t, int64_t);
+int64_t __lshldi3 (int64_t, qshift_t);
+int64_t __lshrdi3 (int64_t, qshift_t);
+int64_t __moddi3 (int64_t, int64_t);
+int64_t __muldi3 (int64_t, int64_t);
+int64_t __negdi2 (int64_t);
+int64_t __one_cmpldi2 (int64_t);
+uint64_t __qdivrem (uint64_t, uint64_t, uint64_t *);
+int64_t __subdi3 (int64_t, int64_t);
+int __ucmpdi2 (uint64_t, uint64_t);
+uint64_t __udivdi3 (uint64_t, uint64_t);
+uint64_t __umoddi3 (uint64_t, uint64_t);
+int64_t __xordi3 (int64_t, int64_t);
 __END_DECLS
 
 #endif	/* GG_HAVE_INT64 */

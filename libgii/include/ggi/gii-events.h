@@ -103,11 +103,11 @@ typedef enum {
 
 
 #define	GII_EV_COMMON_DATA  \
-	uint8	size;		/* size of event in bytes	*/\
-	uint8	type;		/* type of this event		*/\
-	sint16  error;		/* error (for replies)		*/\
-	uint32	origin;		/* origin device (etc)		*/\
-	uint32	target;		/* target device (etc)		*/\
+	uint8_t	       size;		/* size of event in bytes	*/\
+	uint8_t	       type;		/* type of this event		*/\
+	int16_t        error;		/* error (for replies)		*/\
+	uint32_t       origin;		/* origin device (etc)		*/\
+	uint32_t       target;		/* target device (etc)		*/\
 	struct timeval time	/* timestamp			*/
 
 
@@ -128,14 +128,14 @@ typedef struct {
 */
 
 /* commands not defined by libgii must set this flag */
-#define GII_CMDFLAG_PRIVATE     ((uint32)(1<<31))
+#define GII_CMDFLAG_PRIVATE     ((uint32_t)(1<<31))
 
 typedef struct {
 	
 	GII_EV_COMMON_DATA;
 	
-	uint32	code;	               /* command/request code  */
-	uint32  seqnum;
+	uint32_t	code;	               /* command/request code  */
+	uint32_t        seqnum;
 	
 } gii_cmd_nodata_event;
 
@@ -144,10 +144,10 @@ typedef struct {
 typedef struct {
 	GII_EV_COMMON_DATA;
 	
-	uint32	code;			/* command/request code */
-	uint32  seqnum;
+	uint32_t	code;			/* command/request code */
+	uint32_t        seqnum;
 	
-	uint8	data[GII_CMD_DATA_MAX];	/* command related data */
+	uint8_t	        data[GII_CMD_DATA_MAX];	/* command related data */
 } gii_cmd_event;
 
 /*
@@ -178,17 +178,17 @@ struct gii_cmddata_devinfo {
 #       define GII_MAX_DEVNAME   16
 	char            devname[GII_MAX_DEVNAME];
 	
-#       define GII_VENDOR_EXTERNAL  ((uint32)(1<<31))
-#       define GII_PRODUCT_EXTERNAL ((uint32)(1<<31))
-	uint32          vendor_id;
-	uint32          product_id;
+#       define GII_VENDOR_EXTERNAL  ((uint32_t)(1<<31))
+#       define GII_PRODUCT_EXTERNAL ((uint32_t)(1<<31))
+	uint32_t        vendor_id;
+	uint32_t        product_id;
 	
 	gii_event_mask  can_generate;
 	
-	uint32          num_registers;
-	uint32          num_valuators;
-	uint32          num_buttons;
-	uint32          num_axes;
+	uint32_t        num_registers;
+	uint32_t        num_valuators;
+	uint32_t        num_buttons;
+	uint32_t        num_axes;
 };
 
 /*
@@ -220,17 +220,17 @@ struct gii_cmddata_ioreg {
 	
 #       define GIIREG_VENDOR_SPECIFIC  (1<<31)
 #       define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
-	uint32   register_id;
-	uint32   vendor_id;   /* ignored if the register_id is      */
-	uint32   product_id;  /* not vendor/product specific        */
+	uint32_t   register_id;
+	uint32_t   vendor_id;   /* ignored if the register_id is      */
+	uint32_t   product_id;  /* not vendor/product specific        */
 	
 	/*  for SET_REGISTER, size and address of the buffer
 	 *  containing the new data for this register;
 	 *  for GET_REGISTER, size and address of the buffer
 	 *  where libgii must write the result.
 	 */
-	uint32   size;
-	char    *data;
+	uint32_t   size;
+	char      *data;
 };
 
 #define GIIREG_DEVICE_LONGNAME  1
@@ -245,7 +245,7 @@ struct gii_cmddata_ioreg {
 #define GII_CMDCODE_REGISTER_INFO  0x10007
 struct gii_cmddata_reginfo {
 	
-	uint32  number;    /* Number of the register */
+	uint32_t  number;    /* Number of the register */
 #       define GII_REG_QUERY_ALL 0xffffffff
         /*  You may send this to get all registers at once, but is it
 	 *  not recommended, as some events might be lost.  The
@@ -254,29 +254,29 @@ struct gii_cmddata_reginfo {
 	 *  queue.
 	 */
 	
-	uint32   vendor_id;
-	uint32   product_id;
-	uint32   register_id;
+	uint32_t   vendor_id;
+	uint32_t   product_id;
+	uint32_t   register_id;
 	
 	/* name of this register */
 #       define GII_MAX_REGNAME   32
-	char     regname[GII_MAX_REGNAME];
+	char       regname[GII_MAX_REGNAME];
 	
 	/*  size in bytes of this register */
-	uint32   size;
+	uint32_t   size;
 	
 	/*  if set, the address of a buffer owned by the device that
 	 *  may be used by the user to read/write this register. The
 	 *  GET/SET command must be used anyway to notify the device
 	 *  of the change.
 	 */
-	char    *data;
+	char      *data;
 	
 };
 
 
 typedef struct gii_valrange {
-	sint32		min, center, max;
+	int32_t       	min, center, max;
 } gii_valrange;
 
 typedef enum {
@@ -316,7 +316,7 @@ typedef enum {
 #define GII_CMDCODE_VALUATOR_INFO    0x10008
 struct gii_cmddata_valinfo {
 	
-	uint32		number;		/* Number of the valuator */
+	uint32_t       	number;		/* Number of the valuator */
 #define GII_VAL_QUERY_ALL 0xffffffff
         /*  You may send this to get all valuators at once, but is it
 	 *  not recommended, as some events might be lost.  The
@@ -341,7 +341,7 @@ struct gii_cmddata_valinfo {
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
 	
-	sint32	SI_add,SI_mul,SI_div,SI_shift;
+	int32_t 	SI_add,SI_mul,SI_div,SI_shift;
 	
 };
 
@@ -358,8 +358,8 @@ typedef struct {
 
 	GII_EV_COMMON_DATA;
 
-	uint32	x,y;
-	uint32	h,w;
+	uint32_t	x,y;
+	uint32_t	h,w;
 
 } gii_expose_event;
 
@@ -371,10 +371,10 @@ typedef struct {
 
 	GII_EV_COMMON_DATA;
 
-	uint32	modifiers;	/* current modifiers in effect */
-	uint32	sym;		/* meaning of key	*/
-	uint32  label;		/* label on key		*/
-	uint32  button;		/* button number	*/
+	uint32_t	modifiers;	/* current modifiers in effect */
+	uint32_t	sym;		/* meaning of key	*/
+	uint32_t        label;		/* label on key		*/
+	uint32_t        button;		/* button number	*/
 
 } gii_key_event;
 
@@ -386,8 +386,8 @@ typedef struct {
 
 	GII_EV_COMMON_DATA;
 
-	sint32	x, y;		/* absolute/relative position	*/
-	sint32  z, wheel;
+	int32_t	 x, y;		/* absolute/relative position	*/
+	int32_t  z, wheel;
 
 } gii_pmove_event;
 
@@ -399,7 +399,7 @@ typedef struct {
 
 	GII_EV_COMMON_DATA;
 
-	uint32	button;		/* button number. This is a number, NOT a mask */
+	uint32_t	button; /* This is a number, NOT a mask */
 
 } gii_pbutton_event;
 
@@ -427,16 +427,16 @@ typedef struct {
 
 	GII_EV_COMMON_DATA;
 
-	uint32	first;		/* first valuator reported	*/
-	uint32	count;		/* number reported		*/
-	sint32	value[32];	/* absolute/relative values	*/
+	uint32_t	first;		/* first valuator reported	*/
+	uint32_t	count;		/* number reported		*/
+	int32_t	        value[32];	/* absolute/relative values	*/
 
 } gii_val_event;
 
 
 typedef union {
 
-	uint8			size;		/* size of this event	*/
+	uint8_t			size;		/* size of this event	*/
 
 	gii_any_event		any;		/* access COMMON_DATA	*/
 	gii_cmd_event		cmd;		/* command/information	*/

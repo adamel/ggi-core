@@ -62,7 +62,7 @@ if (tv2.tv_usec < tv1.tv_usec) {			\
 
 /* We have a pedantic usleep, so we have to split up calls into 1 sec chunks */
 
-int ggUSleep (sint32 usecs) {
+int ggUSleep (int32_t usecs) {
 	struct timeval tv1, tv2;
 	int usecs2;
 
@@ -90,7 +90,7 @@ int ggUSleep (sint32 usecs) {
 
 #ifdef GG_USLEEP_VOID
 
-int ggUSleep (sint32 usecs) {
+int ggUSleep (int32_t usecs) {
 	struct timeval tv1, tv2;
 
 	ggCurTime(&tv1);
@@ -106,7 +106,7 @@ int ggUSleep (sint32 usecs) {
 
 #else /* not GG_USLEEP_VOID -- simple C typecasting should suffice. */
 
-int ggUSleep (sint32 usecs) {
+int ggUSleep (int32_t usecs) {
 	return (int)usleep(usecs);
 }
 
@@ -123,7 +123,7 @@ int ggUSleep (sint32 usecs) {
 
 /* windows.h is included above */
 
-int ggUSleep (sint32 usecs) {
+int ggUSleep (int32_t usecs) {
 	Sleep((usecs + 999) / 1000);
 	return 0;
 }
@@ -140,7 +140,7 @@ int ggUSleep (sint32 usecs) {
 #include <sys/types.h>
 #endif
 
-int ggUSleep(sint32 usecs) {
+int ggUSleep(int32_t usecs) {
 	struct timeval tv;
 	tv.tv_sec = usecs / 1000000; 
 	tv.tv_usec = usecs % 1000000;
@@ -198,7 +198,7 @@ int ggCurTime(struct timeval *tv) {
 
 
 /* Uninterruptible sleep is now easily implemented based on the above work. */
-void ggUSlumber(sint32 usecs) {
+void ggUSlumber(int32_t usecs) {
 	struct timeval tv1, tv2;
 
 	ggCurTime(&tv1);

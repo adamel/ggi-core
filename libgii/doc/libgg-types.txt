@@ -35,6 +35,12 @@ The following types are defined:
 - `ggi_uint`: native unsigned integer
 
 
+Note
+----
+
+These types are now obsoleted by C99 types, and support for them is
+provided for backward compatibility only.
+
 
 GGI error definitions
 ~~~~~~~~~~~~~~~~~~~~~

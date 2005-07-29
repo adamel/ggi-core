@@ -48,7 +48,7 @@
  * Convert (unsigned) quad to double.
  * This is exactly like floatdidf.c except that negatives never occur.
  */
-double __floatunsdidf(uint64 x)
+double __floatunsdidf(uint64_t x)
 {
 	double d;
 	union uu u;

@@ -53,7 +53,7 @@
  * Not sure what to do with negative numbers---for now, anything out
  * of range becomes UQUAD_MAX.
  */
-uint64 __fixunsdfdi(double x)
+uint64_t __fixunsdfdi(double x)
 {
 	union uu t;
 	unsigned int tmp;

@@ -208,7 +208,7 @@ orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 	buf++;
 
 	for (i=0; i < (actual-1); i++) {
-		name[i] = isprint((uint8)(buf[i])) ? buf[i] : '.';
+		name[i] = isprint((uint8_t)(buf[i])) ? buf[i] : '.';
 	}
 
 	name[i] = 0;
@@ -448,7 +448,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt && isdigit((uint8)*opt); opt++) {
+	for (; *opt && isdigit((uint8_t)*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 
@@ -700,7 +700,7 @@ static int GII_spaceorb_senddevinfo(gii_input *inp)
 	return _giiEvQueueAdd(inp, &ev);
 }
 
-static int GII_spaceorb_sendvalinfo(gii_input *inp, uint32 val)
+static int GII_spaceorb_sendvalinfo(gii_input *inp, uint32_t val)
 {
 	gii_cmddata_getvalinfo *VI;
 
@@ -742,7 +742,7 @@ static int GII_spaceorb_sendevent(gii_input *inp, gii_event *ev)
 
 	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
 	
-		uint32 i;
+		uint32_t i;
 		gii_cmddata_getvalinfo *vi;
 		
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;

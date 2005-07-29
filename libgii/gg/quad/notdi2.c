@@ -48,7 +48,7 @@
  * Return ~a.  For some reason gcc calls this `one's complement' rather
  * than `not'.
  */
-sint64 __one_cmpldi2(sint64 a)
+int64_t __one_cmpldi2(int64_t a)
 {
 	union uu aa;
 

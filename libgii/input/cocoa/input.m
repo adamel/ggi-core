@@ -596,17 +596,17 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		ge->any.origin = inp->origin;
 		ge->any.size = sizeof(gii_pmove_event);
-		ge->pmove.x = (sint32)point->x;
-		ge->pmove.y = (sint32)point->y;
+		ge->pmove.x = (int32_t)point->x;
+		ge->pmove.y = (int32_t)point->y;
 #endif
 
 		ge->any.type = evPtrRelative;
 
 		ge->any.origin = inp->origin;
 		ge->any.size = sizeof(gii_pmove_event);
-		ge->pmove.x = (sint32)[ ev deltaX ];
-		ge->pmove.y = (sint32)[ ev deltaY ];
-		ge->pmove.z = (sint32)[ ev deltaZ ];
+		ge->pmove.x = (int32_t)[ ev deltaX ];
+		ge->pmove.y = (int32_t)[ ev deltaY ];
+		ge->pmove.z = (int32_t)[ ev deltaZ ];
 
 		_giiEvQueueAdd(inp, ge);
 		break;

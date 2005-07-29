@@ -36,8 +36,8 @@
  **  Event dispatching routines
  **/
 
-static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
-				sint32 dz, sint32 wheel)
+static void mouse_send_movement(gii_input *inp, int32_t dx, int32_t dy,
+				int32_t dz, int32_t wheel)
 {
 	gii_event ev;
 
@@ -60,11 +60,11 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 	}
 }
 
-static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
+static void mouse_send_buttons(gii_input *inp, uint32_t buttons, uint32_t last)
 {
 	gii_event ev;
-	uint32 mask;
-	uint32 changed = buttons ^ last;
+	uint32_t mask;
+	uint32_t changed = buttons ^ last;
 	int nr;
 
 	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
@@ -103,7 +103,7 @@ static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 ******************************************************************************
 */
 
-static int parse_null(gii_input *inp, uint8 *buf, int len)
+static int parse_null(gii_input *inp, uint8_t *buf, int len)
 {
 	return len;
 }
@@ -114,7 +114,7 @@ static int parse_null(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_ms(gii_input *inp, uint8 *buf, int len)
+static int parse_ms(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
@@ -126,8 +126,8 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 		return 1;
 	}
 
-	dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
-	dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
+	dx = (int8_t) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
+	dy = (int8_t) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
 	/* Third button added by Christoph Egger
 	   (Christoph_Egger@t-online.de) */
@@ -166,7 +166,7 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_ms3(gii_input *inp, uint8 *buf, int len)
+static int parse_ms3(gii_input *inp, uint8_t *buf, int len)
 {
 	int wheel;
 	unsigned int buttons;
@@ -180,8 +180,8 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 			return 1;
 		}
 		
-		dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
-		dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
+		dx = (int8_t) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
+		dy = (int8_t) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 		
 		buttons = ((buf[0] & 0x10) >> 3)
 			| ((buf[0] & 0x20) >> 5)
@@ -231,12 +231,12 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_msc(gii_input *inp, uint8 *buf, int len)
+static int parse_msc(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_mousesys[] = {
+	static uint32_t B_mousesys[] = {
 		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
@@ -248,8 +248,8 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 
 	buttons = B_mousesys[(~buf[0] & 0x07)];
 
-	dx =  (sint8) buf[1] + (sint8) buf[3];
-	dy = -(sint8) buf[2] - (sint8) buf[4];
+	dx =  (int8_t) buf[1] + (int8_t) buf[3];
+	dy = -(int8_t) buf[2] - (int8_t) buf[4];
 
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
@@ -269,12 +269,12 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_logi(gii_input *inp, uint8 *buf, int len)
+static int parse_logi(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_logitech[] = {
+	static uint32_t B_logitech[] = {
 		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
@@ -286,8 +286,8 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 
 	buttons = B_logitech[(buf[0] & 0x07)];
 
-	dx = (buf[0] & 0x10) ?	(sint8)buf[1] : -(sint8)buf[1];
-	dy = (buf[0] & 0x08) ? -(sint8)buf[2] :  (sint8)buf[2];
+	dx = (buf[0] & 0x10) ?	(int8_t)buf[1] : -(int8_t)buf[1];
+	dy = (buf[0] & 0x08) ? -(int8_t)buf[2] :  (int8_t)buf[2];
 
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
@@ -307,12 +307,12 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_sun(gii_input *inp, uint8 *buf, int len)
+static int parse_sun(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_sun[] = {
+	static uint32_t B_sun[] = {
 		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
@@ -324,8 +324,8 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 
 	buttons = B_sun[(~buf[0] & 0x07)];
 
-	dx =  (sint8) buf[1];
-	dy = -(sint8) buf[2];
+	dx =  (int8_t) buf[1];
+	dy = -(int8_t) buf[2];
 
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
@@ -362,12 +362,12 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
   stores the RAW buttons in priv->button_state.
 */
 
-static int parse_mman(gii_input *inp, uint8 *buf, int len)
+static int parse_mman(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_mouseman[] = {
+	static uint32_t B_mouseman[] = {
 		0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7
 	};
 
@@ -382,8 +382,8 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 		buttons = (mpriv->button_state & 0x4) |
 			((buf[0] & 0x30) >> 4);
 		
-		dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
-		dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
+		dx = (int8_t) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
+		dy = (int8_t) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
 		mouse_send_movement(inp, dx, dy, 0, 0);
 		mouse_send_buttons(inp, B_mouseman[buttons],
@@ -427,7 +427,7 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_ps2(gii_input *inp, uint8 *buf, int len)
+static int parse_ps2(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
@@ -462,7 +462,7 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
+static int parse_mmanps2(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx = 0, dy = 0, wheel = 0;
 	unsigned int buttons;
@@ -504,7 +504,7 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 ******************************************************************************
 */
 
-static int parse_imps2(gii_input *inp, uint8 *buf, int len)
+static int parse_imps2(gii_input *inp, uint8_t *buf, int len)
 {
 	int dx, dy, wheel;
 	unsigned int buttons;
@@ -518,7 +518,7 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 	buttons = buf[0] & 0x0f;
 	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
 	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
-	wheel = (sint8)buf[3];
+	wheel = (int8_t)buf[3];
 
 	mouse_send_movement(inp, dx, dy, 0, wheel);
 	if (buttons != mpriv->button_state) {
@@ -552,17 +552,17 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 /* Init data
 ******************************************************************************
 */
-static uint8 initdata_ps2[] = 
+static uint8_t initdata_ps2[] = 
 /* Make sure the mouse is enabled and in a sane state */
 { PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE };
 
-static uint8 initdata_imps2[] =
+static uint8_t initdata_imps2[] =
 /* This is a "magic" sequence turning on native mode */
 { PS2_SETSAMPLE, 200, PS2_SETSAMPLE, 100, PS2_SETSAMPLE, 80,
 /* Make sure the mouse is enabled and in a sane state */
   PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE };
 
-static uint8 initdata_mmanps2[] =
+static uint8_t initdata_mmanps2[] =
 /* This is a "magic" sequence turning on native mode */
 { PS2_SCALE11, PS2_SETRES, 0, PS2_SETRES, 3, PS2_SETRES, 2, PS2_SETRES, 1,
   PS2_SCALE11, PS2_SETRES, 3, PS2_SETRES, 1, PS2_SETRES, 2, PS2_SETRES, 3,

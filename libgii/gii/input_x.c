@@ -62,14 +62,14 @@ typedef struct {
 	XIM		xim;
 	XIC		xic;
 	unsigned int    oldcode;
-	uint32		symstat[0x60];
+	uint32_t       	symstat[0x60];
 	int      width, height;
 	int      oldx, oldy;
 
-	uint32   origin[X_DEV_MAX];
+	uint32_t origin[X_DEV_MAX];
 
-	int	keyfocus;
-	uint32  nerve;
+	int	 keyfocus;
+	uint32_t nerve;
 } x_priv;
 
 #define X_PRIV(inp)	((x_priv*)((inp)->priv))
@@ -530,7 +530,7 @@ input_x(struct gii_source *src, const char * tgt, const char *args, void *argptr
 	/*src->sourcecan = emKey | emPointer;*/
 	/*inp->curreventmask = emKey | emPointer; */
 	
-	if (tolower((uint8)options[OPT_NOKEYFOCUS].result[0]) == 'n')
+	if (tolower((uint8_t)options[OPT_NOKEYFOCUS].result[0]) == 'n')
 		priv->keyfocus = 1;
 	else
 		priv->keyfocus = 0;

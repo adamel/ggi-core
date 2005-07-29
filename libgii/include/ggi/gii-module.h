@@ -48,7 +48,7 @@ __BEGIN_DECLS
 
 /*  Input module might want those
  */
-/* GIIAPIVAR uint32 _giiDebug; */
+/* GIIAPIVAR uint32_t _giiDebug; */
 
 /*
 ************************************************************************
@@ -105,7 +105,7 @@ struct gii_source {
 	
 	/** These must not be changed by the module itself. **/
 	
-	uint32                origin;   /* set by libgii, do not change */
+	uint32_t              origin;   /* set by libgii, do not change */
 	gii_event_mask        mask;     /* currently set event mask     */
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
@@ -126,11 +126,11 @@ struct gii_source {
 
 /*  These functions are used to add/remove logical devices on a source.
  */
-GIIAPIFUNC uint32 giiAddDevice(struct gii_source *,
-			       struct gii_cmddata_devinfo *,
-			       struct gii_cmddata_valinfo *);
+GIIAPIFUNC uint32_t giiAddDevice(struct gii_source *,
+				 struct gii_cmddata_devinfo *,
+				 struct gii_cmddata_valinfo *);
 
-GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32);
+GIIAPIFUNC int    giiDelDevice(struct gii_source *, uint32_t);
 
 /*  This function is used by a source to queue an event.
  */
@@ -151,8 +151,8 @@ GIIAPIFUNC int    giiPostEvent(struct gii_source *, gii_event *);
 */
 
 #define GII_NERVE_COMMOM_DATA  \
-	int	type;		/* type of this nerver		*/\
-	uint32 *nerve;		/* for notification		*/
+	int	  type;		/* type of this nerver		*/\
+	uint32_t *nerve;       	/* for notification		*/
 
 struct gii_nerve_any {
 	
@@ -241,7 +241,7 @@ GIIAPIFUNC int giiSetNerve(struct gii_source *, union gii_nerve *);
  *  The second arg must be the address specified in the corresponding
  *  gii_nerve.any.nerve
  */
-GIIAPIFUNC int giiCutNerve(struct gii_source *, uint32 *);
+GIIAPIFUNC int giiCutNerve(struct gii_source *, uint32_t *);
 
 
 __END_DECLS

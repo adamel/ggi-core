@@ -62,7 +62,7 @@ typedef struct {
 	gii_di_priv_obj		*objs;
 	gii_cmddata_getdevinfo  devinfo;
 	gii_cmddata_getvalinfo  *allvalinfos;
-	uint32			origin;
+	uint32_t       		origin;
 	int			povs;
 	BYTE			*btn;
 	void			*next;
@@ -75,20 +75,20 @@ typedef struct {
 	IDirectInputDevice2	*pMouse;
 	gii_di_priv_dev		*devs;
 	/* Keyboard */
-	uint32			originkey;
-	uint32			modifiers;
-	uint32			di_modifiers;
-	uint32			symlabel[256][2];
+	uint32_t       		originkey;
+	uint32_t       		modifiers;
+	uint32_t       		di_modifiers;
+	uint32_t       		symlabel[256][2];
 	int			repeat_key;
 	struct timeval		repeat_at;
-	uint32			repeat_delay;
-	uint32			repeat_speed;
+	uint32_t       		repeat_delay;
+	uint32_t       		repeat_speed;
 	int			dead;
 	UINT			dead_vk;
-	uint32			dead_scan;
-	uint32			dead_mod;
+	uint32_t       		dead_scan;
+	uint32_t       		dead_mod;
 	/* Mouse */
-	uint32			originptr;
+	uint32_t       		originptr;
 	BYTE			ptrbtn[8];
 } gii_di_priv;
 

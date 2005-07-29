@@ -50,16 +50,16 @@
  *
  * N.B.: must use new ANSI syntax (sorry).
  */
-sint64 __fixsfdi(float x)
+int64_t __fixsfdi(float x)
 {
 	if (x < 0)
 		if (x <= QUAD_MIN)
 			return (QUAD_MIN);
 		else
-			return ((sint64)-(uint64)-x);
+			return ((int64_t)-(uint64_t)-x);
 	else
 		if (x >= QUAD_MAX)
 			return (QUAD_MAX);
 		else
-			return ((sint64)(uint64)x);
+			return ((int64_t)(uint64_t)x);
 }

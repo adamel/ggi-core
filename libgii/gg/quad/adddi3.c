@@ -49,7 +49,7 @@
  * u_int addition x+y occurs if and only if the sum x+y is less than
  * either x or y (the choice to compare with x or y is arbitrary).
  */
-sint64 __adddi3(sint64 a, sint64 b)
+int64_t __adddi3(int64_t a, int64_t b)
 {
 	union uu aa, bb, sum;
 

@@ -47,7 +47,7 @@
 /*
  * Divide two unsigned quads.
  */
-uint64 __udivdi3(uint64 a, uint64 b)
+uint64_t __udivdi3(uint64_t a, uint64_t b)
 {
-	return (__qdivrem(a, b, (uint64 *)0));
+	return (__qdivrem(a, b, (uint64_t *)0));
 }

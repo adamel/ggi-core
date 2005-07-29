@@ -48,7 +48,7 @@ typedef struct {
 	Display	 *disp;
 	int	 screen;
 	XComposeStatus	compose_status;
-	uint32   origin[XDGA_DEV_MAX];
+	uint32_t origin[XDGA_DEV_MAX];
 	char	 key_vector[32];
 	int 	event_base;
 	int	error_base;

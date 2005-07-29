@@ -39,12 +39,12 @@ static void send_devinfo(gii_input *inp);
 
 typedef struct mapentry {
   /* GIIK_NIL means dontcare/dontchange. */
-	uint32	modifier_mask;	/* all modifiers in mask */
-	uint32	modifier_value;	/* must match value */
-	uint32  symin,labelin,buttonin;	/* incoming keyvalues */
-	uint32  modifier_changemask;	/* change these bits from the original */
-	uint32  modifier_ormask;	/* set these bits */
-	uint32  symout,labelout,buttonout;	/* outgoing keyvalues */
+	uint32_t  modifier_mask;	/* all modifiers in mask */
+	uint32_t  modifier_value;	/* must match value */
+	uint32_t  symin,labelin,buttonin;	/* incoming keyvalues */
+	uint32_t  modifier_changemask;	/* change these bits from the original */
+	uint32_t  modifier_ormask;	/* set these bits */
+	uint32_t  symout,labelout,buttonout;	/* outgoing keyvalues */
 } mapping_entry;
 
 typedef struct {
@@ -53,8 +53,8 @@ typedef struct {
 } fkey_priv;
  
 static void
-fkey_send_key(gii_input *inp, uint8 type, uint32 modifier, 
-	uint32 button, uint32 label, uint32 symbol)
+fkey_send_key(gii_input *inp, uint8_t type, uint32_t modifier, 
+	uint32_t button, uint32_t label, uint32_t symbol)
 {
 	gii_event ev;
 
