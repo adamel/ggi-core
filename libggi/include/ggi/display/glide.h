@@ -53,7 +53,7 @@ typedef struct {
 	int           maxvfreq;
 	int           maxhfreq;
 	int           currentcard;
-	ggi_uint      fbmem;
+	unsigned int  fbmem;
 	GrHwConfiguration hwconf;
 	int setmodesuccess;
 	int		dohalt;

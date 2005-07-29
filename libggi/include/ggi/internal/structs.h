@@ -72,7 +72,7 @@ typedef struct {
 
 typedef struct ggi_gc
 {
-	ggi_uint	version;
+	unsigned int	version;
 
 	ggi_pixel	fg_color;	/* foreground pixel value	*/
 	ggi_pixel	bg_color;	/* background pixel value	*/

@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
 
 	/* The color translation table.
 	 */
-	ggi_uint paletteval[256];
+	ggi_pixel paletteval[256];
 
 	/* Initialize GGI. Error out, if it fails.
 	 */
