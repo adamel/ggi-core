@@ -38,25 +38,25 @@
 
 typedef struct parser_type {
 	const char *names[8];			  /* Case insensitive names */
-	int (*parser)(gii_input *, uint8 *, int); /* Parser function */
+	int (*parser)(gii_input *, uint8_t *, int); /* Parser function */
 	int	 min_packet_len;
-	uint8	*init_data;
+	uint8_t	*init_data;
 	int	 init_len;
 	int	 init_type;	/* Kind of init (see GII_MIT_*) */
 	struct parser_type *fbparser; /* Fallback parser type */
 } parser_type;
 	
 typedef struct {
-	int	(*parser)(gii_input *, uint8 *, int); /* Parser function */
+	int	(*parser)(gii_input *, uint8_t *, int); /* Parser function */
 	int	min_packet_len;
 	int	fd;
 	int	eof;	/* Non-zero when end-of-file has occured */
 	
-	uint32	button_state;
-	uint32	parse_state;
+	uint32_t button_state;
+	uint32_t parse_state;
 
 	int		packet_len;
-	uint8 		packet_buf[MAX_PACKET_BUF];
+	uint8_t        	packet_buf[MAX_PACKET_BUF];
 	gii_event_mask	sent;
 } mouse_priv;
 

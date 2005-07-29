@@ -50,9 +50,9 @@
  *
  * XXX	we assume a % b < 0 iff a < 0, but this is actually machine-dependent.
  */
-sint64 __moddi3(sint64 a, sint64 b)
+int64_t __moddi3(int64_t a, int64_t b)
 {
-	uint64 ua, ub, ur;
+	uint64_t ua, ub, ur;
 	int neg = 0;
 
 	ua = a;

@@ -38,7 +38,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#define SKIPWHITE(str)	while (isspace((uint8)*(str))) (str)++
+#define SKIPWHITE(str)	while (isspace((uint8_t)*(str))) (str)++
 
 static char *events[EV_MAX + 1] =
     { "Reset", "Key", "Relative", "Absolute", NULL, NULL, NULL, NULL, NULL,
@@ -238,7 +238,7 @@ static void send_devinfo(gii_input * inp)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-static void send_valinfo(gii_input * inp, uint32 n)
+static void send_valinfo(gii_input * inp, uint32_t n)
 {
 	gii_event ev;
 	gii_cmddata_getvalinfo *vinfo;
@@ -280,7 +280,7 @@ static int GIIsendevent(gii_input * inp, gii_event * ev)
 		    (gii_cmddata_getvalinfo *) ev->cmd.data;
 		if (vi->number == GII_VAL_QUERY_ALL) {
 			if (test_bit(3, priv->bit[0])) {
-				uint32 i;
+				uint32_t i;
 				for (i = 0; i < KEY_MAX; i++)
 					if (test_bit(i, priv->bit[3]))
 						send_valinfo(inp, i);

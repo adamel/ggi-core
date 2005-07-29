@@ -67,11 +67,11 @@ gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg)
 
 
 
-static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCodes, uint32 modifiers)
+static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCodes, uint32_t modifiers)
 {
-	uint32 symbol;
-	uint32 label;
-	uint32 button = macCharCodes;
+	uint32_t symbol;
+	uint32_t label;
+	uint32_t button = macCharCodes;
 
 	switch (macKeyCode) {
 	case QUARTZ_F1:
@@ -294,8 +294,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 			EventRef event, void *userData)
 {
 	OSStatus result = noErr;
-	uint32 eventClass = GetEventClass(event);
-	uint32 eventKind = GetEventKind(event);
+	uint32_t eventClass = GetEventClass(event);
+	uint32_t eventKind = GetEventKind(event);
 	gii_input *inp = (gii_input *)userData;
 	quartz_priv *priv = QUARTZ_PRIV(inp);
 
@@ -363,8 +363,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			EventRef event, void *userData)
 {
 	OSStatus result = noErr;
-	uint32 eventClass = GetEventClass(event);
-	uint32 eventKind = GetEventKind(event);
+	uint32_t eventClass = GetEventClass(event);
+	uint32_t eventKind = GetEventKind(event);
 	gii_input *inp = (gii_input *)userData;
 	quartz_priv *priv = QUARTZ_PRIV(inp);
 	gii_event ev;
@@ -486,8 +486,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 	case kEventClassKeyboard:
 		do {
 			char macCharCodes;
-			uint32 macKeyCode;
-			uint32 macKeyModifiers;
+			uint32_t macKeyCode;
+			uint32_t macKeyModifiers;
 
 			GetEventParameter(event, kEventParamKeyMacCharCodes, typeChar,
 					NULL, sizeof(macCharCodes), NULL, &macCharCodes);

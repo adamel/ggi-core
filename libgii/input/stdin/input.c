@@ -74,7 +74,7 @@ typedef struct stdin_hook
 /* ---------------------------------------------------------------------- */
 
 
-static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
+static gii_event_mask GII_send_key(gii_input *inp, uint32_t sym)
 {
 	gii_event ev;
 	
@@ -111,7 +111,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	read(STDIN_FD, buf, 1);
 
 	if (! priv->ansikey || (buf[0] != 27 /* escape */)) {
-		return GII_send_key(inp, (uint32) buf[0]);
+		return GII_send_key(inp, (uint32_t) buf[0]);
 	}
 
 	/* Wait a bit, to see if the character following escape was '['
@@ -124,15 +124,15 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 
 	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
 		/* Timed out : must have been plain escape key */
-		return GII_send_key(inp, (uint32) buf[0]);
+		return GII_send_key(inp, (uint32_t) buf[0]);
 	}
 	
 	read(STDIN_FD, buf+1, 1);
 
 	if (buf[1] != '[') {
 		/* Nope, not an ANSI key sequence */
-		GII_send_key(inp, (uint32) buf[0]);
-		return GII_send_key(inp, (uint32) buf[1]);
+		GII_send_key(inp, (uint32_t) buf[0]);
+		return GII_send_key(inp, (uint32_t) buf[1]);
 	}
 	
 	/* handle the ANSI key sequences */
@@ -141,10 +141,10 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 
 	buf[3] = buf[4] = buf[5] = 0;
 
-	if (isdigit((uint8)(buf[2])) || (buf[2] == '[')) {
+	if (isdigit((uint8_t)(buf[2])) || (buf[2] == '[')) {
 	    read(STDIN_FD, buf+3, 1);
 	}
-	if (isdigit((uint8)(buf[3]))) {
+	if (isdigit((uint8_t)(buf[3]))) {
 	    read(STDIN_FD, buf+4, 1);
 	}
 	
@@ -315,7 +315,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->priv = priv;
         
-	if (tolower((uint8)options[OPT_ANSIKEY].result[0]) != 'n') {
+	if (tolower((uint8_t)options[OPT_ANSIKEY].result[0]) != 'n') {
 		priv->ansikey=1;
 	} else {
 		priv->ansikey = 0;
@@ -323,7 +323,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	priv->rawmode = 0;
 #ifdef USE_TERMIOS
-	if (tolower((uint8)options[OPT_NORAW].result[0]) == 'n') {
+	if (tolower((uint8_t)options[OPT_NORAW].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
 		GII_stdin_setraw(inp);

@@ -109,11 +109,11 @@
 #define MAX_KEYS (256)
 
 /* sorry for you non-gcc folks... will rewrite this sometime... */
-static uint32 keylabel[]={
+static uint32_t keylabel[]={
 #include "keytable.dat"
 [0]=GIIK_VOID };
 
-static uint32 keysymShift[]={
+static uint32_t keysymShift[]={
 #include "keysymShift.dat"
 [0]=GIIK_VOID };
 
@@ -135,8 +135,8 @@ typedef struct {
 	char keydown[MAX_KEYS+1];
 	RDSTATE rd_state;
 	int nextdiv;
-	uint32 modifiers;
-	uint32 repeatkey; /* last key pressed, used for repeat */
+	uint32_t modifiers;
+	uint32_t repeatkey; /* last key pressed, used for repeat */
 	unsigned int leds;
 } l_lk201_priv;
 
@@ -206,7 +206,7 @@ static int
 do_lk201_open(gii_input *inp, const char *filename)
 {
 	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
-	uint8 tmp[256];
+	uint8_t tmp[256];
 	
 	priv->readonly = 0;
 	priv->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
@@ -315,7 +315,7 @@ static void lk201_modechange(gii_input *inp, int mode)
 }
 
 /* this function combines the ev.key.modifiers field with the label to create the symbol */
-static inline void lookup_symbol(gii_input *inp, gii_event *ev, uint32 button)
+static inline void lookup_symbol(gii_input *inp, gii_event *ev, uint32_t button)
 {
 	if (ev->key.modifiers & GII_MOD_SHIFT)
 	{
@@ -373,7 +373,7 @@ static void lk201_updateleds(gii_input *inp)
 static inline void handle_modifier(gii_input *inp, gii_event *ev)
 {
 	l_lk201_priv *priv=PRIVP(inp);
-	uint32 modifier=ev->key.label & GII_KM_MASK;
+	uint32_t modifier=ev->key.label & GII_KM_MASK;
 	
 	/* update the sym field */
 	ev->key.sym=GII_KEY(GII_KT_MOD, modifier);
@@ -408,7 +408,7 @@ static inline void handle_modifier(gii_input *inp, gii_event *ev)
 }
 
 static inline gii_event_mask
-GII_create_key_event(gii_input *inp, uint8 evtype, uint32 button)
+GII_create_key_event(gii_input *inp, uint8_t evtype, uint32_t button)
 {
 	gii_event ev;
 	gii_event_mask retval=0;

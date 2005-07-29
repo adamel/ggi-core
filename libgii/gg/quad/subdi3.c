@@ -48,7 +48,7 @@
  * Subtract two quad values.  This is trivial since a one-bit carry
  * from a single u_int difference x-y occurs if and only if (x-y) > x.
  */
-sint64 __subdi3(sint64 a, sint64 b)
+int64_t __subdi3(int64_t a, int64_t b)
 {
 	union uu aa, bb, diff;
 

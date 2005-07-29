@@ -78,7 +78,7 @@ typedef int		(giifunc_inputinit)(struct gii_input *inp,
 /* Deviceinfo */
 typedef struct gii_deviceinfo {
 	GG_SLIST_ENTRY(gii_deviceinfo) devlist; /* For multi-device libs */
-	uint32                  origin;	/* Multi-device libs */
+	uint32_t                 origin;	/* Multi-device libs */
 	gii_cmddata_getdevinfo  *dev;	/* Info about device */
 	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
 } gii_deviceinfo;
@@ -89,7 +89,7 @@ typedef struct {
 	int 		maxfd;
 	fd_set		fdset;
 	gii_event_mask	eventmask, inputcan;
-	uint32		flags;
+	uint32_t       	flags;
 	int		havesafe;
 	int		haveasync;
 	int		asyncpipes[2];	/* Write one byte to interrupt
@@ -103,11 +103,11 @@ typedef struct gii_input {
 
 	struct gii_dlhandle	*dlhand;	/* for closing */
 
-	uint32			origin;
+	uint32_t       		origin;
 	int 			maxfd;
 	fd_set			fdset;
 	gii_event_mask		curreventmask, targetcan;
-	uint32			flags;
+	uint32_t       		flags;
 
 	struct gii_ev_queue_set	*queue;
 	struct gii_ev_queue	*safequeue;
@@ -141,10 +141,10 @@ typedef struct gii_input {
  */
 
 typedef struct gii_ev_queue {
-	int count;	/* number of events in the buffer */
-	int head;	/* offset into buf[] where next event is put */
-	int tail;	/* offset into buf[] of last event */
-	uint8 buf[GII_QUEUE_SIZE];
+	int     count;	/* number of events in the buffer */
+	int     head;	/* offset into buf[] where next event is put */
+	int     tail;	/* offset into buf[] of last event */
+	uint8_t buf[GII_QUEUE_SIZE];
 } gii_ev_queue;
 
 typedef struct gii_ev_queue_set {
@@ -185,12 +185,12 @@ int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);
 
-GIIAPIFUNC uint32 _giiRegisterDevice(gii_input *inp,
-				     gii_cmddata_getdevinfo  *dev,
-				     gii_cmddata_getvalinfo  *val);
+GIIAPIFUNC uint32_t _giiRegisterDevice(gii_input *inp,
+				       gii_cmddata_getdevinfo  *dev,
+				       gii_cmddata_getvalinfo  *val);
 
-int               _giiUnregisterDevice(gii_input *inp,
-				       uint32 origin);
+int                 _giiUnregisterDevice(gii_input *inp,
+					 uint32_t origin);
 
 __END_DECLS
 

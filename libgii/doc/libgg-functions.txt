@@ -136,9 +136,9 @@ Synopsis
 
   int ggCurTime(struct timeval *tv);
 
-  int ggUSleep(sint32 usecs);
+  int ggUSleep(int32_t usecs);
 
-  void ggUSlumber(sint32 usecs);
+  void ggUSlumber(int32_t usecs);
 
 Description
 -----------
@@ -1221,10 +1221,10 @@ Synopsis
 
   typedef int (gg_task_callback_fn)(struct gg_task *task);
 
-  GG_SCHED_TICKS2USECS(uint32 ticks);
-  GG_SCHED_USECS2TICKS(uint32 usecs);
+  GG_SCHED_TICKS2USECS(uint32_t ticks);
+  GG_SCHED_USECS2TICKS(uint32_t usecs);
 
-  uint32 ggTimeBase(void);
+  uint32_t ggTimeBase(void);
 
   int ggAddTask(struct gg_task *task);
 

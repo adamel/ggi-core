@@ -31,7 +31,7 @@
 #include <ggi/input/kii.h>
 
 #define KIIGII_N 51
-static struct { kii_u32_t ksym; uint32 gsym; int len; } kiigii[KIIGII_N] =
+static struct { kii_u32_t ksym; uint32_t gsym; int len; } kiigii[KIIGII_N] =
 	{
 	  /*
 	   *    Translation table KII symbols to GII symbols...
@@ -93,7 +93,7 @@ static struct { kii_u32_t ksym; uint32 gsym; int len; } kiigii[KIIGII_N] =
 	};
 
 #define SYMLAB_N 2
-static struct { uint32 sym; uint32 label; int len; } symlab[SYMLAB_N] = 
+static struct { uint32_t sym; uint32_t label; int len; } symlab[SYMLAB_N] = 
 	{
 	  /*
 	   *    Translation table GII symbols to GII labels...

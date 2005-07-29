@@ -377,6 +377,14 @@ else
   GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
 fi
 
+if test "$ac_cv_header_inttypes_h" = "yes"; then
+  INTTYPES_INCLUDE='#include <inttypes.h>'
+else
+  INTTYPES_INCLUDE=''
+  AC_DEFINE(GG_NEED_INTTYPES, 1,
+	    [Tell libgg to define integer types for building])
+fi
+
 case "${host}" in
 alpha*)
 	arch_cpu="alpha"
@@ -1344,6 +1352,7 @@ dnl Write output
 AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
 		[Set to install path])
 
+AC_SUBST(INTTYPES_INCLUDE)
 AC_SUBST(TIMEVAL_INCLUDE)
 AC_SUBST(C_ASM_INCLUDE)
 AC_SUBST(GGI_8)

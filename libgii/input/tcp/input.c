@@ -119,7 +119,7 @@ static gii_event_mask handle_packets(gii_input *inp)
 		}
 
 		priv->count -= ev->any.size;
-		ev = (gii_event*)((uint8*)ev + ev->any.size);
+		ev = (gii_event*)((uint8_t*)ev + ev->any.size);
 	}
 	if (priv->count) {
 		memmove(priv->buf, ev, priv->count);

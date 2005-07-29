@@ -44,7 +44,7 @@
 
 
 /* Exported variables */
-uint32                _giiDebug  = 0;
+uint32_t              _giiDebug  = 0;
 
 int                   _gii_threadsafe  = 0;
 void                 *_gii_global_lock = NULL;

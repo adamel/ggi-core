@@ -38,9 +38,9 @@ static void testcase1(const char *desc)
 	struct timeval prev, now;
 	int i;
 
-	uint32 expected_pause = 1000000;
-	uint32 actual_pause;
-	uint32 step_estimate;
+	uint32_t expected_pause = 1000000;
+	uint32_t actual_pause;
+	uint32_t step_estimate;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;

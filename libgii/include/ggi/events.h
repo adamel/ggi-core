@@ -103,11 +103,11 @@ typedef enum {
 
 
 #define	COMMON_DATA  \
-	uint8	size;		/* size of event in bytes	*/\
-	uint8	type;		/* type of this event		*/\
-	sint16  error;		/* error (for replies)		*/\
-	uint32	origin;		/* origin device (etc)		*/\
-	uint32	target;		/* target device (etc)		*/\
+	uint8_t	  size;		/* size of event in bytes	*/\
+	uint8_t	  type;		/* type of this event		*/\
+	int16_t   error;		/* error (for replies)		*/\
+	uint32_t  origin;		/* origin device (etc)		*/\
+	uint32_t  target;		/* target device (etc)		*/\
 	struct timeval time	/* timestamp			*/
 
 
@@ -127,10 +127,10 @@ typedef struct {
 ******************************************************************************
 */
 
-#define GII_CMDFLAG_NODATA	((uint32)(1<<31))	/* Event has no data */
-#define GII_CMDFLAG_PRIVATE	((uint32)(1<<30))	 /* The code is specific to a certain
+#define GII_CMDFLAG_NODATA	((uint32_t)(1<<31))	/* Event has no data */
+#define GII_CMDFLAG_PRIVATE	((uint32_t)(1<<30))	 /* The code is specific to a certain
 							   inputlib */
-#define GII_CMDFLAG_EXTERNAL	((uint32)(1<<29))	/* Event is sent to/from an external
+#define GII_CMDFLAG_EXTERNAL	((uint32_t)(1<<29))	/* Event is sent to/from an external
 							   system (like LibGGI) */
 
 
@@ -144,7 +144,7 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	code;		/* command/request code		*/
+	uint32_t  code;		/* command/request code		*/
 
 } gii_cmd_nodata_event;
 
@@ -154,23 +154,23 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	code;			/* command/request code */
-	uint8	data[GII_CMD_DATA_MAX];	/* command related data */
+	uint32_t  code;	        /* command/request code */
+	uint8_t	  data[GII_CMD_DATA_MAX];	/* command related data */
 
 } gii_cmd_event;
 
 
 /* This one is posted, if at least one event has been lost due to queue
    overflow: */
-#define GII_CMDCODE_EVENTLOST		((uint32)0x01 | GII_CMDFLAG_NODATA)
+#define GII_CMDCODE_EVENTLOST		((uint32_t)0x01 | GII_CMDFLAG_NODATA)
 
 /* This event tell inputlibs that the application prefer absolute pointer
    events. */
-#define GII_CMDCODE_PREFER_ABSPTR	((uint32)0x02 | GII_CMDFLAG_NODATA)
+#define GII_CMDCODE_PREFER_ABSPTR	((uint32_t)0x02 | GII_CMDFLAG_NODATA)
 
 /* This event tell inputlibs that the application prefer relative pointer
    events. */
-#define GII_CMDCODE_PREFER_RELPTR	((uint32)0x03 | GII_CMDFLAG_NODATA)
+#define GII_CMDCODE_PREFER_RELPTR	((uint32_t)0x03 | GII_CMDFLAG_NODATA)
 
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
@@ -178,7 +178,7 @@ typedef struct {
  * unplugged, whatever. Devices automatically report (detectable) state
  * changes via devinfo. But you need to re-query the valinfo records.
  */
-#define GII_CMDCODE_GETDEVINFO	((uint32)0x01)
+#define GII_CMDCODE_GETDEVINFO	((uint32_t)0x01)
 typedef struct {
 
 	char		longname[75];
@@ -186,8 +186,8 @@ typedef struct {
 
 	gii_event_mask	can_generate;
 
-	uint32		num_buttons;	/* Maximum number of buttons. */
-	uint32		num_axes;	/* Maximum number of axes. */
+	uint32_t       	num_buttons;	/* Maximum number of buttons. */
+	uint32_t       	num_axes;	/* Maximum number of axes. */
 } gii_cmddata_getdevinfo;
 #define GII_NUM_MAX		0xfffeffff /* If num_buttons or num_axes is
 					      more than this they should not
@@ -198,7 +198,7 @@ typedef struct {
 
 
 typedef struct gii_valrange {
-	sint32		min, center, max;
+	int32_t       	min, center, max;
 } gii_valrange;
 
 typedef enum {
@@ -231,10 +231,10 @@ typedef enum {
 /* This event is sent/received to require/get detailed data about valuator
  * axis.
  */
-#define GII_CMDCODE_GETVALINFO	((uint32)0x02)
+#define GII_CMDCODE_GETVALINFO	((uint32_t)0x02)
 typedef struct {
 
-	uint32		number;		/* Number of the valuator */
+	uint32_t       	number;		/* Number of the valuator */
 /* You may send this to get all valuators at once. Not recommended. */
 #define GII_VAL_QUERY_ALL 0xffffffff
 
@@ -254,7 +254,7 @@ typedef struct {
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
 
-	sint32	SI_add,SI_mul,SI_div,SI_shift;
+	int32_t	        SI_add,SI_mul,SI_div,SI_shift;
 
 } gii_cmddata_getvalinfo;
 
@@ -271,8 +271,8 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	x,y;
-	uint32	h,w;
+	uint32_t	x,y;
+	uint32_t	h,w;
 
 } gii_expose_event;
 
@@ -284,10 +284,10 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	modifiers;	/* current modifiers in effect */
-	uint32	sym;		/* meaning of key	*/
-	uint32  label;		/* label on key		*/
-	uint32  button;		/* button number	*/
+	uint32_t  modifiers;	/* current modifiers in effect */
+	uint32_t  sym;		/* meaning of key	*/
+	uint32_t  label;       	/* label on key		*/
+	uint32_t  button;      	/* button number	*/
 
 } gii_key_event;
 
@@ -299,8 +299,8 @@ typedef struct {
 
 	COMMON_DATA;
 
-	sint32	x, y;		/* absolute/relative position	*/
-	sint32  z, wheel;
+	int32_t  x, y;		/* absolute/relative position	*/
+	int32_t  z, wheel;
 
 } gii_pmove_event;
 
@@ -312,7 +312,7 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	button;		/* button number. This is a number, NOT a mask */
+	uint32_t  button;	/* button number. This is a number, NOT a mask */
 
 } gii_pbutton_event;
 
@@ -340,15 +340,15 @@ typedef struct {
 
 	COMMON_DATA;
 
-	uint32	first;		/* first valuator reported	*/
-	uint32	count;		/* number reported		*/
-	sint32	value[32];	/* absolute/relative values	*/
+	uint32_t	first;		/* first valuator reported	*/
+	uint32_t	count;		/* number reported		*/
+	int32_t	        value[32];	/* absolute/relative values	*/
 
 } gii_val_event;
 
 typedef union {
 
-	uint8			size;		/* size of this event	*/
+	uint8_t			size;		/* size of this event	*/
 
 	gii_any_event		any;		/* access COMMON_DATA	*/
 	gii_cmd_event		cmd;		/* command/information	*/

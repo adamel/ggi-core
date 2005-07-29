@@ -70,7 +70,7 @@ GIIAPIFUNC int		giiClose(gii_input_t inp);
  */
 GIIAPIFUNC gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 GIIAPIFUNC int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
-			      uint32 origin, uint32 flags);
+			      uint32_t origin, uint32_t flags);
 
 /* Event Handling
  */
@@ -93,9 +93,17 @@ GIIAPIFUNC gii_event_mask	giiGetEventMask(gii_input_t inp);
 
 /* Deviceinfo stuff
  */
-GIIAPIFUNC int	     giiQueryDeviceInfo        (gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
-GIIAPIFUNC int	     giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin, gii_cmddata_getdevinfo *info);
-GIIAPIFUNC int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
+GIIAPIFUNC int	     giiQueryDeviceInfo        (gii_input_t inp,
+						uint32_t origin,
+						gii_cmddata_getdevinfo *info);
+GIIAPIFUNC int	     giiQueryDeviceInfoByNumber(gii_input_t inp,
+						uint32_t number,
+						uint32_t *origin,
+						gii_cmddata_getdevinfo *info);
+GIIAPIFUNC int	     giiQueryValInfo   (gii_input_t inp,
+					uint32_t origin,
+					uint32_t valnumber,
+					gii_cmddata_getvalinfo *info);
 
 __END_DECLS
 

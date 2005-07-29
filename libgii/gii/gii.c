@@ -56,7 +56,7 @@
 
 
 /* Static variables */
-static uint32	_gii_origin_count = GII_MAXSUBLIBS;
+static uint32_t	_gii_origin_count = GII_MAXSUBLIBS;
 
 
 /*
@@ -271,7 +271,7 @@ _giiDeleteEvent(gii_ev_queue *qp)
 static inline void
 _giiGetEvent(gii_ev_queue *qp, gii_event *ev)
 {
-	uint8 size = qp->buf[qp->tail];
+	uint8_t size = qp->buf[qp->tail];
 
 	/* Pull event out of queue.. */
 	memcpy(ev, qp->buf + qp->tail, size);
@@ -326,7 +326,7 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 			       inp->queue->queues[queue]);
 		qp_tmp = inp->queue->queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
-			uint8 *e_tmp = (uint8 *)_giiPeekEvent(qp_tmp);
+			uint8_t *e_tmp = (uint8_t *)_giiPeekEvent(qp_tmp);
 			struct timeval t_tmp;
 
 			/* Assure aligned memory access. Some platforms
@@ -704,9 +704,9 @@ _giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 /* Add a new device to an input source and
  * return its origin, or 0 on error.
  */
-uint32 _giiRegisterDevice(gii_input *inp,
-			  gii_cmddata_getdevinfo  *dev,
-			  gii_cmddata_getvalinfo  *val) {
+uint32_t _giiRegisterDevice(gii_input *inp,
+			    gii_cmddata_getdevinfo  *dev,
+			    gii_cmddata_getvalinfo  *val) {
 	gii_deviceinfo * ret;
 
 	if (!GG_SLIST_EMPTY(&inp->devinfo))
@@ -751,7 +751,7 @@ uint32 _giiRegisterDevice(gii_input *inp,
   return GGI_OK, or GGI_ENOTFOUND if no device match the origin.
   
  */
-int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
+int _giiUnregisterDevice(gii_input *inp, uint32_t origin) {
 
 	gii_deviceinfo *t, *curr;
 	
@@ -950,7 +950,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 
 
 int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
-		   uint32 origin, uint32 flags)
+		   uint32_t origin, uint32_t flags)
 {
 	struct gii_input *idx;
 	gii_deviceinfo   *di;
@@ -1227,7 +1227,7 @@ void giiPanic(const char *format, ...)
 	exit(1);
 }
 
-static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
+static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32_t origin)
 {
 	struct gii_input *curr = inp;
 	gii_deviceinfo   *di;
@@ -1246,7 +1246,7 @@ static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 	return NULL;
 }
 
-int giiQueryDeviceInfo(gii_input_t inp, uint32 origin,
+int giiQueryDeviceInfo(gii_input_t inp, uint32_t origin,
 		       gii_cmddata_getdevinfo *info)
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
@@ -1258,7 +1258,7 @@ int giiQueryDeviceInfo(gii_input_t inp, uint32 origin,
 }
 
 static gii_deviceinfo *
-giiFindDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin)
+giiFindDeviceInfoByNumber(gii_input_t inp, uint32_t number, uint32_t *origin)
 {
 	struct gii_input *curr = inp;
 	gii_deviceinfo   *di;
@@ -1275,7 +1275,7 @@ giiFindDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin)
 	return NULL;
 }
 
-int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin,
+int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32_t number, uint32_t *origin,
 			       gii_cmddata_getdevinfo *info)
 {
 	gii_deviceinfo *di=giiFindDeviceInfoByNumber(inp,number,origin);
@@ -1286,7 +1286,7 @@ int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin,
 	return GGI_ENOMATCH;
 }
 
-int giiQueryValInfo(gii_input_t inp, uint32 origin, uint32 valnumber,
+int giiQueryValInfo(gii_input_t inp, uint32_t origin, uint32_t valnumber,
 		    gii_cmddata_getvalinfo *info)
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);

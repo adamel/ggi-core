@@ -49,4 +49,4 @@ typedef struct {
 
 gii_event_mask GII_levdev_poll(struct gii_input *inp, void *arg);
 
-uint32 GII_levdev_key2label(struct gii_input *inp, unsigned short key);
+uint32_t GII_levdev_key2label(struct gii_input *inp, unsigned short key);

@@ -11,6 +11,7 @@
 
 #include <stdlib.h>
 
+@INTTYPES_INCLUDE@
 @TIMEVAL_INCLUDE@
 @FD_INCLUDE@
 @C_ASM_INCLUDE@
@@ -58,27 +59,47 @@
 #endif
 
 
-typedef signed @GGI_8@		sint8;
-typedef unsigned @GGI_8@		uint8;
-
-typedef signed @GGI_16@		sint16;
-typedef unsigned @GGI_16@		uint16;
-
-typedef signed @GGI_32@		sint32;
-typedef unsigned @GGI_32@		uint32;
-
-typedef	signed @GGI_32@		ggi_sint;
-typedef unsigned @GGI_32@		ggi_uint;
-
-typedef	signed @GGI_32@		gg_sint;
-typedef unsigned @GGI_32@		gg_uint;
 
 @GGI_DEFINE_INT64@ GG_HAVE_INT64
 
-#ifdef GG_HAVE_INT64
-typedef signed @GGI_64@		sint64;
-typedef unsigned @GGI_64@		uint64;
-#endif
+/* If inttypes can not be found at compile time, GGI libraries (or any
+ * app) can define GG_NEED_INTTYPES at configure time to build anyway.
+ */
+#ifdef GG_NEED_INTTYPES
+typedef signed @GGI_8@     int8_t;
+typedef unsigned @GGI_8@   uint8_t;
+typedef signed @GGI_16@    int16_t;
+typedef unsigned @GGI_16@  uint16_t;
+typedef signed @GGI_32@    int32_t;
+typedef unsigned @GGI_32@  uint32_t;
+# ifdef GG_HAVE_INT64
+typedef signed @GGI_64@    int64_t;
+typedef unsigned @GGI_64@  uint64_t;
+# endif
+#endif /* GG_NEED_INTTYPES */
+
+
+/* If a GGI library or app has not been updated to the new inttypes
+ * notation, it can define GG_NEED_OLD_INTTYPES in configure to build
+ * the library anyway.
+ */
+#ifdef GG_NEED_OLD_INTTYPES
+/* Define old types for compatibility */
+typedef int8_t    sint8;
+typedef uint8_t   uint8;
+typedef int16_t   sint16;
+typedef uint16_t  uint16;
+typedef int32_t   sint32;
+typedef uint32_t  uint32;
+# ifdef GG_HAVE_INT64
+typedef int64_t   sint64;
+typedef uint64_t  uint64;
+# endif
+typedef	signed int   ggi_sint;
+typedef unsigned int ggi_uint;
+typedef	signed int   gg_sint;
+typedef unsigned int gg_uint;
+#endif /* GG_NEED_OLD_INTTYPES */
 
 @GGI_ENDIAN@
 

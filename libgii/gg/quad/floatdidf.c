@@ -47,7 +47,7 @@
 /*
  * Convert (signed) quad to double.
  */
-double __floatdidf(sint64 x)
+double __floatdidf(int64_t x)
 {
 	double d;
 	union uu u;

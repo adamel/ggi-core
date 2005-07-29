@@ -48,7 +48,7 @@
  * Shift a (signed) quad value left (arithmetic shift left).
  * This is the same as logical shift left!
  */
-sint64 __ashldi3(sint64 a, qshift_t shift)
+int64_t __ashldi3(int64_t a, qshift_t shift)
 {
 	union uu aa;
 

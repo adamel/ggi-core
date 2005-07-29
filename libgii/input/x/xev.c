@@ -33,7 +33,7 @@
 
 #include <ctype.h>
 
-uint32 basic_trans(KeySym sym, int islabel)
+uint32_t basic_trans(KeySym sym, int islabel)
 {
 	if (sym < 256) {  /* Latin1 - map through */
 		if (islabel &&
@@ -700,7 +700,7 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 		   unsigned int *oldcode)
 {
 	KeySym xsym;
-	uint32 label, sym = GIIK_VOID, modifiers = 0;
+	uint32_t label, sym = GIIK_VOID, modifiers = 0;
 
 	if (xic) {
 		Status status;
@@ -771,7 +771,7 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 }
 
 
-uint32 _gii_xev_buttontrans(unsigned int button)
+uint32_t _gii_xev_buttontrans(unsigned int button)
 {
 	switch(button) {
 	/* X assumes a middle button, while GGI goes in order

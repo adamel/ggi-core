@@ -48,9 +48,9 @@
  * Divide two signed quads.
  * ??? if -1/2 should produce -1 on this machine, this code is wrong
  */
-sint64 __divdi3(sint64 a, sint64 b)
+int64_t __divdi3(int64_t a, int64_t b)
 {
-	uint64 ua, ub, uq;
+	uint64_t ua, ub, uq;
 	int neg = 0;
 
 	ua = a;
@@ -61,7 +61,7 @@ sint64 __divdi3(sint64 a, sint64 b)
 	if (b < 0)
 		ub = -ub, neg ^= 1;
 
-	uq = __qdivrem(ua, ub, (uint64 *)0);
+	uq = __qdivrem(ua, ub, (uint64_t *)0);
 	if (neg)
 		uq = - uq;
 	return uq;

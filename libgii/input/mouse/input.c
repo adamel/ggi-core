@@ -37,7 +37,7 @@
 #include <strings.h>
 #endif
 
-#define SKIPWHITE(str)	while (isspace((uint8)*(str))) (str)++
+#define SKIPWHITE(str)	while (isspace((uint8_t)*(str))) (str)++
 
 static gii_cmddata_getdevinfo devinfo =
 {

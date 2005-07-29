@@ -36,7 +36,7 @@ typedef struct {
 	int listenfd;
 	int fd;
 	void *lock;
-	uint8 buf[GIITCP_BUFSIZE];
+	uint8_t buf[GIITCP_BUFSIZE];
 	size_t count;
 } gii_tcp_priv;
 

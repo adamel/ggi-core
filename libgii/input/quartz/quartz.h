@@ -39,8 +39,8 @@ enum quartz_devtype {
 
 typedef struct {
 	WindowRef theWindow;
-	uint32 modifiers;
-	uint32 origin[QZ_DEV_MAX];
+	uint32_t modifiers;
+	uint32_t origin[QZ_DEV_MAX];
 
 	EventHandlerRef windowHandler;
 	EventHandlerRef applicationHandler;

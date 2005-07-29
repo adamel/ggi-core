@@ -47,7 +47,7 @@ typedef struct {
 	struct timeval   start_here;
 	struct timeval   start_file;
 	gii_event	 event;
-	uint8		*datastart;
+	uint8_t		*datastart;
 } file_priv;
 
 #define FILE_PRIV(inp)  ((file_priv *) inp->priv)
@@ -234,7 +234,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		}
 	}
 	
-	priv->datastart = ((uint8*)(&priv->event)) + 1;
+	priv->datastart = ((uint8_t*)(&priv->event)) + 1;
 	
 	inp->priv = priv;
 

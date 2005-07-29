@@ -57,12 +57,12 @@ typedef struct {
 	XIC		xic;
 	Cursor		cursor;
 	unsigned int    oldcode;
-	uint32		symstat[0x60];
+	uint32_t       	symstat[0x60];
 	int      width, height;
 	int      oldx, oldy;
 	int	 alwaysrel;
 	int	 relptr;
-	uint32	 relptr_keymask;
+	uint32_t relptr_keymask;
 	gii_inputxwin_exposefunc *exposefunc;
 	void	*exposearg;
 	gii_inputxwin_resizefunc *resizefunc;
@@ -72,7 +72,7 @@ typedef struct {
 	gii_inputxwin_unlockfunc *unlockfunc;
 	void	*unlockarg;
 
-	uint32   origin[XWIN_DEV_MAX];
+	uint32_t origin[XWIN_DEV_MAX];
 	char	 key_vector[32];
 } xwin_priv;
 
@@ -253,7 +253,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			}
 
 			if (!priv->alwaysrel) {
-				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
+				uint32_t relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
 					if (giiev.key.label == relsyms[i]) {
 						priv->relptr_keymask &= ~(1<<i);
@@ -291,7 +291,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			releasetime = xev.xkey.time;
 
 			if (!priv->alwaysrel) {
-				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
+				uint32_t relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
 					if (releasecache.key.label
 					    == relsyms[i]) {

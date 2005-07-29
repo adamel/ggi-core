@@ -31,10 +31,10 @@
 
 
 
-uint32
+uint32_t
 GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 {
-	uint32 label = GIIK_NIL;
+	uint32_t label = GIIK_NIL;
 
 	if ((key >= KEY_1) && key <= KEY_9)
 		label = GIIUC_1 + (key - KEY_1);

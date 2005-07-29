@@ -29,7 +29,7 @@
 #include <ggi/internal/gg.h>
 
 
-uint32 ggTimeBase(void) {
+uint32_t ggTimeBase(void) {
 	return 0;
 }
 

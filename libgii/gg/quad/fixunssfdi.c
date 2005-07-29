@@ -57,7 +57,7 @@
  *
  * N.B.: must use new ANSI syntax (sorry).
  */
-uint64 __fixunssfdi(float f)
+uint64_t __fixunssfdi(float f)
 {
 	double x, toppart;
 	union uu t;

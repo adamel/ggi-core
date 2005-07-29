@@ -47,7 +47,7 @@
 /*
  * Return a | b, in quad.
  */
-sint64 __iordi3(sint64 a, sint64 b)
+int64_t __iordi3(int64_t a, int64_t b)
 {
 	union uu aa, bb;
 

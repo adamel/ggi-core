@@ -47,7 +47,7 @@
 /*
  * Return -a (or, equivalently, 0 - a), in quad.  See subdi3.c.
  */
-sint64 __negdi2(sint64 a)
+int64_t __negdi2(int64_t a)
 {
 	union uu aa, res;
 

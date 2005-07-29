@@ -520,7 +520,7 @@ _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD *dwElements, DWORD *joy_buff)
 			continue;
 	   	/* button, handle double events */
 		btn = didod[i].dwOfs - DIJOFS_BUTTON(0);
-		if(dev->btn[btn] == (uint8)didod[i].dwData) {
+		if(dev->btn[btn] == (uint8_t)didod[i].dwData) {
 			if(didod[i].dwData) {
 				/* btn down *again*, fake up first */
 				joy_buff[2*(start+i)+1] = 0;
@@ -531,7 +531,7 @@ _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD *dwElements, DWORD *joy_buff)
 				/* btn up *again*, ignore */
 				--start;
 		}
-		dev->btn[btn] = (uint8)didod[i].dwData;
+		dev->btn[btn] = (uint8_t)didod[i].dwData;
 	}
 	*dwElements += start;
 

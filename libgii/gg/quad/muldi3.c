@@ -101,10 +101,10 @@
  * of 2^n in either one will also vanish.  Only `low' need be computed
  * mod 2^2n, and only because of the final term above.
  */
-static sint64 __lmulq(u_int, u_int);
+static int64_t __lmulq(u_int, u_int);
 
-sint64
-__muldi3(sint64 a, sint64 b)
+int64_t
+__muldi3(int64_t a, int64_t b)
 {
 	union uu u, v, low, prod;
 	u_int high, mid, udiff, vdiff;
@@ -187,7 +187,7 @@ __muldi3(sint64 a, sint64 b)
  *
  * splits into high and low ints as HHALF(l) and LHUP(l) respectively.
  */
-static sint64 __lmulq(u_int u, u_int v)
+static int64_t __lmulq(u_int u, u_int v)
 {
 	u_int u1, u0, v1, v0, udiff, vdiff, high, mid, low;
 	u_int prodh, prodl, was;

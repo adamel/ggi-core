@@ -47,9 +47,9 @@
 /*
  * Return remainder after dividing two unsigned quads.
  */
-uint64 __umoddi3(uint64 a, uint64 b)
+uint64_t __umoddi3(uint64_t a, uint64_t b)
 {
-	uint64 r;
+	uint64_t r;
 
 	(void)__qdivrem(a, b, &r);
 	return (r);

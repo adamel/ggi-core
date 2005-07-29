@@ -47,7 +47,7 @@
 /*
  * Shift an (unsigned) quad value right (logical shift right).
  */
-sint64 __lshrdi3(sint64 a, qshift_t shift)
+int64_t __lshrdi3(int64_t a, qshift_t shift)
 {
 	union uu aa;
 
