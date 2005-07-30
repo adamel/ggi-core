@@ -37,7 +37,7 @@
 /* 
 **  Implementaton notes: The number of live scopes can become rather
 **  high, considering that they can be used for a lot of things. The
-**  list implementation provided here is not really effecient. If it
+**  list implementation provided here is not really efficient. If it
 **  is heavily used, it might be a good idea to reimplement it with a
 **  hash table.
 */
@@ -56,7 +56,7 @@
 #define GG_SCOPE_HEADER \
         char *location; \
 	int   type;     \
-	int   usage;    \
+	int   refcount; \
 	void *handle;   \
         GG_LIST_ENTRY(_gg_scope) entries;
 
@@ -72,8 +72,8 @@ struct _gg_dynobj_scope {
 struct _gg_custom_scope {
 	GG_SCOPE_HEADER
 	
-	ggfunc_scope_get  get;
-	ggfunc_scope_del  del;
+	ggfunc_scope_get  *get;
+	ggfunc_scope_del  *del;
 };
 
 #define FOREACH_SCOPE(n) GG_LIST_FOREACH(n, &scopes, entries)
@@ -86,7 +86,7 @@ static void * scopes_lock;
 int _ggScopeInit(void)
 {
 	if ((scopes_lock = ggLockCreate()) == NULL) {
-		DPRINT_CORE("could not allocate scope mutex.\n");
+		DPRINT_CORE("! could not allocate scope mutex.\n");
 		return GGI_EUNKNOWN;
 	}
 	
@@ -110,23 +110,23 @@ _new_scope(int type, const char * location, void * handle)
 		res = calloc(1, sizeof(struct _gg_custom_scope));
 		break;
 	default:
-		DPRINT_SCOPE("unknown scope type %i\n", type);
+		DPRINT_SCOPE("! unknow scope type %i\n", type);
 		return NULL;
 	}
 	if (res == NULL) {
-		DPRINT_SCOPE("out of memory in _ggNewScope()\n");
+		DPRINT_SCOPE("! out of memory in _ggNewScope()\n");
 		return NULL;
 	}
 	
-	res->location  = strdup(location);
+	res->location = strdup(location);
 	
 	if (res->location == NULL) {
-		DPRINT_SCOPE("out of memory in _ggNewScope()\n");
+		DPRINT_SCOPE("! out of memory in _ggNewScope()\n");
 		free(res);
 		return NULL;
 	}
-	res->type   = type;
-	res->usage  = 0;
+	res->type = type;
+	res->refcount = 0;
 	res->handle = handle;
 	APPEND_SCOPE(res);
 	return res;
@@ -150,7 +150,7 @@ gg_scope ggGetScope(const char *location)
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
-			DPRINT_SCOPE("scope \"%s\" already loaded\n", location);
+			DPRINT_SCOPE("! scope \"%s\" already loaded\n", location);
 			goto ok;
 		}
 	}
@@ -165,28 +165,28 @@ gg_scope ggGetScope(const char *location)
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			DPRINT_SCOPE("unable to open lib: %s\n", err);
+			DPRINT_SCOPE("! unable to open lib: %s\n", err);
 		}
 		ggUnlock(scopes_lock);
 		return NULL;
 	}
 	
-	DPRINT_SCOPE("new scope \"%s\" from library\n", location);
+	DPRINT_SCOPE("- new scope \"%s\" from library\n", location);
 
 	if ((scope = _new_scope(GG_SCOPE_DYNOBJ, location, ret)) == NULL) {
-		DPRINT_SCOPE("could not allocate scope structure.\n");
+		DPRINT_SCOPE("! could not allocate scope structure.\n");
 		GGCLOSELIB(ret);
 		ggUnlock(scopes_lock);
 		return NULL;
 	}
 #else
-	DPRINT_SCOPE("scope not found\n");
+	DPRINT_SCOPE("! scope not found\n");
 	ggUnlock(scopes_lock);
 	return NULL;
 #endif /* GG_SCOPE_USE_DYNOBJ */
 	
 ok:
-	scope->usage++;
+	scope->refcount++;
 	ggUnlock(scopes_lock);
 	return (gg_scope)scope;
 }
@@ -203,21 +203,21 @@ void ggDelScope(gg_scope scope)
 	*/
 	ggLock(scopes_lock);
 	
-	if(--s->usage == 0) {
+	if(--s->refcount == 0) {
 		switch(s->type) {
 #ifdef GG_SCOPE_USE_DYNOBJ
 		case GG_SCOPE_DYNOBJ:
-			DPRINT_SCOPE("closing dynamic scope \"%s\"\n", s->location);
+			DPRINT_SCOPE("- closing dynamic scope \"%s\"\n", s->location);
 			GGCLOSELIB(s->handle);
 			break;
 #endif
 		case GG_SCOPE_CUSTOM:
-			DPRINT_SCOPE("closing custom scope \"%s\"\n", s->location);
+			DPRINT_SCOPE("- closing custom scope \"%s\"\n", s->location);
 			if (((struct _gg_custom_scope *)s)->del)
 			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
 		default:
-			DPRINT_SCOPE("unknown scope type %i\n", s->type);
+			DPRINT_SCOPE("! unknown scope type %i\n", s->type);
 			break;
 		}
 		REMOVE_SCOPE(s);
@@ -239,7 +239,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	switch(s->type) {
 #ifdef GG_SCOPE_USE_DYNOBJ
 	case GG_SCOPE_DYNOBJ:
-		DPRINT_SCOPE("from dynamic scope \"%s\"\n", s->location);
+		DPRINT_SCOPE("- from dynamic scope \"%s\"\n", s->location);
 #ifdef GG_SYMPREFIX
 		do {
 			void *ret;
@@ -259,10 +259,10 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 #endif /* GG_SYMPREFIX */
 #endif /* GG_SCOPE_USE_DYNOBJ */
 	case GG_SCOPE_CUSTOM:
-		DPRINT_SCOPE("from custom scope \"%s\"\n", s->location);
+		DPRINT_SCOPE("- from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
-		DPRINT_SCOPE("unknown scope type %i\n", s->type);
+		DPRINT_SCOPE("! unknown scope type %i\n", s->type);
 		break;
 	}
 	return NULL;
@@ -285,7 +285,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
-			DPRINT_SCOPE("scope \"%s\" exists\n", location);
+			DPRINT_SCOPE("- scope \"%s\" exists\n", location);
 			ggUnlock(scopes_lock);
 			return NULL;
 		}
@@ -296,7 +296,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	}
 	((struct _gg_custom_scope*)scope)->get = get;
 	((struct _gg_custom_scope*)scope)->del = del;
-	scope->usage++;
+	scope->refcount++;
 	ggUnlock(scopes_lock);
 	
 	return scope;
