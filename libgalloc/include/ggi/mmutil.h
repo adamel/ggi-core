@@ -33,26 +33,18 @@
 
 #ifdef MMUTIL_STANDALONE
 #include <sys/types.h>
-#ifdef MMUTIL_USE_SYSV_TYPES
-typedef uint8_t  uint8;
-typedef uint16_t uint16;
-typedef uint32_t uint32;
-typedef uint64_t uint64;
-typedef int8_t   sint8;
-typedef int16_t  sint16;
-typedef int32_t  sint32;
-typedef int64_t  sint64;
-#endif
+
 #ifdef MMUTIL_USE_ANSI_TYPES
-typedef u_int8_t  uint8;
-typedef u_int16_t uint16;
-typedef u_int32_t uint32;
-typedef u_int64_t uint64;
-typedef s_int8_t  sint8;
-typedef s_int16_t sint16;
-typedef s_int32_t sint32;
-typedef s_int64_t sint64;
+typedef u_int8_t  uint8_t;
+typedef u_int16_t uint16_t;
+typedef u_int32_t uint32_t;
+typedef u_int64_t uint64_t;
+typedef s_int8_t  int8_t;
+typedef s_int16_t int16_t;
+typedef s_int32_t int32_t;
+typedef s_int64_t int64_t;
 #endif
+
 #else
 #include <ggi/system.h>
 #endif
@@ -650,7 +642,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 /**************** batchparm and batchop structures ***************************/
 
 struct batchparm {
-	uint64 *block;	/* 64bit aligned address of block data */
+	uint64_t *block;	/* 64bit aligned address of block data */
 	int offset;		/* Offset in block in bits of first value */
 #define BO_BP_OFFSET_MAX 32767
 #define BO_BP_OFFSET_MIN -32768
@@ -663,19 +655,19 @@ struct batchparm {
 	int access;		/* Describes endianness of block/parm field */
 	int transient;		/* Flags for handling transients */
 	union {			/* Argument to adjuster */
-		uint64 u64;
-		sint64 s64;
+		uint64_t u64;
+		int64_t s64;
 	} arg;
 	struct { /* in, out pointers value in to current batchop "row" */
 		union {		/*  pointer to current value */
-			uint64 *u64; /* 64bit-aligned */
-			uint32 *u32; /* 32bit-aligned */
-			uint16 *u16; /* 16bit-aligned */
-			uint8  *u8;  /* 8bit-aligned  */
-			sint64 *s64; /* 64bit-aligned signed */
-			sint32 *s32; /* 32bit-aligned signed */
-			sint16 *s16; /* 16bit-aligned signed */
-			sint8  *s8;  /* 8bit-aligned  signed */
+			uint64_t *u64; /* 64bit-aligned */
+			uint32_t *u32; /* 32bit-aligned */
+			uint16_t *u16; /* 16bit-aligned */
+			uint8_t  *u8;  /* 8bit-aligned  */
+			int64_t *s64; /* 64bit-aligned signed */
+			int32_t *s32; /* 32bit-aligned signed */
+			int16_t *s16; /* 16bit-aligned signed */
+			int8_t  *s8;  /* 8bit-aligned  signed */
 			void   *v;
 		} ptr;
                 int boff; 		/* Bit offset from ptr */
@@ -713,7 +705,7 @@ struct batchop {
 
 };
 
-batchop_t bo_calloc(size_t numparms, uint64 *defblock);
+batchop_t bo_calloc(size_t numparms, uint64_t *defblock);
 void bo_free(batchop_t this);
 MMUTILAPIFUNC bo_match_func	bo_def_match;
 MMUTILAPIFUNC bo_go_func	bo_def_go;
