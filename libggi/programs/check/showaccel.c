@@ -35,6 +35,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/gg.h>
 
@@ -45,8 +46,6 @@
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
-
-#include "config.h"
 
 static ggi_visual_t vis;
 

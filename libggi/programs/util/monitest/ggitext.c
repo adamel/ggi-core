@@ -15,6 +15,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <stdlib.h>     /* malloc */
 #include <stdio.h>      /* printf, only debugging */

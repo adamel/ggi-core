@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/display/sub.h>
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,

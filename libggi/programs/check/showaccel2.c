@@ -38,13 +38,12 @@ TODO: notify on exit (terminate with single keystroke then print final ratio.
 	Also account for different timeslices).
 */
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/gg.h>
 
 #include <stdlib.h>
 #include <unistd.h>
-
-#include "config.h"
 
 static ggi_visual_t vis;
 

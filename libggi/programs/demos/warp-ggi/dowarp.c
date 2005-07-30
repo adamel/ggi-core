@@ -22,6 +22,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <sys/types.h>
 #include <stdlib.h>

@@ -16,6 +16,9 @@
 ******************************************************************************
 */
 
+/* For autoconf inline support */
+#include "config.h"
+
 /* Include the LibGGI declarations.
  */
 #include <ggi/gii.h>
@@ -36,9 +39,6 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
-
-/* For autoconf inline support */
-#include "config.h"
 
 /* We do shm here !
  */
