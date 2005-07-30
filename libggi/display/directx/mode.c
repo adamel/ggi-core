@@ -39,7 +39,7 @@
 #include "../common/pixfmt-setup.inc"
 
 static int
-directx_acquire(ggi_resource *res, uint32 actype)
+directx_acquire(ggi_resource *res, uint32_t actype)
 {
 	ggi_directbuffer *dbuf;
 	ggi_visual *vis;

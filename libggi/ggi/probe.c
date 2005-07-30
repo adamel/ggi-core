@@ -33,7 +33,7 @@
 ggi_visual_t _ggiProbeTarget(void)
 {
 	int err;
-	uint32 dlret = 0;
+	uint32_t dlret = 0;
 	ggi_dlhandle *dlh = NULL;
 	ggi_visual_t vis = NULL;
 

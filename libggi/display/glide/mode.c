@@ -276,7 +276,7 @@ getglidefreq(glide_priv *priv, ggi_mode *mode)
 }
 
 static const struct {
-	sint16	x, y;
+	int16_t	x, y;
 	GrScreenResolution_t glideres;
 } glide_resolutions[] = {
 #if 0 /* As of Glide 2.51 these modes are not supported */

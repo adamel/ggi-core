@@ -344,7 +344,7 @@ static int ggi_xdga_makerenderer (ggi_visual *vis) {
 #endif
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_x_priv *priv;
 	int dgafeat, i, j;

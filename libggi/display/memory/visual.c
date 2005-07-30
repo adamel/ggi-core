@@ -125,7 +125,7 @@ static const char *ftok(const char *pathname, int id)
 #endif /* HAVE_SHM && !HAVE_SYS_SHM_H && HAVE_WINDOWS_H */
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+			const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_memory_priv *priv;
 	gg_option options[NUM_OPTS];

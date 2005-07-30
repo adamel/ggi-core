@@ -188,7 +188,7 @@ static void construct_charmap(chtype charmap[256])
 }
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	struct TIhooks *priv;
 	gg_option options[NUM_OPTS];

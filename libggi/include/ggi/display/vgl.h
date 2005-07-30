@@ -63,9 +63,9 @@ ggifunc_setorigin	GGI_vgl_setorigin;
 
 typedef struct vgl_priv {
 	ggi_modelistmode *availmodes;
-	uint8	         *memorigin;
+	uint8_t	         *memorigin;
 	int		 *savepalette;
-	uint32	pixperframe;
+	uint32_t pixperframe;
 
 	int	vgl_init_done;
 	int	vgl_use_db;

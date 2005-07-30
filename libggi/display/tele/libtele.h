@@ -34,7 +34,7 @@
 
 /*** TYPES ***/
 
-typedef sint32  T_Long;
+typedef int32_t  T_Long;
 
 
 /*** COMMON INFO ***/

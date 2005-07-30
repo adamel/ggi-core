@@ -96,7 +96,7 @@ void _ggi_file_write_byte(ggi_visual *vis, unsigned int val)
 		_ggi_file_flush(vis);
 	}
 
-	priv->buffer[priv->buf_len] = (uint8) val;
+	priv->buffer[priv->buf_len] = (uint8_t) val;
 	priv->buf_len++;
 }
 

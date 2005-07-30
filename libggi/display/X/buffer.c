@@ -36,7 +36,7 @@
 #include <ggi/display/x.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
-int GGI_X_db_acquire(ggi_resource_t res, uint32 actype) {
+int GGI_X_db_acquire(ggi_resource_t res, uint32_t actype) {
 	ggi_visual *vis;
 	vis = res->priv;
 	if ((LIBGGI_FLAGS(vis) & GGIFLAG_TIDYBUF) &&

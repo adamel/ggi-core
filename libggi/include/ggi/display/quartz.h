@@ -55,7 +55,7 @@ typedef struct {
 	ggi_visual *memvis;
 
 	size_t stride;
-	uint8 *fb;
+	uint8_t *fb;
 	size_t fb_size;
 
 	/* 0 == main display (only support single display) */

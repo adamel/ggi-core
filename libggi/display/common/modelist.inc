@@ -249,7 +249,7 @@ static int _GGI_score_resolution(ggi_coord req, ggi_coord a)
 	return score;
 }
 
-static int _GGI_score_frames(sint32 req, sint32 a)
+static int _GGI_score_frames(int32_t req, int32_t a)
 {
 	int score;
 	if (a == req)

@@ -76,7 +76,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_trueemu_priv *priv;
 	gg_option options[NUM_OPTS];
@@ -105,7 +105,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	/* Find out the parent target. */
-	while (args && *args && isspace((uint8)*args)) {
+	while (args && *args && isspace((uint8_t)*args)) {
 		args++;
 	}
 

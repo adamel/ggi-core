@@ -39,7 +39,7 @@
 #include <ggi/keyboard.h>
 #include <ggi/events.h>
 
-static int translate_key(int key, uint32 *modifiers)
+static int translate_key(int key, uint32_t *modifiers)
 {
 	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
 

@@ -40,7 +40,7 @@
 
 
 /* Exported variables */
-uint32               _ggiDebug         = 0;
+uint32_t             _ggiDebug         = 0;
 void                 *_ggi_global_lock = NULL;
 
 /* Global variables */

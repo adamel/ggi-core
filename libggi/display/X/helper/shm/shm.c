@@ -311,7 +311,7 @@ static int _ggi_xshm_create_ximage(ggi_visual *vis)
 }
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_x_priv *priv;
 	int major, minor;

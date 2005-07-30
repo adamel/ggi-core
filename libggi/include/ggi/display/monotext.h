@@ -109,10 +109,10 @@ typedef struct ggi_monotext_priv {
 	long  fb_size;
 	
 	/* color info */
-	uint8 *greymap;
+	uint8_t *greymap;
 	ggi_color *colormap;
 
-	uint8 *rgb_to_grey;	/* index = RGB 5:5:5 */
+	uint8_t *rgb_to_grey;	/* index = RGB 5:5:5 */
 
 	ggi_float red_gamma;
 	ggi_float green_gamma;

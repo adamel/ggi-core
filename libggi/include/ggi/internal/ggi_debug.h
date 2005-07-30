@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIAPIVAR uint32   _ggiDebug;
+GGIAPIVAR uint32_t _ggiDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_ggiDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_ggiDebug,DEBUG_CORE);   }

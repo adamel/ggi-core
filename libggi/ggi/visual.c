@@ -93,7 +93,7 @@ void *_ggi_realloc(void *ptr, size_t siz)
 ******************************************************************************
 */
 
-static uint32 _ggi_drvpriv_inuse = 0;
+static uint32_t _ggi_drvpriv_inuse = 0;
 
 int _ggi_alloc_drvpriv(void)
 {

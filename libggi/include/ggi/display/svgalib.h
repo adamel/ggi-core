@@ -79,8 +79,8 @@ typedef struct svga_priv {
 	PHYSZ_DATA
 
 	ggi_modelistmode *availmodes;
-	uint8	         *memorigin;
-	uint32	pixperframe;
+	uint8_t	         *memorigin;
+	uint32_t pixperframe;
 	int	islinear;
 	int	ismodex;
 	int	isbanked;

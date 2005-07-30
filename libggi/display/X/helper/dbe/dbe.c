@@ -32,7 +32,7 @@
 #include <X11/extensions/Xdbe.h>
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_x_priv *priv = GGIX_PRIV(vis);
 	int major_version, minor_version;
