@@ -49,7 +49,7 @@ int GGI_vgagl_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 int GGI_vgagl_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 { 
 	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
-	const uint8 *buf = buffer;
+	const uint8_t *buf = buffer;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf, *pixelsize);
 

@@ -94,7 +94,7 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 }
 
 
-static int glide_acquire(ggi_resource *res, uint32 actype)
+static int glide_acquire(ggi_resource *res, uint32_t actype)
 {
 	ggi_directbuffer *dbuf;
 	ggi_visual *vis;

@@ -43,7 +43,7 @@ int GGI_vgagl_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *bu
 { 
 	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	int rowadd = w * pixelsize;
-	const uint8 *buf = buffer;
+	const uint8_t *buf = buffer;
 
 	LIBGGICLIP_PUTBOX(vis, x, y, w, h, buf, rowadd, * pixelsize);
 

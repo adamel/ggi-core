@@ -301,7 +301,7 @@ static int do_cleanup(ggi_visual *vis)
 }
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-                        const char *args, void *argptr, uint32 *dlret)
+                        const char *args, void *argptr, uint32_t *dlret)
 {
         gg_option options[NUM_OPTS];
         ggi_libkgi_priv *priv;

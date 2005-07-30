@@ -301,7 +301,7 @@ do_mmap(ggi_visual *vis)
 
 	buf->frame = 0;
 	buf->type  = GGI_DB_SIMPLE_PLB|GGI_DB_NORMAL;
-	buf->read  = (uint8 *) priv->base;
+	buf->read  = (uint8_t *) priv->base;
 	buf->write = buf->read;
 	buf->page_size = 0;
 
