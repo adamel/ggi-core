@@ -737,7 +737,7 @@ bo_def_match(src, dest, cmp) : dest->match(src, dest, cmp))
 
 #define _bo_setparmidx(p, dir, idx) \
         do {                                                            \
-		sint64 _bo_setparmidx_tmp;				\
+		int64_t _bo_setparmidx_tmp;				\
 		if (p->step > BO_BP_STEP_MAX)				\
 			_bo_setparmidx_tmp = BO_BP_STEP_MAX;		\
 		else if (p->step < BO_BP_STEP_MIN)			\
