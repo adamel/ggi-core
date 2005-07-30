@@ -56,7 +56,7 @@
 #define GG_SCOPE_HEADER \
         char *location; \
 	int   type;     \
-	int   refcnt;   \
+	int   refcount; \
 	void *handle;   \
         GG_LIST_ENTRY(_gg_scope) entries;
 
@@ -118,15 +118,15 @@ _new_scope(int type, const char * location, void * handle)
 		return NULL;
 	}
 	
-	res->location  = strdup(location);
+	res->location = strdup(location);
 	
 	if (res->location == NULL) {
 		DPRINT_SCOPE("! out of memory in _ggNewScope()\n");
 		free(res);
 		return NULL;
 	}
-	res->type   = type;
-	res->refcnt  = 0;
+	res->type = type;
+	res->refcount = 0;
 	res->handle = handle;
 	APPEND_SCOPE(res);
 	return res;
@@ -186,7 +186,7 @@ gg_scope ggGetScope(const char *location)
 #endif /* GG_SCOPE_USE_DYNOBJ */
 	
 ok:
-	scope->refcnt++;
+	scope->refcount++;
 	ggUnlock(scopes_lock);
 	return (gg_scope)scope;
 }
@@ -203,7 +203,7 @@ void ggDelScope(gg_scope scope)
 	*/
 	ggLock(scopes_lock);
 	
-	if(--s->refcnt == 0) {
+	if(--s->refcount == 0) {
 		switch(s->type) {
 #ifdef GG_SCOPE_USE_DYNOBJ
 		case GG_SCOPE_DYNOBJ:
@@ -217,6 +217,7 @@ void ggDelScope(gg_scope scope)
 			    ((struct _gg_custom_scope *)s)->del(s->handle);
 			break;
 		default:
+			DPRINT_SCOPE("! unknown scope type %i\n", s->type);
 			break;
 		}
 		REMOVE_SCOPE(s);
@@ -261,6 +262,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 		DPRINT_SCOPE("- from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);
 	default:
+		DPRINT_SCOPE("! unknown scope type %i\n", s->type);
 		break;
 	}
 	return NULL;
@@ -294,7 +296,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	}
 	((struct _gg_custom_scope*)scope)->get = get;
 	((struct _gg_custom_scope*)scope)->del = del;
-	scope->refcnt++;
+	scope->refcount++;
 	ggUnlock(scopes_lock);
 	
 	return scope;
