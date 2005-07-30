@@ -16,7 +16,7 @@ Synopsis
 
   typedef union gii_event {
 
-      uint8_t                   size;
+      uint8_t                 size;
 
       gii_any_event           any;
       gii_cmd_event           cmd;
@@ -569,7 +569,7 @@ Synopsis
 
       uint32_t  first;          /* first valuator reported      */
       uint32_t  count;          /* number reported              */
-      int32_t  value[32];      /* absolute/relative values     */
+      int32_t   value[32];      /* absolute/relative values     */
 
   } gii_val_event;
 
