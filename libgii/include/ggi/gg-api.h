@@ -205,6 +205,7 @@ typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
+typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
 typedef struct gg_observable* (ggfunc_api_op_get_observable)(struct gg_api *,
 							     struct gg_stem *,
 							     int);
@@ -254,9 +255,14 @@ struct gg_api_ops {
 	ggfunc_api_op_detach  *detach;
 	
 	/*
-	**  function to retreive api-specific observables.
+	**  Function to retreive api-specific observables.
 	*/
 	ggfunc_api_op_get_observable *get_observable;
+	
+	/*
+	**  API specific debugging information.
+	*/
+	ggfunc_api_op_dump *dump;
 	
 	/*
 	**  Notification of a change on the stem at the api level. The
@@ -286,7 +292,7 @@ struct gg_api_ops {
 	  ggfunc_api_op_changed *changed;
 	*/
 };
-#define GG_API_OPS(in, ex, at, de, ch)  { in, ex, at, de, ch }
+#define GG_API_OPS(in, ex, at, de, obs, dump)  { in, ex, at, de, obs, dump }
 
 /*
 **  Describe a software version.
@@ -458,7 +464,7 @@ struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
 
 
 /*
-**  Create a new stem object from the given realm
+**  Create a new stem object from the given realm.
 */
 struct gg_stem* ggNewStem(struct gg_realm *);
 
@@ -478,15 +484,19 @@ void ggDelStem(struct gg_stem *);
 int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 
 /*
-** Detach the API from the stem
-** Return the number of times this API is still attached.
+**  Detach the API from the stem.
+**  Return the number of times this API is still attached.
 */
 int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 
 
-
-/*  This might become ggPostAPIMessage()? or something like this...  */
-void ggNotifyChange(struct gg_api *, struct gg_stem *, unsigned int);
+/*
+**  Print the current stem state for debugging purpose.  This will
+**  maybe not stay in the final API.  It avoids defining an API
+**  function for debugging each lib separately.  If API is NULL,
+**  It shows the libgg stem state.
+*/
+void ggDumpStem(struct gg_api *, struct gg_stem *);
 
 /*
 ************************************************************************

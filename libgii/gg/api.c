@@ -431,6 +431,41 @@ ggDelStem(struct gg_stem *stem)
 }
 
 
+void
+ggDumpStem(struct gg_api *api, struct gg_stem *stem)
+{
+	int i;
+	
+	DPRINT_API("ggDumpStem(api=%p, stem=%p)\n", (void*)api, (void*)stem);
+	if(api) {
+		if(!STEM_HAS_API(stem,api)) {
+			DPRINT_API("! api \"%s\" not attached to stem.\n",
+				   api->name);
+			return;
+		}
+		if(api->ops.dump == NULL) {
+			DPRINT_API("! api \"%s\" does not have a dump call.\n",
+				   api->name);
+			return;
+		}
+		api->ops.dump(api, stem);
+		return;
+	}
+	
+	if(stem) {
+		printf("stem %p, realm=%p\n",(void*)stem,(void*)stem->_realm);
+		for(i=0; i<stem->_api_num; i++) {
+			if (!stem->_api_slots[i]._attachcount)
+				continue;
+			FOREACH_API(stem->_realm, api) if(api->id == i) break;
+			printf("   api \"%s\" id=%i, attached=%i, data=%p\n",
+			       api->name, i, stem->_api_slots[i]._attachcount,
+			       stem->_api_slots[i]._priv);
+		}
+		return;
+	}
+}
+
 struct gg_observer *
 ggObserve(struct gg_observable *observable,
 	  ggfunc_observer_callback *cb,

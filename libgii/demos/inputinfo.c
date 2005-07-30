@@ -203,7 +203,7 @@ int main(int ac, char** av)
 	
 	if (dump) {
 		/* show internal input state*/
-		_giiDumpInput(inp);
+		ggDumpStem(ggGetAPIByName(NULL, "gii"), inp);
 		goto done;
 	}
 	

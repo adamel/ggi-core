@@ -69,7 +69,7 @@ uint32_t _giiDebug;
 ******************************************************************************
 */
 
-static uint32_t   _origins          = GII_MAXDEVICES; /* next available */
+static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
 
@@ -77,14 +77,15 @@ static int  _giiInit(struct gg_api *);
 static void _giiExit(struct gg_api *);
 static int  _giiAttach(struct gg_api *, struct gg_stem *);
 static int  _giiDetach(struct gg_api *, struct gg_stem *);
+static void _giiDumpInput(struct gg_api *, struct gg_stem *);
 
 static struct gg_api _gii_api = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
 	sizeof(struct gii_input),
-	GG_API_OPS(_giiInit,_giiExit,_giiAttach,_giiDetach,NULL)
+	GG_API_OPS(_giiInit,_giiExit,_giiAttach,_giiDetach,NULL,_giiDumpInput)
 	);
-	
+
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
 
 /*
@@ -1222,6 +1223,6 @@ _giiShowInput(struct gii_input *inp) {
 }
 
 void
-_giiDumpInput(gii_input stem) {
+_giiDumpInput(struct gg_api *api, struct gg_stem *stem) {
 	_giiShowInput(GII_INPUT(stem));
 }
