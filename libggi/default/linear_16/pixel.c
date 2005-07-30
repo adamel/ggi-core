@@ -37,21 +37,21 @@ int GGI_lin16_drawpixel(ggi_visual *vis,int x,int y)
 {
 	CHECKXY(vis,x,y);
  
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=LIBGGI_GC_FGCOLOR(vis);
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
 int GGI_lin16_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=LIBGGI_GC_FGCOLOR(vis);
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
 int GGI_lin16_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=col;
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=col;
 
 	return 0;
 }
@@ -60,14 +60,14 @@ int GGI_lin16_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	CHECKXY(vis,x,y);
 
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=col;
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x)=col;
 
 	return 0;
 }
 
 int GGI_lin16_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
-	*pixel=*(((uint16 *)LIBGGI_CURREAD(vis))+y*LIBGGI_FB_R_STRIDE(vis)/2+x);
+	*pixel=*(((uint16_t *)LIBGGI_CURREAD(vis))+y*LIBGGI_FB_R_STRIDE(vis)/2+x);
 
 	return 0;
 }

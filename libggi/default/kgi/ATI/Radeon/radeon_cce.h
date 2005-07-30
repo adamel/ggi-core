@@ -25,8 +25,8 @@
 #ifndef _RADEON_CCE_H
 #define _RADEON_CCE_H
 
-typedef uint32 bits;
-typedef uint32 dword;
+typedef uint32_t bits;
+typedef uint32_t dword;
 
 typedef struct
 {

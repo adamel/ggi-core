@@ -45,7 +45,7 @@ int GGI_kgi_mach64_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 int GGI_kgi_mach64_copybox(ggi_visual *vis, int x, int y, int w, int h,
 			   int nx, int ny)
 {
-	uint32 direction = MACH64_4C_DST_LAST_PEL;
+	uint32_t direction = MACH64_4C_DST_LAST_PEL;
 	
 	if ((w < 1) || (h < 1))
 		return 0;

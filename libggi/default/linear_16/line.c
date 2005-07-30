@@ -27,6 +27,6 @@
 
 #include "lin16lib.h"
 
-#define FBTYPE uint16
+#define FBTYPE uint16_t
 #define GGIdrawline	GGI_lin16_drawline
 #include "../common/linear-line.c"

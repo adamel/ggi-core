@@ -40,7 +40,7 @@ static int GGI_kgi_mach64_flush(ggi_visual *vis, int x, int y,
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+			const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_accel_t *accel;
 

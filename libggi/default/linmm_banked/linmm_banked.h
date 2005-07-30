@@ -28,10 +28,10 @@
 #ifndef _LINMM_BANKED_H
 #define _LINMM_BANKED_H
 
-extern uint8 *__localafb;
-extern uint8 *__localdfb;
-extern uint8 *__localrfb;
-extern uint8 *__localwfb;
+extern uint8_t *__localafb;
+extern uint8_t *__localdfb;
+extern uint8_t *__localrfb;
+extern uint8_t *__localwfb;
 
 /* Later these get fed from visual.c or CHECKXY global variables */
 #define BANKFB __localafb

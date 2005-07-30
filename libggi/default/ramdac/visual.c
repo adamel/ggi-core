@@ -43,7 +43,7 @@ int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *c
 int GGI_ramdac_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap);
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+			const char *args, void *argptr, uint32_t *dlret)
 {
 	int err;
 

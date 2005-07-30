@@ -32,7 +32,7 @@
 
 int GGI_kgi_Gx00_putc(ggi_visual *vis, int x, int y, char c)
 {
-  uint32 *cg = (uint32*)(font + ((uint8)c<<3));
+  uint32_t *cg = (uint32_t*)(font + ((uint8_t)c<<3));
 
   GGI_kgi_Gx00_updatehwgc(vis);
 

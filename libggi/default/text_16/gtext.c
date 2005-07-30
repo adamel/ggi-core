@@ -29,7 +29,7 @@
 
 
 #define PIXEL_ADDR(vis, x, y)  \
-        ((uint16 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis)/sizeof(uint16) + x)
+        ((uint16_t *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis)/sizeof(uint16_t) + x)
 
 int GGI_t16_getcharsize(ggi_visual *vis, int *width, int *height)
 {

@@ -90,7 +90,7 @@ static void do_setup_color_info(ggi_visual *vis)
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+			const char *args, void *argptr, uint32_t *dlret)
 {
 	vis->colorpriv = malloc(sizeof(color_priv));
 	if (vis->colorpriv == NULL) return GGI_ENOMEM;

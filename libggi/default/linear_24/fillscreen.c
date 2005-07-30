@@ -39,9 +39,9 @@ int GGI_lin24_fillscreen(ggi_visual *vis)
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
 	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis)) {
 		int col[3];
-		uint32 *buf;
+		uint32_t *buf;
 		int x,y;
-		uint8 *colp = (uint8 *)col;
+		uint8_t *colp = (uint8_t *)col;
 
 		PREPARE_FB(vis);
 		buf = LIBGGI_CURWRITE(vis);
@@ -57,7 +57,7 @@ int GGI_lin24_fillscreen(ggi_visual *vis)
 				*buf++=col[1];
 				*buf++=col[2];
 			}
-			buf = (uint32 *)((uint8 *)buf
+			buf = (uint32_t *)((uint8_t *)buf
 					 + (LIBGGI_FB_W_STRIDE(vis)
 					    - LIBGGI_VIRTX(vis)*4));
 		}

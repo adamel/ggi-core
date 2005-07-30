@@ -56,11 +56,11 @@ GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 
 	size = GT_ByPPP(w, LIBGGI_GT(vis));
 	if (size <= MAX_STACKBYTES) {
-		uint8 buf[MAX_STACKBYTES];
+		uint8_t buf[MAX_STACKBYTES];
 
 		do_copy(vis, x, y, w, h, nx, ny, buf);
 	} else {
-		uint8 *buf = malloc(size);
+		uint8_t *buf = malloc(size);
 
 		if (!buf) return GGI_ENOMEM;
 		do_copy(vis, x, y, w, h, nx, ny, buf);

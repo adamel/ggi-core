@@ -26,7 +26,7 @@
 */
 
 #include "lin8lib.h"
-#define FBTYPE uint8
+#define FBTYPE uint8_t
 #define GGIdrawline	GGI_lin8_drawline
 #include "../common/linear-line.c"
 

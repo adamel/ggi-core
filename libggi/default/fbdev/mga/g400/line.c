@@ -31,9 +31,9 @@
 int GGI_mga_g400_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	struct mga_g400_priv *priv = MGA_G400_PRIV(vis);
-	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	volatile uint8_t *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
-	uint32 dwgctl;
+	uint32_t dwgctl;
 
 	if (yadd) {
 		y += yadd;
