@@ -291,7 +291,7 @@ GGAPIFUNC int ggOpenTarget(const char *targetspec,
 GGAPIFUNC int ggGetFileOpt(FILE *fp, const char **optnames,
 			   char **results, int ressize);
 
-GGAPIFUNC char *ggParseTarget(const char *str, char *target, int max);
+GGAPIFUNC const char *ggParseTarget(const char *str, char *target, int max);
 
 #define GG_MAX_OPTION_NAME    32
 #define GG_MAX_OPTION_RESULT  256
@@ -302,8 +302,8 @@ typedef struct gg_option
 	char result[GG_MAX_OPTION_RESULT];
 } gg_option;
 
-GGAPIFUNC char *ggParseOptions(const char *str, gg_option *optlist,
-			       int count);
+GGAPIFUNC const char *ggParseOptions(const char *str, gg_option *optlist,
+				     int count);
 
 
 /*
