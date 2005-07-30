@@ -292,8 +292,8 @@ void ggFreeConfig(gg_config cfg)
 static int _wildcardMatch(const char * pattern, const char * name)
 {
 	int la, lb, lp, ln;
-	char * c;
-	for(lp = strlen(pattern), la = 0, c = (char*)pattern; *c; c++, la++)
+	const char * c;
+	for(lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
 		if (*c == '*') {
 			if (memcmp(name, pattern, la))
 				return 0;
@@ -367,10 +367,10 @@ Target spec parsing
 struct _nested_target_iter {
 	struct gg_target_iter * main;
 	struct _nested_target_iter * nested;
-	char * input;
+	const char * input;
 	char   target[MAXTGTLEN];
 	char * options;
-	char * upopts;
+	const char * upopts;
 	int    depth;
 };
 
@@ -504,7 +504,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 	target.config = conf;
 	location.config = conf;
 	
-	target.input  = (char*)targetspec;
+	target.input  = targetspec;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
@@ -521,7 +521,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 				continue;
 			}
 			if (location.symbol == NULL)
-				location.symbol = (char*)symbol;
+				location.symbol = symbol;
 			hook = ggFromScope(scope, location.symbol);
 			if (hook == NULL) {
 				DPRINT("! symbol \"%s\" not found.\n",

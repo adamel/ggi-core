@@ -1084,7 +1084,8 @@ giiMTInit(void)
 static int
 _giiInit(struct gg_api* api)
 {
-	char * str;
+	char *str;
+	const char *str2;
 	int l;
 
 	str = getenv("GII_DEBUGSYNC");
@@ -1124,10 +1125,10 @@ _giiInit(struct gg_api* api)
 			goto have_config;
 	}
 	
-	str = GIICONFFILE;
-	if(ggLoadConfig(str, &_gii_confhandle) == GGI_OK)
+	str2 = GIICONFFILE;
+	if (ggLoadConfig(str2, &_gii_confhandle) == GGI_OK)
 		goto have_config;
-	
+
 	DPRINT_CORE("! fatal error - could not find libgii config\n");
 	return GGI_ENOFILE;
 	
