@@ -104,7 +104,7 @@ static ggi_pixel cbconsist(cbcstate * s)
 	count = 0xffffffff >> (32 - GT_SIZE(s->smode.graphtype));
 
 	do {
-		uint32 num;
+		uint32_t num;
 		ggi_pixel curr;
 
 		num = box.x * box.y;

@@ -528,7 +528,7 @@ static void blank_screen2(int interactive)
 int main(int argc, char *argv[])
 {
 	int ic, ic2, cnt;
-	uint32 x;
+	uint32_t x;
 
 	if (ggiInit() != 0) {
 		fprintf(stderr,

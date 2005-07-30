@@ -39,15 +39,15 @@ struct raw_pict {
 
 /* Defined in readpcx.c */
 
-extern int readPCX (const char *name, struct raw_pict *rp, uint32 udepth);
+extern int readPCX (const char *name, struct raw_pict *rp, uint32_t udepth);
 
 /* Defined in readtga.c */
 
-extern int readTGA (const char *name, struct raw_pict *rp, uint32 udepth);
+extern int readTGA (const char *name, struct raw_pict *rp, uint32_t udepth);
 
 /* Defined in color.c */
 
-extern int convertbpp (struct raw_pict *rp, uint32 udepth);
+extern int convertbpp (struct raw_pict *rp, uint32_t udepth);
 
 
 #endif   /* RAWPICT_H */

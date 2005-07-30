@@ -30,6 +30,6 @@
 
 #include <ggi/events.h>
 
-const char *giik2str(uint32 giik, int issym);
+const char *giik2str(uint32_t giik, int issym);
 
 #endif
