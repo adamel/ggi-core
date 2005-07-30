@@ -1,4 +1,4 @@
-.TH "gii_cmddata_getdevinfo" 3 "2005-03-18" "libgii-current" GGI
+.TH "gii_cmddata_getdevinfo" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgii_cmddata_getdevinfo\fR : GII device capabilities description
 .SH SYNOPSIS
@@ -10,8 +10,8 @@ typedef struct {
     char              longname[75];
     char              shortname[5];
     gii_event_mask    can_generate;
-    uint32            num_button;
-    uint32            num_axes;
+    uint32_t          num_button;
+    uint32_t          num_axes;
 } gii_cmddata_getdevinfo;
 .fi
 

@@ -1,4 +1,4 @@
-.TH "gii_pmove_event" 3 "2005-03-18" "libgii-current" GGI
+.TH "gii_pmove_event" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgii_pmove_event\fR : LibGII pointer movement events
 .SH SYNOPSIS
@@ -10,8 +10,8 @@ typedef struct gii_pmove_event {
 
     COMMON_DATA;
 
-    sint32  x, y;           /* absolute/relative position   */
-    sint32  z, wheel;
+    int32_t  x, y;           /* absolute/relative position   */
+    int32_t  z, wheel;
 
 } gii_pmove_event;
 .fi
@@ -31,7 +31,7 @@ depending on whether the event is of type \fBevPtrRelative\fR or
 \fBevPtrAbsolute\fR, respectively.
 
 LibGII does not attempt to interpolate or keep track of the \fIcurrent\fR
-pointer position.  (This is the application's responsability.)  LibGII
+pointer position.  (This is the application's responsibility.)  LibGII
 may also report both relative and absolute pointer motion for the same
 input, which may happen when the mouse is being emulated using a
 keyboard on an input/target that is normally reports absolute motion.

@@ -1,4 +1,4 @@
-.TH "giiQueryDeviceInfo" 3 "2005-03-18" "libgii-current" GGI
+.TH "giiQueryDeviceInfo" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgiiQueryDeviceInfo\fR, \fBgiiQueryDeviceInfoByNumber\fR : Get information about input sources
 .SH SYNOPSIS
@@ -6,11 +6,11 @@
 .nf
 #include <ggi/gii.h>`
 
-int giiQueryDeviceInfo (gii_input_t inp, uint32 origin,
+int giiQueryDeviceInfo (gii_input_t inp, uint32_t origin,
                         gii_cmddata_getdevinfo *info);
 
-int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number,
-                               uint32 *origin, gii_cmddata_getdevinfo *info);
+int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32_t number,
+                               uint32_t *origin, gii_cmddata_getdevinfo *info);
 .fi
 
 .SH DESCRIPTION
