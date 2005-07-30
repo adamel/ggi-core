@@ -16,7 +16,7 @@ Synopsis
 
   typedef union gii_event {
 
-      uint8_t                   size;
+      uint8_t                 size;
 
       gii_any_event           any;
       gii_cmd_event           cmd;
