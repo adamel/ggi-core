@@ -84,7 +84,7 @@ int ggInit(void)
 	str = getenv("GG_DEBUG");
 	if (str != NULL) {
 		_ggDebug |= atoi(str) & DEBUG_ALL;
-		DPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("- %s debugging=%d\n",
 			    DEBUG_ISSYNC ? "sync" : "async",
 			    _ggDebug);
 	}
@@ -97,10 +97,14 @@ int ggInit(void)
 	 */
 
 	/* Implement GG_OPTS environment variable */
-	strcpy(_gg_optlist[_GG_OPT_SIGNUM].result, "no");
-	strcpy(_gg_optlist[_GG_OPT_SCHEDTHREADS].result, "1");
-	strcpy(_gg_optlist[_GG_OPT_SCHEDHZ].result, "60");
-	strcpy(_gg_optlist[_GG_OPT_BANSWAR].result, "no");
+	ggstrlcpy(_gg_optlist[_GG_OPT_SIGNUM].result, "no",
+		  GG_MAX_OPTION_RESULT);
+	ggstrlcpy(_gg_optlist[_GG_OPT_SCHEDTHREADS].result, "1",
+		  GG_MAX_OPTION_RESULT );
+	ggstrlcpy(_gg_optlist[_GG_OPT_SCHEDHZ].result, "60",
+		  GG_MAX_OPTION_RESULT);
+	ggstrlcpy(_gg_optlist[_GG_OPT_BANSWAR].result, "no",
+		  GG_MAX_OPTION_RESULT);
 	if (getenv("GG_OPTS") != NULL) {
 		/* Apply defaults.  Do this every time in case LibGG exited
 		 * and setenv() used, then LibGG reinitialized.

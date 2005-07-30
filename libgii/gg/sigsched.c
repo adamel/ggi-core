@@ -209,14 +209,14 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 
 #define GGTICK	INSTALL_PREFIX"/bin/ggtick"
 
-		DPRINT_CORE("Try to run %s\n", GGTICK);
+		DPRINT_CORE("- try to run %s\n", GGTICK);
 		execl(GGTICK, "ggtick", usecs, sig, (void *)NULL);
 
-		fprintf(stderr, "LibGG: ggtick exec failed!\n");
+		DPRINT_CORE("! ggtick exec failed!\n");
 		goto bail2;
 	}
 	if (_gg_task_sig.pid < 0) {
-		fprintf(stderr, "LibGG: scheduler fork failed!\n");
+		DPRINT_CORE("! scheduler fork failed!\n");
 		goto bail2;
 	}
 	
