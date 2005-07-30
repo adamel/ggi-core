@@ -71,7 +71,7 @@ struct _gg_config {
 	struct _gg_entry *entries;
 };
 
-#define BETWEEN(x,a,b) (((x)>=a) && ((x)<=b))
+#define BETWEEN(x,a,b) (((x) >= (a)) && ((x) <= (b)))
 #define is_HTAB(c)     ((c) == 0x09)
 #define is_SP(c)       ((c) == ' ')
 #define is_WSP(c)      (is_HTAB(c) || is_SP(c))
