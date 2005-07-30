@@ -27,51 +27,51 @@
      be BO_EP_RE_1.)  Such combinations will produce spurious results. */
 switch ((bP->datasize + 7) / 8) {
 case 1:
-	BO_DO_PARMSWAB8(bP, *((uint64 *) bB));
+	BO_DO_PARMSWAB8(bP, *((uint64_t *) bB));
 	break;
 case 2:
-	BO_DO_PARMSWAB16(bP, *((uint64 *) bB));
+	BO_DO_PARMSWAB16(bP, *((uint64_t *) bB));
 	break;
 case 3:
 case 4:
-	BO_DO_PARMSWAB32(bP, *((uint64 *) bB));
+	BO_DO_PARMSWAB32(bP, *((uint64_t *) bB));
 	break;
 case 5:
 case 6:
 case 7:
 case 8:
-	BO_DO_PARMSWAB64(bP, *((uint64 *) bB));
+	BO_DO_PARMSWAB64(bP, *((uint64_t *) bB));
 	break;
 }
 
-  /* Split across two uint64 as per the bit offset/datasize */
+  /* Split across two uint64_t as per the bit offset/datasize */
 if (WANT_MSB) {
 	if (bP->out.boff + bP->datasize > 64)
-		*((uint64 *) bB + 1) =
+		*((uint64_t *) bB + 1) =
 		    (0xffffffffffffffffLL <<
 		     (128 -
 		      (bP->out.boff +
-		       bP->datasize))) & (*((uint64 *) bB) << (64 -
+		       bP->datasize))) & (*((uint64_t *) bB) << (64 -
 							       bP->out.
 							       boff));
-	*((uint64 *) bB) >>= bP->out.boff;
+	*((uint64_t *) bB) >>= bP->out.boff;
 	if (bP->out.boff + bP->datasize < 64)
-		*((uint64 *) bB) &=
+		*((uint64_t *) bB) &=
 		    ~(0xffffffffffffffffLL >>
 		      (bP->out.boff + bP->datasize));
 } else {
 	if ((bP->out.boff + bP->datasize) < 64) {
-		*((uint64 *) bB + 1) =
-		    *((uint64 *) bB) << (128 -
+		*((uint64_t *) bB + 1) =
+		    *((uint64_t *) bB) << (128 -
 					 (bP->out.boff + bP->datasize));
-		*((uint64 *) bB) >>= (bP->out.boff + bP->datasize) - 64;
-		*((uint64 *) bB) &= 0xffffffffffffffffLL >> (bP->out.boff);
+		*((uint64_t *) bB) >>= (bP->out.boff + bP->datasize) - 64;
+		*((uint64_t *) bB) &= 0xffffffffffffffffLL >> (bP->out.boff);
 	} else {
-		*((uint64 *) bB) <<= (bP->out.boff + bP->datasize) - 64;
-		*((uint64 *) bB) &= 0xffffffffffffffffLL >> bP->out.boff;
+		*((uint64_t *) bB) <<= (bP->out.boff + bP->datasize) - 64;
+		*((uint64_t *) bB) &= 0xffffffffffffffffLL >> bP->out.boff;
 	}
 }
 
   /* Adapt to the endianness of the block */
-BO_DO_BLOCKSWAB64(bP, *((uint64 *) bB));
-BO_DO_BLOCKSWAB64(bP, *((uint64 *) bB + 1));
+BO_DO_BLOCKSWAB64(bP, *((uint64_t *) bB));
+BO_DO_BLOCKSWAB64(bP, *((uint64_t *) bB + 1));

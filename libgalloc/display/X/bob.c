@@ -85,7 +85,7 @@ int check_bob_tank(ggi_visual_t vis,
 	int res_state;
 	int storage_need;
 
-	sint16 *handle_width, *handle_height;
+	int16_t *handle_width, *handle_height;
 	ggi_graphtype *handle_depth;
 	int maxwidth, maxheight, maxdepth;
 

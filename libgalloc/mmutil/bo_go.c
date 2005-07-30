@@ -42,7 +42,7 @@ int bo_def_go(batchop_t src, batchop_t dest, int num)
 	int idx, boidx;
 	for (boidx = 0; boidx < num; boidx++) {
 		for (idx = 0; idx < dest->numparms; idx++) {
-			uint64 inbuf[2], outbuf[2], mask[2];
+			uint64_t inbuf[2], outbuf[2], mask[2];
 			int bM;
 			batchparm_t inbp, outbp;
 			if (dest->parms[idx].match.src == -1) continue;

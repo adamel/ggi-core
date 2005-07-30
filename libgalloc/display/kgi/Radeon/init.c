@@ -34,7 +34,7 @@
 #include "kgi_Radeon_galloc.h"
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	gallocpriv *gapriv;
 	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"

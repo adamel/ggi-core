@@ -31,7 +31,7 @@
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	DPRINT_LIBS("GALLOC X Open ----------------\n");
 	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_galloc sublib\n",

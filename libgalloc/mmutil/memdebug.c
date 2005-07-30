@@ -34,7 +34,7 @@
 
 int main (void)
 {
-	uint64 inblock[2], outblock[2];
+	uint64_t inblock[2], outblock[2];
 	batchop_t inbo, outbo;
 	batchparm_t bp;
 

@@ -107,7 +107,7 @@ int check_sprite_tank(ggi_visual_t vis,
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
 		{
-		sint16 *width, *height;
+		int16_t *width, *height;
 		ggi_graphtype *depth;
 		int ret_width, ret_height;
 		int maxwidth, maxheight, maxdepth;

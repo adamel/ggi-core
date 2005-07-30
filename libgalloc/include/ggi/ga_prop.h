@@ -42,7 +42,7 @@ struct ggiGA_tank_props {
 
 	union {
 		ggi_coord area;
-		uint32 linear;
+		uint32_t linear;
 	} buf_snap;
 
 	/* A vague description of the buffer pixel format */
@@ -79,7 +79,7 @@ struct ggiGA_motor_props {
 	ggi_coord div_min, div_max;	/* Sub-dot resolution (scan windows) */
 
 	/* Available raster operations e.g. XOR with current screen data. */
-	uint32 rops;
+	uint32_t rops;
 };
 
 
@@ -103,8 +103,8 @@ struct ggiGA_resource_props {
 
 	/* Meaning of qty and flags vary depending on type of resource. 
 	   For the latter, see GA_FLAGS* defs in ga_types.h */
-	uint16 qty;
-	uint32 flags;
+	uint16_t qty;
+	uint32_t flags;
 
 	/* On the way into a request, this is the desired size, 
 	 * when returned back from gallocation, this is the
@@ -113,7 +113,7 @@ struct ggiGA_resource_props {
 	 */
 	union {
 		ggi_coord area;
-		uint32 linear;
+		uint32_t linear;
 	} size;
 
 	/* Possible variants */

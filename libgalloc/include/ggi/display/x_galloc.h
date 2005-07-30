@@ -73,7 +73,7 @@ struct GA_x_sprite {
 	Pixmap pixmap;
 	Cursor cursor;
 
-	uint32 res_count;
+	uint32_t res_count;
 };
 
 

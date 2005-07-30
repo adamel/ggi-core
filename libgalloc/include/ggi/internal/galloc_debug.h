@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIGAAPIVAR uint32   _gallocDebug;
+GGIGAAPIVAR uint32_t   _gallocDebug;
 
 static inline void DPRINT(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_ALL); }
 static inline void DPRINT_CORE(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_CORE); }

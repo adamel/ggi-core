@@ -357,12 +357,12 @@ rtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
 struct ggiGA_sharemap {
 	struct ggiGA_resource ***sharemap;
 
-	uint32 have_vis_space;
-	uint32 used_vis_space;
-	uint32 have_tag_space;
-	uint32 used_tag_space;
-	uint32 have_shared_space;
-	uint32 used_shared_space;
+	uint32_t have_vis_space;
+	uint32_t used_vis_space;
+	uint32_t have_tag_space;
+	uint32_t used_tag_space;
+	uint32_t have_shared_space;
+	uint32_t used_shared_space;
 };
 
 #define GA_TYPE_UNKNOWN	(1 << 0)

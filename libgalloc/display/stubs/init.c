@@ -49,7 +49,7 @@ static const char *rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
 static const char *rtresliststrings[GA_RTRESLISTNUM] = {GA_RTRESLISTSTRINGS};
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	gallocpriv *priv;
 	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"

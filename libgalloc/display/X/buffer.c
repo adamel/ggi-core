@@ -90,8 +90,8 @@ int check_buffer_tank(ggi_visual_t vis,
 	struct GA_x_buffer *buffer = NULL;
 	ggi_mode mode;
 
-	sint16 *width = NULL, *height = NULL;
-	uint32 *linear_size = NULL;
+	int16_t *width = NULL, *height = NULL;
+	uint32_t *linear_size = NULL;
 	ggi_graphtype *depth = NULL;
 	int maxwidth, maxheight, maxsize, maxdepth;
 

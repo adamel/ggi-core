@@ -43,7 +43,7 @@ static void	*_gallocConfigHandle  = NULL;
 static char      _gallocconfstub[512] = GALLOCCONFDIR;
 static char     *_gallocconfdir      = _gallocconfstub+GALLOCTAGLEN;
 
-uint32 _gallocDebug = 0;
+uint32_t _gallocDebug = 0;
 
 extern GAanprintf GALLOC_Stubs_anprintf;
 
