@@ -1,4 +1,4 @@
-.TH "gii_val_event" 3 "2005-03-18" "libgii-current" GGI
+.TH "gii_val_event" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgii_val_event\fR : LibGII valuator events
 .SH SYNOPSIS
@@ -10,9 +10,9 @@ typedef struct {
 
     COMMON_DATA;
 
-    uint32  first;          /* first valuator reported      */
-    uint32  count;          /* number reported              */
-    sint32  value[32];      /* absolute/relative values     */
+    uint32_t  first;          /* first valuator reported      */
+    uint32_t  count;          /* number reported              */
+    int32_t   value[32];      /* absolute/relative values     */
 
 } gii_val_event;
 .fi

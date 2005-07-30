@@ -1,4 +1,4 @@
-.TH "gii_cmddata_getvalinfo" 3 "2005-03-18" "libgii-current" GGI
+.TH "gii_cmddata_getvalinfo" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgii_cmddata_getvalinfo\fR, \fBgii_phystype\fR, \fBgii_valrange\fR : GII valuators description
 .SH SYNOPSIS
@@ -7,16 +7,16 @@
 #include <ggi/events.h>
 
 typedef struct gii_valrange {
-    sint32            min, center, max;
+    int32_t           min, center, max;
 } gii_valrange;
 
 typedef struct {
-    uint32            number;
+    uint32_t          number;
     char              longname[75];
     char              shortname[5];
     gii_valrange      range;
     gii_phystype      phystype;
-    sint32    SI_add,SI_mul,SI_div,SI_shift;
+    int32_t           SI_add,SI_mul,SI_div,SI_shift;
 } gii_cmddata_getvalinfo;
 .fi
 

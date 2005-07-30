@@ -1,4 +1,4 @@
-.TH "gii_event" 3 "2005-03-18" "libgii-current" GGI
+.TH "gii_event" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgii_event\fR, \fBgii_any_event\fR, \fBgii_event_type\fR, \fBgii_event_mask\fR : LibGII event structures
 .SH SYNOPSIS
@@ -8,7 +8,7 @@
 
 typedef union gii_event {
 
-    uint8                   size;
+    uint8_t                 size;
 
     gii_any_event           any;
     gii_cmd_event           cmd;
@@ -20,11 +20,11 @@ typedef union gii_event {
 } gii_event;
 
 #define COMMON_DATA  \e
-uint8   size;           /* size of event in bytes       */\e
-uint8   type;           /* type of this event           */\e
-sint16  error;          /* error (for replies)          */\e
-uint32  origin;         /* origin device (etc)          */\e
-uint32  target;         /* target device (etc)          */\e
+uint8_t   size;           /* size of event in bytes       */\e
+uint8_t   type;           /* type of this event           */\e
+int16_t   error;          /* error (for replies)          */\e
+uint32_t  origin;         /* origin device (etc)          */\e
+uint32_t  target;         /* target device (etc)          */\e
 struct  timeval time     /* timestamp                    */
 
 typedef struct {

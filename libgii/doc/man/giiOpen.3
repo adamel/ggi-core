@@ -1,4 +1,4 @@
-.TH "giiOpen" 3 "2005-03-18" "libgii-current" GGI
+.TH "giiOpen" 3 "2005-07-30" "libgii-current" GGI
 .SH NAME
 \fBgiiOpen\fR, \fBgiiJoinInputs\fR, \fBgiiSplitInputs\fR, \fBgiiClose\fR : Open, join, split and close inputs
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ gii_input_t giiOpen(const char * input, ...);
 gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 
 int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
-                   uint32 origin, uint32 flags);
+                   uint32_t origin, uint32_t flags);
 
 int giiClose(gii_input_t inp);
 .fi
