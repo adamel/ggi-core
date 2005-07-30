@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_props" 3 "2004-11-03" "libgalloc-current" GGI
+.TH "ggiGA_resource_props" 3 "2005-07-30" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_props\fR, \fBggiGA_storage_type\fR, \fBggiGA_mode\fR : LibGAlloc resource properties
 .SH SYNOPSIS
@@ -18,8 +18,8 @@ struct ggiGA_resource_props {
 
       /* Meaning of qty and flags vary depending on type of resource. 
          For the latter, see GA_FLAGS* defs in ga_types.h */
-      uint16 qty;
-      uint32 flags;
+      uint16_t qty;
+      uint32_t flags;
 
       /* On the way into a request, this is the desired size, 
        * when returned back from gallocation, this is the
@@ -28,7 +28,7 @@ struct ggiGA_resource_props {
        */
       union {
               ggi_coord area;
-              uint32 linear;
+              uint32_t linear;
       } size;
 
       /* Possible variants */
