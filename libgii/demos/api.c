@@ -72,10 +72,10 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 }
 
 
-int _apiChange(void *arg, struct gg_api_change * change) {
+static int _apiChange(void *arg, struct gg_api_change * change) {
 	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
 	       change->api->name,
-	       change->stem,
+	       (void *)change->stem,
 	       change->code);
 	return 0;
 }
