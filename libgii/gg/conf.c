@@ -402,8 +402,11 @@ struct _nested_target_iter {
 };
 
 static void _free_nested(struct _nested_target_iter* iter) {
-	if (iter->nested)
+	if (iter->nested) {
 		_free_nested(iter->nested);
+		free(iter->nested);
+		iter->nested = NULL;
+	}
 }
 
 static int _iter_nested(struct _nested_target_iter * iter) {
