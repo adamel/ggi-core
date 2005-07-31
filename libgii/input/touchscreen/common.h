@@ -2,7 +2,7 @@
 ******************************************************************************
 
    Input-touchscreen_common: common functions for touchscreen handling
-   
+
    Copyright (C) 2001 Tobias Hunger [tobias@fresco.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -46,7 +46,7 @@ typedef struct
    * screen point (m, n) in fractional pixels.  The fraction
    * is 1 / Transformation_Units_per_Pixel.
    */
-  
+
   int a, b, c, d, e, f, s;
 } Transformation_Coefficients;
 
@@ -54,7 +54,7 @@ typedef struct {
   int fd;
   int readonly;
   gii_event_mask sent;
-  
+
   int is_pressed;
   int is_calibrated;
   gii_cmddata_getdevinfo * dev_info;

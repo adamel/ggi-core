@@ -45,13 +45,13 @@ typedef struct parser_type {
 	int	 init_type;	/* Kind of init (see GII_MIT_*) */
 	struct parser_type *fbparser; /* Fallback parser type */
 } parser_type;
-	
+
 typedef struct {
 	int	(*parser)(gii_input *, uint8_t *, int); /* Parser function */
 	int	min_packet_len;
 	int	fd;
 	int	eof;	/* Non-zero when end-of-file has occured */
-	
+
 	uint32_t button_state;
 	uint32_t parse_state;
 

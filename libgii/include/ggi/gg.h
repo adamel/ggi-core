@@ -188,17 +188,17 @@ GGAPIFUNC void ggFreeConfig(gg_config);
 
 struct gg_location_iter {
 	struct gg_iter       iter;
-	
+
 	/* These must be set by the caller before calling
 	 * ggConfigIterLocation
 	 */
 	gg_config            config;
 	const char           *name;
-	
+
 	/* Placeholders for results */
 	char                 *location;
 	const char           *symbol;
-	
+
 	/* Internal */
 	void                 *_state;
 };
@@ -208,17 +208,17 @@ GGAPIFUNC int ggConfigIterLocation(struct gg_location_iter * iter);
 
 struct gg_target_iter {
 	struct gg_iter iter;
-	
+
 	/* These must be set by the caller before calling
 	 * ggConfigIterTarget
 	 */
 	gg_config             config;
 	const char            *input;
-	
+
 	/* Placeholders for results */
 	char                  *target;
 	char                  *options;
-	
+
 	/* Internal */
 	void                  *nested;
 };
@@ -394,7 +394,7 @@ typedef uint32_t gg_swartype;
 #define	GG_SWAR_ADV3DNOW	0x00000100 /* Implies MMX enhancements */
 #define	GG_SWAR_MAX		0x00000200
 #define	GG_SWAR_SIGD		0x00000400 /* 32b or 64b?? */
-#define	GG_SWAR_SSE3    	0x00000800
+#define	GG_SWAR_SSE3		0x00000800
 
 
 #ifdef GG_HAVE_INT64

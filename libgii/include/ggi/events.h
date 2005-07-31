@@ -186,8 +186,8 @@ typedef struct {
 
 	gii_event_mask	can_generate;
 
-	uint32_t       	num_buttons;	/* Maximum number of buttons. */
-	uint32_t       	num_axes;	/* Maximum number of axes. */
+	uint32_t	num_buttons;	/* Maximum number of buttons. */
+	uint32_t	num_axes;	/* Maximum number of axes. */
 } gii_cmddata_getdevinfo;
 #define GII_NUM_MAX		0xfffeffff /* If num_buttons or num_axes is
 					      more than this they should not
@@ -198,7 +198,7 @@ typedef struct {
 
 
 typedef struct gii_valrange {
-	int32_t       	min, center, max;
+	int32_t		min, center, max;
 } gii_valrange;
 
 typedef enum {
@@ -234,7 +234,7 @@ typedef enum {
 #define GII_CMDCODE_GETVALINFO	((uint32_t)0x02)
 typedef struct {
 
-	uint32_t       	number;		/* Number of the valuator */
+	uint32_t	number;		/* Number of the valuator */
 /* You may send this to get all valuators at once. Not recommended. */
 #define GII_VAL_QUERY_ALL 0xffffffff
 
@@ -286,8 +286,8 @@ typedef struct {
 
 	uint32_t  modifiers;	/* current modifiers in effect */
 	uint32_t  sym;		/* meaning of key	*/
-	uint32_t  label;       	/* label on key		*/
-	uint32_t  button;      	/* button number	*/
+	uint32_t  label;	/* label on key		*/
+	uint32_t  button;	/* button number	*/
 
 } gii_key_event;
 

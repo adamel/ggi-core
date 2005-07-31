@@ -5,7 +5,7 @@
 **	Copyright (C)	1995-1996	Andreas Beck
 **	Copyright (C)	1995-2000	Steffen Seeger
 **
-**	This file is distributed under the terms and conditions of the 
+**	This file is distributed under the terms and conditions of the
 **	MIT/X public license. Please see the file COPYRIGHT.MIT included
 **	with this software for details of these terms and conditions.
 **

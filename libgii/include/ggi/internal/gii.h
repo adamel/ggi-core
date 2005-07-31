@@ -2,7 +2,7 @@
 ******************************************************************************
 
    LibGII internals
- 
+
    Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
    Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 

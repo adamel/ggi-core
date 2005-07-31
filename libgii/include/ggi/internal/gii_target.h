@@ -2,7 +2,7 @@
 ******************************************************************************
 
    LibGII target internals.
- 
+
    Copyright (C) 2003 Christoph Egger	[Christoph_Egger@t-online.de]
 
    Permission is hereby granted, free of charge, to any person obtaining a
