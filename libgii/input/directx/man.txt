@@ -63,4 +63,4 @@ Bugs
   not always correct.
 
 - It is not possible to not open game controllers, which wastes system
-  resources should the application not be interrested.
+  resources should the application not be interested into them.
