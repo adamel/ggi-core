@@ -65,7 +65,7 @@ ggifunc_getmode		GGI_glide_getmode;
 ggifunc_setmode		GGI_glide_setmode;
 ggifunc_checkmode	GGI_glide_checkmode;
 ggifunc_getapi		GGI_glide_getapi;
-ggifunc_flush		GGI_glide_flush;	
+ggifunc_flush		GGI_glide_flush;
 
 ggifunc_setreadframe	GGI_glide_setreadframe;
 ggifunc_setwriteframe	GGI_glide_setwriteframe;

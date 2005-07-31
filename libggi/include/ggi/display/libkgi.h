@@ -68,7 +68,7 @@ ggifunc_crossblit	GGI_libkgi_crossblit;
 
 
 /* Visual-specific private data */
-typedef struct {	
+typedef struct {
 	PHYSZ_DATA
 
 	/* Framebuffer info */

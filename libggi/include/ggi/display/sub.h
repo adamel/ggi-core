@@ -30,7 +30,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-typedef struct { 
+typedef struct {
 	ggi_visual	*parent;
 	ggi_coord	position;
 	ggi_coord	botright;

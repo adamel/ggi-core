@@ -167,7 +167,7 @@ typedef struct
   kgi_u32_t dma2;
   kgi_u32_t dma3;
   kgi_u32_t dma4;
-	
+
 } Gx00_context_t;
 
 #define GX00_CONTEXT(vis) ((Gx00_context_t *)KGI_ACCEL_PRIV(vis))

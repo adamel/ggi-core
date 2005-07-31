@@ -33,7 +33,7 @@
 
 /* Visual-private data */
 
-typedef struct {	
+typedef struct {
 	PHYSZ_DATA
 
 	int width;
@@ -53,7 +53,7 @@ typedef struct {
 #define VCSA_FLAG_SHADE  0x0200
 
 
-/** 
+/**
  ** LibGGI internal stuff
  **/
 

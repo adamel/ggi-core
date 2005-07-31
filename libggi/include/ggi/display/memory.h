@@ -72,7 +72,7 @@ ggifunc_checkmode		GGI_memory_checkmode;
 ggifunc_setflags		GGI_memory_setflags;
 ggifunc_setPalette	GGI_memory_setPalette;
 
-enum memtype { 
+enum memtype {
 	MT_MALLOC, 	/* No parameters  : memory is malloced */
 	MT_EXTERN, 	/* only a pointer : draw there. Take care it
 			   is big enough. */

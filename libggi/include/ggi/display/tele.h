@@ -38,7 +38,7 @@ typedef struct {
 
 	int connected;
 	int mode_up;
-	
+
 	TeleEvent *wait_event;
 
 	long wait_type;

@@ -1,16 +1,16 @@
 /* $Id$
 ******************************************************************************
-  
+
    Warp-GGI
- 
+
    General Graphics Interface demo: realtime picture 'gooing'
    Written by Emmanuel Marty <core@ggi-project.org>
 
    rawpict.h: definitions for picture files management
-  
+
    This is a demonstration of LibGGI's functions and can be used as a
    reference programming example.
-  
+
    This software is placed in the public domain and can be used
    freely for any purpose. It comes with absolutely NO WARRANTY,
    either expressed or implied, including, but not limited to the

@@ -57,8 +57,8 @@ ggifunc_unpackpixels	GGI_color_L4_unpackpixels;
 
 ggifunc_getpalvec	GGI_color_getpalvec;
 ggifunc_setpalvec	GGI_color_setpalvec;
-ggifunc_getgamma	GGI_color_getgamma;	
-ggifunc_setgamma	GGI_color_setgamma;	
+ggifunc_getgamma	GGI_color_getgamma;
+ggifunc_setgamma	GGI_color_setgamma;
 
 typedef struct {
 	/* total = length(mask) + shift(mask)

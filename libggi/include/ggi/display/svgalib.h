@@ -28,7 +28,7 @@
 
    Programs need SUID root. You really should use KGI :-)
 
-   See source for miscellaneous stuff. 
+   See source for miscellaneous stuff.
    The SVGAlib target also supports banked and modeX modes.
 
 ******************************************************************************

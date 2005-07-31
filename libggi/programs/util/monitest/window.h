@@ -11,7 +11,7 @@
    warranties of merchantability or fitness for a particular purpose.
    Use it at your own risk. the author is not responsible for any damage
    or consequences raised by use or inability to use this program.
- 
+
 ******************************************************************************
 */
 
@@ -26,10 +26,10 @@ struct window {
 	int xorigin;                 /* upper left corner */
 	int yorigin;                 /* relative to visual */
 	int xsize;                   /* graph width       */
-	int ysize;                   
+	int ysize;
 
 	ggi_color backgroundcolor;
-	
+
 	int borderwidth;             /* coloured border with # pixels */
 	ggi_color bordercolor;
 

@@ -24,12 +24,12 @@
 
 ******************************************************************************
 */
- 
+
 /* Note: this font has been mangled slightly in order to get better
  * mappings to the ASCII characters.
  */
 
-static unsigned char font_data[127*8] = 
+static unsigned char font_data[127*8] =
 {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  /* ' ' */
 	0x30, 0x78, 0x78, 0x30, 0x30, 0x00, 0x30, 0x00,  /* '!' */

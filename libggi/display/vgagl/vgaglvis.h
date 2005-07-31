@@ -30,7 +30,7 @@
 
 /* Prototypes
  */
- 
+
 ggifunc_drawpixel_nc	GGI_vgagl_drawpixel_nc;
 ggifunc_drawpixel	GGI_vgagl_drawpixel;
 ggifunc_putpixel_nc	GGI_vgagl_putpixel_nc;

@@ -176,7 +176,7 @@ do {									\
     default: break; }}							\
   RADEON_CONTEXT(vis)->ctx_loaded = whatctx;				\
 } while (0)
-	
+
 ggifunc_drawhline   GGI_kgi_radeon_drawhline;
 ggifunc_drawvline   GGI_kgi_radeon_drawvline;
 ggifunc_drawline    GGI_kgi_radeon_drawline_2d;

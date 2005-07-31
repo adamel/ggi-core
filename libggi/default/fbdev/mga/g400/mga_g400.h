@@ -110,7 +110,7 @@ mga_gcupdate(volatile uint8_t *mmioaddr, struct mga_g400_priv *priv,
 		priv->oldbr.y = gc->clipbr.y;
 	}
 }
-	
+
 ggifunc_getcharsize	GGI_mga_g400_getcharsize;
 ggifunc_putc		GGI_mga_g400_putc;
 ggifunc_puts		GGI_mga_g400_puts;

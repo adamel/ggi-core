@@ -38,7 +38,7 @@ ggifunc_setmode		GGI_tile_setmode;
 ggifunc_checkmode	GGI_tile_checkmode;
 ggifunc_getapi		GGI_tile_getapi;
 ggifunc_setflags	GGI_tile_setflags;
-	
+
 ggifunc_flush		GGI_tile_flush_db;
 ggifunc_flush		GGI_tile_flush;
 

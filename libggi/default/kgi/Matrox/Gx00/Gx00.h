@@ -11,7 +11,7 @@
 **	Copyright (C)	1999-2002	Johan Karlberg
 **					Rodolphe Ortalo
 **
-**	This file is distributed under the terms and conditions of the 
+**	This file is distributed under the terms and conditions of the
 **	MIT/X public license. Please see the file COPYRIGHT.MIT included
 **	with this software for details of these terms and conditions.
 **

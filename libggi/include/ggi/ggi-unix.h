@@ -2,7 +2,7 @@
 ******************************************************************************
 
    LibGGI UNIX-specific API header file
- 
+
    Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -24,7 +24,7 @@
 
 ******************************************************************************
 */
-              
+
 #ifndef _GGI_GGI_UNIX_H
 #define _GGI_GGI_UNIX_H
 
