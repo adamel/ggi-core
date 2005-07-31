@@ -375,8 +375,11 @@ struct _nested_target_iter {
 };
 
 static void _free_nested(struct _nested_target_iter* iter) {
-	if (iter->nested)
+	if (iter->nested) {
 		_free_nested(iter->nested);
+		free(iter->nested);
+		iter->nested = NULL;
+	}
 }
 
 static int _iter_nested(struct _nested_target_iter * iter) {
@@ -504,7 +507,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 	target.config = conf;
 	location.config = conf;
 	
-	target.input  = targetspec;
+	target.input  = (char*)targetspec;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
@@ -521,7 +524,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 				continue;
 			}
 			if (location.symbol == NULL)
-				location.symbol = symbol;
+				location.symbol = (char*)symbol;
 			hook = ggFromScope(scope, location.symbol);
 			if (hook == NULL) {
 				DPRINT("! symbol \"%s\" not found.\n",
