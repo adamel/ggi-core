@@ -292,8 +292,8 @@ void ggFreeConfig(gg_config cfg)
 static int _wildcardMatch(const char * pattern, const char * name)
 {
 	int la, lb, lp, ln;
-	char * c;
-	for(lp = strlen(pattern), la = 0, c = (char*)pattern; *c; c++, la++)
+	const char * c;
+	for(lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
 		if (*c == '*') {
 			if (memcmp(name, pattern, la))
 				return 0;
@@ -394,10 +394,10 @@ Target spec parsing
 struct _nested_target_iter {
 	struct gg_target_iter * main;
 	struct _nested_target_iter * nested;
-	char * input;
+	const char * input;
 	char   target[MAXTGTLEN];
 	char * options;
-	char * upopts;
+	const char * upopts;
 	int    depth;
 };
 
