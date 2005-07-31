@@ -4,7 +4,7 @@
    Galloc debugging macros
 
    Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
-  
+
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation

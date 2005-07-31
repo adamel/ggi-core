@@ -3,13 +3,13 @@
 
    LibGAlloc implementation for LibKGI target -- header.
 
-   
-  
-   Copyright (c) Thu Mar 22 2001 by: 
+
+
+   Copyright (c) Thu Mar 22 2001 by:
 	Brian S. Julin		bri@calyx.com
 
-  
-   
+
+
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -20,8 +20,8 @@
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
-   The above copyright notice applies to all files in this package, unless 
-   explicitly stated otherwise in the file itself or in a file named COPYING 
+   The above copyright notice applies to all files in this package, unless
+   explicitly stated otherwise in the file itself or in a file named COPYING
    in the same directory as the file.
 
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

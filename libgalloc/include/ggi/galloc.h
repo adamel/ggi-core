@@ -83,7 +83,7 @@ typedef struct ggiGA_resource *ggiGA_resource_taghandle;
  * The following error codes are used for LibGAlloc-specific circumstances.
  */
 
-/* This occurs when a request cannot be honored due to lack of resources. 
+/* This occurs when a request cannot be honored due to lack of resources.
  */
 #define GALLOC_EUNAVAILABLE	-1
 
@@ -91,7 +91,7 @@ typedef struct ggiGA_resource *ggiGA_resource_taghandle;
  */
 #define GALLOC_EFAILED		-2
 
-/* This means that a request was too vague, resulting in an ambiguity.  
+/* This means that a request was too vague, resulting in an ambiguity.
  * This will not happen if the caller is specific enough.
  */
 #define GALLOC_ESPECIFY		-3
@@ -131,7 +131,7 @@ GGIGAAPIFUNC int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 
 
 /* See manual page ggiGAanprintf(3GGI) */
-GGIGAAPIFUNC int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
+GGIGAAPIFUNC int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 		  size_t size, const char *format, char **out);
 
 
@@ -149,10 +149,10 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list);
 
 /* See manual page ggiGAAdd(3GGI) */
 GGIGAAPIFUNC int ggiGAAdd(ggiGA_resource_list *reqlist,
-	struct ggiGA_resource_props *props, 
+	struct ggiGA_resource_props *props,
 	enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
 
-int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
+int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		 ggi_mode *mode, ggi_directbuffer *db,
 		 ggiGA_resource_handle *handle);
 
@@ -235,8 +235,8 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
    without internal/galloc.h.  See ga_prop.h.
  **********************************************************************/
 
-/* How to get an llobj's resources (if it has them) which is a NULL 
- * terminated list of ggiGA_resource_handle *'s 
+/* How to get an llobj's resources (if it has them) which is a NULL
+ * terminated list of ggiGA_resource_handle *'s
  */
 #define GA_LL_SET(obj) \
 (obj)->ptrs[((obj)->map>>GGI_LL_GA_SHIFT)&GGI_LL_ATTRIB_MASK]
@@ -258,8 +258,8 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 /* Converts pixel to dots and vice versa.
  * Make sure, that you don't use subpixels or subdots.
  */
-int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot); 
-int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel); 
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot);
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel);
 
 
 /* Convert any nature measure to pixels and vice versa.
@@ -285,7 +285,7 @@ GGIGAAPIFUNC int ggiGAFind(ggiGA_resource_list list,
 	ggiGA_resource_handle handle);
 
 
-/* This function allows a new resource management structure to be 
+/* This function allows a new resource management structure to be
  * created from "properties" and "private data", without adding it
  * to a request list. The structure content is copied, so it may be reused
  * or freed without affecting the newly created resource.
@@ -295,7 +295,7 @@ GGIGAAPIFUNC ggiGA_resource_handle ggiGACopyIntoResource(
 	void *priv, size_t privlen);
 
 
-/* This function allows a new resource management structure to be 
+/* This function allows a new resource management structure to be
  * created from "properties" and "private data", without adding it
  * to a request list. The structure content is wrapped, so it can NOT
  * be reused or freed without affecting the newly created resource.
@@ -325,7 +325,7 @@ GGIGAAPIFUNC ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
 
 /* As above, but returns the previous member (or last member if handle == NULL)
  */
-ggiGA_resource_list ggiGAGetPrev(ggiGA_resource_list list, 
+ggiGA_resource_list ggiGAGetPrev(ggiGA_resource_list list,
 				 ggiGA_resource_handle handle);
 ggiGA_resource_list ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 					ggiGA_resource_handle handle);
@@ -374,7 +374,7 @@ GGIGAAPIFUNC int ggiGAAddMutualCompound(ggiGA_resource_list list,
 /* Set the private structure in a resource. Note: It frees, allocates, and
    fills the private structure in the resource, so use ggiGAGetPriv if you
    wanted to save the old values.  The size is mandatory and must be the
-   number of bytes to copy from the provided pointer.  
+   number of bytes to copy from the provided pointer.
  */
 int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size);
 #endif

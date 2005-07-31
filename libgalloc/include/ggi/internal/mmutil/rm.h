@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-/* Some tweaks for use in LibGalloc.  Note Makefile.am specifies some 
+/* Some tweaks for use in LibGalloc.  Note Makefile.am specifies some
    commandline defines that alter mmutils.h */
 #include <ggi/mmutil.h>
 

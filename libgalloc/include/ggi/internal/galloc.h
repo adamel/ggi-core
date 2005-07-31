@@ -63,7 +63,7 @@ GGIGAAPIFUNC int ggiGARelease_template(ggi_visual_t vis,
 	ggiGA_resource_handle *handle,
 	struct ggiGA_template_state *state, void *privstate);
 
-/* Template callback flags, used to decide whether to call a 
+/* Template callback flags, used to decide whether to call a
  * callback function, and inside a callback function to figure out
  * why/when it has been called.  See the do_callback inline function
  * in templates.c for an understanding of the control flow.
@@ -83,11 +83,11 @@ enum ggiGA_callback_command {
 struct ggiGA_taghead;				/* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 
-typedef int (ggiGA_reset_checkstate)(ggi_visual_t vis, 
+typedef int (ggiGA_reset_checkstate)(ggi_visual_t vis,
 				     struct ggiGA_template_state *state,
 				     void *privstate);
 
-typedef int (ggiGA_migrate_checkstate)(ggi_visual_t vis, 
+typedef int (ggiGA_migrate_checkstate)(ggi_visual_t vis,
 				       struct ggiGA_template_state *state,
 				       void *privstate,
 				       ggiGA_resource_list from,
@@ -103,7 +103,7 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     struct ggiGA_template_state *state,
 				     void *privstate);
 
-/* Prototypes for functions available in templates.c: 
+/* Prototypes for functions available in templates.c:
  */
 
 /* Builds rings (linked lists) based on tag groups. */
@@ -126,9 +126,9 @@ GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_set;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_unset;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
 
-/* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these 
- * structures directly.  Any other access to these structures must be 
- * through LibGAlloc API functions.  This keeps us from losing our minds.  
+/* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these
+ * structures directly.  Any other access to these structures must be
+ * through LibGAlloc API functions.  This keeps us from losing our minds.
  */
 #define GA_RESOURCE_COMMON_MEMBERS \
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
@@ -176,7 +176,7 @@ struct ggiGA_resource {
 
 	/* Target or resource-type-specific properties can be put here.  This
 	 * area is respected by all the list manipulation functions and treated
-	 * identically to the props area.  Note GA_RT_FRAME resources use this 
+	 * identically to the props area.  Note GA_RT_FRAME resources use this
 	 * area, so it is not available for re-use in GA_RT_FRAME resources.
 	 */
 	void *priv;
@@ -200,8 +200,8 @@ struct ggiGA_taghead {
 	/* Flags defining the semantic of the tag group head */
 	unsigned int flags;
 
-	/* If GA_TAGHEAD_EXCLUSIVE is set, the resources must still be 
-	 * use the same type of storage as they must in a normal tag group, 
+	/* If GA_TAGHEAD_EXCLUSIVE is set, the resources must still be
+	 * use the same type of storage as they must in a normal tag group,
 	 * such they can be shared.  However, storage should not overlap
 	 * among resources in this tag group.
 	 */
@@ -215,7 +215,7 @@ typedef int (GASet)(ggi_visual_t vis, ggiGA_resource_list request,
 		    ggiGA_resource_list *result);
 typedef int (GARelease)(ggi_visual_t vis, ggiGA_resource_list *list,
 			ggiGA_resource_handle *handle);
-typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request, 
+typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request,
 			 size_t size, char *format, char **out);
 
 /* This one is private, for use by ggiGAAddMode */
@@ -237,13 +237,13 @@ typedef struct gallocpriv {
 	/* The list of currently allocated resources in this visual */
 	ggiGA_resource_list current_reslist;
 
-	/* This contains a copy of the last successful request list 
+	/* This contains a copy of the last successful request list
 	 * to ggiGASet, in case the user loses it.
 	 */
 	ggiGA_resource_list current_reqlist;
 
-	/* This is the master copy of the list representing resources 
-	 * available on the visual. 
+	/* This is the master copy of the list representing resources
+	 * available on the visual.
 	 */
 	ggiGA_resource_list haslist;
 
@@ -299,10 +299,10 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 	"Translation Window",       /* GA_RT_WINDOW    */     \
 	"Miscellaneous",            /* GA_RT_MISC      */     \
 	"Renderer",                 /* GA_RT_MISC      */     \
-	"Reslist Internal"          /* GA_RT_MISC      */      
+	"Reslist Internal"          /* GA_RT_MISC      */
 
 #define GA_RTFRAMESTRINGS \
-	"Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
+	"Unspecified"               /* GA_RT_FRAME_DONTCARE */
 
 #define GA_RTBUFFERSTRINGS \
 	"Unspecified",              /* GA_RT_BUFFER_DONTCARE */   \
@@ -342,11 +342,11 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 
 #define GA_RTRENDERERSTRINGS \
 	"Unspecified",              /* GA_RT_RENDERER_DONTCARE */   \
-	"GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */ 
+	"GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */
 
 #define GA_RTRESLISTSTRINGS \
 	"NOOP",                     /* GA_RT_RESLIST_DONTCARE */   \
-	"Tag Group Head"            /* GA_RT_RESLIST_DRAWOPS  */ 
+	"Tag Group Head"            /* GA_RT_RESLIST_DRAWOPS  */
 
 #define GA_RTSTRING(vis, r) LIBGGI_GALLOCEXT(vis)->\
 rtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]

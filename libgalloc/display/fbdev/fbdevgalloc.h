@@ -1,13 +1,13 @@
 /* $Id$
 ******************************************************************************
 
-   LibGAlloc implementation for "fbdev" target -- header.   
-  
-   Copyright (c) Mon Mar  5 2001 by: 
+   LibGAlloc implementation for "fbdev" target -- header.
+
+   Copyright (c) Mon Mar  5 2001 by:
 	Brian S. Julin		bri@calyx.com
-   
+
 This software may be redistributed under the terms of the GNU Public
-License -- see the file COPYING in the parent directory of the 
+License -- see the file COPYING in the parent directory of the
 source code.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

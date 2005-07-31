@@ -177,7 +177,7 @@ GGIGAAPIFUNC int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
  */
 
 #if 0
-int ggiGACheckIfShareable(ggi_visual_t vis, 
+int ggiGACheckIfShareable(ggi_visual_t vis,
 		     ggiGA_resource_handle reshandle,
 		     ggiGA_resource_handle tocompare);
 

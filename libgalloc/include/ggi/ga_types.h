@@ -252,7 +252,7 @@ enum ggiGA_storage_type {
 	GA_STORAGE_REALRAM_RO	= GA_STORAGE_REALRAM   & ~GA_STORAGE_READ,
 	GA_STORAGE_VRAM		= GA_STORAGE_NORMAL    | GA_STORAGE_ONBOARD,
 	GA_STORAGE_VRAM_RO	= GA_STORAGE_VRAM      & ~GA_STORAGE_READ,
-	GA_STORAGE_SWAP		= GA_STORAGE_REALRAM   | 
+	GA_STORAGE_SWAP		= GA_STORAGE_REALRAM   |
 				  GA_STORAGE_SECONDARY | GA_STORAGE_VIRT,
 	GA_STORAGE_SWAP_RO	= GA_STORAGE_SWAP      & ~GA_STORAGE_READ,
 	GA_STORAGE_DMA		= GA_STORAGE_REALRAM   | GA_STORAGE_TRANSFER,
@@ -355,7 +355,7 @@ enum ggiGA_storage_share {
 	GA_SHARE_FORCEDONTSHARE	= 0x00000001,
 
 	/* The resource has to be copyied before writing. This is i.e.
-	 * necessary, when you share the resource with an read-only one. 
+	 * necessary, when you share the resource with an read-only one.
 	 */
 	GA_SHARE_COPYONWRITE	= 0x00000002,
 

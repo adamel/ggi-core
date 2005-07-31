@@ -59,11 +59,11 @@ struct ggiGA_tank_props {
 
 struct ggiGA_motor_props {
 
-	/* All units as per the GA_COORDBASE* bits set in 
-	 * the common .flags member. 
+	/* All units as per the GA_COORDBASE* bits set in
+	 * the common .flags member.
 	 */
 
-	/* When positioned and sized on the screen, some features must 
+	/* When positioned and sized on the screen, some features must
 	 * be positioned and sized on a snap grid.
 	 */
 	ggi_coord pos_snap;	/* Size of grid for positioning */
@@ -71,8 +71,8 @@ struct ggiGA_motor_props {
 	ggi_coord grid_start;	/* Upper left of the snap grid */
 	ggi_coord grid_size;	/* Size of the snap grid */
 
-	/* For resources that support pixeldoubling/scaling or for 
-	 * overlay windows that drive the DAC directly, these 
+	/* For resources that support pixeldoubling/scaling or for
+	 * overlay windows that drive the DAC directly, these
 	 * define the available scaling factors.
 	 */
 	ggi_coord mul_min, mul_max;	/* dot double, triple, etc. */
@@ -101,15 +101,15 @@ struct ggiGA_resource_props {
 	/* bits to control sharing by the user */
 	enum ggiGA_storage_share storage_share;
 
-	/* Meaning of qty and flags vary depending on type of resource. 
+	/* Meaning of qty and flags vary depending on type of resource.
 	   For the latter, see GA_FLAGS* defs in ga_types.h */
 	uint16_t qty;
 	uint32_t flags;
 
-	/* On the way into a request, this is the desired size, 
+	/* On the way into a request, this is the desired size,
 	 * when returned back from gallocation, this is the
 	 * maximum size.  Units for tanks are in pixels; Units for motors
-	 * are in same units as snap grid (see GA_COORDBASE* values in .flags) 
+	 * are in same units as snap grid (see GA_COORDBASE* values in .flags)
 	 */
 	union {
 		ggi_coord area;

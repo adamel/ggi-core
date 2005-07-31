@@ -74,19 +74,19 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out);
  */
 int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
-/* Prepend a copy of the resource at "handle" to the list "*list". 
+/* Prepend a copy of the resource at "handle" to the list "*list".
  * On success, "list" has a different value assigned to it.
  */
 int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
-/* Append a copy of the resource at "handle" to the list "*list". 
+/* Append a copy of the resource at "handle" to the list "*list".
  */
 GGIGAAPIFUNC int ggiGAAppend(
 	ggiGA_resource_handle handle,
 	ggiGA_resource_list *list);
 
 
-/* Removes (and frees) the resource pointed to by "handle" out of the 
+/* Removes (and frees) the resource pointed to by "handle" out of the
  * resource-list pointed to by "*list". if present, "list" is passed by
  * reference, as this may change the pointer to the
  * list (e.g. to NULL to indicate that the list is now empty.)
@@ -96,7 +96,7 @@ GGIGAAPIFUNC int ggiGARemove(
 	ggiGA_resource_handle *handle);
 
 
-/* Removes (and frees) the resource pointed to by "handle" out of the 
+/* Removes (and frees) the resource pointed to by "handle" out of the
  * resource-list pointed to by "*list", INCLUDING the cap, if present.
  * "list" is passed by reference, as this may change the pointer to the
  * list (e.g. to NULL to indicate that the list is now empty.)
@@ -105,10 +105,10 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
 		       ggiGA_resource_handle *handle);
 
 /* Frees a handle, setting the handle to NULL when done, but takes
- * care not to free any mutual props.  The handle should of course 
+ * care not to free any mutual props.  The handle should of course
  * NOT be present in the list at the time.
  */
-int ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
+int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
 			    ggiGA_resource_handle *handle);
 
 
@@ -140,11 +140,11 @@ GGIGAAPIFUNC int ggiGASpliceList(
 #define ggiGAPrependList(this, tothis)      \
 			ggiGAAppendList(tothis, this);
 
-/* Finds the first resource in the list which points to the 
+/* Finds the first resource in the list which points to the
  * same properties as "handle".  This is used by ggiGACopyList and
  * ggiGAFreeDetachedHandle to detect mutual resources.  You know a resource
- * is a mutual resource if the "handle" is in the list and ggiGAPropsHandle 
- * does not return the same value given in "handle".  (But you do NOT 
+ * is a mutual resource if the "handle" is in the list and ggiGAPropsHandle
+ * does not return the same value given in "handle".  (But you do NOT
  * know the converse.)  This is a very internal function you must know
  * what you are doing to use correctly.
  */
@@ -154,7 +154,7 @@ ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
 /* Find the last resource in the compound resource to which "handle"
  * belongs.  The "list" parameter is not needed now, but may be if we
  * change the list structure.  "handle" should not be a CAP, and CAPs
- * are not returned, rather the resource before them is. 
+ * are not returned, rather the resource before them is.
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastSeeabove(
 	ggiGA_resource_list list,
@@ -162,7 +162,7 @@ GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastSeeabove(
 
 
 /* Finds and returns the handle of the first (successful) GA_RT_FRAME
- * resource. If the returned "handle" is NULL, then there is _no_ 
+ * resource. If the returned "handle" is NULL, then there is _no_
  * GA_RT_FRAME in the list, which should never happen.
  */
 ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist);
@@ -190,9 +190,9 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
  */
 
 
-GGIGAAPIFUNC int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
-                     struct ggiGA_resource_props *props, 
-                     enum ggiGA_resource_type rt, 
+GGIGAAPIFUNC int ggiGAAddSeeabove(ggiGA_resource_list *reqlist,
+                     struct ggiGA_resource_props *props,
+                     enum ggiGA_resource_type rt,
                      ggiGA_resource_handle *handle);
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
@@ -221,13 +221,13 @@ int ggiGACarbCapSanity(ggiGA_resource_handle res);
 #define GA_AUTOCMP(x,op,y) ((x != GGI_AUTO) && (x op y))
 
 
-/* Check if either x or y are set to GGI_AUTO, or x <op> y is true. */ 
+/* Check if either x or y are set to GGI_AUTO, or x <op> y is true. */
 #define GA_AUTO2CMP(x,op,y) \
 ((x == GGI_AUTO) || (y == GGI_AUTO) || (x op y))
 
 
 /* Compare members in (struct *) "res" to those in (struct *) "cap".
- * NOTE: Variable names "res" and "cap" must be used and must be of 
+ * NOTE: Variable names "res" and "cap" must be used and must be of
  * correct type in order to use this.
  */
 #define GA_CAPCMP(member, op) \

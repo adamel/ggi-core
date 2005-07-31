@@ -83,7 +83,7 @@ typedef enum {
 	RANGE_ANSWER_MASK     = 0x7fff0000,
 
 	/* user flags, may be OR'd */
-	    
+
 	   /* misc */
 
 	RANGE_RELOCATABLE     = 0x00000001, /* set if the range can be
@@ -115,16 +115,16 @@ typedef enum {
 typedef struct rm_range_attribute {
 
 	/* Set by the caller. */
-	
+
 	size_t width;
 	size_t height;
-	
+
 	void    * owner;
-	
+
 	rangeFlags flags;
 
 	/* These are set by the range manager algorithm. */
-	
+
 	size_t start;
 	size_t stride;
 
@@ -234,7 +234,7 @@ typedef struct rm_chunk_list {
 	int count;
 	int allocated;
 	size_t size;
-	/* maybe : 
+	/* maybe :
 	   size_t free; // remaining memory.
 	   size_t wasted; // marked as used but actually free
 	   (relevant padding)
@@ -275,8 +275,8 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 
 /***************** Generic endian/bitorder swapping macros *******************
  * This being several millenia AFTER mankind invented the wheel,
- * one would THINK there would be a standard (or at least popular) 
- * header for this type of thing, but damned if I can find one... 
+ * one would THINK there would be a standard (or at least popular)
+ * header for this type of thing, but damned if I can find one...
  */
 
 
@@ -369,7 +369,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 #define BO_EP_BACKASS_WORDS	0x00003c00 /* full Reverse bit order words */
 #define BO_EP_BACKASS_BYTES	0x00001c00 /* full Reverse bit order bytes */
 
-/* These operations are used to adjust endianness when 
+/* These operations are used to adjust endianness when
    reading/writing batchparm data. */
 
 #ifndef BYTE_ORDER
@@ -684,7 +684,7 @@ struct batchparm {
 typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
 typedef int (bo_pt_callback)(int srcpt, int destpt);
-typedef int (bo_match_func)(batchop_t src, batchop_t dest, 
+typedef int (bo_match_func)(batchop_t src, batchop_t dest,
 			    bo_pt_callback *cmp);
 typedef int (bo_go_func)(batchop_t src, batchop_t dest, int numrows);
 
@@ -719,8 +719,8 @@ bo_def_match(src, dest, cmp) : dest->match(src, dest, cmp))
 ((dest->go == NULL)    ? bo_def_go(src, dest, n) : dest->go(src, dest, n))
 
 
-/* Now for lots of building-block macros... oh, if only inline 
- * was pervasive.  I hate debugging code with macros like this... sigh. 
+/* Now for lots of building-block macros... oh, if only inline
+ * was pervasive.  I hate debugging code with macros like this... sigh.
  */
 
 #define _bo_initparms(bo) \
