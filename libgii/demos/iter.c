@@ -1,3 +1,4 @@
+#include "config.h"
 #include <ggi/gg.h>
 
 struct my_iter {
