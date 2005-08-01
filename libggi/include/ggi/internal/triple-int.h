@@ -68,11 +68,11 @@
 #endif /* INT32_C */
 #endif /* GG_HAVE_INT64 */
 
-#ifdef INT16_C
+#if defined(INT16_C) && !defined(DTYPE_3)
 #if INT_MAX == INT16_C(32767)
 #define DTYPE_3 uint32_t
 #endif
-#endif /* INT16_C */
+#endif /* INT16_C && !DTYPE_3 */
 #endif /* HALF_MUL_DIVMOD_3 */
 
 #define BITS_3 (sizeof(unsigned) * 8)
