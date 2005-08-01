@@ -36,6 +36,97 @@
 #include <string.h>
 #include <unistd.h>
 
+
+struct gii_reaction_fd {
+
+	int fd;
+	int mode;
+};
+
+struct gii_reaction_timer {
+
+	unsigned msec;  /* timeout   */
+	struct timeval at;
+};
+
+struct gii_reaction {
+	
+	int                type;
+	struct gii_source *src;
+	uint32_t          *nerve; /* user slot for event notification */
+	
+	GG_LIST_ENTRY(gii_reaction) r_src;
+	GG_LIST_ENTRY(gii_reaction) r_inp;
+	
+	union _gii_reaction_any {
+		struct gii_reaction_fd     fd;
+		struct gii_reaction_timer  timer;
+	} r;
+};
+
+struct gii_reactor_inp {
+	
+	/* registered reactions, organized by type */
+	
+	GG_LIST_HEAD(,gii_reaction) r_fds;
+	GG_LIST_HEAD(,gii_reaction) r_timers;
+	
+	int        maxfd;
+	fd_set     rfds;
+	fd_set     wfds;
+	fd_set     efds;
+};
+
+struct gii_reactor_src {
+	
+	GG_LIST_HEAD(,gii_reaction) rcts;  /* list for this source */
+	
+	int seen; /* number of reactions that were triggered */
+};
+
+#define SOURCE_REACTOR(src) \
+           ((struct gii_reactor_src*)(src->impl.reactor))
+#define SOURCE_REACTIONS(src) \
+           (&(SOURCE_REACTOR(src)->rcts))
+#define FIRST_SOURCE_REACTION(src) \
+            GG_LIST_FIRST(SOURCE_REACTIONS(src))
+#define FOREACH_SOURCE_REACTION(src, rea) \
+            GG_LIST_FOREACH(rea,SOURCE_REACTIONS(src),r_src)
+#define ADD_SOURCE_REACTION(src, rea) \
+            GG_LIST_INSERT_HEAD(SOURCE_REACTIONS(src),rea,r_src)
+#define REM_SOURCE_REACTION(src, rea) \
+            GG_LIST_REMOVE(rea,r_src)
+
+
+#define INPUT_REACTOR(inp) ((struct gii_reactor_inp*)(inp->reactor))
+
+#define INPUT_FDS(inp)     (&(INPUT_REACTOR(inp)->r_fds))
+#define FOREACH_INPUT_FD(inp, rea) GG_LIST_FOREACH(rea,INPUT_FDS(inp),r_inp)
+#define ADD_INPUT_FD(inp, rea) GG_LIST_INSERT_HEAD(INPUT_FDS(inp),rea,r_inp)
+#define REM_INPUT_FD(inp, rea) GG_LIST_REMOVE(rea,r_inp)
+
+/* 
+ * Use LIST, because we often need to remove random elements to
+ * reschedule then later.
+ */
+#define INPUT_TIMERS(inp)     (&(INPUT_REACTOR(inp)->r_timers))
+
+#define FOREACH_INPUT_TIMER(inp, rea) \
+            GG_LIST_FOREACH(rea,INPUT_TIMERS(inp),r_inp)
+#define FIRST_INPUT_TIMER(inp) \
+            GG_LIST_FIRST(INPUT_TIMERS(inp))
+#define ADD_INPUT_TIMER_FIRST(inp, rea) \
+            GG_LIST_INSERT_HEAD(INPUT_TIMERS(inp),rea,r_inp)
+#define ADD_INPUT_TIMER_AFTER(inp, rea, ref) \
+            GG_LIST_INSERT_AFTER(ref,rea,r_inp)
+#define ADD_INPUT_TIMER_BEFORE(inp, rea, ref) \
+            GG_LIST_INSERT_BEFORE(ref,rea,r_inp)
+#define REM_INPUT_TIMER(inp, rea) \
+            GG_LIST_REMOVE(rea,r_inp)
+#define NEXT_INPUT_TIMER(rea) \
+            GG_LIST_NEXT(rea,r_inp)
+
+
 /* a > b  -> -1 
  * a = b  ->  1
  * a < b  ->  0
@@ -51,7 +142,7 @@ _cmptv(struct timeval *a, struct timeval *b)
 }
 
 static struct gii_reaction*
-_giiReaction(struct gii_source *src, int type, uint32_t *nrv)
+_new_reaction(struct gii_source *src, int type, uint32_t *nrv)
 {
 	struct gii_reaction *rea;
 	
@@ -69,7 +160,7 @@ _giiReaction(struct gii_source *src, int type, uint32_t *nrv)
 }
 
 static int
-_giiWatchFD(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
+_watch_fd(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 {
 	struct gii_reaction *rea;
 	
@@ -78,7 +169,7 @@ _giiWatchFD(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 		return GGI_EARGINVAL;
 	}
 	
-	if((rea = _giiReaction(src, GII_NERVE_FD, nrv)) == NULL) {
+	if((rea = _new_reaction(src, GII_NERVE_FD, nrv)) == NULL) {
 		DPRINT_CORE("! cannot allocate reaction.\n");
 		return GGI_ENOMEM;
 	}
@@ -116,11 +207,11 @@ _schedule(struct gii_reaction *rea) {
 }
 
 static int
-_giiWatchTimer(struct gii_source *src, uint32_t *nrv, unsigned int msec)
+_watch_timer(struct gii_source *src, uint32_t *nrv, unsigned int msec)
 {
 	struct gii_reaction *rea;
 	
-	if((rea = _giiReaction(src, GII_NERVE_TIMER, nrv)) == NULL) {
+	if((rea = _new_reaction(src, GII_NERVE_TIMER, nrv)) == NULL) {
 		return GGI_ENOMEM;
 	}
 	
@@ -136,51 +227,9 @@ _giiWatchTimer(struct gii_source *src, uint32_t *nrv, unsigned int msec)
 }
 
 
-static int
-_giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
-{
-	switch(nrv->type) {
-	case GII_NERVE_TIMER:
-		return _giiWatchTimer(src, nrv->any.nerve,
-				      nrv->timer.freq);
-	case GII_NERVE_FD:
-		return _giiWatchFD(src, nrv->any.nerve,
-				   nrv->fd.fd, nrv->fd.mode);
-	default:
-		DPRINT_CORE("! nerve type %i not supported.\n", nrv->type);
-		return GGI_ENOFUNC;
-	}
-}
-
-static int
-_giiCutNerve(struct gii_source *src, uint32_t *nrv)
-{
-	struct gii_reaction *rea;
-	
-	FOREACH_SOURCE_REACTION(src, rea)
-		if(rea->nerve == nrv)
-			break;
-	
-	if(rea == NULL)
-		return GGI_ENOTFOUND;
-	
-	switch(rea->type) {
-	case GII_NERVE_FD:
-		REM_SOURCE_REACTION(src, rea);
-		break;
-	case GII_NERVE_TIMER:
-		REM_INPUT_TIMER(src->impl.inp, rea);
-		break;
-	default:
-		return GGI_EARGINVAL;
-	}
-	REM_SOURCE_REACTION(src, rea);
-	free(rea);
-	return GGI_OK;
-}
 
 static inline int
-_giiCheckTimers(struct gii_input* inp)
+_check_timers(struct gii_input* inp)
 {
 	struct gii_reaction * rea;
 	int timers;
@@ -199,7 +248,7 @@ _giiCheckTimers(struct gii_input* inp)
 			break;
 		timers++;
 		*rea->nerve = 1;
-		rea->src->impl.reactor.seen++;
+		SOURCE_REACTOR(rea->src)->seen++;
 		REM_INPUT_TIMER(inp,rea);
 		_schedule(rea);
 	}
@@ -208,7 +257,7 @@ _giiCheckTimers(struct gii_input* inp)
 }
 
 static int
-_giiPoll(struct gii_input* inp, struct timeval * tv)
+_select_poll(struct gii_input* inp, struct timeval * tv)
 {
 	struct gii_reaction * rea;
 	struct gii_source * src;
@@ -222,7 +271,7 @@ _giiPoll(struct gii_input* inp, struct timeval * tv)
 start_over:
 	
 	/* check for exhausted timers */
-	evts = _giiCheckTimers(inp);
+	evts = _check_timers(inp);
 	
 	/* set timer for select */
 	if(evts) {
@@ -272,7 +321,7 @@ prepare_fds:
 	}
 	
 	/* select */
-	ret = select(inp->reactor.maxfd, &rfds, &wfds, NULL, &ttv);
+	ret = select(INPUT_REACTOR(inp)->maxfd, &rfds, &wfds, NULL, &ttv);
 	
 	if(ret < 0) {
 		DPRINT_CORE("! error %i in select.\n", ret);
@@ -294,19 +343,19 @@ prepare_fds:
 				 * between them in giiCutNerve.
 				 */
 				*rea->nerve = 1;
-				rea->src->impl.reactor.seen++;
+				SOURCE_REACTOR(rea->src)->seen++;
 				evts++;
 			}
 		}
 	}
 	
 	/* XXX: Only check timers if select timeout? */
-	evts += _giiCheckTimers(inp);
+	evts += _check_timers(inp);
 	
-notify_sources:	
+notify_sources:
 	/* notify sources */
 	FOREACH_SOURCE(src, inp) {
-		if(src->impl.reactor.seen) {
+		if(SOURCE_REACTOR(rea->src)->seen) {
 			/* Reactions can safely be
 			 * registered/unregistered during this
 			 * call. New sources can even be added to this
@@ -318,7 +367,7 @@ notify_sources:
 			 * and perform it at safe time.
 			 */
 			src->ops.poll(src);
-			src->impl.reactor.seen = 0;
+			SOURCE_REACTOR(rea->src)->seen = 0;
 			FOREACH_SOURCE_REACTION(src, rea)
 				*rea->nerve = 0;
 		}
@@ -327,31 +376,116 @@ notify_sources:
 	return evts;
 }
 
-static struct gii_reactor_ops ops = {
-	&_giiPoll,
-	&_giiCutNerve,
-	&_giiSetNerve,
-};
 
-int
-_giiReactorInstall(struct gii_input * inp)
+static int
+_select_set_nerve(struct gii_source *src, union gii_nerve *nrv)
 {
-	inp->reactops = &ops;
+	switch(nrv->type) {
+	case GII_NERVE_FD:
+		return _watch_fd(src,nrv->any.nerve,nrv->fd.fd,nrv->fd.mode);
+	case GII_NERVE_TIMER:
+		return _watch_timer(src,nrv->any.nerve,nrv->timer.freq);
+	default:
+		DPRINT_CORE("! nerve type %i not supported.\n", nrv->type);
+	}
+	return GGI_ENOFUNC;
+}
+
+static int
+_select_cut_nerve(struct gii_source *src, uint32_t *nrv)
+{
+	struct gii_reaction *rea;
+	
+	FOREACH_SOURCE_REACTION(src, rea)
+		if(rea->nerve == nrv)
+			break;
+	
+	if(rea == NULL)
+		return GGI_ENOTFOUND;
+	
+	switch(rea->type) {
+	case GII_NERVE_FD:
+		REM_SOURCE_REACTION(src, rea);
+		break;
+	case GII_NERVE_TIMER:
+		REM_INPUT_TIMER(src->impl.inp, rea);
+		break;
+	default:
+		return GGI_EARGINVAL;
+	}
+	REM_SOURCE_REACTION(src, rea);
+	free(rea);
+	return GGI_OK;
+}
+
+static int
+_select_bind(struct gii_source * src)
+{
+	struct gii_reactor_src * r;
+
+	if ((r = calloc(1, sizeof(*r))) == NULL)
+		return GGI_ENOMEM;
+	
+	src->impl.reactor = (void*)r;
 	
 	return GGI_OK;
 }
 
-void
-_giiReactorDestroy(struct gii_input * inp)
+static void
+_select_unbind(struct gii_source * src)
 {
-	inp->reactops = NULL;
+	struct gii_reaction * rea;
+
+	while((rea = FIRST_SOURCE_REACTION(src)))
+		_select_cut_nerve(src, rea->nerve);
+
+	free(src->impl.reactor);
+
+	src->impl.reactor = NULL;
+}
+
+static int
+_select_init(struct gii_input * inp)
+{
+	struct gii_reactor_inp * r;
+
+	if ((r = calloc(1, sizeof(*r))) == NULL)
+		return GGI_ENOMEM;
+
+	inp->reactor = (void*)r;
+
+	return GGI_OK;
+}
+
+static void
+_select_exit(struct gii_input * inp)
+{
+	free(inp->reactor);
+	inp->reactor = NULL;
+}
+
+static struct gii_reactor select_reactor = {
+	&_select_init,
+	&_select_exit,
+	&_select_bind,
+	&_select_unbind,
+	&_select_poll,
+	&_select_cut_nerve,
+	&_select_set_nerve
+};
+
+struct gii_reactor *
+_giiInitReactor()
+{
+	DPRINT("_giiReactorInit()\n");
+	
+	DPRINT("- using reactor \"select\" at %p\n", &select_reactor);
+	
+	return &select_reactor;
 }
 
 void
-_giiCutAllNerves(struct gii_source * src)
+_giiExitReactor(struct gii_reactor * reactor)
 {
-	struct gii_reaction * rea;
-	
-	while((rea = FIRST_SOURCE_REACTION(src)))
-		_giiCutNerve(src, rea->nerve);
+	DPRINT("_giiReactorExit(reactor=%p)\n");
 }

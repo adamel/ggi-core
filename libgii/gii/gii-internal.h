@@ -73,57 +73,13 @@ struct gii_ev_queue_set {
 
 /*
 ************************************************************************
-**  Reactor
+**  Internal input implementation
 ************************************************************************
 */
 
 struct gii_input;
 struct gii_source;
 union  gii_nerve;
-
-/*  This will go in configure script.
- */
-#ifndef GII_REACTOR_INCLUDE
-#  define GII_REACTOR_INCLUDE "reactor_select.h"
-#endif
-
-
-/*
- *  The ops structure is the (one way) opaque interface through which
- *  libgii delegates lowlevel event handling to a specific reactor.
- *  The idea is to have reactor optimized on different platforms,
- *  but still use the same core input implementation.
- */
-
-/* The following functions may return GGI_OK or an errror code */
-typedef int(giifunc_reactor_poll)     (struct gii_input  *, struct timeval *);
-typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
-typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32_t *);
-
-struct gii_reactor_ops {
-	giifunc_reactor_poll      *poll;
-	giifunc_reactor_cut_nerve *cut_nerve;
-	giifunc_reactor_set_nerve *set_nerve;
-};
-
-/* The header must define:
- *   struct gii_reactor_inp;  <- per input reactor state
- *   struct gii_reactor_src;  <- per source reaction states
- *
- *  We consider that the different possible reactor implementations
- *  know the gii input implementation (this file), otherwise will
- *  would need more abstraction between gii internals and reactor
- *  internals, which will begin to be boring...  So, the reactor
- *  is allowed to play with input internals, but not the opposite
- *  of course.
- */
-#include GII_REACTOR_INCLUDE
-
-/*
-************************************************************************
-**  Internal input implementation
-************************************************************************
-*/
 
 GG_LIST_HEAD(gii_sources, gii_source);
 
@@ -136,8 +92,7 @@ struct gii_input {
 	struct gii_ev_queue_set	queue;     /* event queue            */
 	gii_event_mask          eventmask; /* current event mask     */
 	struct gii_sources      sources;   /* list of opened sources */
-	struct gii_reactor_ops *reactops;
-	struct gii_reactor_inp  reactor;
+	void *                  reactor;   /* reactor specific data  */
 };
 
 #define INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
@@ -156,10 +111,10 @@ GG_LIST_HEAD(gii_devices, gii_device);
 
 
 struct gii_device {
-	uint32_t                   origin;
+	uint32_t                    origin;
 	struct gii_cmddata_devinfo *devinfo;
 	struct gii_cmddata_valinfo *valinfo;
-	GG_LIST_ENTRY(gii_device) devices;
+	GG_LIST_ENTRY(gii_device)   devices;
 };
 
 /*  In case we want to define flags on sources. It is always useful...
@@ -177,8 +132,7 @@ struct gii_source_internal {
 	uint32_t                  next_origin;
 	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */
         struct gii_devices        devices;   /* device list               */
-	
-	struct gii_reactor_src    reactor;   /* reactor specific data     */
+	void                     *reactor;   /* reactor specific data     */
 };
 
 #define INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
@@ -200,9 +154,46 @@ struct gii_source_internal {
 ************************************************************************
 */
 
-int  _giiReactorInstall(struct gii_input *);
-void _giiReactorDestroy(struct gii_input *);
-void _giiCutAllNerves(struct gii_source *);
+/* Builtins module initialization */
 
 void _giiInitBuiltins(void);
+
 void _giiExitBuiltins(void);
+
+/*
+************************************************************************
+**  Reactor
+************************************************************************
+*/
+
+/*
+ *  The ops structure is the (one way) opaque interface through which
+ *  libgii delegates lowlevel event handling to a specific reactor.
+ *  The idea is to have reactor optimized on different platforms,
+ *  but still use the same core input implementation.
+ */
+
+/* The following functions may return GGI_OK or an errror code */
+
+typedef int(giifunc_reactor_init)(struct gii_input *);
+typedef void(giifunc_reactor_exit)(struct gii_input *);
+typedef int(giifunc_reactor_poll)(struct gii_input *, struct timeval *);
+typedef int(giifunc_reactor_bind)(struct gii_source *);
+typedef void(giifunc_reactor_unbind)(struct gii_source *);
+typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
+typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32_t *);
+
+struct gii_reactor {
+	giifunc_reactor_init      *init;
+	giifunc_reactor_exit      *exit;
+	giifunc_reactor_bind      *bind;
+	giifunc_reactor_unbind    *unbind;
+	giifunc_reactor_poll      *poll;
+	giifunc_reactor_cut_nerve *cut_nerve;
+	giifunc_reactor_set_nerve *set_nerve;
+};
+
+/* Reactor subsystem initialization */
+struct gii_reactor * _giiInitReactor(void);
+
+void                 _giiExitReactor(struct gii_reactor *);

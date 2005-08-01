@@ -69,9 +69,12 @@ uint32_t _giiDebug;
 ******************************************************************************
 */
 
+static struct gii_reactor * reactor = NULL;
+
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
+
 
 static int  _giiInit(struct gg_api *);
 static void _giiExit(struct gg_api *);
@@ -449,8 +452,7 @@ _giiCloseSource(struct gii_source *src)
 		free(dev);
 	}
 	
-	/* remove all nerves */
-	_giiCutAllNerves(src);
+	reactor->unbind(src);
 	
 	if(src->ops.close)
 		src->ops.close(src);
@@ -484,7 +486,7 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 		return GGI_EUNKNOWN;
 	}
 	
-	if ((err = _giiReactorInstall(inp)) != GGI_OK) {
+	if ((err = reactor->init(inp)) != GGI_OK) {
 		DPRINT_CORE("! could not install reactor on input.\n");
 		if (inp->queue.mutex)
 			ggLockDestroy(inp->queue.mutex);
@@ -525,7 +527,7 @@ _giiDetach(struct gg_api* api, struct gg_stem *stem)
 		ggLockDestroy(inp->queue.mutex);
 	
 	/* destroy reactor */
-	_giiReactorDestroy(inp);
+	reactor->exit(inp);
 	
 	/* destroy input lock */
 	if (inp->mutex) 
@@ -708,7 +710,7 @@ giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 		return GGI_EARGINVAL;
 	}
 	
-	return src->impl.inp->reactops->set_nerve(src, nrv);
+	return reactor->set_nerve(src, nrv);
 }
 
 int
@@ -717,7 +719,7 @@ giiCutNerve(struct gii_source *src, uint32_t *nrv)
 	
 	DPRINT_MISC("giiCutNerve(%p, %p)\n",src,nrv);
 	
-	return src->impl.inp->reactops->cut_nerve(src, nrv);
+	return reactor->cut_nerve(src, nrv);
 }
 
 /*
@@ -782,7 +784,11 @@ _giiAddSource(struct gii_input *inp,
 	src->impl.next_origin = _origins;
 	src->flags = GII_SRCFLAG_OPENING;
 	
-	_origins += GII_MAXDEVICES;
+	if(reactor->bind(src) < 0) {
+		DPRINT_CORE("! could not bind reactor to source\n");
+		free(src);
+		return GGI_EUNKNOWN;
+	}
 	
 	ADD_SOURCE(src, inp);
 	
@@ -799,12 +805,16 @@ _giiAddSource(struct gii_input *inp,
 	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
 		    target, options, argptr, src->origin);
 	
+	_origins += GII_MAXDEVICES;
+	
 	/* now that the source is up, send all devices event */
 	FOREACH_DEVICE(dev, src)
 		_giiSendDevInfo(src, dev);
 	
 	src->flags &= ~GII_SRCFLAG_OPENING;
 	src->impl.scope = scope;
+
+	
 	return GGI_OK;
 }
 
@@ -910,7 +920,7 @@ giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
 	do {
 		if ((tmpmask = (mask & inp->queue.seen)))
 			break;
-	} while(inp->reactops->poll(inp, timeout) > 0);
+	} while(reactor->poll(inp, timeout) > 0);
 	
 	return tmpmask;
 }
@@ -1134,7 +1144,13 @@ _giiInit(struct gg_api* api)
 	
 	
 have_config:
-
+	
+	if((reactor = _giiInitReactor()) == NULL) {
+		DPRINT_CORE("! fatal error - could not install reactor\n");
+		ggFreeConfig(_gii_confhandle);
+		return GGI_EUNKNOWN;
+	}
+	
 	_giiInitBuiltins();
 	
 	return GGI_OK;
@@ -1145,6 +1161,8 @@ static void
 _giiExit(struct gg_api* api)
 {
 	DPRINT_CORE("- really destroying.\n");
+	
+	_giiExitReactor(reactor);
 	
 	_giiExitBuiltins();
 	
