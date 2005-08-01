@@ -26,6 +26,8 @@
 ******************************************************************************
 */
 
+#include "config.h"
+
 /* Include the LibGII declarations.
  */
 #include <ggi/gii.h>

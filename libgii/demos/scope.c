@@ -1,3 +1,4 @@
+#include "config.h"
 #include <ggi/gg.h>
 
 int main(int ac, char **av) {

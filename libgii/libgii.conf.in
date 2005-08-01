@@ -26,27 +26,27 @@ input-quartz			input/quartz.@DLLEXT@
 input-xf86dga			input/xf86dga.@DLLEXT@
 
 # Aliases
-null				input/null.@DLLEXT@
-file				input/file.@DLLEXT@
-stdin				input/stdin.@DLLEXT@
-x				input/x.@DLLEXT@
-xwin				input/xwin.@DLLEXT@
-mouse				input/mouse.@DLLEXT@
-linux-mouse			input/linux_mouse.@DLLEXT@
-linux-kbd			input/linux_kbd.@DLLEXT@
-linux-joy			input/linux_joy.@DLLEXT@
-linux-evdev			input/linux_evdev.@DLLEXT@
-vgl				input/vgl.@DLLEXT@
-spaceorb			input/spaceorb.@DLLEXT@
-tcp				input/tcp.@DLLEXT@
-directx				input/dxinput.@DLLEXT@
-pcjoy				input/pcjoy.@DLLEXT@
-ipaq-ts                         input/ipaq_touchscreen.@DLLEXT@
-zaurus-ts                       input/zaurus.@DLLEXT@
-kii				input/kii.@DLLEXT@
-cocoa				input/cocoa.@DLLEXT@
-quartz				input/quartz.@DLLEXT@
-xf86dga				input/xf86dga.@DLLEXT@
+alias	null		input-null
+alias	file		input-file
+alias	stdin		input-stdin
+alias	x		input-x
+alias	xwin		input-xwin
+alias	mouse		input-mouse
+alias	linux-mouse	input-linux-mouse
+alias	linux-kbd	input-linux-kbd
+alias	linux-joy	input-linux-joy
+alias	linux-evdev	input-linux-evdev
+alias	vgl		input-vgl
+alias	spaceorb	input-spaceorb
+alias	tcp		input-tcp
+alias	directx		input-directx
+alias	pcjoy		input-pcjoy
+alias	ipaq-ts		input-ipaq-ts
+alias	zaurus-ts	input-zaurus-ts
+alias	kii		input-kii
+alias	cocoa		input-cocoa
+alias	quartz		input-quartz
+alias	xf86dga		input-xf86dga
 
 
 #

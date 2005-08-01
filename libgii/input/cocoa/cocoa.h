@@ -41,7 +41,7 @@ typedef struct {
 	GIIObject *giiobject;
 	NSWindow *window;
 } cocoa_priv;
-        
+
 #define COCOA_PRIV(inp) ((cocoa_priv *)inp->priv)
 
 

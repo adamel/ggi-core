@@ -16,6 +16,7 @@
 */
 
 
+#include "config.h"
 #include <ggi/gg.h>
 #include <stdio.h>
 
