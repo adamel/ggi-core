@@ -507,7 +507,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 	target.config = conf;
 	location.config = conf;
 	
-	target.input  = (char*)targetspec;
+	target.input  = targetspec;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
@@ -524,7 +524,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 				continue;
 			}
 			if (location.symbol == NULL)
-				location.symbol = (char*)symbol;
+				location.symbol = symbol;
 			hook = ggFromScope(scope, location.symbol);
 			if (hook == NULL) {
 				DPRINT("! symbol \"%s\" not found.\n",
