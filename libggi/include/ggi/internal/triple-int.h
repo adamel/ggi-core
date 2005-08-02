@@ -398,7 +398,7 @@ static inline void _divmod_full_3(
 	unsigned bit;
 	unsigned tmp[3];
 	int overflow = 0;
-	unsigned _y[3], y2[2];
+	unsigned _y[3], y2[3];
 	unsigned _r[3];
 
 	/* How to normalize y? */
