@@ -154,9 +154,9 @@ int giiInit(void)
 			    DEBUG_ISSYNC ? "sync" : "async",
 			    _giiDebug);
 	}
-	
+
 	_giiInitBuiltins();
-	
+
 	_giiLibIsUp++;
 	
 	return 0;
@@ -185,9 +185,9 @@ int giiExit(void)
 	}
 	
 	DPRINT_CORE("giiExit: really destroying.\n");
-	
+
 	_giiExitBuiltins();
-	
+
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
