@@ -193,7 +193,6 @@ man_MANS = \
            input-mouse.7 \
            input-quartz.7 \
            input-tcp.7 \
-           input-xwin.7 \
            input-x.7 \
            mhub.1 \
            xsendbut.1 \

@@ -1,16 +1,21 @@
-.TH "input-x" 7 "2005-04-14" "libgii-current" GGI
+.TH "input-x" 7 "2005-08-04" "libgii-current" GGI
 .SH NAME
 \fBinput-x\fR : X11 standalone input
 .SH SYNOPSIS
 .nb
 .nf
 input-x [-nokeyfocus]
+
+input-xwin
 .fi
 
 .SH DESCRIPTION
-input-x, an input target for X11 Environments.
-In opposition to \f(CWinput-xwin(7)\fR, it is usable standalone.
-It opens a X11 window to receive input from.
+input-x and input-xwin, an input target for X11 Environments.
+input-x opens a X11 window to receive input from and
+works standalone.
+
+input-xwin is used by libggi's \f(CWdisplay-x(7)\fR.
+It is NOT intended to be directly used by applications.
 
 X11R5 is required.
 .SH OPTIONS
@@ -20,5 +25,3 @@ Disables keyboard focus. See the XSetInputFocus(3X11) manpage for the details
 on keyboard focus, where \fIfocus\fR is a 'window' and \fIrevert_to\fR is 'RevertToParent'.
 
 .PP
-.SH SEE ALSO
-\f(CWinput-xwin(7)\fR
