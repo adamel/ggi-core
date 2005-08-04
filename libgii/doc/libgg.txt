@@ -91,10 +91,33 @@ the format.
 Environment Variable:
 ---------------------
 
-LibGG uses the environment variable :var:`GG_OPTS`, and expects it to
-contain a valid option string as documented in the manpage for
-`ggParseOpts`.  The available options are documented along with the
-LibGG API functions which they most affect.
+The following outlines the environment variables, intended for the
+user, which affect the behaviour of LibGG:
+
+:var:`GG_OPTS`
+  LibGG uses the environment variable :var:`GG_OPTS`, and
+  expects it to contain a valid option string as documented in the
+  manpage for `ggParseOpts`.  The available options are documented
+  along with the LibGG API functions which they most affect.
+
+:var:`GG_DEBUG`
+    The debug level for LibGII:
+
+    - 0 or unset : debug output is off; debugging is off
+    - 255 : all debug output is on
+
+    You may also bitwise 'or' any of the following together:
+
+    - 2  : debug core
+    - 4  : misc debugging output
+    - 8  : debug locking code
+    - 16 : debug task subsystem
+    - 32 : debug scope code (dynamic library and symbol lookup)
+    - 64 : debug api code (not there yet)
+
+:var:`GG_DEBUGSYNC`
+    Turn on synchronous debug output, flushing the output buffers
+    before returning from `DPRINT` calls.
 
 
 Reserved Signal:

@@ -196,6 +196,7 @@ man_MANS = \
            input-xwin.7 \
            input-x.7 \
            mhub.1 \
-           xsendbut.1
+           xsendbut.1 \
+           libgii.conf.5
 
 EXTRA_DIST = $(man_MANS)
