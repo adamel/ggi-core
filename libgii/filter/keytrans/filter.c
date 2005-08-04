@@ -223,9 +223,9 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 
 
-EXPORTFUNC int GIIdl_keytrans(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_filter_keytrans(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_keytrans(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_keytrans(gii_input *inp, const char *args, void *argptr)
 {
 	fkey_priv   *priv;
 

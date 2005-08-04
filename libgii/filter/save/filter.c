@@ -84,9 +84,9 @@ GII_save_close(gii_input *inp)
 }
 
 
-EXPORTFUNC int GIIdl_save(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_filter_save(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_save(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_save(gii_input *inp, const char *args, void *argptr)
 {
 	save_priv   *priv;
 

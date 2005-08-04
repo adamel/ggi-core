@@ -470,9 +470,9 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 }
 
 
-EXPORTFUNC int GIIdl_mouse(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_filter_mouse(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_mouse(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
 

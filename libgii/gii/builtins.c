@@ -36,16 +36,16 @@ typedef int (*giifunc_dlinit)(struct gii_input *inp,
 			      const char *target);
 
 #ifdef BUILTIN_FILTER_MOUSE
-giifunc_dlinit filter_mouse;
+giifunc_dlinit GIIdl_filter_mouse;
 #endif
 #ifdef BUILTIN_FILTER_KEYTRANS
-giifunc_dlinit filter_keytrans;
+giifunc_dlinit GIIdl_filter_keytrans;
 #endif
 #ifdef BUILTIN_FILTER_SAVE
-giifunc_dlinit filter_save;
+giifunc_dlinit GIIdl_filter_save;
 #endif
 #ifdef BUILTIN_FILTER_TCP
-giifunc_dlinit filter_tcp;
+giifunc_dlinit GIIdl_filter_tcp;
 #endif
 
 
@@ -56,10 +56,10 @@ giifunc_dlinit GIIdl_null;
 giifunc_dlinit GIIdl_file;
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
-giifunc_dlinit GIIdl_ipaq_touchscreen;
+giifunc_dlinit GIIdl_ipaq;
 #endif
 #ifdef BUILTIN_INPUT_ZAURUS_TS
-giifunc_dlinit GIIdl_zaurus_ts;
+giifunc_dlinit GIIdl_zaurus;
 #endif
 #ifdef BUILTIN_INPUT_TCP
 giifunc_dlinit GIIdl_tcp;
@@ -127,8 +127,6 @@ static int GIIdl_builtins(struct gii_input *inp, const char *args, void *argptr,
 #ifdef BUILTIN_FILTER_KEYTRANS
 	if (!strcmp(target, "filter-keytrans"))
 		return filter_keytrans(inp, args, argptr, target);
-	if (!strcmp(target, "filter-key"))
-		return filter_keytrans(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_FILTER_SAVE
 	if (!strcmp(target, "filter-save"))
@@ -149,11 +147,11 @@ static int GIIdl_builtins(struct gii_input *inp, const char *args, void *argptr,
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
 	if (!strcmp(target, "input-ipaq-ts"))
-		return GIIdl_ipaq_ts(inp, args, argptr, target);
+		return GIIdl_ipaq(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_INPUT_ZAURUS_TS
 	if (!strcmp(target, "input-zaurus-ts"))
-		return GIIdl_zaurus_ts(inp, args, argptr, target);
+		return GIIdl_zaurus(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_INPUT_TCP
 	if (!strcmp(target, "input-tcp"))
@@ -231,8 +229,8 @@ static int GIIdl_builtins(struct gii_input *inp, const char *args, void *argptr,
 }
 
 static void * _builtins_get(void * _, const char *symbol) {
-	if(!strcmp(symbol,"GIIdl_builtins"))
-		return (void *)GIIdl_builtins;
+	if(!strcmp(symbol,"GIIdlinit"))
+		return (void *)GIIdlinit;
 	return NULL;
 }
 
@@ -243,7 +241,7 @@ void _giiExitBuiltins(void);
 
 void _giiInitBuiltins(void)
 {
-	_builtins = ggNewScope("/builtins", NULL, &_builtins_get,  NULL);
+	_builtins = ggNewScope("/@libgii", NULL, &_builtins_get,  NULL);
 }
 
 void _giiExitBuiltins(void)

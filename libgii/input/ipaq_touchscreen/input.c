@@ -253,7 +253,7 @@ static int GII_touchscreen_close(gii_input *inp) {
 /* ---------------------------------------------------------------------- */
 
 
-int GIIdl_ipaq_touchscreen(gii_input *inp, const char *args, void *argptr)
+int GIIdl_ipaq(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/ts";
     touchscreen_priv * tshook;
