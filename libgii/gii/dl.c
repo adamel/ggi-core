@@ -80,7 +80,7 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 				*extptr = '\0';
 			}
 			match.symbol = (const char *)symname;
-			DPRINT_LIBS("Try to find symbol \"%s\"", match.symbol);
+			DPRINT_LIBS("Try to find symbol \"%s\"\n", match.symbol);
 		}
 		if ((hand.init = ggFromScope(hand.handle, match.symbol)) == NULL) {
 			DPRINT_LIBS("symbol \"%s\" not found.\n", match.symbol);
