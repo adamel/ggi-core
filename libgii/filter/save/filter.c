@@ -30,7 +30,6 @@
 #include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,7 +84,9 @@ GII_save_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_save(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_save(gii_input *inp, const char *args, void *argptr)
 {
 	save_priv   *priv;
 

@@ -34,7 +34,6 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #define FD_OPTIONS  3
 
@@ -172,7 +171,9 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_fdselect(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_fdselect(gii_input *inp, const char *args, void *argptr)
 {
 	fd_priv *priv;
 

@@ -31,7 +31,6 @@
 #include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -195,7 +194,9 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_file(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_file(gii_input *inp, const char *args, void *argptr)
 {
 	struct timeval tv;
 	file_priv *priv;

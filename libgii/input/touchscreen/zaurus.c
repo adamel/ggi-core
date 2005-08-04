@@ -30,7 +30,6 @@
 
 /* touchscreen internals: */
 #include <common.h>
-#include <ggi/internal/gii_target.h>
 
 
 /* ----------------------------------------------------------------------
@@ -148,7 +147,9 @@ static int GII_zaurus_close(gii_input *inp) {
    GGI init
    ---------------------------------------------------------------------- */
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_zaurus(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_zaurus(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/sharp_ts";
     touchscreen_priv * tshook;

@@ -31,7 +31,6 @@
 
 #include "config.h"
 #include "input-vgl.h"
-#include <ggi/internal/gii_target.h>
 
 static gii_cmddata_getdevinfo devinfo =
 {
@@ -127,7 +126,7 @@ GIIclose(struct gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+int GIIdl_vgl(gii_input *inp, const char *args, void *argptr)
 {
 	gii_vgl_priv *priv;
 	int error = 0;

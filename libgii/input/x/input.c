@@ -30,7 +30,6 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 #include "xev.h"
 
 #include <stdlib.h>
@@ -409,7 +408,9 @@ static int GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_x(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_x(gii_input *inp, const char *args, void *argptr)
 {
 	Display *disp;
 	Window   win;

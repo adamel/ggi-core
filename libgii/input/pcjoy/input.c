@@ -34,7 +34,6 @@
 #include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -159,7 +158,9 @@ static int GII_pcjoy_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp,const char *args, void *argptr)
+EXPORTFUNC int GIIdl_pcjoy(gii_input *inp,const char *args, void *argptr);
+
+int GIIdl_pcjoy(gii_input *inp,const char *args, void *argptr)
 {
 	struct joyinfo *joy;
 

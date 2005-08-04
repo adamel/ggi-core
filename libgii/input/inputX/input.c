@@ -31,7 +31,6 @@
 #include "config.h"
 #include <ggi/gg.h>
 #include <ggi/internal/gii.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -671,7 +670,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+int GIIdl_inputX(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/input0";
 	

@@ -31,7 +31,6 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -593,7 +592,7 @@ static int GII_mouse_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
 {
 	l_mouse_priv *mhook;
 	char protname[MAX_OPTLEN+1];

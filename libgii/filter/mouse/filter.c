@@ -39,7 +39,6 @@
 #include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 static void send_devinfo(gii_input *inp);
 
@@ -471,7 +470,9 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_mouse(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
 

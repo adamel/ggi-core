@@ -30,7 +30,6 @@
 #include "linux_evdev.h"
 #include <ggi/gg.h>
 #include <ggi/internal/gii.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -308,7 +307,7 @@ static int GIIclose(struct gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input * inp, const char *args, void *argptr)
+int GIIdl_linux_evdev(gii_input * inp, const char *args, void *argptr)
 {
 	const char *devname = "/dev/input/event0";
 	gii_levdev_priv *priv;

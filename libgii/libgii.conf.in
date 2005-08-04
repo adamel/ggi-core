@@ -62,5 +62,5 @@ filter-tcp			filter/tcp.@DLLEXT@
 #
 # Builtins targets.
 #
-filter-*			/@gii
-input-*				/@gii
+filter-*			/builtins
+input-*				/builtins

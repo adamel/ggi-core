@@ -28,7 +28,6 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <ggi/input/quartz.h>
 #include "quartz.h"
@@ -169,7 +168,7 @@ static int GII_quartz_close(gii_input *inp)
 }	/* GII_quartz_close */
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputquartz_arg *quartzarg = argptr;

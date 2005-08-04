@@ -7,37 +7,37 @@ _helper_libtcp.c:
 
 
 _filter_mouse.c:
-	sed  "/GIIdlinit/s//filter_mouse/" $(filterdir)/mouse/filter.c > $@
+	cp $(filterdir)/mouse/filter.c $@
 
 _filter_keytrans.c:
-	sed  "/GIIdlinit/s//filter_keytrans/" $(filterdir)/keytrans/filter.c > $@
+	cp $(filterdir)/keytrans/filter.c $@
 
 _filter_save.c:
-	sed  "/GIIdlinit/s//filter_save/" $(filterdir)/save/filter.c > $@
+	cp $(filterdir)/save/filter.c $@
 
 _filter_tcp.c:
-	sed  "/GIIdlinit/s//filter_tcp/" $(filterdir)/tcp/filter.c > $@
+	cp $(filterdir)/tcp/filter.c $@
 
 
 _input_null.c:
-	sed  "/GIIdlinit/s//input_null/" $(inputdir)/null/input.c > $@
+	cp $(inputdir)/null/input.c $@
 
 #_input_fdselect.c:
-#	sed  "/GIIdlinit/s//input_fdselect/" $(inputdir)/fdselect/input.c > $@
+#	cp $(inputdir)/fdselect/input.c $@
 
 _input_file.c:
-	sed  "/GIIdlinit/s//input_file/" $(inputdir)/file/input.c > $@
+	cp $(inputdir)/file/input.c $@
 
 _input_ipaq_ts.c:
-	sed  "/GIIdlinit/s//input_ipaq_ts/" $(inputdir)/ipaq_touchscreen/input.c > $@
+	cp $(inputdir)/ipaq_touchscreen/input.c $@
 
 # zaurus:
 
 _input_tcp.c:
-	sed  "/GIIdlinit/s//input_tcp/" $(inputdir)/tcp/input.c > $@
+	cp $(inputdir)/tcp/input.c $@
 
 _input_stdin.c:
-	sed  "/GIIdlinit/s//input_stdin/" $(inputdir)/stdin/input.c > $@
+	cp $(inputdir)/stdin/input.c $@
 
 # x
 
@@ -64,24 +64,24 @@ _input_directx_di.c:
 _input_directx_dxguid.c:
 	cp $(inputdir)/directx/dxguid.c $@
 _input_directx_input.c:
-	sed  "/GIIdlinit/s//input_directx/" $(inputdir)/directx/input.c > $@
+	cp $(inputdir)/directx/input.c $@
 
 # pcjoy
 
 # lk201
 
 _input_kii_input.c:
-	sed  "/GIIdlinit/s//input_kii/" $(inputdir)/kii/input.c > $@
+	cp $(inputdir)/kii/input.c $@
 _input_kii_kii.c:
 	cp $(inputdir)/kii/kii.c $@
 
 #_input_cocoa_cocoa.m:
 #	cp $(inputdir)/cocoa/cocoa.m $@
 #_input_cocoa_input.m:
-#	sed  "/GIIdlinit/s//input_cocoa/" $(inputdir)/cocoa/input.m > $@
+#	cp $(inputdir)/cocoa/input.m $@
 
 _input_quartz_input.c:
-	sed  "/GIIdlinit/s//input_quartz/" $(inputdir)/quartz/input.c > $@
+	cp $(inputdir)/quartz/input.c $@
 _input_quartz_quartz.c:
 	cp $(inputdir)/quartz/quartz.c $@
 _input_quartz_event.c:

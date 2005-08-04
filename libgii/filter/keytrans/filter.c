@@ -33,7 +33,6 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 static void send_devinfo(gii_input *inp);
 
@@ -223,7 +222,10 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+
+EXPORTFUNC int GIIdl_keytrans(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_keytrans(gii_input *inp, const char *args, void *argptr)
 {
 	fkey_priv   *priv;
 

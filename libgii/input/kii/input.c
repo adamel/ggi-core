@@ -358,7 +358,9 @@ static int GII_kii_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_kii(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_kii(gii_input *inp, const char *args, void *argptr)
 {
 	kii_priv *priv;
 	gg_option options[KII_NUM_OPTS];
