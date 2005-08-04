@@ -117,7 +117,7 @@ giifunc_dlinit GIIdl_quartz;
 #endif
 
 
-static int GIIdl_builtins(struct gii_input *inp, const char *args, void *argptr,
+static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 		     const char *target) {
 	/* filters */
 #ifdef BUILTIN_FILTER_MOUSE
