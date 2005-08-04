@@ -253,6 +253,8 @@ static int GII_touchscreen_close(gii_input *inp) {
 /* ---------------------------------------------------------------------- */
 
 
+EXPORTFUNC int GIIdl_ipaq(gii_input *inp, const char *args, void *argptr);
+
 int GIIdl_ipaq(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/ts";
