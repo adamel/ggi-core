@@ -41,8 +41,6 @@ _input_stdin.c:
 
 # x
 
-# xwin
-
 # xf86dga
 
 # mouse
@@ -144,10 +142,6 @@ builtins_sources += _input_stdin.c
 endif
 
 if BUILTIN_INPUT_X
-# XXX
-endif
-
-if BUILTIN_INPUT_XWIN
 # XXX
 endif
 

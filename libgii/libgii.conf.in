@@ -7,7 +7,7 @@ input-null			input/null.@DLLEXT@
 input-file			input/file.@DLLEXT@
 input-stdin			input/stdin.@DLLEXT@
 input-x				input/x.@DLLEXT@
-input-xwin			input/xwin.@DLLEXT@
+input-xwin			input/x.@DLLEXT@:GIIdl_xwin
 input-mouse			input/mouse.@DLLEXT@
 input-linux-mouse		input/linux_mouse.@DLLEXT@
 input-linux-kbd			input/linux_kbd.@DLLEXT@
