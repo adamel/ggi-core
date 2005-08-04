@@ -122,26 +122,26 @@ static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 	/* filters */
 #ifdef BUILTIN_FILTER_MOUSE
 	if (!strcmp(target, "filter-mouse"))
-		return filter_mouse(inp, args, argptr, target);
+		return GIIdl_filter_mouse(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_FILTER_KEYTRANS
 	if (!strcmp(target, "filter-keytrans"))
-		return filter_keytrans(inp, args, argptr, target);
+		return GIIdl_filter_keytrans(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_FILTER_SAVE
 	if (!strcmp(target, "filter-save"))
-		return filter_save(inp, args, argptr, target);
+		return GIIdl_filter_save(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_FILTER_TCP
 	if (!strcmp(target, "filter-tcp"))
-		return filter_tcp(inp, args, argptr, target);
+		return GIIdl_filter_tcp(inp, args, argptr, target);
 #endif
 	/* inputs */
 #ifdef BUILTIN_INPUT_NULL
 	if (!strcmp(target, "input-null"))
 		return GIIdl_null(inp, args, argptr, target);
 #endif
-#ifdef BUILTIN_INPUT_NULL
+#ifdef BUILTIN_INPUT_FILE
 	if (!strcmp(target, "input-file"))
 		return GIIdl_file(inp, args, argptr, target);
 #endif
