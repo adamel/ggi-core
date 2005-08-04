@@ -31,9 +31,9 @@
 #include <string.h>
 
 /* XXX in ggi/gii-input.h */
-typedef int (*giifunc_dlinit)(struct gii_input *inp,
-			      const char *args, void *argptr,
-			      const char *target);
+typedef int (giifunc_dlinit)(struct gii_input *inp,
+			     const char *args, void *argptr,
+			     const char *target);
 
 #ifdef BUILTIN_FILTER_MOUSE
 giifunc_dlinit GIIdl_filter_mouse;
@@ -47,8 +47,6 @@ giifunc_dlinit GIIdl_filter_save;
 #ifdef BUILTIN_FILTER_TCP
 giifunc_dlinit GIIdl_filter_tcp;
 #endif
-
-
 #ifdef BUILTIN_INPUT_NULL
 giifunc_dlinit GIIdl_null;
 #endif
@@ -69,8 +67,6 @@ giifunc_dlinit GIIdl_stdin;
 #endif
 #ifdef BUILTIN_INPUT_X
 giifunc_dlinit GIIdl_x;
-#endif
-#ifdef BUILTIN_INPUT_XWIN
 giifunc_dlinit GIIdl_xwin;
 #endif
 #ifdef BUILTIN_INPUT_XF86DGA
@@ -116,115 +112,100 @@ giifunc_dlinit GIIdl_cocoa;
 giifunc_dlinit GIIdl_quartz;
 #endif
 
+struct target { 
+	const char     *target;
+	giifunc_dlinit *func;
+};
+
+static struct target _targets[] = {
+#ifdef BUILTIN_FILTER_MOUSE
+	{ "filter-mouse",             &GIIdl_filter_mouse },
+#endif
+#ifdef BUILTIN_FILTER_KEYTRANS
+	{ "filter-keytrans",          &GIIdl_filter_keytrans },
+#endif
+#ifdef BUILTIN_FILTER_SAVE
+	{ "filter-save",              &GIIdl_filter_save },
+#endif
+#ifdef BUILTIN_FILTER_TCP
+	{ "filter-tcp",               &GIIdl_filter_tcp },
+#endif
+#ifdef BUILTIN_INPUT_NULL
+	{ "input-null",               &GIIdl_null },
+#endif
+#ifdef BUILTIN_INPUT_FILE
+	{ "input-file",               &GIIdl_file },
+#endif
+#ifdef BUILTIN_INPUT_IPAQ_TS
+	{ "input-ipaq-touchscreen",   &GIIdl_ipaq },
+#endif
+#ifdef BUILTIN_INPUT_ZAURUS_TS
+	{ "input-zaurus-touchscreen", &GIIdl_zaurus },
+#endif
+#ifdef BUILTIN_INPUT_TCP
+	{ "input-tcp",                &GIIdl_tcp },
+#endif
+#ifdef BUILTIN_INPUT_STDIN
+	{ "input-stdin",              &GIIdl_stdin },
+#endif
+#ifdef BUILTIN_INPUT_X
+        { "input-x",                  &GIIdl_x },
+	{ "input-xwin",               &GIIdl_xwin },
+#endif
+#ifdef BUILTIN_INPUT_XF86DGA
+	{ "input-xf86dga",            &GIIdl_xf86dga },
+#endif
+#ifdef BUILTIN_INPUT_MOUSE
+	{ "input-mouse",              &GIIdl_mouse },
+#endif
+#ifdef BUILTIN_INPUT_LINUX_MOUSE
+	{ "input-linux-mouse",        &GIIdl_linux_mouse },
+#endif
+#ifdef BUILTIN_INPUT_LINUX_KBD
+	{ "input-linux-kbd",          &GIIdl_linux_kbd },
+#endif
+#ifdef BUILTIN_INPUT_LINUX_JOY
+	{ "input-linux-joy",          &GIIdl_linux_joy },
+#endif
+#ifdef BUILTIN_INPUT_LINUX_EVDEV
+	{ "input-linux-evdev",        &GIIdl_linux_evdev },
+#endif
+#ifdef BUILTIN_INPUT_SPACEORB
+	{ "input-spaceorb",           &GIIdl_spaceorb },
+#endif
+#ifdef BUILTIN_INPUT_VGL
+	{ "input-vgl",                &GIIdl_vgl },
+#endif
+#ifdef BUILTIN_INPUT_DIRECTX
+	{ "input-directx",            &GIIdl_directx },
+#endif
+#ifdef BUILTIN_INPUT_PCJOY
+	{ "input-pcjoy",              &GIIdl_pcjoy },
+#endif
+#ifdef BUILTIN_INPUT_LK201
+	{ "input-lk201",              &GIIdl_lk201 },
+#endif
+#ifdef BUILTIN_INPUT_KII
+	{ "input-kii",                &GIIdl_kii },
+#endif
+#ifdef BUILTIN_INPUT_COCOA
+	{ "input-cocoa",              &GIIdl_cocoa },
+#endif
+#ifdef BUILTIN_INPUT_QUARTZ
+	{ "input-quartz",             &GIIdl_quartz },
+#endif
+	{ NULL, NULL }
+};
+
 
 static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 		     const char *target) {
-	/* filters */
-#ifdef BUILTIN_FILTER_MOUSE
-	if (!strcmp(target, "filter-mouse"))
-		return GIIdl_filter_mouse(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_FILTER_KEYTRANS
-	if (!strcmp(target, "filter-keytrans"))
-		return GIIdl_filter_keytrans(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_FILTER_SAVE
-	if (!strcmp(target, "filter-save"))
-		return GIIdl_filter_save(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_FILTER_TCP
-	if (!strcmp(target, "filter-tcp"))
-		return GIIdl_filter_tcp(inp, args, argptr, target);
-#endif
-	/* inputs */
-#ifdef BUILTIN_INPUT_NULL
-	if (!strcmp(target, "input-null"))
-		return GIIdl_null(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_FILE
-	if (!strcmp(target, "input-file"))
-		return GIIdl_file(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_IPAQ_TS
-	if (!strcmp(target, "input-ipaq-touchscreen"))
-		return GIIdl_ipaq(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_ZAURUS_TS
-	if (!strcmp(target, "input-zaurus-touchscreen"))
-		return GIIdl_zaurus(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_TCP
-	if (!strcmp(target, "input-tcp"))
-		return GIIdl_tcp(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_STDIN
-	if (!strcmp(target, "input-stdin"))
-		return GIIdl_stdin(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_X
-	if (!strcmp(target, "input-x"))
-		return GIIdl_x(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_XWIN
-	if (!strcmp(target, "input-xwin"))
-		return GIIdl_xwin(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_XF86DGA
-	if (!strcmp(target, "input-xf86dga"))
-		return GIIdl_xf86dga(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_MOUSE
-	if (!strcmp(target, "input-mouse"))
-		return GIIdl_mouse(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_LINUX_MOUSE
-	if (!strcmp(target, "input-linux-mouse"))
-		return GIIdl_linux_mouse(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_LINUX_KBD
-	if (!strcmp(target, "input-linux-kbd"))
-		return GIIdl_linux_kbd(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_LINUX_JOY
-	if (!strcmp(target, "input-linux-joy"))
-		return GIIdl_linux_joy(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_LINUX_EVDEV
-	if (!strcmp(target, "input-linux-evdev"))
-		return GIIdl_linux_evdev(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_SPACEORB
-	if (!strcmp(target, "input-spaceorb"))
-		return GIIdl_spaceorb(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_VGL
-	if (!strcmp(target, "input-vgl"))
-		return GIIdl_vgl(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_DIRECTX
-	if (!strcmp(target, "input-directx"))
-		return GIIdl_directx(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_PCJOY
-	if (!strcmp(target, "input-pcjoy"))
-		return GIIdl_pcjoy(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_LK201
-	if (!strcmp(target, "input-lk201"))
-		return GIIdl_lk201(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_KII
-	if (!strcmp(target, "input-kii"))
-		return GIIdl_kii(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_COCOA
-	if (!strcmp(target, "input-cocoa"))
-		return GIIdl_cocoa(inp, args, argptr, target);
-#endif
-#ifdef BUILTIN_INPUT_QUARTZ
-	if (!strcmp(target, "input-quartz"))
-		return GIIdl_quartz(inp, args, argptr, target);
-#endif
+	struct target * t;
+	
+	for(t = _targets; t->target != NULL; t++)
+		if(!strcmp(t->target, target))
+			return t->func(inp, args, argptr, target);
+	
 	return GGI_ENOTFOUND;
 }
 
