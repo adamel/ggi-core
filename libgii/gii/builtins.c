@@ -146,11 +146,11 @@ static int GIIdl_builtins(struct gii_input *inp, const char *args, void *argptr,
 		return GIIdl_file(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
-	if (!strcmp(target, "input-ipaq-ts"))
+	if (!strcmp(target, "input-ipaq-touchscreen"))
 		return GIIdl_ipaq(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_INPUT_ZAURUS_TS
-	if (!strcmp(target, "input-zaurus-ts"))
+	if (!strcmp(target, "input-zaurus-touchscreen"))
 		return GIIdl_zaurus(inp, args, argptr, target);
 #endif
 #ifdef BUILTIN_INPUT_TCP
