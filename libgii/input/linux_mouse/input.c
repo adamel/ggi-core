@@ -592,6 +592,8 @@ static int GII_mouse_close(gii_input *inp)
 }
 
 
+EXPORTFUNC int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr);
+
 int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
 {
 	l_mouse_priv *mhook;
