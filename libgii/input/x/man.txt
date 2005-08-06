@@ -11,13 +11,18 @@ Synopsis
 
   input-x [-nokeyfocus]
 
+  input-xwin
+
 
 Description
 -----------
 
-input-x, an input target for X11 Environments.
-In opposition to :man:`input-xwin(7)`, it is usable standalone.
-It opens a X11 window to receive input from.
+input-x and input-xwin, an input target for X11 Environments.
+input-x opens a X11 window to receive input from and
+works standalone.
+
+input-xwin is used by libggi's :man:`display-x(7)`.
+It is NOT intended to be directly used by applications.
 
 X11R5 is required.
 
@@ -28,9 +33,3 @@ Options
 ``-nokeyfocus``
     Disables keyboard focus. See the XSetInputFocus(3X11) manpage for the details
     on keyboard focus, where *focus* is a 'window' and *revert_to* is 'RevertToParent'.
-
-
-See Also
---------
-
-:man:`input-xwin(7)`

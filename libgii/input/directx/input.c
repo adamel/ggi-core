@@ -29,7 +29,6 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii_target.h>
 
 #include <dxinput.h>
 #include <wctype.h>
@@ -891,8 +890,9 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 
-int
-GIIdlinit(gii_input * inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_directx(gii_input * inp, const char *args, void *argptr);
+
+int GIIdl_directx(gii_input * inp, const char *args, void *argptr)
 {
 	gii_di_priv *priv;
 	gii_di_priv_dev *dev;

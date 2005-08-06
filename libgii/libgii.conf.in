@@ -1,31 +1,33 @@
 # Mapping file for suggest-strings to libraries
 .root: @ggi_sysconfdir_to_libdir@
+
 #
-# suggest_name			library_name			      versions
-# ------------			-------------------------------	      --------
-input-null			input/null.@DLLEXT@
-input-file			input/file.@DLLEXT@
-input-stdin			input/stdin.@DLLEXT@
-input-x				input/x.@DLLEXT@
-input-xwin			input/xwin.@DLLEXT@
-input-mouse			input/mouse.@DLLEXT@
-input-linux-mouse		input/linux_mouse.@DLLEXT@
-input-linux-kbd			input/linux_kbd.@DLLEXT@
-input-linux-joy			input/linux_joy.@DLLEXT@
-input-linux-evdev		input/linux_evdev.@DLLEXT@
-input-vgl			input/vgl.@DLLEXT@
-input-spaceorb			input/spaceorb.@DLLEXT@
-input-tcp			input/tcp.@DLLEXT@
-input-directx			input/dxinput.@DLLEXT@
-input-pcjoy			input/pcjoy.@DLLEXT@
-input-ipaq-touchscreen		input/ipaq_touchscreen.@DLLEXT@
-input-zaurus-touchscreen	input/zaurus.@DLLEXT@
-input-kii			input/kii.@DLLEXT@
-input-cocoa			input/cocoa.@DLLEXT@
-input-quartz			input/quartz.@DLLEXT@
-input-xf86dga			input/xf86dga.@DLLEXT@
+# Target name 			location
+# -----------			--------
+input-null			input/null.@DLLEXT@:GIIdl_null
+input-file			input/file.@DLLEXT@:GIIdl_file
+input-stdin			input/stdin.@DLLEXT@:GIIdl_stdin
+input-x				input/x.@DLLEXT@:GIIdl_x
+input-xwin			input/x.@DLLEXT@:GIIdl_xwin
+input-mouse			input/mouse.@DLLEXT@:GIIdl_mouse
+input-linux-mouse		input/linux_mouse.@DLLEXT@:GIIdl_linux_mouse
+input-linux-kbd			input/linux_kbd.@DLLEXT@:GIIdl_linux_kbd
+input-linux-joy			input/linux_joy.@DLLEXT@:GIIdl_linux_joy
+input-linux-evdev		input/linux_evdev.@DLLEXT@:GIIdl_linux_evdev
+input-vgl			input/vgl.@DLLEXT@:GIIdl_vgl
+input-spaceorb			input/spaceorb.@DLLEXT@:GIIdl_spaceorb
+input-tcp			input/tcp.@DLLEXT@:GIIdl_tcp
+input-directx			input/dxinput.@DLLEXT@:GIIdl_directx
+input-pcjoy			input/pcjoy.@DLLEXT@:GIIdl_pcjoy
+input-ipaq-touchscreen		input/ipaq.@DLLEXT@:GIIdl_ipaq
+input-zaurus-touchscreen	input/zaurus.@DLLEXT@:GIIdl_zaurus
+input-kii			input/kii.@DLLEXT@:GIIdl_kii
+input-cocoa			input/cocoa.@DLLEXT@:GIIdl_cocoa
+input-quartz			input/quartz.@DLLEXT@:GIIdl_quartz
+input-xf86dga			input/xf86dga.@DLLEXT@:GIIdl_xf86gda
 
 # Aliases
+# -------
 alias	null		input-null
 alias	file		input-file
 alias	stdin		input-stdin
@@ -41,26 +43,24 @@ alias	spaceorb	input-spaceorb
 alias	tcp		input-tcp
 alias	directx		input-directx
 alias	pcjoy		input-pcjoy
-alias	ipaq-ts		input-ipaq-ts
-alias	zaurus-ts	input-zaurus-ts
+alias	ipaq-ts		input-ipaq-touchscreen
+alias	zaurus-ts	input-zaurus-touchscreen
 alias	kii		input-kii
 alias	cocoa		input-cocoa
 alias	quartz		input-quartz
 alias	xf86dga		input-xf86dga
 
+#
+# Filter libs
+# -----------
+filter-mouse			filter/mouse.@DLLEXT@:GIIdl_filter_mouse
+filter-keytrans			filter/keytrans.@DLLEXT@:GIIdl_filter_keytrans
+alias	filter-key	filter-keytrans
+filter-save			filter/save.@DLLEXT@:GIIdl_filter_save
+filter-tcp			filter/tcp.@DLLEXT@:GIIdl_filter_tcp
 
 #
-# Filter libs ...
-#
-filter-mouse			filter/mouse.@DLLEXT@
-filter-key			filter/keytrans.@DLLEXT@
-filter-keytrans			filter/keytrans.@DLLEXT@
-filter-save			filter/save.@DLLEXT@
-filter-tcp			filter/tcp.@DLLEXT@
-
-
-#
-# Builtins targets.
-#
-filter-*			/@gii
-input-*				/@gii
+# Builtins targets
+# ----------------
+filter-*			/@libgii
+input-*				/@libgii

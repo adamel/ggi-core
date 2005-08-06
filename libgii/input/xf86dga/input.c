@@ -34,7 +34,6 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 #include <ggi/input/xf86dga.h>
 #include "../x/xev.h"
 
@@ -246,7 +245,9 @@ static int GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_xf86dga(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_xf86dga(gii_input *inp, const char *args, void *argptr)
 {
 	gii_inputxf86dga_arg *xdgaarg = argptr;
 	xdga_priv  *priv;

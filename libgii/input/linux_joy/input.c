@@ -40,7 +40,6 @@
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>
 
@@ -442,7 +441,9 @@ static int GII_linux_joy_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_linux_joy(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_linux_joy(gii_input *inp, const char *args, void *argptr)
 {
 	int ret;
 	const char *filename = "/dev/js0";

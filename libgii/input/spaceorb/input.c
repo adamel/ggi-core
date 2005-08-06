@@ -36,7 +36,6 @@
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -776,7 +775,9 @@ static int GII_spaceorb_close(gii_input *inp)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_spaceorb(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_spaceorb(gii_input *inp, const char *args, void *argptr)
 {
 	int ret;
 	const char *spec = "";

@@ -29,7 +29,6 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <ggi/input/cocoa.h>
 #include "cocoa.h"
@@ -830,7 +829,9 @@ static int GII_cocoa_close(gii_input *inp)
 }	/* GII_cocoa_close */
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputcocoa_arg *cocoaarg = argptr;

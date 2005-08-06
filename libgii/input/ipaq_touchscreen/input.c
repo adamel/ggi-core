@@ -33,7 +33,6 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <fcntl.h>
 
@@ -254,7 +253,9 @@ static int GII_touchscreen_close(gii_input *inp) {
 /* ---------------------------------------------------------------------- */
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_ipaq(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_ipaq(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/ts";
     touchscreen_priv * tshook;

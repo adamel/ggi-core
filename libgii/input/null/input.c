@@ -33,10 +33,11 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 
-int GIIdlinit(gii_input *inp,const char *args,void *argptr)
+EXPORTFUNC int GIIdl_null(gii_input *inp,const char *args,void *argptr);
+
+int GIIdl_null(gii_input *inp,const char *args,void *argptr)
 {
 	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",
 		    args, argptr);

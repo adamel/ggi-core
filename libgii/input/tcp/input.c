@@ -31,7 +31,6 @@
 #include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include "libtcp.h"
 
@@ -224,7 +223,10 @@ static int GII_tcp_close(gii_input *inp)
 
 
 #define MAX_HLEN  256
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+
+EXPORTFUNC int GIIdl_tcp(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_tcp(gii_input *inp, const char *args, void *argptr)
 {
 	char host[MAX_HLEN];
 	const char *portstr;

@@ -1,4 +1,4 @@
-.TH "libgg" 7 "2005-03-18" "libgg-current" GGI
+.TH "libgg" 7 "2005-08-04" "libgg-current" GGI
 .SH NAME
 \fBlibgg\fR : Handy, portable wrappers for several basic OS features
 .SH DESCRIPTION
@@ -60,10 +60,46 @@ system (\fBggGetUserDir(3)\fR, \fBggParseTarget\fR, \fBggLoadConfig(3)\fR, \fBgg
 pluggable module support but can be useful for other things if you like 
 the format.
 .SH ENVIRONMENT VARIABLE:
-LibGG uses the environment variable \fIGG_OPTS\fR, and expects it to
-contain a valid option string as documented in the manpage for
-\fBggParseOpts\fR.  The available options are documented along with the
-LibGG API functions which they most affect.
+The following outlines the environment variables, intended for the
+user, which affect the behaviour of LibGG:
+.TP
+\fIGG_OPTS\fR
+LibGG uses the environment variable \fIGG_OPTS\fR, and
+expects it to contain a valid option string as documented in the
+manpage for \fBggParseOpts\fR.  The available options are documented
+along with the LibGG API functions which they most affect.
+
+.TP
+\fIGG_DEBUG\fR
+The debug level for LibGII:
+.RS
+.IP \(bu 4
+0 or unset : debug output is off; debugging is off
+.IP \(bu 4
+255 : all debug output is on
+.PP
+You may also bitwise 'or' any of the following together:
+.IP \(bu 4
+2  : debug core
+.IP \(bu 4
+4  : misc debugging output
+.IP \(bu 4
+8  : debug locking code
+.IP \(bu 4
+16 : debug task subsystem
+.IP \(bu 4
+32 : debug scope code (dynamic library and symbol lookup)
+.IP \(bu 4
+64 : debug api code (not there yet)
+.PP
+
+.RE
+.TP
+\fIGG_DEBUGSYNC\fR
+Turn on synchronous debug output, flushing the output buffers
+before returning from \fBDPRINT\fR calls.
+
+.PP
 .SH RESERVED SIGNAL:
 LibGG requires the exclusive use of one signal under certain
 environments.  This signal defaults to SIGPROF, where available, but

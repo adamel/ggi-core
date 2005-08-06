@@ -26,7 +26,6 @@
 */
 #include "config.h"
 #include "mouse.h"
-#include <ggi/internal/gii_target.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -110,7 +109,9 @@ static inline parser_type *match_mtype(char *mtype) {
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_mouse(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
 {
 	char *mtype;
 	parser_type *parser;

@@ -29,7 +29,6 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -643,7 +642,9 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 }
 
 
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_lk201(gii_input *inp, const char *args, void *argptr);
+
+int GIIdl_lk201(gii_input *inp, const char *args, void *argptr)
 {
 	l_lk201_priv *priv;
 	const char *_devname = getenv("GII_LK201_OPTIONS");
