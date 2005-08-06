@@ -74,11 +74,10 @@ which are a horrible mess for cross-platform programs to map to
 OS-local string functions/headers.
 
 
-Pluggable module management functions (`ggLoadModule`, `ggMLoadModule`,
-`ggGetSymbolAddress`, `ggFreeModule`) that allow you to create a plug-in
-system where code is dynamically loaded into and out of your program.
-(Support for statically linked emulation for embedded systems is also
-provided.)
+Dynamic symbol management functions (`ggGetScope`, `ggDelScope`,
+`ggFromScope`, `ggNewScope`) allows you to create a plug-in system
+where code is either dynamically loaded into and out of your program,
+or statically linked in the library or program.
 
 
 An option parser (`ggParseOpts`, `ggSystemOpts`) and plugin configuration 
@@ -86,6 +85,13 @@ system (`ggGetUserDir`, `ggParseTarget`, `ggLoadConfig`, `ggFreeConfig`,
 `ggMatchConfig`, `ggConfigExpandAlias`) which are by-products of the 
 pluggable module support but can be useful for other things if you like 
 the format.
+
+
+LibGG provides a few additionnal tools that are used internaly, for
+other GGI libraries and that can also be useful to the application
+programmer: macros for managing data structures such as lists, queues,
+trees, a simple iterator scheme.  These features are mostly
+macro-based.
 
 
 Environment Variable:
