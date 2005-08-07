@@ -1,14 +1,9 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.pcjoy"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
-pcjoy_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
-inputlib_LTLIBRARIES = pcjoy.la
+noinst_LTLIBRARIES = libpcjoy.la
 
-pcjoy_la_SOURCES = input.c
-pcjoy_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
-	-export-symbols ${srcdir}/EXPSYMS
-
-inputlibdir = ${libdir}/${ggi_subdir}/input
+libpcjoy_la_SOURCES = input.c
 
 EXTRA_DIST = EXPSYMS
 

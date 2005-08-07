@@ -1,15 +1,10 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.stdin"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
-stdin_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la \
-	$(SELECTLIBS)
+libstdin_la_LIBADD = $(SELECTLIBS)
 
-inputlib_LTLIBRARIES = stdin.la
+noinst_LTLIBRARIES = libstdin.la
 
-stdin_la_SOURCES = input.c
-stdin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
-	-export-symbols ${srcdir}/EXPSYMS
-
-inputlibdir = ${libdir}/${ggi_subdir}/input
+libstdin_la_SOURCES = input.c
 
 EXTRA_DIST = EXPSYMS
 

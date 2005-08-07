@@ -1,16 +1,11 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.directx"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 
-dxinput_la_LIBADD = ${top_builddir}/gii/libgii.la \
-         -ldinput -lgdi32 -luser32 -lole32
+libdxinput_la_LIBADD = -ldinput -lgdi32 -luser32 -lole32
 
-inputlib_LTLIBRARIES = dxinput.la
+noinst_LTLIBRARIES = libdxinput.la
 
-dxinput_la_SOURCES = input.c di.c dxguid.c
-dxinput_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
-        -export-symbols ${srcdir}/EXPSYMS
-
-inputlibdir = ${libdir}/${ggi_subdir}/input
+libdxinput_la_SOURCES = input.c di.c dxguid.c
 
 EXTRA_DIST = EXPSYMS dxinput.h dxinputkb.h
 

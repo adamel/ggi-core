@@ -1,9 +1,7 @@
 # multiple AUTOMAKE_OPTIONS lines only confuses automake 1.6
 AUTOMAKE_OPTIONS = 1.4 foreign
 
-SUBDIRS = ${TOPLEVELSUBDIRS}
-
-DIST_SUBDIRS = include gg gii input filter regress demos doc m4 dist
+SUBDIRS = include gg input filter gii input-shared filter-shared regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
 giiconfdata_DATA = libgii.conf

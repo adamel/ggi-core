@@ -1,23 +1,21 @@
 builtins_libs     =
-builtins_sources  =
-builtins_includes =
+builtins_flags    =
 
 include $(srcdir)/builtins.am
 
 AM_CPPFLAGS = -DBUILDING_LIBGII -DDEBUG_NAMESPACE='"libgii"'
 INCLUDES  = -I$(top_srcdir)/include -I$(top_srcdir)/gg \
-		-I$(top_builddir)/include $(builtins_includes) $(extra_includes)
+		-I$(top_builddir)/include $(extra_includes)
 
-libgii_la_LIBADD = $(top_builddir)/gg/libgg.la $(SELECTLIBS) $(builtins_libs)
+libgii_la_LIBADD = $(builtins_libs) $(top_builddir)/gg/libgg.la $(SELECTLIBS)
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = dl.c gii.c init.c unix.c builtins.c $(builtins_sources)
-libgii_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
+libgii_la_SOURCES = builtins.c dl.c gii.c init.c unix.c
+libgii_la_LDFLAGS = $(extra_libraries) $(builtins_flags) \
+	-version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
 
-CLEANFILES = $(builtins_sources)
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in
-
