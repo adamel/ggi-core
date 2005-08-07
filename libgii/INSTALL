@@ -28,12 +28,6 @@ Other missing library/include directories can be added with:
   --with-extra-libs=DIR   add extra library paths
 where DIR is a colon separated list of directories.
 
-In case you are toying with the thought to build LibGII statically for some
-reason, please note, that due to the dynamic nature of LibGII this makes no 
-sense and is unsupported, so don't use:
-
-  --enable-static         not supported
-
 LibGII stores its configuration in sysconfdir/ggi (sysconfdir defaults to
 PREFIX/etc, see INSTALL.autoconf about PREFIX) by default. As the conffile
 contains library name mappings, it has to be protected against tampering.
@@ -46,14 +40,7 @@ to autodetect the type of mutexes to use. If you know what you are doing you
 can choose a suitable kind of locking for your machine using:
 
   --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (builtin, pthread, dynpthread)
-
-Note that pthread triggers a weird bug in glibc on Linux, where the empty
-stubs contained in the libc are used instead of the real pthread mutextes.
-If pthread mutexes are used on FreeBSD applications _MUST_ be explicitly
-linked to -lc_r or _really_ bad things will happen.
-If you are compiling with gcc you definitely want to leave this untouched,
-which will give you the builtin mutexes.
+                            (builtin, pthread or win32)
 
 In case you are never ever interested in debugging LibGII, you can compile
 out all debugging code, making it a bit smaller and faster:
@@ -78,7 +65,6 @@ experimental or wrongly undetected inputlibs to be build, you can use:
                             is REQUIRED by LibGGI)
   --disable-stdin         don't build the stdin inputlib
   --disable-x             don't build the x inputlib
-  --disable-xwin          don't build the xwin inputlib
   --disable-mouse         don't build the mouse inputlib
   --disable-linux-mouse   don't build the linux-mouse inputlib
   --disable-linux-kbd     don't build the linux-kbd inputlib
@@ -93,4 +79,7 @@ experimental or wrongly undetected inputlibs to be build, you can use:
   --disable-linux-evdev   don't build the linux-evdev inputlib
   --disable-directx       don't build the directx inputlib
   --disable-vgl           don't build the vgl inputlib
+  --disable-xf86dga       don't build the xf86dga inputlib
+  --disable-cocoa         don't build the cocoa inputlib
+  --disable-quartz        don't build the quartz inputlib
   --enable-lk201          build the lk201 DEC serial terminal inputlib
