@@ -205,12 +205,12 @@ static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 	
 	for(t = _targets; t->target != NULL; t++) {
 		if(!strcmp(t->target, target)) {
-			DPRINT_LIBS("Try to launch target \"%s\"\n", target);
+			DPRINT_LIBS("Try to launch builtin target \"%s\"\n", target);
 			return t->func(inp, args, argptr, target);
 		}
 	}
 	
-	DPRINT_LIBS("Unknown target \"%s\"\n", target);
+	DPRINT_LIBS("Unknown builtin target \"%s\"\n", target);
 	return GGI_ENOTFOUND;
 }
 
