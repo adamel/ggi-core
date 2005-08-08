@@ -762,6 +762,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES null.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_NULL, 1, [Support for builtin input-null])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_NULL,
@@ -776,6 +779,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS file"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES file.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_FILE, 1, [Support for builtin input-file])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -792,6 +798,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES ipaq_touchscreen.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_IPAQ_TS, 1, [Support for builtin input-ipaq-ts])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_IPAQ_TS,
@@ -807,6 +816,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES zaurus.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_ZAURUS, 1, [Support for builtin input-zaurus])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_ZAURUS_TS,
@@ -821,6 +833,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS tcp"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES tcp.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_TCP, 1, [Support for builtin input-tcp])
   fi
   TCPCONV="libtcpconv.la"
   AC_MSG_RESULT(yes)
@@ -838,6 +853,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES stdin.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_STDIN, 1, [Support for builtin input-stdin])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_STDIN,
@@ -852,6 +870,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS x"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES x.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_X, 1, [Support for builtin input-x])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -868,6 +889,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES xf86dga.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_XF86DGA, 1, [Support for builtin input-xf86dga])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_XF86DGA,
@@ -882,6 +906,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES mouse.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_MOUSE, 1, [Support for builtin input-mouse])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -898,6 +925,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES linux_mouse.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_LINUX_MOUSE, 1, [Support for builtin input-linux-mouse])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_LINUX_MOUSE,
@@ -913,6 +943,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES linux_kbd.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_LINUX_KBD, 1, [Support for builtin input-linux-kbd])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_LINUX_KBD,
@@ -924,6 +957,13 @@ AC_MSG_CHECKING(if we should build linux-joy inputlib)
 if test "x$build_linux_joy_input" = "xno"; then
   AC_MSG_RESULT(no)
 else
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
+  if test "$enable_shared" = "yes"; then
+    INPUTMODULES="$INPUTMODULES linux_joy.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_LINUX_JOY, 1, [Support for builtin input-linux-joy])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_LINUX_JOY,
@@ -938,6 +978,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_evdev"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES linux_evdev.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_LINUX_EVDEV, 1, [Support for builtin input-linux-evdev])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -954,6 +997,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES spaceorb.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_SPACEORB, 1, [Support for builtin input-spaceorb])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_SPACEORB,
@@ -968,6 +1014,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS vgl"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES vgl.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_VGL, 1, [Support for builtin input-vgl])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -984,6 +1033,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES dxinput.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_DIRECTX, 1, [Support for builtin input-directx])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_DIRECTX,
@@ -998,6 +1050,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES pcjoy.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_PCJOY, 1, [Support for builtin input-pcjoy])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -1014,6 +1069,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES lk201.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_LK201, 1, [Support for builtin input-lk201])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_LK201,
@@ -1028,6 +1086,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS kii"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES kii.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_KII, 1, [Support for builtin input-kii])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -1044,6 +1105,9 @@ else
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES cocoa.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_COCOA, 1, [Support for builtin input-cocoa])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_INPUT_COCOA,
@@ -1058,6 +1122,9 @@ else
   INPUTSUBDIRS="$INPUTSUBDIRS quartz"
   if test "$enable_shared" = "yes"; then
     INPUTMODULES="$INPUTMODULES quartz.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_INPUT_QUARTZ, 1, [Support for builtin input-quartz])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -1077,6 +1144,9 @@ else
   if test "$enable_shared" = "yes"; then
     FILTERMODULES="$FILTERMODULES mouse.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_FILTER_MOUSE, 1, [Support for builtin filter-mouse])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_FILTER_MOUSE,
@@ -1091,6 +1161,9 @@ else
   FILTERSUBDIRS="$FILTERSUBDIRS keytrans"
   if test "$enable_shared" = "yes"; then
     FILTERMODULES="$FILTERMODULES keytrans.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_FILTER_KEYTRANS, 1, [Support for builtin filter-keytrans])
   fi
   AC_MSG_RESULT(yes)
 fi
@@ -1107,6 +1180,9 @@ else
   if test "$enable_shared" = "yes"; then
     FILTERMODULES="$FILTERMODULES save.la"
   fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [Support for builtin filter-save])
+  fi
   AC_MSG_RESULT(yes)
 fi
 AM_CONDITIONAL(BUILTIN_FILTER_SAVE,
@@ -1121,6 +1197,9 @@ else
   FILTERSUBDIRS="$FILTERSUBDIRS tcp"
   if test "$enable_shared" = "yes"; then
     FILTERMODULES="$FILTERMODULES tcp.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_FILTER_TCP, 1, [Support for builtin filter-tcp])
   fi
   TCPCONV="libtcpconv.la"
   AC_MSG_RESULT(yes)
