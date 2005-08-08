@@ -28,6 +28,7 @@
 #include "config.h"
 #include <ggi/gg.h>
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 #include <string.h>
 
 /* XXX in ggi/gii-input.h */
@@ -202,16 +203,22 @@ static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
 		     const char *target) {
 	struct target * t;
 	
-	for(t = _targets; t->target != NULL; t++)
-		if(!strcmp(t->target, target))
+	for(t = _targets; t->target != NULL; t++) {
+		if(!strcmp(t->target, target)) {
+			DPRINT_LIBS("Try to launch target \"%s\"\n", target);
 			return t->func(inp, args, argptr, target);
+		}
+	}
 	
+	DPRINT_LIBS("Unknown target \"%s\"\n", target);
 	return GGI_ENOTFOUND;
 }
 
 static void * _builtins_get(void * _, const char *symbol) {
-	if(!strcmp(symbol,"GIIdlinit"))
+	if(!strcmp(symbol,"GIIdl_@libgii")) {
+		DPRINT_LIBS("Symbol \"GIIdl_@libgii\" found\n");
 		return (void *)GIIdlinit;
+	}
 	return NULL;
 }
 
