@@ -66,7 +66,7 @@ typedef struct keyboard_hook
 	int old_mode;
 	struct termios old_termios;
 	char old_kbled;
-	
+
 	uint8_t  keydown_buf[128];
 	uint32_t keydown_sym[128];
 	uint32_t keydown_label[128];
@@ -254,7 +254,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 
 		/* Send a key-release event */
 		_giiEventBlank(&ev, sizeof(gii_key_event));
-		
+
 		ev.any.type   = evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
 		ev.any.origin = inp->origin;
@@ -266,9 +266,9 @@ GII_keyboard_flush_keys(gii_input *inp)
 
 		DPRINT_EVENTS("Linux-kbd: flushing key: button=0x%02x "
 			"modifiers=0x%02x sym=0x%04x label=0x%04x.\n",
-			ev.key.button, ev.key.modifiers, ev.key.sym, 
+			ev.key.button, ev.key.modifiers, ev.key.sym,
 			ev.key.label);
-		
+
 		_giiEvQueueAdd(inp, &ev);
 
 		rc |= emKeyRelease;
@@ -293,9 +293,9 @@ handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 
 	for (i = 0; i < priv->accent_table.kb_cnt; i++) {
 		if (priv->accent_table.kbdiacr[i].diacr == diacr &&
-		    priv->accent_table.kbdiacr[i].base 
+		    priv->accent_table.kbdiacr[i].base
 		    == ev->key.sym) {
-			ev->key.sym 
+			ev->key.sym
 				= priv->accent_table.kbdiacr[i].result;
 				break;
 		}
@@ -305,7 +305,6 @@ handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 	priv->accent = 0;
 }
 
-	
 static inline void
 handle_modifier(linkbd_priv *priv, gii_event *ev)
 {
@@ -362,7 +361,7 @@ handle_modifier(linkbd_priv *priv, gii_event *ev)
 		}
 	}
 	priv->modifiers = priv->lockedmod | priv->normalmod;
-}	
+}
 
 
 static inline gii_event_mask
@@ -398,8 +397,8 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		ev.key.sym   = priv->keydown_sym[code];
 		ev.key.label = priv->keydown_label[code];
 	} else {
-		/* Temporarily switch back to the old mode because unicodes arent't
-		   available through table lookup in MEDIUMRAW
+		/* Temporarily switch back to the old mode because
+		   unicodes aren't available through table lookup in MEDIUMRAW
 		*/
 		if (ioctl(priv->fd, KDSKBMODE, priv->old_mode) < 0) {
 			DPRINT_MISC("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
@@ -488,9 +487,9 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 
 	DPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
-		(ev.key.type == evKeyRelease) ? "UP" : 
+		(ev.key.type == evKeyRelease) ? "UP" :
 		((ev.key.type == evKeyPress) ? "DN" : "RP"),
-		ev.key.button, ev.key.modifiers, 
+		ev.key.button, ev.key.modifiers,
 		ev.key.sym,  ev.key.label);
 
 	if (priv->call_vtswitch) {
@@ -509,7 +508,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate) {
 			int rc;
 			int new_cons = 1+KVAL(entry.kb_value);
-			
+
 			/* Clear the keydown buffer, since we'll never know
 			   what keys the user pressed (or released) while they
 			   were away.
@@ -568,7 +567,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 			return 0;
 		}
 	}
-	
+
 	/* Read keyboard data */
 	while ((readlen = read(priv->fd, buf, 256)) > 0) {
 		for (i = 0; i < readlen; i++) {
@@ -620,7 +619,7 @@ static void send_devinfo(gii_input *inp)
 	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
-	
+
 	ev.any.size   = size;
 	ev.any.type   = evCommand;
 	ev.any.origin = inp->origin;
@@ -689,19 +688,19 @@ static int GII_lin_kbd_close(gii_input *inp)
 
 	fputc('\n', stderr);
 	fflush(stderr);
-	
+
 	DPRINT("Linux-kbd: exit OK.\n");
 
 	return 0;
 }
 
 
-EXPORTFUNC int GIIdl_linux_keyboard(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_linux_kbd(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_linux_keyboard(gii_input *inp, const char *args, void *argptr)
+int GIIdl_linux_kbd(gii_input *inp, const char *args, void *argptr)
 {
 	const char *filename = "/dev/tty";
-	
+
 	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
@@ -733,7 +732,7 @@ int GIIdl_linux_keyboard(gii_input *inp, const char *args, void *argptr)
 
 	/* Send initial cmdDevInfo event */
 	send_devinfo(inp);
-	
+
 	DPRINT_MISC("linux_kbd fully up\n");
 
 	return 0;
