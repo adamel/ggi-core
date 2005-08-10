@@ -88,7 +88,7 @@ Add foo to the DIST_SUBDIRS variable (preferably in alphabethical order).
 
 
 input/foo/Makefile.am
-------------------------
+---------------------
 
 The following Makefile.am builds a libtool convenience library. A libtool
 convenience library is simply a collection of object files suitable for
@@ -170,7 +170,7 @@ Appendix
 In ancient history, in the land of dinos, the libgii build system
 did not work like it does today.
 
-The reason was a chicken-egg like problem, you can't link libgii
+The reason was a chicken-egg like problem, you can't build libgii
 with builtin targets unless you have built the targets and you
 can't build the targets unless you have built libgii. This
 chicken-egg problem is not stated quite as accurately as is needed
@@ -186,7 +186,7 @@ Here's what really matters:
 2. However, the targets must be /compiled/ before linking libgii,
    otherwise they cannot be built into libgii.
 
-In the old build system, static linking was disabled and libgii
+In the ancient build system, static linking was disabled and libgii
 was simply compiled and linked first, followed by compiling and
 linking the shared targets, i.e. no builtins.
 
@@ -203,7 +203,7 @@ that when you link with it, you get the whole archive, and not only
 the referenced object files within the archive as is the normal action
 with static archives.
 
-Then, the source files of libgii is compiled and linked. When libgii
+Then, the source files of libgii are compiled and linked. When libgii
 is linked, the libtool convenience libraries of all targets that
 should be builtin are added to the link. Libtool looks inside the
 libtool conveninece libraries and adds all object files of the target
