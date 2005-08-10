@@ -1,0 +1,217 @@
+Adding a "foo" input target to the build system
+===============================================
+
+It is here assumed that the target is implemented in the file
+input/foo/input.c and that it is having the entry point GIIdl_foo.
+The implementation of GIIdl_foo and the actual target
+functionality is not covered here.
+
+The needed build system changes are grouped by which file the
+change takes place in.
+
+
+configure.in
+------------
+
+1. Add a line like this along with the ones for other targets.
+
+	build_foo_input="auto"
+
+2. Add a user option to manually disable the target
+
+	AC_ARG_ENABLE(foo,
+	[  --disable-foo           don't build the foo inputlib],
+
+3. If the target needs any specific includes, add checks
+   for that. The hypothetical foo target needs bar.h
+   so bar.h is added to the list of other headers looked
+   for by AC_CHECK_HEADERS.
+
+4. If the target needs any specific libraries, add checks
+   for that. The hypothetical foo target needs libbar,
+   which has the symbol bar_init, so the following is added.
+
+	AC_CHECK_LIB(bar, bar_init)
+
+5. If the target needs anything else, add checks for that too,
+   if it's not already tested for.
+
+6. Disable the target if some needed component could not be found.
+
+	if test "x$ac_cv_header_bar_h" != "xyes"; then
+		build_foo_input="no"
+	fi
+
+	if test "x$ac_cv_lib_bar_bar_init" != "xyes"; then
+		build_foo_input="no"
+	fi
+
+7. Make sure your target is built by adding a hunk of code
+   like this (should be a macro, really):
+
+	AC_MSG_CHECKING(if we should build foo inputlib)
+	if test "x$build_foo_input" = "xno"; then
+	  AC_MSG_RESULT(no)
+	else
+	  INPUTSUBDIRS="$INPUTSUBDIRS foo"
+	  if test "$enable_shared" = "yes"; then
+	    INPUTMODULES="$INPUTMODULES foo.la"
+	  fi
+	  if test "$enable_static" = "yes"; then
+	    AC_DEFINE(BUILTIN_INPUT_FOO, 1, [Support for builtin input-foo])
+	  fi
+	  AC_MSG_RESULT(yes)
+	fi
+	AM_CONDITIONAL(BUILTIN_INPUT_FOO,
+		       test "$enable_static" = "yes" -a \
+				"x$build_foo_input" != "xno")
+
+8. Add input/foo/Makefile to the list in AC_CONFIG_FILES.
+
+
+libgii.conf.in
+--------------
+
+1. Add the target to the configuration along with the other targets
+
+input-foo			input/foo.@DLLEXT@:GIIdl_foo
+
+2. Also add an alias along with the other aliases
+
+alias	foo		input-foo
+
+
+input/Makefile.am
+-----------------
+
+Add foo to the DIST_SUBDIRS variable (preferably in alphabethical order).
+
+
+input/foo/Makefile.am
+------------------------
+
+The following Makefile.am builds a libtool convenience library. A libtool
+convenience library is simply a collection of object files suitable for
+linking into other libraries (or applications, but that is not usable in
+this context), shared or not. It also conveniently records dependencies
+and such.
+
+Make sure that any additional source files are listed in libfoo_la_SOURCES
+and that any additional header files (or others) are listed in EXTRA_DIST.
+
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.foo"'
+INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+libfoo_la_LIBADD = -lbar
+
+noinst_LTLIBRARIES = libfoo.la
+
+libfoo_la_SOURCES = input.c
+
+EXTRA_DIST = EXPSYMS
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+
+
+input/foo/EXPSYMS
+-----------------
+
+The only exported symbol should be GIIdl_foo (in most cases).
+
+
+gii/builtins.am
+---------------
+
+Make sure the foo convenience library built above is included in libgii, if
+and only if the foo target should be 'builtin' in libgii by adding the
+following snippet to gii/builtins.am.
+
+if BUILTIN_INPUT_FOO
+builtins_libs += ${inputdir}/foo/libfoo.la
+endif
+
+
+gii/builtins.c
+--------------
+
+1. Add this snippet along with the other similar declarations.
+
+#ifdef BUILTIN_INPUT_FOO
+giifunc_dlinit GIIdl_foo;
+#endif
+
+2. Add this snippet to the _target variable definition along with the
+   other similar constructs.
+#ifdef BUILTIN_INPUT_FOO
+	{ "input-foo",                &GIIdl_foo },
+#endif
+
+
+input-shared/Makefile.am
+------------------------
+
+Arrange for a shared module of the target to be built by relinking
+the libtool convenience library into a libtool shared module.
+
+1. Add foo.la to the list in the variable EXTRA_LTLIBRARIES.
+
+2. Add the following snippet:
+
+foo_la_LIBADD = ${top_builddir}/input/foo/libfoo.la ${libgii}
+foo_la_SOURCES =
+foo_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/foo/EXPSYMS
+
+
+Appendix
+========
+
+In ancient history, in the land of dinos, the libgii build system
+did not work like it does today.
+
+The reason was a chicken-egg like problem, you can't link libgii
+with builtin targets unless you have built the targets and you
+can't build the targets unless you have built libgii. This
+chicken-egg problem is not stated quite as accurately as is needed
+though, and it turns out that it is not a chicken-egg problem at
+all.
+
+Here's what really matters:
+
+1. libgii must be linked prior to /linking/ the shared targets,
+   otherwise you cannot satisfy the libgii dependencies of the
+   shared targets.
+
+2. However, the targets must be /compiled/ before linking libgii,
+   otherwise they cannot be built into libgii.
+
+In the old build system, static linking was disabled and libgii
+was simply compiled and linked first, followed by compiling and
+linking the shared targets, i.e. no builtins.
+
+Enter libtool convenience libraries.
+
+Libtool convenience libraries enable the build process to separate the
+compiling of the targets from the linking of the shared targets in an
+easy way. So, first the targets are compiled and "linked" into libtool
+convenience libraries. I have quoted "linked" here as it is not really
+linking that takes place, it is more like a collection of the pieces
+of the target under a single convenient name. A libtool convenience
+library is a static archive /with/ dependencies and the extra twist
+that when you link with it, you get the whole archive, and not only
+the referenced object files within the archive as is the normal action
+with static archives.
+
+Then, the source files of libgii is compiled and linked. When libgii
+is linked, the libtool convenience libraries of all targets that
+should be builtin are added to the link. Libtool looks inside the
+libtool conveninece libraries and adds all object files of the target
+to the link and also merges the dependencies of all targets and those
+of libgii itself.
+
+Then, when libgii is linked, it is possible to do the actual link of
+the shared targets. This is done within the input-shared and
+filter-shared directories. The actual link of the target only needs the
+libtool convenience library and the exported symbol(s) as input, as all
+target dependencies are recorded in the libtool convenience library.
