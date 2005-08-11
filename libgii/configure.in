@@ -682,8 +682,7 @@ AC_EGREP_CPP(wonkdummy,
 #ifdef JSIOCGVERSION
       wonkdummy
 #endif
-],  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
-    build_linux_joy_input="yes",
+],  build_linux_joy_input="yes",
     build_linux_joy_input="no")
 
 
