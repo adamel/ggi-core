@@ -79,7 +79,6 @@ experimental or wrongly undetected inputlibs to be build, you can use:
   --disable-linux-evdev   don't build the linux-evdev inputlib
   --disable-directx       don't build the directx inputlib
   --disable-vgl           don't build the vgl inputlib
-  --disable-xf86dga       don't build the xf86dga inputlib
   --disable-cocoa         don't build the cocoa inputlib
   --disable-quartz        don't build the quartz inputlib
   --enable-lk201          build the lk201 DEC serial terminal inputlib
