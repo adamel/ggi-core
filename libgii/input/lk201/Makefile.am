@@ -5,7 +5,7 @@ noinst_LTLIBRARIES = liblk201.la
 
 liblk201_la_SOURCES = input.c
 
-EXTRA_DIST = EXPSYMS keytable.dat keysymShift.dat
+EXTRA_DIST = EXPSYMS keytable.dat keysymShift.dat man.txt
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

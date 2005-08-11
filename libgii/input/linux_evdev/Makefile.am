@@ -5,7 +5,7 @@ noinst_LTLIBRARIES = liblinux_evdev.la
 
 liblinux_evdev_la_SOURCES = eventparse.c key.c input.c
 
-EXTRA_DIST = EXPSYMS linux_evdev.h
+EXTRA_DIST = EXPSYMS linux_evdev.h man.txt
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

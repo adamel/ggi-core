@@ -8,7 +8,7 @@ libfiltermouse_la_SOURCES = filter.c
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}/filter
 giiconfdata_DATA = mouse
 
-EXTRA_DIST = EXPSYMS mouse
+EXTRA_DIST = EXPSYMS man.txt mouse
 
 MAINTAINERCLEANFILES = Makefile.in
 

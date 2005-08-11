@@ -8,6 +8,6 @@ libkeytrans_la_SOURCES = filter.c
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}/filter
 giiconfdata_DATA = keytrans
 
-EXTRA_DIST = EXPSYMS keytrans
+EXTRA_DIST = EXPSYMS keytrans man.txt
 
 MAINTAINERCLEANFILES = Makefile.in

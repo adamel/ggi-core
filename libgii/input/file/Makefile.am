@@ -6,7 +6,7 @@ noinst_LTLIBRARIES = libfile.la
 
 libfile_la_SOURCES = input.c
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS man.txt
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

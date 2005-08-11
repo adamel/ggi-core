@@ -7,7 +7,7 @@ noinst_LTLIBRARIES = libdxinput.la
 
 libdxinput_la_SOURCES = input.c di.c dxguid.c
 
-EXTRA_DIST = EXPSYMS dxinput.h dxinputkb.h
+EXTRA_DIST = EXPSYMS dxinput.h dxinputkb.h man.txt
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

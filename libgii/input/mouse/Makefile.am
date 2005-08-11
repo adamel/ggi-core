@@ -6,7 +6,7 @@ noinst_LTLIBRARIES = libmouse.la
 
 libmouse_la_SOURCES = input.c packetparse.c
 
-EXTRA_DIST = EXPSYMS mouse.h
+EXTRA_DIST = EXPSYMS man.txt mouse.h
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

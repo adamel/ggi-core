@@ -13,7 +13,7 @@ endif
 libx_la_SOURCES = input.c xwin.c xev.c ${xf86dga_src}
 EXTRA_libx_la_SOURCES = xf86dga.c
 
-EXTRA_DIST = EXPSYMS.in xev.h
+EXTRA_DIST = EXPSYMS.in man.txt xev.h
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

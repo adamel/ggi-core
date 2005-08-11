@@ -15,7 +15,7 @@ noinst_LTLIBRARIES = @TCPCONV@ libtcp.la
 
 libtcp_la_SOURCES = input.c
 
-EXTRA_DIST = EXPSYMS libtcp.h
+EXTRA_DIST = EXPSYMS libtcp.h man.txt
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

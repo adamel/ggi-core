@@ -7,7 +7,7 @@ noinst_LTLIBRARIES = libfiltertcp.la
 
 libfiltertcp_la_SOURCES = filter.c
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS man.txt
 
 CLEANFILES = libtcp.c
 MAINTAINERCLEANFILES = Makefile.in
