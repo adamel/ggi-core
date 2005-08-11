@@ -35,7 +35,7 @@
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/xf86dga.h>
-#include "../x/xev.h"
+#include "xev.h"
 
 
 enum {
