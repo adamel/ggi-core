@@ -1,13 +1,19 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.x"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}\
 	 ${X_CFLAGS}
-libx_la_LIBADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
+libx_la_LIBADD = ${X_LIBS} -lX11 ${XF86DGA_LIBS} ${X_EXTRA_LIBS}
 
 noinst_LTLIBRARIES = libx.la
 
-libx_la_SOURCES = input.c xwin.c xev.c
+xf86dga_src =
+if INPUT_XF86DGA
+xf86dga_src += xf86dga.c
+endif
 
-EXTRA_DIST = EXPSYMS xev.h
+libx_la_SOURCES = input.c xwin.c xev.c ${xf86dga_src}
+EXTRA_libx_la_SOURCES = xf86dga.c
+
+EXTRA_DIST = EXPSYMS.in xev.h
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

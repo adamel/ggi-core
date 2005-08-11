@@ -69,9 +69,9 @@ giifunc_dlinit GIIdl_stdin;
 #ifdef BUILTIN_INPUT_X
 giifunc_dlinit GIIdl_x;
 giifunc_dlinit GIIdl_xwin;
-#endif
-#ifdef BUILTIN_INPUT_XF86DGA
+#ifdef HAVE_X11_EXTENSIONS_XF86DGA_H
 giifunc_dlinit GIIdl_xf86dga;
+#endif
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
 giifunc_dlinit GIIdl_mouse;
@@ -152,9 +152,9 @@ static struct target _targets[] = {
 #ifdef BUILTIN_INPUT_X
         { "input-x",                  &GIIdl_x },
 	{ "input-xwin",               &GIIdl_xwin },
-#endif
-#ifdef BUILTIN_INPUT_XF86DGA
+#ifdef HAVE_X11_EXTENSIONS_XF86DGA_H
 	{ "input-xf86dga",            &GIIdl_xf86dga },
+#endif
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
 	{ "input-mouse",              &GIIdl_mouse },

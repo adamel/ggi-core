@@ -56,10 +56,6 @@ build_tcp_input="auto"
 build_x_input="auto"
 
 
-dnl specific X Targets
-build_xf86dga_input="auto"
-
-
 dnl FreeBSD specific Targets
 build_vgl_input="auto"
 
@@ -161,9 +157,6 @@ build_stdin_input=$enableval)
 AC_ARG_ENABLE(x,
 [  --disable-x             don't build the x inputlib],
 build_x_input=$enableval)
-AC_ARG_ENABLE(xf86dga,
-[  --disable-xf86dga       don't build the xf86dga inputlib],
-build_xf86dga_input=$enableval)
 AC_ARG_ENABLE(mouse,
 [  --disable-mouse         don't build the mouse inputlib],
 build_mouse_input=$enableval)
@@ -591,7 +584,6 @@ AC_PATH_XTRA
 
 if test "x$no_x" = "xyes"; then
 	build_x_input="no"
-	build_xf86dga_input="no"
 else
 
 dnl This is necessary as there are plattforms, where
@@ -611,24 +603,21 @@ dnl includes (/usr/X11R6/include on most systems).
    fi
 
    AC_CHECK_HEADERS(X11/extensions/xf86dga.h, [], [],
-		[#include <X11/Xlib.h])
+		[#include <X11/Xlib.h>])
    CFLAGS="$cflags_old"
    CPPFLAGS="$cppflags_old"
 
-   if test "x$ac_cv_header_X11_extensions_xf86dga_h" != "xyes"; then
-	build_xf86dga_input="no"
+   mkdir -p input/x
+   cp "$srcdir/input/x/EXPSYMS.in" input/x/EXPSYMS
+   if test "x$ac_cv_header_X11_extensions_xf86dga_h" = "xyes"; then
+	XF86DGA_LIBS="-lXxf86dga -lXext"
+	AC_SUBST(XF86DGA_LIBS)
+	echo GIIdl_xf86dga >> input/x/EXPSYMS
    fi
-
-   AC_CHECK_LIB(Xxf86dga_pic, XF86DGAQueryVersion,
-	x_helper_xf86dga_libs="-lXxf86dga_pic",
-	AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion,
-		x_helper_xf86dga_libs="-lXxf86dga",
-		build_xf86dga_input="no",
-		[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ]),
-	[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ])
-
 fi
-
+AM_CONDITIONAL(INPUT_XF86DGA,
+	       test "$build_x_input" != no -a \
+			"x$ac_cv_header_X11_extensions_xf86dga_h" = "xyes")
 
 build_ipaq_ts_input="no"
 if test "x$ac_cv_header_linux_h3600_ts_h" = "xyes"; then
@@ -879,24 +868,6 @@ fi
 AM_CONDITIONAL(BUILTIN_INPUT_X,
 	       test "$enable_static" = "yes" -a \
 			"x$build_x_input" != "xno")
-
-
-AC_MSG_CHECKING(if we should build xf86dga inputlib)
-if test "x$build_xf86dga_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS xf86dga"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES xf86dga.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_XF86DGA, 1, [Support for builtin input-xf86dga])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_XF86DGA,
-	       test "$enable_static" = "yes" -a \
-			"x$build_xf86dga_input" != "xno")
 
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
@@ -1545,7 +1516,6 @@ input/lk201/Makefile
 input/kii/Makefile
 input/cocoa/Makefile
 input/quartz/Makefile
-input/xf86dga/Makefile
 filter/Makefile
 filter/mouse/Makefile
 filter/keytrans/Makefile

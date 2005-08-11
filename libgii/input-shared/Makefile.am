@@ -2,7 +2,7 @@ inputdir=$(top_builddir)/input
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_LTLIBRARIES = null.la file.la ipaq_touchscreen.la zaurus.la \
-	tcp.la stdin.la x.la xf86dga.la mouse.la linux_mouse.la linux_joy.la linux_kbd.la \
+	tcp.la stdin.la x.la mouse.la linux_mouse.la linux_joy.la linux_kbd.la \
 	linux_evdev.la spaceorb.la vgl.la dxinput.la pcjoy.la lk201.la \
 	kii.la cocoa.la quartz.la
 inputlib_LTLIBRARIES = @INPUTMODULES@
@@ -49,13 +49,7 @@ x_la_LIBADD = ${top_builddir}/input/x/libx.la ${libgii}
 x_la_SOURCES =
 x_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
-	-export-symbols ${top_srcdir}/input/x/EXPSYMS
-
-xf86dga_la_LIBADD = ${top_builddir}/input/xf86dga/libxf86dga.la ${libgii}
-xf86dga_la_SOURCES =
-xf86dga_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
-	-shared -module -no-undefined -avoid-version \
-	-export-symbols ${top_srcdir}/input/xf86dga/EXPSYMS
+	-export-symbols ${top_builddir}/input/x/EXPSYMS
 
 mouse_la_LIBADD = ${top_builddir}/input/mouse/libmouse.la ${libgii}
 mouse_la_SOURCES =

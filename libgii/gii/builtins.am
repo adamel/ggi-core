@@ -53,10 +53,6 @@ if BUILTIN_INPUT_X
 builtins_libs += ${inputdir}/x/libx.la
 endif
 
-if BUILTIN_INPUT_XF86DGA
-builtins_libs += ${inputdir}/xf86dga/libxf86dga.la
-endif
-
 if BUILTIN_INPUT_MOUSE
 builtins_libs += ${inputdir}/mouse/libmouse.la
 endif
