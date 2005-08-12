@@ -43,9 +43,9 @@
 
 typedef struct { int16_t x, y; }				ggi_coord;
 typedef struct { long	 x, y; }				ggi_subcoord;
-typedef	int32_t							ggi_pixel;
+typedef	uint32_t						ggi_pixel;
 
-typedef	int32_t							ggi_attr;
+typedef	uint32_t						ggi_attr;
 #define	ATTR_FGCOLOR	0x0000FF00	/* fgcolor clut index	*/
 #define	ATTR_BGCOLOR	0x000000FF	/* bgcolor clut index	*/
 #define	ATTR_NORMAL	0x00000000	/* normal style		*/
