@@ -1,4 +1,4 @@
-.TH "input-x" 7 "2005-08-04" "libgii-current" GGI
+.TH "input-x" 7 "2005-08-11" "libgii-current" GGI
 .SH NAME
 \fBinput-x\fR : X11 standalone input
 .SH SYNOPSIS
@@ -7,6 +7,8 @@
 input-x [-nokeyfocus]
 
 input-xwin
+
+input-xf86dga
 .fi
 
 .SH DESCRIPTION
@@ -14,8 +16,8 @@ input-x and input-xwin, an input target for X11 Environments.
 input-x opens a X11 window to receive input from and
 works standalone.
 
-input-xwin is used by libggi's \f(CWdisplay-x(7)\fR.
-It is NOT intended to be directly used by applications.
+input-xwin and input-xf86dga is used by libggi's \f(CWdisplay-x(7)\fR.
+They are NOT intended to be directly used by applications.
 
 X11R5 is required.
 .SH OPTIONS
