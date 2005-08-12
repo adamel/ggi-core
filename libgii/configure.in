@@ -610,9 +610,18 @@ dnl includes (/usr/X11R6/include on most systems).
    mkdir -p input/x
    cp "$srcdir/input/x/EXPSYMS.in" input/x/EXPSYMS
    if test "x$ac_cv_header_X11_extensions_xf86dga_h" = "xyes"; then
-	XF86DGA_LIBS="-lXxf86dga -lXext"
-	AC_SUBST(XF86DGA_LIBS)
-	echo GIIdl_xf86dga >> input/x/EXPSYMS
+	AC_CHECK_LIB(Xxf86dga_pic, XF86DGAQueryVersion,
+		XF86DGA_LIBS="-lXxf86dga_pic -lXext",
+		AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion,
+			XF86DGA_LIBS="-lXxf86dga -lXext",
+			,
+			[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ]),
+		[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ])
+	if test -n "$XF86DGA_LIBS"; then
+		AC_SUBST(XF86DGA_LIBS)
+		echo GIIdl_xf86dga >> input/x/EXPSYMS
+		AC_DEFINE(HAVE_XF86DGA, 1, [Support for xf86dga in input-x])
+	fi
    fi
 fi
 AM_CONDITIONAL(INPUT_XF86DGA,

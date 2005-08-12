@@ -69,7 +69,7 @@ giifunc_dlinit GIIdl_stdin;
 #ifdef BUILTIN_INPUT_X
 giifunc_dlinit GIIdl_x;
 giifunc_dlinit GIIdl_xwin;
-#ifdef HAVE_X11_EXTENSIONS_XF86DGA_H
+#ifdef HAVE_XF86DGA
 giifunc_dlinit GIIdl_xf86dga;
 #endif
 #endif
@@ -152,7 +152,7 @@ static struct target _targets[] = {
 #ifdef BUILTIN_INPUT_X
         { "input-x",                  &GIIdl_x },
 	{ "input-xwin",               &GIIdl_xwin },
-#ifdef HAVE_X11_EXTENSIONS_XF86DGA_H
+#ifdef HAVE_XF86DGA
 	{ "input-xf86dga",            &GIIdl_xf86dga },
 #endif
 #endif
