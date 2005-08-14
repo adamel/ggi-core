@@ -487,8 +487,10 @@ start:
 	}
 
 	/* Eliminate the last ':' in the options */
-	alias = strrchr(iter->options, ':');
-	*alias = '\0';
+	if (strcmp(iter->options, "") != 0) {
+		alias = strrchr(iter->options, ':');
+		*alias = '\0';
+	}
 	
 	
 	iter->main->target = iter->target;
