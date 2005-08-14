@@ -453,11 +453,11 @@ start:
 		DPRINT("! target buffer overflow\n");
 		goto start;
 	}
-	
+
 	/* Find options specified in this entry. ':' always exists */
 	iter->options = strchr(iter->target, ':');
 	*iter->options++ = '\0';
-	
+
 	/* Now, if the target is an alias:
 	   - resolve it (it is a target spec)
 	   - nest a new target spec iteration where iter->options will be
@@ -485,6 +485,11 @@ start:
 		/* twisted, isn't it? */
 		goto start;
 	}
+
+	/* Eliminate the last ':' in the options */
+	alias = strrchr(iter->options, ':');
+	*alias = '\0';
+	
 	
 	iter->main->target = iter->target;
 	iter->main->options = iter->options;
