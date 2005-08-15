@@ -506,6 +506,7 @@ static int _target_next(struct gg_target_iter *iter) {
 
 static void _target_done(struct gg_target_iter *iter) {
 	_free_nested((struct _nested_target_iter*)(iter->nested));
+	free(iter->nested);
 }
 
 
