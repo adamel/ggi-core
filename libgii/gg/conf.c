@@ -292,6 +292,7 @@ void ggFreeConfig(gg_config cfg)
 		}
 		FREE(tmp);
 	}
+	FREE(_cfg);
 }
 
 
