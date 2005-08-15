@@ -380,6 +380,7 @@ static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 	priv->createfb = ggi_xdga_mmap;
 	priv->createdrawable = ggi_xdga_makerenderer;
 #endif
+	priv->ok_to_resize = 0;
 
 	ggi_xdga_getmodelist(vis);
 
