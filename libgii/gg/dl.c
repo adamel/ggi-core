@@ -95,6 +95,19 @@ int _ggScopeInit(void)
 	return GGI_OK;
 }
 
+int _ggScopeExit(void)
+{
+	struct _gg_scope   * scope;
+
+	FOREACH_SCOPE(scope) {
+		ggDelScope(scope);
+	}
+
+	ggLockDestroy(scopes_lock);
+	return GGI_OK;
+}
+
+
 static struct _gg_scope *
 _new_scope(int type, const char * location, void * handle)
 {
