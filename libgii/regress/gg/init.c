@@ -59,8 +59,8 @@ static void testcase2(const char *desc)
 
 
 	err = ggExit();
-	if (err != GGI_OK) {
-		printfailure("expected return value: 0\n"
+	if (err != 1) {
+		printfailure("expected return value: 1\n"
 			"actual return value: %i\n", err);
 		return;
 	}
@@ -85,7 +85,7 @@ int main(int argc, char * const argv[])
 	printdesc("Regression testsuite for libgg init/exit handling\n\n");
 
 	testcase1("Check that ggInit() behaves as documented.");
-	testcase1("Check that ggExit() behaves as documented.");
+	testcase2("Check that ggExit() behaves as documented.");
 
 
 	printsummary();
