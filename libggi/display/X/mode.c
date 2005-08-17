@@ -1157,8 +1157,8 @@ int GGI_X_setmode(ggi_visual * vis, ggi_mode * tm)
 	if( ! priv->ok_to_resize ) {
 		/* XXX: Cleanup question: is this check neccessary? */
 		destroychild = destroychild && priv->win != priv->parentwin;
-		destroyparent = 0;
-		createparent = 0;
+		if (priv->parentwin == None) destroyparent = 0;
+		if (priv->parentwin != None) createparent = 0;
 	}
 
 	if( destroychild )
