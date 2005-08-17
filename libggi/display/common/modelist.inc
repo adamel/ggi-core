@@ -467,10 +467,12 @@ int _GGI_modelist_checkmode(ggi_modelist * ml, ggi_mode_padded * tm)
 		/* adjust p for wildcard behavior */
 		ml->adjust(tm, p, ml->adjust_param);
 
-		_GGI_generic_checkmode_update( cm, &p->mode, p->user_data );
+		_GGI_generic_checkmode_update( cm, &p->mode, 
+					(intptr_t)p->user_data );
 	}
 
-	retv = _GGI_generic_checkmode_finish( cm, &tm->mode, &tm->user_data );
+	retv = _GGI_generic_checkmode_finish( cm, &tm->mode, 
+					(intptr_t *)&tm->user_data );
 	_GGI_generic_checkmode_destroy(cm);
 	return retv;
 }
