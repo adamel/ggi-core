@@ -131,10 +131,10 @@ static void testcase4(const char *desc)
 
 
 	err = giiClose(NULL);
-	if (err != GGI_ENOTALLOC) {
+	if (err != GGI_EARGINVAL) {
 		printfailure("giiClose: expected return value: %i\n"
 			"actual return value: %i\n",
-			GGI_ENOTALLOC, err);
+			GGI_EARGINVAL, err);
 		return;
 	}
 
