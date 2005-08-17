@@ -79,6 +79,94 @@ static void testcase2(const char *desc)
 }
 
 
+static void testcase3(const char *desc)
+{
+	int err;
+	gii_input_t inp;
+	
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
+
+
+	err = giiInit();
+	if (err != GGI_OK) {
+		printfailure("giiInit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
+	inp = giiOpen(NULL);
+	if (inp == NULL) {
+		printfailure("giiOpen: Couldn\'t open default input.\n");
+		return;		
+	}
+
+	err = giiClose(inp);
+	if (err != GGI_OK) {
+		printfailure("giiClose: expected return value: %i\n"
+			"actual return value: %i\n",
+			GGI_OK, err);
+		return;
+	}
+
+	err = giiExit();
+	if (err != GGI_OK) {
+		printfailure("giiExit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
+
+	printsuccess();
+	return;
+}
+
+
+static void testcase4(const char *desc)
+{
+	int err;
+	
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
+
+
+	err = giiClose(NULL);
+	if (err != GGI_ENOTALLOC) {
+		printfailure("giiClose: expected return value: %i\n"
+			"actual return value: %i\n",
+			GGI_ENOTALLOC, err);
+		return;
+	}
+
+	err = giiInit();
+	if (err != GGI_OK) {
+		printfailure("giiInit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
+	err = giiClose(NULL);
+	if (err != GGI_EARGINVAL) {
+		printfailure("giiClose: expected return value: %i\n"
+			"actual return value: %i\n",
+			GGI_EARGINVAL, err);
+		return;
+	}
+
+	err = giiExit();
+	if (err != GGI_OK) {
+		printfailure("giiExit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
+
+	printsuccess();
+	return;
+}
+
+
+
 int main(int argc, char * const argv[])
 {
 	parseopts(argc, argv);
@@ -87,7 +175,8 @@ int main(int argc, char * const argv[])
 
 	testcase1("Check that giiInit() behaves as documented.");
 	testcase2("Check that giiExit() behaves as documented.");
-
+	testcase3("Check giiOpen()/giiClose() to open/close a default input.");
+	testcase4("Check giiClose() works correct with an invalid argument.");
 
 	printsummary();
 
