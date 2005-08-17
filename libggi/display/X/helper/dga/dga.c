@@ -189,16 +189,25 @@ static int ggi_xdga_enter_mode(ggi_visual * vis, int num)
 
 		dga_args.disp = priv->disp;
 		dga_args.screen = priv->vilist[priv->viidx].vi->screen;
+
 		inp = giiOpen("xf86dga", &dga_args, NULL);
-		//if( vis->input != NULL )
-		//      giiClose(vis->input);
+		DPRINT_MISC("giiOpen() returned with %p\n", inp);
+
+		if( inp == NULL ) {
+			DPRINT_MISC("Unable to open xf86dga input\n");
+			/* XXX: Call Cleanup function here */
+			return GGI_ENODEVICE;
+		}
+#if 0
+		vis->input = giiJoinInputs(vis->input, inp);
+#else
 		vis->input = inp;
+#endif
 
 		/* TODO: 
 		 * handle devinfo events in order to save origins so
 		 * that we can do proper cleanup in restore_mode
 		 */
-
 	}
 
 
