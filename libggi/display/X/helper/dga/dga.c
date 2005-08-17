@@ -57,7 +57,7 @@ static int ggi_xdga_getmodelist(ggi_visual * vis)
 
 #if 0
 
-priv->modes = calloc(sizeof(ggi_modelistmode), priv->modes_num);
+priv->modes = calloc(priv->modes_num, sizeof(ggi_modelistmode));
 if (priv->modes == NULL) {
 	XFree(priv->modes_priv);
 	return GGI_ENOMEM;
