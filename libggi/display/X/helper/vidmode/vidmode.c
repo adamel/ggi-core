@@ -240,6 +240,9 @@ static void ggi_vidmode_checkmode_adapt(ggi_mode * m,
 	m->visible.x = vidmode->hdisplay;
 	m->visible.y = vidmode->vdisplay;
 
+	m->virt.x = GGI_AUTO;
+	m->virt.y = GGI_AUTO;
+
 	m->dpp.x = 1;
 	m->dpp.y = 1;
 
