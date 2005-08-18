@@ -52,7 +52,7 @@
 #define GG_ENTRY_ALIAS   1
 
 struct _gg_entry {
-	int               type;
+	int type;
 	struct _gg_entry *next;
 };
 
@@ -62,9 +62,9 @@ struct _gg_entry {
 */
 struct _gg_entry_module {
 	struct _gg_entry entry;
-	char             *pattern;
-	char             *location;
-	char             *symbol;
+	char *pattern;
+	char *location;
+	char *symbol;
 };
 /*
 **  An alias maps simple names to a values, which are supposed to be
@@ -72,8 +72,8 @@ struct _gg_entry_module {
 */
 struct _gg_entry_alias {
 	struct _gg_entry entry;
-	char             *name;
-	char             *value;
+	char *name;
+	char *value;
 };
 
 struct _gg_config {
@@ -89,14 +89,14 @@ struct _gg_config {
 
 /* Split a string into at most n words. Put 0 at the relevant places
    and return the number of words */
-static int strsplit(char * s, char **r, int n)
+static int strsplit(char *s, char **r, int n)
 {
 	int seen = 0;
-	for(;;) {
-		while(is_WSP((uint8_t)*s)) s++;
+	for (;;) {
+		while (is_WSP((uint8_t) * s)) s++;
 		if (*s == 0) break;
 		r[seen++] = s;
-		while(is_CHAR((uint8_t)*s)) s++;
+		while (is_CHAR((uint8_t) * s)) s++;
 		if (*s == 0 || seen == n) break;
 		*s = 0;
 		s++;
@@ -109,21 +109,19 @@ static int strsplit(char * s, char **r, int n)
 
 #define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
-static int _doLoad(const char * filename,
-		   struct _gg_entry **latest,
-		   const char*oroot,
-		   int depth)
+static int _doLoad(const char *filename,
+		   struct _gg_entry **latest, const char *oroot, int depth)
 {
 	char line[2048], root[2048], *w[NWORDS], *c;
 	int lineno, n, l;
-	
+
 	struct _gg_entry_module *module;
-	struct _gg_entry_alias  *alias;
-	
+	struct _gg_entry_alias *alias;
+
 	FILE *file;
-	
+
 	DPRINT("- adding config from \"%s\"\n", filename);
-	
+
 	lineno = 0;
 	ggstrlcpy(root, oroot, sizeof(root));
 	file = fopen(filename, "r");
@@ -131,51 +129,58 @@ static int _doLoad(const char * filename,
 		DPRINT("! file not found : \"%s\"\n", filename);
 		return GGI_ENOTFOUND;
 	}
-	while(fgets(line, (sizeof(line)), file) != NULL) {
+	while (fgets(line, (sizeof(line)), file) != NULL) {
 		lineno += 1;
 		n = strsplit(line, w, NWORDS);
 		/* count non-comments */
 		l = 0;
-		while(l < n && w[l][0] != '#') l++;
-		
-		switch(l) {
+		while (l < n && w[l][0] != '#')
+			l++;
+
+		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
 				/* XXX detect truncation */
 				if (w[1][0] == '/')
-					ggstrlcpy(root, w[1], sizeof(root));
+					ggstrlcpy(root, w[1],
+						  sizeof(root));
 				else
-					ggstrlcat(root, w[1], sizeof(root));
+					ggstrlcat(root, w[1],
+						  sizeof(root));
 				n = strlen(root);
-				if (root[n-1] != '/')
+				if (root[n - 1] != '/')
 					ggstrlcat(root, "/", sizeof(root));
 				DPRINT("- new root: \"%s\"\n", root);
 				continue;
 			}
-			
+
 			if (!strcmp(w[0], ".include")) {
 				if (depth < MAX_INCLUDE_DEPTH)
-					_doLoad(w[1], latest, root, depth + 1);
+					_doLoad(w[1], latest, root,
+						depth + 1);
 				else {
-					DPRINT("! %s:%i: include recursion too deep.\n",filename, lineno);
+					DPRINT("! %s:%i: include recursion too deep.\n",
+					     filename, lineno);
 				}
 				continue;
 			}
-			
+
 			/* assume it is a target definition */
-			if((module = calloc(1,sizeof(*module))) == NULL)
+			if ((module = calloc(1, sizeof(*module))) == NULL)
 				goto module0;
-			
+
 			if ((module->pattern = strdup(w[0])) == NULL)
 				goto module1;
 			module->symbol = NULL;
 			if ((c = strchr(w[1], ':')) != NULL) {
 				*c = 0;
-				if ((module->symbol = strdup(c+1)) == NULL)
+				if ((module->symbol =
+				     strdup(c + 1)) == NULL)
 					goto module1;
 			}
-			if(w[1][0] == '/') {
-				if((module->location = strdup(w[1])) == NULL)
+			if (w[1][0] == '/') {
+				if ((module->location =
+				     strdup(w[1])) == NULL)
 					goto module1;
 			} else {
 				n = strlen(root) + strlen(w[1]) + 1;
@@ -184,40 +189,44 @@ static int _doLoad(const char * filename,
 				ggstrlcpy(module->location, root, n);
 				ggstrlcat(module->location, w[1], n);
 			}
-			DPRINT("- new module: \"%s@%s:%s\"\n", module->pattern, module->location, module->symbol);
+			DPRINT("- new module: \"%s@%s:%s\"\n",
+			       module->pattern, module->location,
+			       module->symbol);
 			module->entry.type = GG_ENTRY_MODULE;
 			module->entry.next = NULL;
-			*latest = (struct _gg_entry*)module;
+			*latest = (struct _gg_entry *) module;
 			latest = &(module->entry.next);
 			continue;
-		module1:
+module1:
 			FREE(module->location);
 			FREE(module->symbol);
 			FREE(module->pattern);
 			FREE(module);
-		module0:
+module0:
 			DPRINT("! out of mem in _doLoad.\n");
 			continue;
 		case 3:
 			if (!strcmp(w[0], "alias")) {
-				if((alias = calloc(1,sizeof(*alias))) == NULL)
+				if ((alias =
+				     calloc(1, sizeof(*alias))) == NULL)
 					goto alias0;
-				if((alias->name = strdup(w[1])) == NULL)
+				if ((alias->name = strdup(w[1])) == NULL)
 					goto alias1;
-				if((alias->value = strdup(w[2])) == NULL)
+				if ((alias->value = strdup(w[2])) == NULL)
 					goto alias1;
-				
-				DPRINT("- new alias: \"%s\" as \"%s\"\n", alias->name, alias->value);
+
+				DPRINT("- new alias: \"%s\" as \"%s\"\n",
+				       alias->name, alias->value);
 				alias->entry.type = GG_ENTRY_ALIAS;
 				alias->entry.next = NULL;
-				*latest = (struct _gg_entry*)alias;
+				*latest = (struct _gg_entry *) alias;
 				latest = &(alias->entry.next);
 				continue;
-			alias1:
+alias1:
 				FREE(alias->name);
 				FREE(alias->value);
 				FREE(alias);
-			alias0:
+alias0:
 				DPRINT("! out of mem in _doLoad.\n");
 				continue;
 			}
@@ -230,32 +239,33 @@ static int _doLoad(const char * filename,
 	return GGI_OK;
 }
 
-int ggLoadConfig(const char * filename, gg_config *confptr)
+int ggLoadConfig(const char *filename, gg_config * confptr)
 {
-	struct _gg_config * res;
+	struct _gg_config *res;
 	struct stat sb;
 	int err;
-	
+
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
-	
+
 #if defined(S_IFMT) && defined(S_IFREG)
 	/* make sure that file is a regular file */
-	if((err = stat(filename, &sb))) {
-		DPRINT("! could not stat(2) %s (err %i).\n", filename, err);
+	if ((err = stat(filename, &sb))) {
+		DPRINT("! could not stat(2) %s (err %i).\n", filename,
+		       err);
 		return GGI_EARGINVAL;
 	}
-	
+
 	if ((sb.st_mode & S_IFMT) != S_IFREG) {
 		DPRINT("! %s is not a regular file\n", filename);
 		return GGI_EARGINVAL;
 	}
 #endif
-	
-	res = (struct _gg_config *)(*confptr);
-	
-	if(res == NULL) {
+
+	res = (struct _gg_config *) (*confptr);
+
+	if (res == NULL) {
 		res = malloc(sizeof(*res));
-		if(res == NULL) {
+		if (res == NULL) {
 			DPRINT("- out of mem in ggLoadConfig.\n");
 			return GGI_ENOMEM;
 		}
@@ -269,22 +279,22 @@ int ggLoadConfig(const char * filename, gg_config *confptr)
 void ggFreeConfig(gg_config cfg)
 {
 	struct _gg_entry *tmp;
-	struct _gg_config * _cfg = (struct _gg_config *)cfg;
-	
+	struct _gg_config *_cfg = (struct _gg_config *) cfg;
+
 	DPRINT("ggFreeConfig(%p)\n", cfg);
-	
-	while(_cfg->entries) {
+
+	while (_cfg->entries) {
 		tmp = _cfg->entries;
 		_cfg->entries = tmp->next;
 		switch (tmp->type) {
 		case GG_ENTRY_MODULE:
-			FREE(((struct _gg_entry_module*)tmp)->pattern);
-			FREE(((struct _gg_entry_module*)tmp)->location);
-			FREE(((struct _gg_entry_module*)tmp)->symbol);
+			FREE(((struct _gg_entry_module *) tmp)->pattern);
+			FREE(((struct _gg_entry_module *) tmp)->location);
+			FREE(((struct _gg_entry_module *) tmp)->symbol);
 			break;
 		case GG_ENTRY_ALIAS:
-			FREE(((struct _gg_entry_alias*)tmp)->name);
-			FREE(((struct _gg_entry_alias*)tmp)->value);
+			FREE(((struct _gg_entry_alias *) tmp)->name);
+			FREE(((struct _gg_entry_alias *) tmp)->value);
 			break;
 		default:
 			DPRINT("! unknown entry type %i.\n", tmp->type);
@@ -296,17 +306,17 @@ void ggFreeConfig(gg_config cfg)
 }
 
 
-static int _wildcardMatch(const char * pattern, const char * name)
+static int _wildcardMatch(const char *pattern, const char *name)
 {
 	int la, lb, lp, ln;
-	const char * c;
+	const char *c;
 
 	if (pattern == NULL) {
 		DPRINT("_wildcardMatch: invalid or unknown pattern\n");
 		return 0;
 	}
 
-	for(lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
+	for (lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
 		if (*c == '*') {
 			if (memcmp(name, pattern, la))
 				return 0;
@@ -319,19 +329,19 @@ static int _wildcardMatch(const char * pattern, const char * name)
 	return !strcmp(name, pattern);
 }
 
-static int _location_next(struct gg_location_iter * iter)
+static int _location_next(struct gg_location_iter *iter)
 {
 	struct _gg_entry *entry;
 	struct _gg_entry_module *module;
-	
+
 	entry = iter->_state;
-	
-	while(entry) {
+
+	while (entry) {
 		if (entry->type == GG_ENTRY_MODULE) {
-			module = (struct _gg_entry_module*)entry;
-			if(_wildcardMatch(module->pattern, iter->name)) {
+			module = (struct _gg_entry_module *) entry;
+			if (_wildcardMatch(module->pattern, iter->name)) {
 				iter->location = module->location;
-				iter->symbol =  module->symbol;
+				iter->symbol = module->symbol;
 				iter->_state = entry->next;
 				return ITER_YIELD;
 			}
@@ -343,26 +353,28 @@ static int _location_next(struct gg_location_iter * iter)
 
 int ggConfigIterLocation(struct gg_location_iter *iter)
 {
-	
+
 	DPRINT("ggConfigIterLocation(%p)\n", iter);
 
 	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
-	iter->_state = ((struct _gg_config *)iter->config)->entries;
+	iter->_state = ((struct _gg_config *) iter->config)->entries;
 	return GGI_OK;
 }
 
-static char * _getAlias(struct _gg_config *cfg, const char * alias)
+static char *_getAlias(struct _gg_config *cfg, const char *alias)
 {
 	struct _gg_entry *entry;
 	entry = cfg->entries;
-	
-	while(entry) {
+
+	while (entry) {
 		if (entry->type == GG_ENTRY_ALIAS) {
 			if (!strcmp(alias,
-				    ((struct _gg_entry_alias*)entry)->name))
-				return ((struct _gg_entry_alias*)entry)->value;
+				    ((struct _gg_entry_alias *) entry)->
+				    name))
+				return ((struct _gg_entry_alias *) entry)->
+				    value;
 		}
 		entry = entry->next;
 	}
@@ -375,16 +387,17 @@ Legacy API
 ***********************************************************
 */
 
-const char *ggMatchConfig(const void *conf, const char *name, const char *vers)
+const char *ggMatchConfig(const void *conf, const char *name,
+			  const char *vers)
 {
-	struct gg_location_iter  match;
-	
+	struct gg_location_iter match;
+
 	DPRINT("*** ggMatchConfig is deprecated.\n");
 	match.name = name;
 	match.config = conf;
 	ggConfigIterLocation(&match);
 	GG_ITER_FOREACH(&match)
-		break; /* stop here */
+	    break;		/* stop here */
 	GG_ITER_DONE(&match);
 	return match.location;
 }
@@ -405,16 +418,17 @@ Target spec parsing
 #define MAXTGTLEN 1024
 #define MAXALIASDEPTH 20
 struct _nested_target_iter {
-	struct gg_target_iter * main;
-	struct _nested_target_iter * nested;
-	const char * input;
-	char   target[MAXTGTLEN];
-	char * options;
-	const char * upopts;
-	int    depth;
+	struct gg_target_iter *main;
+	struct _nested_target_iter *nested;
+	const char *input;
+	char target[MAXTGTLEN];
+	char *options;
+	const char *upopts;
+	int depth;
 };
 
-static void _free_nested(struct _nested_target_iter* iter) {
+static void _free_nested(struct _nested_target_iter *iter)
+{
 	if (iter->nested) {
 		_free_nested(iter->nested);
 		free(iter->nested);
@@ -422,9 +436,10 @@ static void _free_nested(struct _nested_target_iter* iter) {
 	}
 }
 
-static int _iter_nested(struct _nested_target_iter * iter) {
+static int _iter_nested(struct _nested_target_iter *iter)
+{
 
-	char * alias;
+	char *alias;
 start:
 	/*
 	 * First, exhaust nested iterators if any.
@@ -436,27 +451,27 @@ start:
 		_free_nested(iter->nested);
 		iter->nested = NULL;
 	}
-		
+
 	/*
 	 * 2) Parse next target
 	 */
 	iter->input = ggParseTarget(iter->input, iter->target, MAXTGTLEN);
-	
-	if (*iter->input == ':') /* target separator */
+
+	if (*iter->input == ':')	/* target separator */
 		iter->input++;
-	
+
 	/* No target found, we're done. */
-	if(iter->target[0] == '\0')
+	if (iter->target[0] == '\0')
 		return ITER_DONE;
-	
+
 	/*
 	 * append all options specified upstream
 	 */
-	if(ggstrlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
+	if (ggstrlcat(iter->target, ":", MAXTGTLEN) >= MAXTGTLEN) {
 		DPRINT("! target buffer overflow\n");
 		goto start;
 	}
-	if(ggstrlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
+	if (ggstrlcat(iter->target, iter->upopts, MAXTGTLEN) >= MAXTGTLEN) {
 		DPRINT("! target buffer overflow\n");
 		goto start;
 	}
@@ -469,18 +484,19 @@ start:
 	   - resolve it (it is a target spec)
 	   - nest a new target spec iteration where iter->options will be
 	   appended to options found there */
-	
-	if((alias = _getAlias(iter->main->config, iter->target)) != NULL) {
-		
+
+	if ((alias = _getAlias(iter->main->config, iter->target)) != NULL) {
+
 		DPRINT("- expanding alias to \"%s\".\n", alias);
-		
-		if(iter->depth == MAXALIASDEPTH) {
+
+		if (iter->depth == MAXALIASDEPTH) {
 			DPRINT("! too many nested aliases.\n", alias);
 			goto start;
 		}
-		
-		iter->nested = calloc(1, sizeof(struct _nested_target_iter));
-		if(iter->nested == NULL) {
+
+		iter->nested =
+		    calloc(1, sizeof(struct _nested_target_iter));
+		if (iter->nested == NULL) {
 			DPRINT("! out of mem for expanding alias \"%s\"\n",
 			       iter->target);
 		} else {
@@ -498,34 +514,37 @@ start:
 		alias = strrchr(iter->options, ':');
 		*alias = '\0';
 	}
-	
-	
+
+
 	iter->main->target = iter->target;
 	iter->main->options = iter->options;
-	DPRINT("- next match: target=\"%s\", options=\"%s\".\n", iter->target, iter->options);
+	DPRINT("- next match: target=\"%s\", options=\"%s\".\n",
+	       iter->target, iter->options);
 	return ITER_YIELD;
 }
 
-static int _target_next(struct gg_target_iter *iter) {
-	return _iter_nested((struct _nested_target_iter*)(iter->nested));
+static int _target_next(struct gg_target_iter *iter)
+{
+	return _iter_nested((struct _nested_target_iter *) (iter->nested));
 }
 
-static void _target_done(struct gg_target_iter *iter) {
-	_free_nested((struct _nested_target_iter*)(iter->nested));
+static void _target_done(struct gg_target_iter *iter)
+{
+	_free_nested((struct _nested_target_iter *) (iter->nested));
 	free(iter->nested);
 }
 
 
 int ggConfigIterTarget(struct gg_target_iter *iter)
 {
-	struct _nested_target_iter* n;
-	
+	struct _nested_target_iter *n;
+
 	DPRINT("ggConfigIterTarget(%p)\n", iter);
-		
+
 	GG_ITER_PREPARE(iter, _target_next, _target_done);
-	
+
 	n = calloc(1, sizeof(struct _nested_target_iter));
-	if(n == NULL) {
+	if (n == NULL) {
 		DPRINT("! out of mem\n");
 		return GGI_ENOMEM;
 	}
@@ -533,10 +552,11 @@ int ggConfigIterTarget(struct gg_target_iter *iter)
 	n->input = iter->input;
 	n->upopts = "";
 	n->depth = 0;
-	iter->nested = (void*)n;
-	
+	iter->nested = (void *) n;
+
 	return GGI_OK;
 }
+
 /*
 int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 		 ggfunc_target_open *func, void *arg, void* tgtargptr,
