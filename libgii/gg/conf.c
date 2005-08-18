@@ -300,6 +300,12 @@ static int _wildcardMatch(const char * pattern, const char * name)
 {
 	int la, lb, lp, ln;
 	const char * c;
+
+	if (pattern == NULL) {
+		DPRINT("_wildcardMatch: invalid or unknown pattern\n");
+		return 0;
+	}
+
 	for(lp = strlen(pattern), la = 0, c = pattern; *c; c++, la++)
 		if (*c == '*') {
 			if (memcmp(name, pattern, la))
