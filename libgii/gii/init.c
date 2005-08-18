@@ -192,6 +192,16 @@ int giiExit(void)
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
 	ggLockDestroy(_gii_event_lock);
+
+	/* Set them back to initialization value.
+	 * Otherwise this leads to a memory corruption bug,
+	 * when gii is initialized again in the same application.
+	 */
+	_giiconfhandle = NULL;
+	_gii_global_lock = NULL;
+	_gii_safe_lock = NULL;
+	_gii_event_lock = NULL;
+
 	ggExit();
 	_giiLibIsUp=0;
 	
