@@ -240,5 +240,11 @@ int ggExit(void)
 	ggLockDestroy(_gg_global_mutex);
 	_ggExitLocks();
 
+	/* Reset global variables to initialization value
+	 * to prevent a possible memory corruption bugs
+	 * when libgg gets re-initialized within one application.
+	 */
+	_gg_global_mutex = NULL;
+
 	return 0;
 }
