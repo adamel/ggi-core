@@ -449,6 +449,7 @@ start:
 			return ITER_YIELD;
 		/* this one is done */
 		_free_nested(iter->nested);
+		free(iter->nested);
 		iter->nested = NULL;
 	}
 
