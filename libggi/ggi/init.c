@@ -196,6 +196,12 @@ int ggiExit(void)
 	giiExit();
 	_ggiLibIsUp = 0;
 
+	/* Reset global variables to initialization value.
+	 * Otherwise there's a memory corruption when libggi
+	 * is re-initialized within an application. */
+	_ggiConfigHandle = NULL;
+	_ggi_global_lock = NULL;
+
 	DPRINT_CORE("ggiExit: done!\n");
 	return 0;
 }
