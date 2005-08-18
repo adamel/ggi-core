@@ -152,7 +152,12 @@ gg_scope ggGetScope(const char *location)
 	void * ret;
 #endif /* GG_SCOPE_USE_DYNOBJ */
 	DPRINT_SCOPE("ggGetScope(\"%s\")\n", location);
-	
+
+	if (location == NULL) {
+		DPRINT_SCOPE("invalid or unknown location\n");
+		return NULL;
+	}
+
         /* 
 	**  Protect to ensure that:
 	**  - a scope will not arrive after we found it is not there,
