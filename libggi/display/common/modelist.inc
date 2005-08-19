@@ -368,7 +368,7 @@ void _GGI_generic_checkmode_update(ggi_checkmode_t * cm,
 		if (p->visible.y > cm->sug.visible.y)
 			cm->req.visible.y = p->visible.y;
 		else
-			cm->req.visible.x = cm->sug.visible.y;
+			cm->req.visible.y = cm->sug.visible.y;
 	}
 	if( maxamize_depth ) {
 		if( GT_DEPTH(p->graphtype) > GT_DEPTH(cm->sug.graphtype) )
