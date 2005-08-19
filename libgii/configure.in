@@ -107,7 +107,7 @@ LT_INIT([win32-dll])
 dnl ========================================================================
 dnl Generate libtool
 
-GGI_GENLIBTOOL
+LT_OUTPUT
 
 dnl ========================================================================
 dnl tests for CPU type
