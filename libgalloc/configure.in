@@ -51,7 +51,7 @@ LT_INIT([disable-static win32-dll])
 dnl ========================================================================
 dnl Generate libtool
 
-GGI_GENLIBTOOL
+LT_OUTPUT
 
 dnl ========================================================================
 dnl User selectable options
