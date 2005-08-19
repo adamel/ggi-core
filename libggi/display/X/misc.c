@@ -67,6 +67,10 @@ int _ggi_x_is_better_fmt(XVisualInfo *than, XVisualInfo *cthis)
 	if ((than->class==DirectColor)&& (cthis->class==PseudoColor)) return 1;
 	if ((cthis->class==DirectColor)&& (than->class==PseudoColor)) return -1;
 
+	/* prefer truecolor to static color */
+	if ((than->class==StaticColor) && (cthis->class==TrueColor))  return 1;
+	if ((cthis->class==StaticColor) && (than->class==TrueColor))  return -1;
+
 	/* prefer gamma map to truecolor */
 	if ((than->class==StaticColor)&& (cthis->class==DirectColor)) return 1;
 	if ((cthis->class==StaticColor)&& (than->class==DirectColor)) return -1;
