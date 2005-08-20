@@ -216,7 +216,7 @@ static void _GGI_write_subscore(int *score, int subscore)
 }
 
 /* This function currently considers only the color depth
- * and not other aspects of the graphtype. */
+ * of the graphtype. */
 static int _GGI_score_gt_depth(ggi_graphtype req, ggi_graphtype a)
 {
 	int score;
@@ -233,6 +233,8 @@ static int _GGI_score_gt_depth(ggi_graphtype req, ggi_graphtype a)
 	return score;
 }
 
+/* This function currently considers only the color scheme
+ * of the graphtype. */
 static int _GGI_score_gt_scheme(ggi_graphtype req, ggi_graphtype a)
 {
 	int score;
