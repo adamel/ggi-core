@@ -5,9 +5,9 @@ SUBDIRS = mmutil galloc include display demos doc m4
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = galloc.conf
 
-DISTCLEANFILES = galloc.conf genlibtool.cache
+DISTCLEANFILES = galloc.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in genlibtool
+EXTRA_DIST = autogen.sh checkversion.sh
 
 MAINTAINERCLEANFILES = Makefile.in config.h.in aclocal.m4 acinclude.m4 \
-	configure genlibtool
+	configure
