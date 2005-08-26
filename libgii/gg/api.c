@@ -162,9 +162,6 @@ ggInitAPI(struct gg_realm *realm, struct gg_api* api)
 		return GGI_EBUSY;
 	}
 	
-	if (api->alloc < 0)
-		api->alloc = 0;
-	
 	api->id = realm->_api_ids++;
 	api->_stemcount = 0;
 	api->_initcount = 0;
@@ -270,22 +267,10 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	DPRINT_API("- attaching for the first time.\n");
 	slot->_attachcount = 0;
 	
-	if(api->alloc) {
-		slot->_priv = calloc(1, api->alloc);
-		if (slot->_priv == NULL) {
-			DPRINT_API("! could not alloc mem for api priv data.\n");
-			return GGI_ENOMEM;
-		}
-	}
-	
-	DPRINT_API("- private data: %i bytes at %p.\n",api->alloc,slot->_priv);
-	
 	if(api->ops.attach) {
 		res = api->ops.attach(api, stem); /* OUT */
 		if(res) {
 			DPRINT_API("! api attach callback failed.\n");
-			if (slot->_priv)
-				free(slot->_priv);
 			return res;
 		}
 	}
@@ -330,9 +315,6 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	if(api->ops.detach) {
 		api->ops.detach(api, stem); /* OUT */
 	}
-	
-	if (slot->_priv)
-		free(slot->_priv);
 	
 	api->_stemcount--;
 
@@ -454,7 +436,7 @@ ggDumpStem(struct gg_api *api, struct gg_stem *stem)
 
 
 struct gg_publisher *
-ggGetPublisher(struct gg_api * api, struct gg_stem * stem, int code)
+ggGetPublisherForAPI(struct gg_api * api, struct gg_stem * stem, int code)
 {
 	struct gg_publisher * obs;
 	

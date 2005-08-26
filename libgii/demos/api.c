@@ -18,7 +18,7 @@ struct listen_data {
 **  The macro to retreive that structure on a stem.
 */
 #define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
-
+#define LISTEN_PRIV(stem) STEM_API_PRIV(stem, (&listen))
 
 static int  listen_attach(struct gg_api *, struct gg_stem *);
 static void listen_detach(struct gg_api *, struct gg_stem *);
@@ -30,7 +30,6 @@ static void listen_detach(struct gg_api *, struct gg_stem *);
 static struct gg_api listen = GG_API_INITIALIZER(
 	"listen",
 	GG_API_VERSION(0,0,1,0),
-	sizeof(struct listen_data),
 	GG_API_OPS(NULL, NULL, listen_attach, listen_detach, NULL, NULL)
 );
 
@@ -39,6 +38,9 @@ static struct gg_api listen = GG_API_INITIALIZER(
 */
 static int listen_attach(struct gg_api *api, struct gg_stem *stem) {
 	printf("I start listening to music.\n");
+	if((LISTEN_PRIV(stem) = malloc(sizeof(struct listen_data))) == NULL) {
+		return GGI_ENOMEM;
+	}
 	LISTEN_DATA(stem)->preferred = "New Model Army";
 	return GGI_OK;
 }
@@ -47,6 +49,7 @@ static int listen_attach(struct gg_api *api, struct gg_stem *stem) {
 **  Called when the API is really detached from this stem
 */
 static void listen_detach(struct gg_api *api, struct gg_stem *stem) {
+	free(LISTEN_PRIV(stem));
 	printf("I don't listen to music anymore.\n");
 }
 
@@ -94,7 +97,7 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem(NULL);
 	
-	obs = ggAddObserver(ggGetPublisher(NULL, o1, GG_PUBLISHER_API_CHANGE),
+	obs = ggAddObserver(ggGetPublisherForAPI(NULL, o1, GG_PUBLISHER_API_CHANGE),
 			    &_apiChange,
 			    NULL);
 	

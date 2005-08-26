@@ -87,7 +87,6 @@ static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, 
 static struct gg_api _gii_api = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
-	sizeof(struct gii_input),
 	GG_API_OPS(_giiInit,_giiExit,
 		   _giiAttach,_giiDetach,
 		   _giiGetPublisher,
@@ -95,6 +94,7 @@ static struct gg_api _gii_api = GG_API_INITIALIZER(
 	);
 
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
+#define GII_PRIV(stem) STEM_API_PRIV(stem,(&_gii_api))
 
 /*
 ******************************************************************************
@@ -488,7 +488,13 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	struct gii_input *inp;
 	int err;
 	
-	inp = GII_INPUT(stem);
+	
+	if((inp = malloc(sizeof(struct gii_input))) == NULL) {
+		DPRINT_CORE("! could not allocate input struct.\n");
+		return GGI_ENOMEM;
+	}
+	
+	GII_PRIV(stem) = inp;
 	
 	INIT_SOURCES(inp);
 	
@@ -545,6 +551,8 @@ _giiDetach(struct gg_api* api, struct gg_stem *stem)
 	/* destroy input lock */
 	if (inp->mutex) 
 		ggLockDestroy(inp->mutex);
+	
+	free(inp);
 	
 	/* gcc warning */
 	api = NULL;

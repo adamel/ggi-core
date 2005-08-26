@@ -44,48 +44,6 @@ struct gg_realm;
 
 /*
 ************************************************************************
-**  Observer pattern
-************************************************************************
-*/
-
-/*
-**  Observer pattern is used by API that want to inform potential
-**  listeners (other API) that a specific event occured or to notify a
-**  state change on the stem, without libraries depending strictly on
-**  one another. For example, mode setting in libggi should be
-**  observable.
-**
-**  The rule for the observer pattern is the observer callback should
-**  'act' on the publisher or alter its state in a way that may lead
-**  it to fire the event again.  In case this observer relation
-**  between two libraries is not one-way, extra care should be taken
-**  to ensure that no cycle occurs.
-*/
-
-
-/*
-**  This function is used to retreive a particular publisher for a
-**  stem.
-**
-**  Examples:
-**
-**  1) Retreive the publisher that tells when API are attached
-**  or detached from a stem.
-**
-**  ggGetPublisher(NULL, this, GG_PUBLISHER_API_CHANGE);
-**
-**  2) Retreive the publisher that is triggered when the ggi mode is
-**  changed on a visual.
-**
-**  ggGetPublisher(ggi_api, visual, GGI_PUBLISHER_MODE_CHANGE);
-**
-*/
-struct gg_publisher *
-ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
-
-
-/*
-************************************************************************
 **  Stem definition
 ************************************************************************
 */
@@ -105,8 +63,10 @@ struct gg_api_slot {
 	**  of times ggAttachAPI(thisstem, thisapi) as been called.
 	**  If an API requires another to
 	**  be present on a stem to operate correctly, it must
-	**  increment the use count to prevent this API from being
-	**  detached (this is done by calling ggAttachAPI)
+	**  call ggAttachAPI to increment this counter and prevent
+	**  the API fom being detached too early.
+	**  Of course, it must call ggDetachAPI as soon as the API is
+	**  not required anymore.
 	*/
 	int    _attachcount;
 	
@@ -162,6 +122,8 @@ struct gg_stem {
 #define STEM_HAS_API(stem, api)         STEM_HAS_APIID(stem, api->id)
 #define STEM_API_DATA(stem, api, cast)  STEM_APIID_DATA(stem, api->id, cast)
 
+#define STEM_API_PRIV(stem, api)        (stem->_api_slots[api->id]._priv)
+
 /*
 ************************************************************************
 **  API definition
@@ -177,6 +139,10 @@ typedef struct gg_publisher* (ggfunc_api_op_get_publisher)(struct gg_api *,
 							     struct gg_stem *,
 							     int);
 
+/*
+**  Notification of a change on the stem at the api level.
+**  Any body can now when an API is attached/detached from a stem.
+*/
 #define GG_PUBLISHER_API_CHANGE 0
 #define GG_PUBLISH_API_ATTACHED 0
 #define GG_PUBLISH_API_DETACHED 1
@@ -229,36 +195,9 @@ struct gg_api_ops {
 	**  API specific debugging information.
 	*/
 	ggfunc_api_op_dump *dump;
-	
-	/*
-	**  Notification of a change on the stem at the api level. The
-	**  approach chosen is to notify all api when something
-	**  changed on a stem by calling the function for all API,
-	**  with the stem, the origin API and a change code. If the
-	**  target cares, it means it "knows" the origin API, so it
-	**  will be able to recognize it (by address or name). It then
-	**  checks the 'well-known' (by API design) change code to
-	**  take action.  The change code is defined per API, except
-	**  for global change codes, that belongs to libgg and that
-	**  are used as administrative codes. Additionnal change
-	**  argument, if needed, are implicitly found in the source
-	**  API private data.
-	**  
-	**  New idea: provide an additionnal opaque (void*) parameter
-	**  to carry simple values (strings?) that other libs can use
-	**  without having to know the other api internals at compile
-	**  time. It can serve as a simple communication channel
-	**  between API that are not tightly coupled.
-	**
-	**  UPDATE: use getPublisher(NULL, stem, "apiChange");
-	**  and register a new observer to be notifed when APIs
-	**  are attached/detached.
-	*/
-	/*
-	  ggfunc_api_op_changed *changed;
-	*/
 };
-#define GG_API_OPS(in, ex, at, de, obs, dump)  { in, ex, at, de, obs, dump }
+
+#define GG_API_OPS(in, ex, at, de, pub, dump)  { in, ex, at, de, pub, dump }
 
 /*
 **  Describe a software version.
@@ -283,26 +222,20 @@ struct gg_api {
 	**  realm at registration time.  Anybody can read it but they
 	**  must not be changed.
 	*/
-	int               id;
+	int             id;
 	
 	/*
 	**  Canonical name for this API.  This is the name by
 	**  which API can retreive each others, and it may also
 	**  be used in configuration files.
 	*/
-	const char      * name;
+	const char      *name;
 	
 	/*
 	**  The version number of the api.
 	*/
 	struct gg_version  version;
-	
-	/*
-	**  Size of api-specific data to put on a stem (slot->priv),
-	**  when the api is attached to it.
-	**/
-	unsigned int alloc; 
-	
+
         /*
 	**  Standard api ops (see above). These ops must be filled
 	**  by the implementation code after registration succeeded,
@@ -333,8 +266,8 @@ struct gg_api {
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
-#define GG_API_INITIALIZER(name, version, alloc, ops) {                       \
-	0, name, version, alloc, ops, 0, 0, NULL, NULL, { NULL, NULL }        \
+#define GG_API_INITIALIZER(name, version, ops) {                       \
+	0, name, version, ops, 0, 0, NULL, NULL, { NULL, NULL }        \
 }
 
 /*
@@ -454,6 +387,47 @@ int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 **  Return the number of times this API is still attached.
 */
 int  ggDetachAPI(struct gg_api *, struct gg_stem *);
+
+/*
+************************************************************************
+**  Observer pattern
+************************************************************************
+*/
+
+/*
+**  Observer pattern is used by API that want to inform potential
+**  listeners (other API) that a specific event occured or to notify a
+**  state change on the stem, without libraries depending strictly on
+**  one another. For example, mode setting in libggi should be
+**  observable.
+**
+**  The rule for the observer pattern is the observer callback should
+**  'act' on the publisher or alter its state in a way that may lead
+**  it to fire the event again.  In case this observer relation
+**  between two libraries is not one-way, extra care should be taken
+**  to ensure that no cycle occurs.
+*/
+
+
+/*
+**  This function is used to retreive a particular publisher for a
+**  stem.
+**
+**  Examples:
+**
+**  1) Retreive the publisher that tells when API are attached
+**  or detached from a stem.
+**
+**  ggGetPublisher(NULL, this, GG_PUBLISHER_API_CHANGE);
+**
+**  2) Retreive the publisher that is triggered when the ggi mode is
+**  changed on a visual.
+**
+**  ggGetPublisher(ggi_api, visual, GGI_PUBLISHER_MODE_CHANGE);
+**
+*/
+struct gg_publisher *
+ggGetPublisherForAPI(struct gg_api *, struct gg_stem *, int code);
 
 
 /*
