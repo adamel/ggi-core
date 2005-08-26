@@ -139,6 +139,18 @@ GIIAPIFUNC int giiQueryValInfo(gii_input inp,
 			       struct gii_cmddata_valinfo *info);
 
 
+/*
+************************************************************************
+**  Publishers
+************************************************************************
+*/
+
+
+/* Issued after a source join or leav an input */
+#define GII_PUBLISHER_SOURCE_CHANGE  0
+#define GII_PUBLISH_SOURCE_OPENED 0
+#define GII_PUBLISH_SOURCE_CLOSED 1
+
 __END_DECLS
 
 

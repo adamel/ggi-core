@@ -30,6 +30,10 @@ man_MANS = \
            GG_SCHED_TICKS2USECS.3 \
            GG_SCHED_USECS2TICKS.3 \
            ggGetSwarType.3 \
+           ggAddObserver.3 \
+           ggDelObserver.3 \
+           ggNotifyObservers.3 \
+           ggClearPublisher.3 \
            ggstrlcpy.3 \
            ggstrlcat.3 \
            gg-queue.3 \

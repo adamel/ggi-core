@@ -234,7 +234,7 @@ int
 ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
-	struct gg_api_change obs_data;
+	struct gg_api_change msg;
 	int res;
 	
 	DPRINT_API("ggAttachAPI(api=%p, stem=%p)\n", api, stem);
@@ -292,10 +292,9 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	api->_stemcount++;
 	
-	/* Notify all observers */
-	obs_data.api = api;
-	obs_data.code = GG_API_ATTACHED;
-	ggTellObservers(&stem->_api_change, &obs_data);
+	msg.api = api;
+	msg.stem = stem;
+	ggNotifyObservers(&stem->_api_change, GG_PUBLISH_API_ATTACHED, &msg);
 skip:
 	return slot->_attachcount++;
 }
@@ -305,7 +304,7 @@ int
 ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
-	struct gg_api_change obs_data;
+	struct gg_api_change msg;
 	int res;
 	
 	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
@@ -340,12 +339,10 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	api->_stemcount--;
 	
-	/* Notify all observers */
 	/* XXX: do this before? */
-	obs_data.api = api;
-	obs_data.code = GG_API_DETACHED;
-	ggTellObservers(&stem->_api_change, &obs_data);
-	
+	msg.api = api;
+	msg.stem = stem;
+	ggNotifyObservers(&stem->_api_change, GG_PUBLISH_API_DETACHED, &msg);
 skip:	
 	return slot->_attachcount;
 }
@@ -367,7 +364,7 @@ ggNewStem(struct gg_realm *realm)
 		return NULL;
 	}
 	
-	GG_LIST_INIT(&(stem->_api_change.observers));
+	INIT_PUBLISHER(&stem->_api_change);
 	
 	stem->_realm = realm;
 	if(realm->_stem_init) {
@@ -388,7 +385,6 @@ ggDelStem(struct gg_stem *stem)
 {
 	struct gg_realm *realm;
 	struct gg_api *api;
-	struct gg_observer * observer;
 	int i;
 	
 	DPRINT_API("ggDelStem(stem=%p)\n", stem);
@@ -417,10 +413,7 @@ ggDelStem(struct gg_stem *stem)
 	
 	/* At this point, no observer should be left, at least if they
 	 * were installed by an api. */
-	while((observer = GG_LIST_FIRST(&(stem->_api_change.observers)))) {
-		DPRINT_API("! warning: deleting observer at %p.\n",observer);
-		ggDelObserver(observer);
-	}
+	ggClearPublisher(&stem->_api_change);
 	
 	REMOVE_STEM(realm, stem);
 	
@@ -466,88 +459,39 @@ ggDumpStem(struct gg_api *api, struct gg_stem *stem)
 	}
 }
 
-struct gg_observer *
-ggObserve(struct gg_observable *observable,
-	  ggfunc_observer_callback *cb,
-	  void *arg)
-{
-	struct gg_observer * observer;
-	
-	DPRINT_API("ggObserve(observable=%p, callback=%p, arg=%p)\n", observable, cb, arg);
-	
-	if((observer = calloc(1, sizeof(*observer))) == NULL) {
-		DPRINT_API("! can not alloc mem for observable.\n");
-		return NULL;
-	}
-	
-	observer->arg = arg;
-	observer->cb = cb;
-	GG_LIST_INSERT_HEAD(&(observable->observers), observer, _others);
-	
-	return observer;
-}
 
-void
-ggTellObservers(struct gg_observable *observable, void *data)
+struct gg_publisher *
+ggGetPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 {
-	struct gg_observer *curr, *next;
+	struct gg_publisher * obs;
 	
-	DPRINT_API("ggTellObservers(observable=%p, data=%p)\n", observable, data);
-	
-	for (curr = GG_LIST_FIRST(&(observable->observers));
-	     curr != NULL;
-	     curr = next) {
-		next = GG_LIST_NEXT(curr, _others);
-		if(curr->cb(curr->arg, data)) {
-			GG_LIST_REMOVE(curr, _others);
-			free(curr);
-		}
-	}
-}
-
-void
-ggDelObserver(struct gg_observer *observer)
-{
-	
-	DPRINT_API("ggDelObserver(observer=%p)\n", observer);
-	
-	GG_LIST_REMOVE(observer, _others);
-	free(observer);
-}
-
-
-struct gg_observable *
-ggGetObservable(struct gg_api * api, struct gg_stem * stem, int code)
-{
-	struct gg_observable * obs;
-	
-	DPRINT_API("ggGetObservable(api=%p, stem=%p, code=%i)\n", api, stem, code);
+	DPRINT_API("ggGetPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
 	
 	if (api == NULL) {
 		if (stem)
 			switch(code) {
-			case GG_OBSERVABLE_API_CHANGE:
+			case GG_PUBLISHER_API_CHANGE:
 				return &stem->_api_change;
 			default:
-				DPRINT("! unknown generic stem observable %i\n", code);
+				DPRINT("! unknown generic stem publisher %i\n", code);
 				return NULL;
 			}
 		
 		switch(code) {
-			/* generic observable goes there */
+			/* generic publisher goes there */
 		default:
-			DPRINT("! unknown generic observable %i\n", code);
+			DPRINT("! unknown generic publisher %i\n", code);
 		}
 		return NULL;
 	}
 	
-	if (api->ops.get_observable == NULL) {
-		DPRINT("! api \"%s\" has no known observables.\n", api->name);
+	if (api->ops.get_publisher == NULL) {
+		DPRINT("! api \"%s\" has no known publishers.\n", api->name);
 		return NULL;
 	}
 	
-	if((obs = api->ops.get_observable(api, stem, code)) == NULL) {
-		DPRINT("! no observable with code %i on api \"%s\".\n",
+	if((obs = api->ops.get_publisher(api, stem, code)) == NULL) {
+		DPRINT("! no publisher with code %i on api \"%s\".\n",
 		       code, api->name);
 	}
 	return obs;

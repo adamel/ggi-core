@@ -30,6 +30,7 @@
 #define _GII_INTERNAL
 
 #include <ggi/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/gg-queue.h>
 #include <ggi/gii-events.h>
 
@@ -93,6 +94,9 @@ struct gii_input {
 	gii_event_mask          eventmask; /* current event mask     */
 	struct gii_sources      sources;   /* list of opened sources */
 	void *                  reactor;   /* reactor specific data  */
+	
+	/* publishers */
+	struct gg_publisher     pub_src_change;
 };
 
 #define INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)

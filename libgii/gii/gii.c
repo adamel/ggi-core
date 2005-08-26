@@ -75,18 +75,23 @@ static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0;
 static void    *_gii_confhandle	  = NULL;
 
+static struct gg_publisher pub_src_change;
 
 static int  _giiInit(struct gg_api *);
 static void _giiExit(struct gg_api *);
 static int  _giiAttach(struct gg_api *, struct gg_stem *);
 static int  _giiDetach(struct gg_api *, struct gg_stem *);
 static void _giiDumpInput(struct gg_api *, struct gg_stem *);
+static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
 
 static struct gg_api _gii_api = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
 	sizeof(struct gii_input),
-	GG_API_OPS(_giiInit,_giiExit,_giiAttach,_giiDetach,NULL,_giiDumpInput)
+	GG_API_OPS(_giiInit,_giiExit,
+		   _giiAttach,_giiDetach,
+		   _giiGetPublisher,
+		   _giiDumpInput)
 	);
 
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
@@ -439,6 +444,12 @@ _giiCloseSource(struct gii_source *src)
 	/* forbid further registration on this source */
 	src->flags |= GII_SRCFLAG_CLOSING;
 	
+	/* notify the observers */
+	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
+	ggNotifyObservers(&src->impl.inp->pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
+	
+	ggClearPublisher(&src->impl.inp->pub_src_change);
+	
 	/* free all devices */
 	while((dev = FIRST_DEVICE(src))) {
 		if(!(src->flags & GII_SRCFLAG_OPENING)) {
@@ -480,6 +491,8 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	inp = GII_INPUT(stem);
 	
 	INIT_SOURCES(inp);
+	
+	INIT_PUBLISHER(&(inp->pub_src_change));
 	
 	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
 		DPRINT_CORE("! could not create input queue mutex.\n");
@@ -813,7 +826,10 @@ _giiAddSource(struct gii_input *inp,
 	
 	src->flags &= ~GII_SRCFLAG_OPENING;
 	src->impl.scope = scope;
-
+	
+	/* notify the observers */
+	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
+	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
 	
 	return GGI_OK;
 }
@@ -1151,6 +1167,8 @@ have_config:
 		return GGI_EUNKNOWN;
 	}
 	
+	INIT_PUBLISHER(&pub_src_change);
+
 	_giiInitBuiltins();
 	
 	return GGI_OK;
@@ -1161,6 +1179,8 @@ static void
 _giiExit(struct gg_api* api)
 {
 	DPRINT_CORE("- really destroying.\n");
+
+	ggClearPublisher(&pub_src_change);
 	
 	_giiExitReactor(reactor);
 	
@@ -1244,4 +1264,24 @@ _giiShowInput(struct gii_input *inp) {
 void
 _giiDumpInput(struct gg_api *api, struct gg_stem *stem) {
 	_giiShowInput(GII_INPUT(stem));
+}
+
+static struct gg_publisher* _giiGetPublisher(struct gg_api * api,
+					     struct gg_stem * stem,
+					     int code) {
+	if (stem) {
+		switch(code) {
+		case GII_PUBLISHER_SOURCE_CHANGE:
+			return &(GII_INPUT(stem)->pub_src_change);
+		default:
+			return NULL;
+		}
+	}
+
+	switch(code) {
+	case GII_PUBLISHER_SOURCE_CHANGE:
+		return &pub_src_change;
+	default:
+		return NULL;
+	}
 }

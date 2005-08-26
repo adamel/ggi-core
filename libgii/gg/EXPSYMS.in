@@ -1,7 +1,9 @@
 _ggDebug
+ggAddObserver
 ggAddTask
 ggAttachAPI
 ggCleanupForceExit
+ggClearPublisher
 ggConfigIterLocation
 ggConfigIterTarget
 ggCurTime
@@ -32,7 +34,7 @@ ggLockCreate
 ggLockDestroy
 ggNewScope
 ggNewStem
-ggObserve
+ggNotifyObservers
 ggOpenTarget
 ggParseOptions
 ggParseTarget

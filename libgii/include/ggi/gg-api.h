@@ -56,65 +56,32 @@ struct gg_realm;
 **  observable.
 **
 **  The rule for the observer pattern is the observer callback should
-**  'act' on the observable or alter its state in a way that may lead
+**  'act' on the publisher or alter its state in a way that may lead
 **  it to fire the event again.  In case this observer relation
 **  between two libraries is not one-way, extra care should be taken
 **  to ensure that no cycle occurs.
 */
 
-/*
-**  return non zero to delete this observer form the callback.
-*/
-typedef int (ggfunc_observer_callback)(void *arg, void *data);
-
-struct gg_observer {
-	ggfunc_observer_callback   *cb;
-	void                       *arg;
-	GG_LIST_ENTRY(gg_observer) _others;
-};
 
 /*
-**  Something on which observers can be registered.
-*/
-struct gg_observable {
-	GG_LIST_HEAD(gg_observer_list,  gg_observer)  observers;
-};
-
-struct gg_observer *
-ggObserve(struct gg_observable *, ggfunc_observer_callback *, void *);
-
-
-/*
-**  Do not use this from within the callback. return non-zero instead.
-*/
-void
-ggDelObserver(struct gg_observer *);
-
-/*
-**  pass data to all observers.
-*/
-void
-ggTellObservers(struct gg_observable *, void *);
-
-/*
-**  This function is used to retreive a particular observable for a
+**  This function is used to retreive a particular publisher for a
 **  stem.
 **
 **  Examples:
 **
-**  1) Retreive the observable that tells when API are attached
+**  1) Retreive the publisher that tells when API are attached
 **  or detached from a stem.
 **
-**  ggGetObservable(NULL, this, GG_OBSERVABLE_API_CHANGE);
+**  ggGetPublisher(NULL, this, GG_PUBLISHER_API_CHANGE);
 **
-**  2) Retreive the observable that is triggered when the ggi mode is
+**  2) Retreive the publisher that is triggered when the ggi mode is
 **  changed on a visual.
 **
-**  ggGetObservable(ggi_api, visual, GGI_OBSERVABLE_MODE_CHANGE);
+**  ggGetPublisher(ggi_api, visual, GGI_PUBLISHER_MODE_CHANGE);
 **
 */
-struct gg_observable *
-ggGetObservable(struct gg_api *, struct gg_stem *, int code);
+struct gg_publisher *
+ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
 
 
 /*
@@ -177,7 +144,7 @@ struct gg_stem {
 	/* Size of the array       */
 	int                    _api_num;
 	
-	struct gg_observable   _api_change;
+	struct gg_publisher   _api_change;
 	
 	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
@@ -206,15 +173,14 @@ typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
-typedef struct gg_observable* (ggfunc_api_op_get_observable)(struct gg_api *,
+typedef struct gg_publisher* (ggfunc_api_op_get_publisher)(struct gg_api *,
 							     struct gg_stem *,
 							     int);
 
-#define GG_OBSERVABLE_API_CHANGE 0
+#define GG_PUBLISHER_API_CHANGE 0
+#define GG_PUBLISH_API_ATTACHED 0
+#define GG_PUBLISH_API_DETACHED 1
 struct gg_api_change {
-#define GG_API_ATTACHED 0
-#define GG_API_DETACHED 1
-	int            code;
 	struct gg_api  *api;
 	struct gg_stem *stem;
 };
@@ -255,9 +221,9 @@ struct gg_api_ops {
 	ggfunc_api_op_detach  *detach;
 	
 	/*
-	**  Function to retreive api-specific observables.
+	**  Function to retreive api-specific publishers.
 	*/
-	ggfunc_api_op_get_observable *get_observable;
+	ggfunc_api_op_get_publisher *get_publisher;
 	
 	/*
 	**  API specific debugging information.
@@ -284,7 +250,7 @@ struct gg_api_ops {
 	**  time. It can serve as a simple communication channel
 	**  between API that are not tightly coupled.
 	**
-	**  UPDATE: use getObservable(NULL, stem, "apiChange");
+	**  UPDATE: use getPublisher(NULL, stem, "apiChange");
 	**  and register a new observer to be notifed when APIs
 	**  are attached/detached.
 	*/

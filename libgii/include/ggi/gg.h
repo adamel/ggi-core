@@ -174,6 +174,43 @@ struct gg_iter {
 #define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
 #define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(GG_AS_ITER(i))
 
+
+/*
+******************************************************************************
+ Simple observer framework
+******************************************************************************
+*/
+
+#include <ggi/gg-queue.h>
+
+/*
+**  return non zero to delete this observer form the callback.
+*/
+typedef int (ggfunc_observer_update)(void *arg, int flag, void *data);
+
+struct gg_observer {
+	ggfunc_observer_update     *update;
+	void                       *arg;
+	GG_LIST_ENTRY(gg_observer) _others;
+};
+
+struct gg_publisher {
+	GG_LIST_HEAD(gg_observer_list,  gg_observer)  observers;
+};
+
+#define INIT_PUBLISHER(pub) GG_LIST_INIT(&((pub)->observers))
+
+GGAPIFUNC struct gg_observer * ggAddObserver(struct gg_publisher *,
+					     ggfunc_observer_update *, void *);
+
+GGAPIFUNC void ggDelObserver(struct gg_observer *);
+
+GGAPIFUNC void ggNotifyObservers(struct gg_publisher *, int, void *);
+
+GGAPIFUNC void ggClearPublisher(struct gg_publisher *);
+
+
+
 /*
 ******************************************************************************
  Configuration file handling
@@ -198,7 +235,7 @@ struct gg_location_iter {
 	/* Placeholders for results */
 	char                 *location;
 	const char           *symbol;
-	
+
 	/* Internal */
 	void                 *_state;
 };
@@ -225,7 +262,6 @@ struct gg_target_iter {
 
 /* Prepare the given iterator to generate target specifications */
 GGAPIFUNC int ggConfigIterTarget(struct gg_target_iter *iter);
-
 
 /*
 ******************************************************************************
@@ -363,6 +399,7 @@ typedef uint32_t gg_swartype;
 #define	GG_SWAR_MAX		0x00000200
 #define	GG_SWAR_SIGD		0x00000400 /* 32b or 64b?? */
 #define	GG_SWAR_SSE3		0x00000800
+
 
 #ifdef GG_HAVE_INT64
 

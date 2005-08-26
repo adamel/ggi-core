@@ -27,7 +27,7 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 #include <string.h>
 
