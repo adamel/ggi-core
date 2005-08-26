@@ -80,6 +80,61 @@ struct _gg_config {
 	struct _gg_entry *entries;
 };
 
+struct _line_parser {
+        struct gg_iter  iter;
+	int             lineno;
+	char            line[2048];
+	void            *_state;
+};
+
+static int parse_file_next(struct _line_parser * iter) {
+	if(fgets(iter->line, sizeof(iter->line), (FILE*)(iter->_state)) != NULL) {
+		iter->lineno++;
+		return ITER_YIELD;
+	}
+	return ITER_DONE;
+}
+
+static void parse_file_done(struct _line_parser *iter) {
+	fclose((FILE*)(iter->_state));
+}
+
+static int parse_file_init(struct _line_parser *iter, const char * filename) {
+	FILE *file;
+	
+	file = fopen(filename, "r");
+	if (file == NULL) {
+		DPRINT("! file not found : \"%s\"\n", filename);
+		return GGI_ENOTFOUND;
+	}
+	iter->_state = file;
+	iter->lineno = 0;
+	GG_ITER_PREPARE(iter, parse_file_next, parse_file_done);
+	return GGI_OK;
+}
+
+
+static int parse_array_next(struct _line_parser * iter) {
+	if (iter->_state != NULL) {
+		strlcpy(iter->line, (char*)iter->_state, sizeof(iter->line));
+		((char*)iter->_state)++;
+		iter->lineno++;
+		return ITER_YIELD;
+	}
+	return ITER_DONE;
+}
+
+static void parse_array_done(struct _line_parser *iter) {
+	return;
+}
+
+static int parse_array_init(struct _line_parser *iter, char ** array) {
+	iter->_state = array[0];
+	iter->lineno = 0;
+	GG_ITER_PREPARE(iter, parse_array_next, parse_array_done);
+	return GGI_OK;
+}
+
 #define BETWEEN(x,a,b) (((x) >= (a)) && ((x) <= (b)))
 #define is_HTAB(c)     ((c) == 0x09)
 #define is_SP(c)       ((c) == ' ')
@@ -106,37 +161,31 @@ static int strsplit(char *s, char **r, int n)
 
 #define FREE(p) if (p != NULL) free(p)
 
+static int _doLoadFromFile(const char *filename,
+			   struct _gg_entry **latest, const char *oroot, int depth);
 
 #define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
-static int _doLoad(const char *filename,
+static int _doLoad(struct _line_parser *lines, const char *filename,
 		   struct _gg_entry **latest, const char *oroot, int depth)
 {
-	char line[2048], root[2048], *w[NWORDS], *c;
-	int lineno, n, l;
-
+	char root[2048], *w[NWORDS], *c;
+	int n, l;
+	
 	struct _gg_entry_module *module;
 	struct _gg_entry_alias *alias;
-
-	FILE *file;
-
+	
 	DPRINT("- adding config from \"%s\"\n", filename);
-
-	lineno = 0;
+	
 	ggstrlcpy(root, oroot, sizeof(root));
-	file = fopen(filename, "r");
-	if (file == NULL) {
-		DPRINT("! file not found : \"%s\"\n", filename);
-		return GGI_ENOTFOUND;
-	}
-	while (fgets(line, (sizeof(line)), file) != NULL) {
-		lineno += 1;
-		n = strsplit(line, w, NWORDS);
+	
+	GG_ITER_FOREACH(lines) {
+		n = strsplit(lines->line, w, NWORDS);
 		/* count non-comments */
 		l = 0;
 		while (l < n && w[l][0] != '#')
 			l++;
-
+		
 		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
@@ -156,15 +205,14 @@ static int _doLoad(const char *filename,
 
 			if (!strcmp(w[0], ".include")) {
 				if (depth < MAX_INCLUDE_DEPTH)
-					_doLoad(w[1], latest, root,
-						depth + 1);
+					_doLoadFromFile(w[1], latest, root, depth + 1);
 				else {
 					DPRINT("! %s:%i: include recursion too deep.\n",
-					     filename, lineno);
+					       filename, lines->lineno);
 				}
 				continue;
 			}
-
+			
 			/* assume it is a target definition */
 			if ((module = calloc(1, sizeof(*module))) == NULL)
 				goto module0;
@@ -234,24 +282,21 @@ alias0:
 			continue;
 		}
 	}
+	GG_ITER_DONE(lines);
 	DPRINT("- done with \"%s\"\n", filename);
-	fclose(file);
 	return GGI_OK;
 }
 
-int ggLoadConfig(const char *filename, gg_config * confptr)
-{
-	struct _gg_config *res;
-	struct stat sb;
+static int _doLoadFromFile(const char *filename,
+			   struct _gg_entry **latest, const char *oroot, int depth) {
 	int err;
-
-	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
-
+	struct _line_parser lines;
+	struct stat sb;
+	
 #if defined(S_IFMT) && defined(S_IFREG)
 	/* make sure that file is a regular file */
 	if ((err = stat(filename, &sb))) {
-		DPRINT("! could not stat(2) %s (err %i).\n", filename,
-		       err);
+		DPRINT("! could not stat(2) %s (err %i).\n", filename, err);
 		return GGI_EARGINVAL;
 	}
 
@@ -260,7 +305,36 @@ int ggLoadConfig(const char *filename, gg_config * confptr)
 		return GGI_EARGINVAL;
 	}
 #endif
+	if ((err = parse_file_init(&lines, filename)) != GGI_OK) {
+		DPRINT("! cannot initialize file parser\n");
+		return err;
+	}
+	
+	return _doLoad(&lines, filename, latest, oroot, depth);
+}
 
+/*
+ * array MUST end with NULL: { "line1", "line2", "line3", NULL }
+ */
+static int _doLoadFromArray(char **array,
+			    struct _gg_entry **latest, const char *oroot, int depth) {
+	int err;
+	char filename[64];
+	struct _line_parser lines;
+	sprintf(filename, "array@%p", array);
+	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
+		DPRINT("! cannot initialize file parser\n");
+		return err;
+	}
+	return _doLoad(&lines, filename, latest, oroot, depth);
+}
+
+int ggLoadConfig(const char *filename, gg_config * confptr)
+{
+	struct _gg_config *res;
+	
+	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
+	
 	res = (struct _gg_config *) (*confptr);
 
 	/* res != NULL mostly comes from re-instantiating libg* again
@@ -277,7 +351,8 @@ int ggLoadConfig(const char *filename, gg_config * confptr)
 		res->entries = NULL;
 		*confptr = res;
 	}
-	return _doLoad(filename, &(res->entries), "", 0);
+	
+	return _doLoadFromFile(filename, &(res->entries), "", 0);
 }
 
 
