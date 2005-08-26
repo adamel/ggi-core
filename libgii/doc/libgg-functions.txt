@@ -1669,6 +1669,7 @@ Example
 -------
 
 ::
+
   #include <ggi/gg.h>
   #include <stdio.h>
 
