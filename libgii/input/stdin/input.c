@@ -106,6 +106,12 @@ static gii_event_mask GII_stdin_poll(struct gii_source *src, void *arg)
 	DPRINT_EVENTS("input-stdin: poll(%p);\n",src);
 	
 	read(STDIN_FD, buf, 1);
+
+	/* XXX the correct way to wait for the next char after escape
+	  to handle ansi escape sequence is to register a short timer
+	  nerve and test if the nerve exhaust before a valid sequence
+	  is read.
+	 */
 	
 	return GII_send_key(src, (uint32_t) buf[0]);
 }
