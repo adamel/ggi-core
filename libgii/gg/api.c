@@ -305,7 +305,6 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
 	struct gg_api_change msg;
-	int res;
 	
 	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
 	
@@ -324,26 +323,20 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("- really detaching.\n");
 	
+	msg.api = api;
+	msg.stem = stem;
+	ggNotifyObservers(&stem->_api_change, GG_PUBLISH_API_DETACHED, &msg);
+	
 	if(api->ops.detach) {
-		res = api->ops.detach(api, stem); /* OUT */
-		if(res) {
-			/* XXX force? */
-			DPRINT_API("! detach callback failed.\n");
-			slot->_attachcount++;
-			return res;
-		}
+		api->ops.detach(api, stem); /* OUT */
 	}
 	
 	if (slot->_priv)
 		free(slot->_priv);
 	
 	api->_stemcount--;
-	
-	/* XXX: do this before? */
-	msg.api = api;
-	msg.stem = stem;
-	ggNotifyObservers(&stem->_api_change, GG_PUBLISH_API_DETACHED, &msg);
-skip:	
+
+ skip:	
 	return slot->_attachcount;
 }
 

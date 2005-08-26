@@ -88,16 +88,11 @@ typedef gii_event_mask(giifunc_src_setmask)(struct gii_source *,
 					    gii_event_mask);
 
 struct gii_source_ops {
-	
 	giifunc_src_close   *close;   /* close that source            */
 	giifunc_src_poll    *poll;    /* try to generate events       */
 	giifunc_src_filter  *filter;  /* filter event                 */
 	giifunc_src_event   *event;   /* handle events sent to us     */
-
-  /* XXX decide later what to do with this...
-	giifunc_src_getmask *getmask;
-	giifunc_src_setmask *setmask;
-  */
+        giifunc_src_setmask *setmask; /* set desired event mask       */
 };
 
 struct gii_source {

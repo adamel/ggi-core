@@ -20,8 +20,8 @@ struct listen_data {
 #define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
 
 
-static int listen_attach(struct gg_api *, struct gg_stem *);
-static int listen_detach(struct gg_api *, struct gg_stem *);
+static int  listen_attach(struct gg_api *, struct gg_stem *);
+static void listen_detach(struct gg_api *, struct gg_stem *);
 
 /*
 **  The singleton structure for the listen API, registered to the
@@ -46,9 +46,8 @@ static int listen_attach(struct gg_api *api, struct gg_stem *stem) {
 /*
 **  Called when the API is really detached from this stem
 */
-static int listen_detach(struct gg_api *api, struct gg_stem *stem) {
+static void listen_detach(struct gg_api *api, struct gg_stem *stem) {
 	printf("I don't listen to music anymore.\n");
-	return GGI_OK;
 }
 
 
@@ -72,11 +71,11 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 }
 
 
-static int _apiChange(void *arg, struct gg_api_change * change) {
+static int _apiChange(void *arg, int flag, struct gg_api_change * change) {
 	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
 	       change->api->name,
 	       (void *)change->stem,
-	       change->code);
+	       flag);
 	return 0;
 }
 
@@ -95,9 +94,9 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem(NULL);
 	
-	obs = ggObserve(ggGetObservable(NULL, o1, GG_OBSERVABLE_API_CHANGE),
-			&_apiChange,
-			NULL);
+	obs = ggAddObserver(ggGetPublisher(NULL, o1, GG_PUBLISHER_API_CHANGE),
+			    &_apiChange,
+			    NULL);
 	
 	ggAttachAPI(&listen, o1);
 	

@@ -171,7 +171,7 @@ struct gg_stem {
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
-typedef int  (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
+typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
 typedef struct gg_publisher* (ggfunc_api_op_get_publisher)(struct gg_api *,
 							     struct gg_stem *,

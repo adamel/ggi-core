@@ -80,7 +80,7 @@ static struct gg_publisher pub_src_change;
 static int  _giiInit(struct gg_api *);
 static void _giiExit(struct gg_api *);
 static int  _giiAttach(struct gg_api *, struct gg_stem *);
-static int  _giiDetach(struct gg_api *, struct gg_stem *);
+static void _giiDetach(struct gg_api *, struct gg_stem *);
 static void _giiDumpInput(struct gg_api *, struct gg_stem *);
 static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
 
@@ -519,7 +519,7 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 
 /* Frees an input
  */
-static int
+static void
 _giiDetach(struct gg_api* api, struct gg_stem *stem)
 {
 	struct gii_input *inp;
@@ -546,7 +546,6 @@ _giiDetach(struct gg_api* api, struct gg_stem *stem)
 	if (inp->mutex) 
 		ggLockDestroy(inp->mutex);
 	
-	return GGI_OK;
 	/* gcc warning */
 	api = NULL;
 }
