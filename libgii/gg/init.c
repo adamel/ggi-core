@@ -208,6 +208,9 @@ int ggExit(void)
 		ggUnlock(_gg_global_mutex);
 		return _ggLibIsUp;
 	}
+
+	_ggScopeExit();
+
 	/* Past this point API says it is illegal to call LibGG API
 	 * functions, including ggExit(), so it is not our fault
 	 * if things blow up, but we do our best.
@@ -236,6 +239,12 @@ int ggExit(void)
 
 	ggLockDestroy(_gg_global_mutex);
 	_ggExitLocks();
+
+	/* Reset global variables to initialization value
+	 * to prevent a possible memory corruption bugs
+	 * when libgg gets re-initialized within one application.
+	 */
+	_gg_global_mutex = NULL;
 
 	return 0;
 }
