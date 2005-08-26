@@ -1,10 +1,13 @@
 _ggDebug
+ggAddObserver
 ggAddTask
 ggCleanupForceExit
+ggClearPublisher
 ggConfigExpandAlias
 ggConfigIterTarget
 ggConfigIterLocation
 ggCurTime
+ggDelObserver
 ggDelScope
 ggDelTask
 ggDPrintf
@@ -26,6 +29,7 @@ ggLockDestroy
 ggMLoadModule
 ggMatchConfig
 ggNewScope
+ggNotifyObservers
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
