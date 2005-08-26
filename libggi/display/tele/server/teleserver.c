@@ -605,7 +605,8 @@ static void perf_PUTSTR(TeleUser *u, TeleCmdPutStrData *d)
 	char s[d->length + 1];
 #endif
 
-	for(i = 0; i <= d->length; ++i) {
+	s[d->length] = '\0';
+	for(i = 0; i < d->length; ++i) {
 		s[i] = (char)(d->text[i] & 0xFF);
 	}	/* for */
 
