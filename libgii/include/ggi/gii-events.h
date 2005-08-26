@@ -180,6 +180,10 @@ struct gii_cmddata_devinfo {
 	
 #       define GII_VENDOR_EXTERNAL  ((uint32_t)(1<<31))
 #       define GII_PRODUCT_EXTERNAL ((uint32_t)(1<<31))
+
+#define GII_VENDOR_GGI_PROJECT     0
+#define GII_PRODUCT_GGI_PROJECT    0
+
 	uint32_t        vendor_id;
 	uint32_t        product_id;
 	

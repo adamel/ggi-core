@@ -28,8 +28,8 @@
 #include "config.h"
 
 #include <ggi/gg.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
@@ -37,10 +37,14 @@
 #include <string.h>
 #include <ctype.h>
 
+static const char* driver  = "input-file";
+static const char* version = "0.1.0";
 
 enum outtype { STDIN, FIL, PIPE };
 
 typedef struct {
+	uint32_t         nerve;
+	uint32_t         origin;
 	enum outtype	 type;
 	FILE		*fil;
 	struct timeval   start_here;
@@ -65,9 +69,9 @@ read_event(file_priv *priv)
 	return 1;
 }
 
-static inline int is_event_ready(gii_input *inp)
+static inline int is_event_ready(struct gii_source *src)
 {
-	file_priv *priv = inp->priv;
+	file_priv *priv = src->priv;
 	struct timeval tv;
 	long milli_here, milli_file;
 
@@ -89,37 +93,29 @@ static inline int is_event_ready(gii_input *inp)
 	return 0;
 }
 
-static gii_event_mask GII_file_poll(gii_input *inp, void *arg)
+static void GII_file_poll(struct gii_source *src)
 {
-	file_priv *priv = inp->priv;
+	file_priv *priv = src->priv;
 	int rc = 0;
 
-	DPRINT_EVENTS("GII_file_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_file_poll(%p) called\n", src);
 	
-	while (is_event_ready(inp)) {
+	while (is_event_ready(src)) {
 
 		rc |= (1 << priv->event.any.type);
-		_giiEvQueueAdd(inp, &priv->event);
+		giiPostEvent(src, &priv->event);
 
 		if (!read_event(priv)) {
-			/* No more events to be read */
-			inp->curreventmask = inp->targetcan = 0;
-			inp->flags = 0;
-			inp->GIIeventpoll = NULL;
-			_giiUpdateCache(inp);
-
-			return rc;
+			giiCutNerve(src, &priv->nerve);
 		}
 	}
-
-	return rc;
 }
 
-static int GII_file_close(gii_input *inp)
+static int GII_file_close(struct gii_source *src)
 {
-	file_priv *priv = inp->priv;
+	file_priv *priv = src->priv;
 	
-	DPRINT_LIBS("GII_file_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_file_close(%p) called\n", src);
 	
 	fflush(priv->fil);
 	
@@ -141,79 +137,55 @@ static int GII_file_close(gii_input *inp)
 }
 
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"File",				/* long device name */
-	"file",				/* shorthand */
+	"File",				/* device name */
+	
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	
 	emAll,				/* all event types */
+	
+	1,
+	
+	~(0U),				/* all valuators */	
 	~(0U),				/* all buttons */
-	~(0U),				/* all valuators */
+	~(0U),				/* all axes */
+
 };
 
-static void send_devinfo(gii_input *inp)
+EXPORTFUNC int GIIdl_file(struct gii_source *src,
+			  const char * target,
+			  const char *args,
+			  void *argptr);
+
+int GIIdl_file(struct gii_source *src,
+	       const char * target,
+	       const char *args,
+	       void *argptr)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
-
-EXPORTFUNC int GIIdl_file(gii_input *inp, const char *args, void *argptr);
-
-int GIIdl_file(gii_input *inp, const char *args, void *argptr)
-{
+	union gii_nerve nrv;
 	struct timeval tv;
 	file_priv *priv;
 
-	DPRINT_LIBS("input-file init(%p, \"%s\") called\n", inp,
-		    args ? args : "");
+	DPRINT_LIBS("GIIdl_file(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
 
+	src->driver = driver;
+	src->version = version;
+	
 	priv = malloc(sizeof(file_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-
+	
 	if (args == NULL || *args == '\0') {
 		priv->type = STDIN;
 		priv->fil = stdin;
@@ -237,12 +209,12 @@ int GIIdl_file(gii_input *inp, const char *args, void *argptr)
 	
 	priv->datastart = ((uint8_t*)(&priv->event)) + 1;
 	
-	inp->priv = priv;
-
+	src->priv = priv;
+	
 	DPRINT_EVENTS("input-file: reading first event\n");
 
 	if (!read_event(priv)) {
-		GII_file_close(inp);
+		GII_file_close(src);
 		return GGI_ENODEVICE;
 	}
 	
@@ -255,16 +227,16 @@ int GIIdl_file(gii_input *inp, const char *args, void *argptr)
 		      priv->start_here.tv_sec, priv->start_here.tv_usec,
 		      priv->start_file.tv_sec, priv->start_file.tv_usec);
 
-	inp->maxfd = 0;
-	inp->curreventmask = inp->targetcan = emAll;
-	inp->flags = GII_FLAGS_HASPOLLED;
-
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_file_poll;
-	inp->GIIclose     = GII_file_close;
-
-	send_devinfo(inp);
-
+	src->ops.close = GII_file_close;
+	src->ops.poll = GII_file_poll;
+	
+	GII_NERVE_PREPARE_INTERVAL(&nrv, &priv->nerve, 0);
+	if(giiSetNerve(src, &nrv) < 0) {
+		DPRINT_EVENTS("could not register my nerve\n");
+		GII_file_close(src);
+		return GGI_ENODEVICE;
+	}
+	
 	DPRINT_LIBS("input-file fully up\n");
 
 	return 0;

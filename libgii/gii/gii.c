@@ -1021,11 +1021,15 @@ giiEventSend(gii_input stem, gii_event *ev)
 	
 	_giiEvTimestamp(ev);
 	
-	/* FIXME! We should allow this to be or-ed in */
+	/* XXX FIXME! We should allow this to be or-ed in */
 	ev->any.origin = GII_EV_ORIGIN_SENDEVENT;
 	
 	if (ev->any.target == GII_EV_TARGET_QUEUE)
 		return _giiEvQueueAdd(inp, ev);
+	
+	/* XXX Intercept protocol events (handled by libgii)) like devinfo requests etc.
+	 * only other events are passed to the sources.
+	 */
 	
 	if(ev->any.target == GII_EV_TARGET_ALL) {
 		FOREACH_SOURCE(src, inp)

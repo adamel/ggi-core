@@ -141,6 +141,10 @@ _cmptv(struct timeval *a, struct timeval *b)
 	return 0;
 }
 
+/* XXX It is a good idea to define a reaction pool and allocate new memory
+ * only if the pool is empty, especially for short living reactions (timers)
+ */
+
 static struct gii_reaction*
 _new_reaction(struct gii_source *src, int type, uint32_t *nrv)
 {
@@ -250,7 +254,10 @@ _check_timers(struct gii_input* inp)
 		*rea->nerve = 1;
 		SOURCE_REACTOR(rea->src)->seen++;
 		REM_INPUT_TIMER(inp,rea);
-		_schedule(rea);
+		/* XXX we do not reschedule the reactor. the device must
+		   register a new timer to continue.
+		   this also meeans that 
+		/* _schedule(rea); */
 	}
 	
 	return timers;
