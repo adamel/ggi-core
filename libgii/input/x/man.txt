@@ -13,6 +13,8 @@ Synopsis
 
   input-xwin
 
+  input-xf86dga
+
 
 Description
 -----------
@@ -21,8 +23,8 @@ input-x and input-xwin, an input target for X11 Environments.
 input-x opens a X11 window to receive input from and
 works standalone.
 
-input-xwin is used by libggi's :man:`display-x(7)`.
-It is NOT intended to be directly used by applications.
+input-xwin and input-xf86dga is used by libggi's :man:`display-x(7)`.
+They are NOT intended to be directly used by applications.
 
 X11R5 is required.
 

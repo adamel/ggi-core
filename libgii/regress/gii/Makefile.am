@@ -1,6 +1,6 @@
 EXTRA_PROGRAMS =
 man_MANS =
-noinst_PROGRAMS = evtimestamp
+noinst_PROGRAMS = evtimestamp init
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
         -I${top_builddir} ${extra_includes} ${X_CFLAGS}

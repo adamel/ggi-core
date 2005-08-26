@@ -97,6 +97,7 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 */
 
 int _ggScopeInit(void);
+int _ggScopeExit(void);
 
 __END_DECLS
 

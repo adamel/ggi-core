@@ -27,7 +27,8 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/gii-module.h>
+#include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 #include <string.h>
 
 #define giifunc_dlinit giifunc_src_init
@@ -65,9 +66,9 @@ giifunc_dlinit GIIdl_stdin;
 #ifdef BUILTIN_INPUT_X
 giifunc_dlinit GIIdl_x;
 giifunc_dlinit GIIdl_xwin;
-#endif
-#ifdef BUILTIN_INPUT_XF86DGA
+#ifdef HAVE_XF86DGA
 giifunc_dlinit GIIdl_xf86dga;
+#endif
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
 giifunc_dlinit GIIdl_mouse;
@@ -148,9 +149,9 @@ static struct target _targets[] = {
 #ifdef BUILTIN_INPUT_X
         { "input-x",                  &GIIdl_x },
 	{ "input-xwin",               &GIIdl_xwin },
-#endif
-#ifdef BUILTIN_INPUT_XF86DGA
+#ifdef HAVE_XF86DGA
 	{ "input-xf86dga",            &GIIdl_xf86dga },
+#endif
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
 	{ "input-mouse",              &GIIdl_mouse },
@@ -194,21 +195,26 @@ static struct target _targets[] = {
 	{ NULL, NULL }
 };
 
-
 static int GIIdlinit(struct gii_source *src, const char *target,
 		     const char *args, void *argptr) {
 	struct target * t;
 	
-	for(t = _targets; t->target != NULL; t++)
-		if(!strcmp(t->target, target))
+	for(t = _targets; t->target != NULL; t++) {
+		if(!strcmp(t->target, target)) {
+			DPRINT_LIBS("Try to launch builtin target \"%s\"\n", target);
 			return t->func(src, target, argptr, args);
+		}
+	}
 	
+	DPRINT_LIBS("Unknown builtin target \"%s\"\n", target);
 	return GGI_ENOTFOUND;
 }
 
 static void * _builtins_get(void * _, const char *symbol) {
-	if(!strcmp(symbol,"GIIdlinit"))
+	if(!strcmp(symbol,"GIIdl_@libgii")) {
+		DPRINT_LIBS("Symbol \"GIIdl_@libgii\" found\n");
 		return (void *)GIIdlinit;
+	}
 	return NULL;
 }
 

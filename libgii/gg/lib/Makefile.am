@@ -7,7 +7,7 @@ noinst_LTLIBRARIES = libreplace.la
 
 libreplace_la_SOURCES =
 
-libreplace_la_LDFLAGS = $(extra_libraries)
+libreplace_la_LDFLAGS = -static $(extra_libraries)
 
 EXTRA_DIST = getopt.c memcmp.c snprintf.c strtoul.c
 

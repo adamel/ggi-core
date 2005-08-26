@@ -1,14 +1,10 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.vgl"'
 INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
-vgl_la_LIBADD = $(top_builddir)/gii/libgii.la $(top_builddir)/gg/libgg.la -lvgl
+libvgl_la_LIBADD = -lvgl
 
-inputlib_LTLIBRARIES = vgl.la
+noinst_LTLIBRARIES = libvgl.la
 
-vgl_la_SOURCES = key2event.c input.c
-vgl_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
-	-export-symbols $(srcdir)/EXPSYMS
-
-inputlibdir = $(libdir)/ggi/input
+libvgl_la_SOURCES = key2event.c input.c
 
 EXTRA_DIST = EXPSYMS keycodes.h input-vgl.h
 
