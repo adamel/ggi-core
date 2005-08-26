@@ -21,7 +21,6 @@ ggFromScope
 ggGetAPIByID
 ggGetAPIByName
 ggGetFileOpt
-ggGetObservable
 ggGetScope
 ggGetSwarType
 ggGetUserDir
@@ -39,7 +38,6 @@ ggOpenTarget
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
-ggTellObservers
 ggTimeBase
 ggTryLock
 ggUSleep
