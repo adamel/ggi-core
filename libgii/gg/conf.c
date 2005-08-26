@@ -322,7 +322,7 @@ static int _doLoadFromArray(char **array,
 	int err;
 	char filename[64];
 	struct _line_parser lines;
-	sprintf(filename, "array@%p", array);
+	sprintf(filename, "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
 		DPRINT("! cannot initialize file parser\n");
 		return err;
