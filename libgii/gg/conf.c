@@ -116,7 +116,7 @@ static int parse_file_init(struct _line_parser *iter, const char * filename) {
 
 static int parse_array_next(struct _line_parser * iter) {
 	if (iter->_state != NULL) {
-		strlcpy(iter->line, (char*)iter->_state, sizeof(iter->line));
+		ggstrlcpy(iter->line, (char*)iter->_state, sizeof(iter->line));
 		((char*)iter->_state)++;
 		iter->lineno++;
 		return ITER_YIELD;
