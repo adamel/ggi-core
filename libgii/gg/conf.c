@@ -139,7 +139,8 @@ static int parse_array_init(struct _line_parser *iter, char ** array) {
 #define is_HTAB(c)     ((c) == 0x09)
 #define is_SP(c)       ((c) == ' ')
 #define is_WSP(c)      (is_HTAB(c) || is_SP(c))
-#define is_CHAR(c)     (BETWEEN((c), 0x21, 0xff) && !is_WSP(c))
+/*#define is_CHAR(c)     (BETWEEN((c), 0x21, 0xff) && !is_WSP(c))*/
+#define is_CHAR(c)     (((c) >= 0x21) && !is_WSP(c))
 
 
 /* Split a string into at most n words. Put 0 at the relevant places
