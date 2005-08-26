@@ -28,7 +28,7 @@
 #include "config.h"
 
 #include <ggi/gg.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-events.h>
 #include <ggi/internal/gii_debug.h>
 #include "libtcp.h"
 

@@ -163,10 +163,10 @@ struct gii_nerve_fd {
 	int mode;
 };
 #define GII_NERVE_PREPARE_FD(nrv, _addr, _fd, _mode) do { \
-	        nrv->any.type = GII_NERVE_FD;      \
-		nrv->any.nerve = _addr;            \
-		nrv->fd.fd = _fd;                  \
-		nrv->fd.mode = _mode;              \
+	        (nrv)->any.type = GII_NERVE_FD;      \
+		(nrv)->any.nerve = _addr;            \
+		(nrv)->fd.fd = _fd;                  \
+		(nrv)->fd.mode = _mode;              \
         } while(0)
 
 #define GII_NERVE_PREPARE_FD_READ(nrv, addr, fd) \
@@ -183,9 +183,9 @@ struct gii_nerve_timer {
 	unsigned int delay;
 };
 #define GII_NERVE_PREPARE_TIMER(nrv, addr, delay) do { \
-	        nrv->any.type = GII_NERVE_TIME;        \
-		nrv->any.nerve = addr;                 \
-		nrv->timer.delay = delay;              \
+	        (nrv)->any.type = GII_NERVE_TIME;        \
+		(nrv)->any.nerve = addr;                 \
+		(nrv)->timer.delay = delay;              \
         } while(0)
 
 /*
@@ -199,9 +199,9 @@ struct gii_nerve_handle {
 	HANDLE handle;
 };
 #define GII_NERVE_PREPARE_HANDLE(nrv, addr, handle) do { \
-	        nrv->any.type = GII_NERVE_HANDLE;        \
-		nrv->any.nerve = addr;                   \
-		nrv->handle.handle = handle;             \
+	        (nrv)->any.type = GII_NERVE_HANDLE;        \
+		(nrv)->any.nerve = addr;                   \
+		(nrv)->handle.handle = handle;             \
         } while(0)
 
 

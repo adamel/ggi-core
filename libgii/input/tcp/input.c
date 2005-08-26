@@ -29,7 +29,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #include "libtcp.h"
@@ -44,62 +44,24 @@
 #include <strings.h>
 #endif
 
+static const char* driver  = "input-tcp";
+static const char* version = "0.1.0";
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"TCP",				/* long device name */
-	"tcp",				/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emAll,				/* all event types */
-	GII_NUM_UNKNOWN,		/* all buttons */
-	GII_NUM_UNKNOWN,		/* all valuators */
+	1,
+	~(0U),		/* all buttons */
+	~(0U),		/* all valuators */
+	~(0U),		/* all buttons */
 };
 
-static void send_devinfo(gii_input *inp)
+static gii_event_mask handle_packets(struct gii_source *src)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-
-static int GII_tcp_sendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
-
-static gii_event_mask handle_packets(gii_input *inp)
-{
-	gii_tcp_priv *priv = inp->priv;
+	gii_tcp_priv *priv = src->priv;
 	gii_event *ev;
 	int rc = 0;
 
@@ -110,8 +72,8 @@ static gii_event_mask handle_packets(gii_input *inp)
 			DPRINT_EVENTS("input-tcp: Got event type %d, size %d\n",
 				      ev->any.type, ev->any.size);
 
-			ev->any.origin = inp->origin;
-			_giiEvQueueAdd(inp, ev);
+			ev->any.origin = src->origin;
+			giiPostEvent(src, ev);
 		} else {
 			DPRINT_EVENTS("input-tcp: Got UNSUPPORTED event type %d, size %d\n",
 				      ev->any.type, ev->any.size);
@@ -128,88 +90,68 @@ static gii_event_mask handle_packets(gii_input *inp)
 }
 
 
-static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
+static gii_event_mask GII_tcp_poll(struct gii_source *src)
 {
-	gii_tcp_priv *priv = inp->priv;
+	gii_tcp_priv *priv = src->priv;
 	size_t read_len;
-
-	DPRINT_EVENTS("GII_tcp_eventpoll(%p) called\n", inp);
+	union gii_nerve nrv;
+	
+	DPRINT_EVENTS("GII_tcp_poll(%p) called\n", src);
 
 	if (!priv->state) return 0;
-
-	if (arg == NULL) {
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			DPRINT_EVENTS("GII_tcp_poll: dummypoll 1\n");
-			return 0;
-		}
-	} else {
-		int fd;
-
-		if (priv->state == GIITCP_LISTEN) {
-			fd = priv->listenfd;
-		} else {
-			fd = priv->fd;
-		}
-		if (! FD_ISSET(fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_tcp_poll: dummypoll 2\n");
-			return 0;
-		}
-	}
-
+	
 	if (priv->state == GIITCP_LISTEN) {
 		if (_gii_tcp_accept(priv) == 0) {
-			inp->maxfd = priv->fd + 1;
-			FD_CLR((unsigned)(priv->listenfd), &inp->fdset);
-			FD_SET((unsigned)(priv->fd), &inp->fdset);
-			_giiUpdateCache(inp);
-			fprintf(stderr, "input-tcp: accepted connection\n");
+			DPRINT_LIBS("GII_tcp_poll: eccepted connection\n");
+			giiCutNerve(src, &priv->nerve);
+			GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, priv->fd);
+			if (giiSetNerve(src, &nrv) < 0) {
+				DPRINT_MISC("GII_tcp_poll: cannot set new nerve\n");
+			}
 		} else {
-			DPRINT_MISC("GII_tcp_poll: failed to accept connection\n");
+			DPRINT_LIBS("GII_tcp_poll: failed to accept connection\n");
 		}
 		return 0;
 	}
-
+	
 	read_len = GIITCP_BUFSIZE - priv->count;
-
+	
 	read_len = read(priv->fd, priv->buf + priv->count, read_len);
-
+	
 	if (read_len <= 0) {
 		if (read_len == 0) {
 			/* Connection has probably been broken. */
 			_gii_tcp_close(priv->fd);
-			FD_CLR((unsigned)(priv->fd), &inp->fdset);
+			giiCutNerve(src, &priv->nerve);
 			if (priv->listenfd != -1) {
 				/* Start listening again. */
 				priv->state = GIITCP_LISTEN;
-				inp->maxfd = priv->listenfd + 1;
-				FD_SET((unsigned)(priv->listenfd), &inp->fdset);
+				GII_NERVE_PREPARE_FD_READ(&nrv,&priv->nerve,priv->listenfd);
+				if (giiSetNerve(src, &nrv) < 0) {
+					DPRINT_MISC("GII_tcp_poll: cannot set new nerve\n");
+				}
 				fprintf(stderr,	"input-tcp: starting to listen again\n");
 			} else {
 				/* Just close the fd. */
 				priv->state = GIITCP_NOCONN;
-				inp->maxfd = 0;
 				fprintf(stderr, "input-tcp: connection closed\n");
 			}
 			priv->fd = -1;
-			_giiUpdateCache(inp);
 		}
 		return 0;
 	}
-
+	
 	priv->count += read_len;
-
-	return handle_packets(inp);
+	
+	return handle_packets(src);
 }
 
 
-static int GII_tcp_close(gii_input *inp)
+static int GII_tcp_close(struct gii_source *src)
 {
-	gii_tcp_priv *priv = inp->priv;
+	gii_tcp_priv *priv = src->priv;
 
-	DPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_tcp_close(%p) called\n", src);
 
 	if (priv->fd != -1) _gii_tcp_close(priv->fd);
 	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
@@ -224,24 +166,36 @@ static int GII_tcp_close(gii_input *inp)
 
 #define MAX_HLEN  256
 
-EXPORTFUNC int GIIdl_tcp(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_tcp(struct gii_source *src,
+			  const char * target,
+			  const char *args,
+			  void *argptr);
 
-int GIIdl_tcp(gii_input *inp, const char *args, void *argptr)
+int GIIdl_tcp(struct gii_source *src,
+	      const char * target,
+	      const char *args,
+	      void *argptr)
 {
+	union gii_nerve nrv;
 	char host[MAX_HLEN];
 	const char *portstr;
 	size_t hlen;
 	int port, err, fd;
 	gii_tcp_priv *priv;
-
-	DPRINT_LIBS("input-tcp init(%p, \"%s\") called\n", inp,
-		    args ? args : "");
-
+	
+	DPRINT_LIBS("GIIdl_file(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
 	if (!args || *args == '\0') return GGI_EARGREQ;
-
+	
 	portstr = strchr(args, ':');
 	if (!portstr) return GGI_EARGREQ;
-
+	
 	hlen = portstr - args;
 	if (hlen >= MAX_HLEN) return GGI_EARGINVAL;
 	memcpy(host, args, hlen);
@@ -256,11 +210,11 @@ int GIIdl_tcp(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if (_giiRegisterDevice(inp,&devinfo,NULL) == 0) {
+	if ((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-
+	
 	priv->lock = ggLockCreate();
 	if (priv->lock == NULL) {
 		free(priv);
@@ -279,20 +233,18 @@ int GIIdl_tcp(gii_input *inp, const char *args, void *argptr)
 	}
 	if (err) return err;
 
-	inp->priv = priv;
-
-	inp->maxfd = fd + 1;
-	FD_SET((unsigned)(fd), &inp->fdset);
-
-	inp->curreventmask = inp->targetcan = emAll;
-
-	inp->GIIsendevent = GII_tcp_sendevent;
-	inp->GIIeventpoll = GII_tcp_poll;
-	inp->GIIclose     = GII_tcp_close;
+	src->priv = priv;
 	
-	send_devinfo(inp);
-
+	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, fd);
+	if (giiSetNerve(src, &nrv) < 0) {
+		GII_tcp_close(src);
+		return GGI_ENODEVICE;
+	}
+	
+	src->ops.poll  = GII_tcp_poll;
+	src->ops.close = GII_tcp_close;
+	
 	DPRINT_LIBS("input-tcp fully up\n");
-
+	
 	return 0;
 }
