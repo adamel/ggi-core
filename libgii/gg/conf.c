@@ -115,9 +115,12 @@ static int parse_file_init(struct _line_parser *iter, const char * filename) {
 
 
 static int parse_array_next(struct _line_parser * iter) {
-	if (iter->_state != NULL) {
-		ggstrlcpy(iter->line, (char*)iter->_state, sizeof(iter->line));
-		((char*)iter->_state)++;
+	char **line_of_array;
+
+	line_of_array = (char **)&iter->_state;
+	if (*line_of_array != NULL) {
+		ggstrlcpy(iter->line, *line_of_array, sizeof(iter->line));
+		(*line_of_array)++;
 		iter->lineno++;
 		return ITER_YIELD;
 	}
@@ -322,7 +325,7 @@ static int _doLoadFromArray(char **array,
 	int err;
 	char filename[64];
 	struct _line_parser lines;
-	sprintf(filename, "array@%p", array);
+	sprintf(filename, "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
 		DPRINT("! cannot initialize file parser\n");
 		return err;
@@ -460,34 +463,6 @@ static char *_getAlias(struct _gg_config *cfg, const char *alias)
 		entry = entry->next;
 	}
 	return NULL;
-}
-
-/*
-***********************************************************
-Legacy API
-***********************************************************
-*/
-
-const char *ggMatchConfig(const void *conf, const char *name,
-			  const char *vers)
-{
-	struct gg_location_iter match;
-
-	DPRINT("*** ggMatchConfig is deprecated.\n");
-	match.name = name;
-	match.config = conf;
-	ggConfigIterLocation(&match);
-	GG_ITER_FOREACH(&match)
-	    break;		/* stop here */
-	GG_ITER_DONE(&match);
-	return match.location;
-}
-
-int ggConfigExpandAlias(void *confhandle, const char *list_in,
-			char *list_out, size_t outmax)
-{
-	DPRINT("*** ggConfigExpandAlias is deprecated.\n");
-	return GGI_EUNKNOWN;
 }
 
 /*
@@ -639,7 +614,7 @@ int ggConfigIterTarget(struct gg_target_iter *iter)
 	return GGI_OK;
 }
 
-/*
+
 int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 		 ggfunc_target_open *func, void *arg, void* tgtargptr,
 		 int flags)
@@ -693,4 +668,3 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 	
 	return count;
 }
-*/
