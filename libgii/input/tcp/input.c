@@ -183,7 +183,7 @@ int GIIdl_tcp(struct gii_source *src,
 	int port, err, fd;
 	gii_tcp_priv *priv;
 	
-	DPRINT_LIBS("GIIdl_file(%p, \"%s\", \"%s\", %p) called\n", src,
+	DPRINT_LIBS("GIIdl_tcp(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
 		    args ? args : "",
 		    argptr);

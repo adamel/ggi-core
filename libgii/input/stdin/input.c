@@ -32,7 +32,7 @@
 #include "config.h"
 
 #include <ggi/gg.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #ifdef HAVE_UNISTD_H
@@ -43,6 +43,9 @@
 #include <termios.h>
 #define USE_TERMIOS
 #endif
+
+static const char* driver  = "input-stdin";
+static const char* version = "0.1.0";
 
 static const gg_option optlist[] =
 {
@@ -58,6 +61,8 @@ static const gg_option optlist[] =
 
 typedef struct stdin_hook
 {
+	uint32_t origin;
+	uint32_t nerve;
 	int rawmode, ansikey;
 
 #ifdef USE_TERMIOS
@@ -73,104 +78,42 @@ typedef struct stdin_hook
 /* ---------------------------------------------------------------------- */
 
 
-static gii_event_mask GII_send_key(gii_input *inp, uint32_t sym)
+static gii_event_mask GII_send_key(struct gii_source *src, uint32_t sym)
 {
 	gii_event ev;
 	
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size=sizeof(gii_key_event);
 	ev.any.type=evKeyPress;
-	ev.any.origin=inp->origin;
+	ev.any.origin = STDIN_PRIV(src)->origin;
 	ev.key.modifiers=0;
 	ev.key.sym   =sym;
 	ev.key.label =sym;
 	ev.key.button=sym;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 
 	ev.key.type=evKeyRelease;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 
 	return emKeyPress | emKeyRelease;
 }
 
-static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
+static gii_event_mask GII_stdin_poll(struct gii_source *src, void *arg)
 {
-	stdin_priv	*priv = STDIN_PRIV(inp);
-	fd_set		readset = inp->fdset;
-	struct timeval	t={0,0};
 	unsigned char	buf[6];
 	
-	DPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
+	DPRINT_EVENTS("input-stdin: poll(%p);\n",src);
 	
-	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
-		return 0;
-	}
-
 	read(STDIN_FD, buf, 1);
-
-	if (! priv->ansikey || (buf[0] != 27 /* escape */)) {
-		return GII_send_key(inp, (uint32_t) buf[0]);
-	}
-
-	/* Wait a bit, to see if the character following escape was '['
-	 * which signals an ANSI key.
-	 */
-
-	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
-		ggUSleep(100 * 1000);  /* wait 1/10th of a second */
-	}
-
-	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
-		/* Timed out : must have been plain escape key */
-		return GII_send_key(inp, (uint32_t) buf[0]);
-	}
 	
-	read(STDIN_FD, buf+1, 1);
-
-	if (buf[1] != '[') {
-		/* Nope, not an ANSI key sequence */
-		GII_send_key(inp, (uint32_t) buf[0]);
-		return GII_send_key(inp, (uint32_t) buf[1]);
-	}
-	
-	/* handle the ANSI key sequences */
-
-	read(STDIN_FD, buf+2, 1);
-
-	buf[3] = buf[4] = buf[5] = 0;
-
-	if (isdigit((uint8_t)(buf[2])) || (buf[2] == '[')) {
-	    read(STDIN_FD, buf+3, 1);
-	}
-	if (isdigit((uint8_t)(buf[3]))) {
-	    read(STDIN_FD, buf+4, 1);
-	}
-	
-#define CMP_KEY(S,K) if (strcmp((const char*)buf+2, (S)) == 0) {GII_send_key(inp, (K));}
-		
-	CMP_KEY("A", GIIK_Up);    CMP_KEY("B", GIIK_Down);
-	CMP_KEY("C", GIIK_Right); CMP_KEY("D", GIIK_Left);
-
-	CMP_KEY("1~", GIIK_Home);   CMP_KEY("4~", GIIK_End);
-	CMP_KEY("2~", GIIK_Insert); CMP_KEY("3~", GIIUC_Delete);
-	CMP_KEY("5~", GIIK_PageUp); CMP_KEY("6~", GIIK_PageDown);
-
-	CMP_KEY("[A",  GIIK_F1); CMP_KEY("[B",  GIIK_F2); 
-	CMP_KEY("[C",  GIIK_F3); CMP_KEY("[D",  GIIK_F4); 
-	CMP_KEY("[E",  GIIK_F5); CMP_KEY("17~", GIIK_F6); 
-	CMP_KEY("18~", GIIK_F7); CMP_KEY("19~", GIIK_F8); 
-	CMP_KEY("20~", GIIK_F9); CMP_KEY("21~", GIIK_F10); 
-
-#undef CMP_KEY
-	
-	return 0;
+	return GII_send_key(src, (uint32_t) buf[0]);
 }
 
 
-static int GII_stdin_close(gii_input *inp)
+static int GII_stdin_close(struct gii_source *src)
 {
-	stdin_priv *priv = STDIN_PRIV(inp);
+	stdin_priv *priv = STDIN_PRIV(src);
 
 #ifdef USE_TERMIOS
 	if (priv->rawmode) {
@@ -178,11 +121,11 @@ static int GII_stdin_close(gii_input *inp)
 			perror("input-stdin: tcsetattr failed");
 		}
 		ggUnregisterCleanup((ggcleanup_func *)GII_stdin_close,
-				    (void *)inp);
+				    (void *)src);
 	}
 #endif
 	free(priv);
-
+	
 	DPRINT_MISC("input-stdin: closed\n");
 
 	return 0;
@@ -190,9 +133,9 @@ static int GII_stdin_close(gii_input *inp)
 
 
 #ifdef USE_TERMIOS
-static void GII_stdin_setraw(gii_input *inp)
+static void GII_stdin_setraw(struct gii_source *src)
 {
-	stdin_priv *priv = STDIN_PRIV(inp);
+	stdin_priv *priv = STDIN_PRIV(src);
 
 	struct termios newt;
 
@@ -213,75 +156,47 @@ static void GII_stdin_setraw(gii_input *inp)
 		perror("input-stdin: tcsetattr failed");
 	} else {
 		ggRegisterCleanup((ggcleanup_func *)GII_stdin_close,
-				  (void *)inp);
+				  (void *)src);
 	}
 }
 #endif
 
-
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"Standard input",		/* long device name */
-	"stin",				/* shorthand */
-	emKeyPress | emKeyRelease,	/* can_generate */
-	256,				/* 256 pseudo buttons */
-	0				/* no valuators */
+	"Standard Input",				/* long device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emKeyPress | emKeyRelease,			/* kdb event */
+	1,
+	256,		/* buttons */
+	~(0U),		/* all valuators */
+	~(0U),		/* all buttons */
 };
 
-static void send_devinfo(gii_input *inp)
+
+EXPORTFUNC int GIIdl_stdin(struct gii_source *src,
+			   const char * target,
+			   const char *args,
+			   void *argptr);
+
+int GIIdl_stdin(struct gii_source *src,
+		const char * target,
+		const char *args,
+		void *argptr)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-
-static int GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
-
-EXPORTFUNC int GIIdl_stdin(gii_input *inp, const char *args, void *argptr);
-
-int GIIdl_stdin(gii_input *inp, const char *args, void *argptr)
-{
+	union gii_nerve nrv;
 	const char *str;
 	stdin_priv *priv;
 	gg_option options[NUM_OPTS];
 
-	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
-			args, argptr);
-
+	DPRINT_LIBS("GIIdl_stdin(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
 	memcpy(options, optlist, sizeof(options));
 
 	/* handle args */
@@ -309,12 +224,12 @@ int GIIdl_stdin(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-
-	inp->priv = priv;
+	
+	src->priv = priv;
         
 	if (tolower((uint8_t)options[OPT_ANSIKEY].result[0]) != 'n') {
 		priv->ansikey=1;
@@ -327,20 +242,19 @@ int GIIdl_stdin(gii_input *inp, const char *args, void *argptr)
 	if (tolower((uint8_t)options[OPT_NORAW].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
-		GII_stdin_setraw(inp);
+		GII_stdin_setraw(src);
 	}
 #endif
 
-	inp->curreventmask = inp->targetcan = emKeyPress | emKeyRelease;
-	inp->maxfd = 1;
-	FD_SET(STDIN_FD, &(inp->fdset));	/* Add stdin */
-
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_stdin_poll;
-	inp->GIIclose = GII_stdin_close;
-
-	send_devinfo(inp);
-
+	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, STDIN_FD);
+	if (giiSetNerve(src, &nrv) < 0) {
+		GII_stdin_close(src);
+		return GGI_ENODEVICE;
+	}
+	
+	src->ops.poll  = GII_stdin_poll;
+	src->ops.close = GII_stdin_close;
+	
 	DPRINT_MISC("input-stdin fully up\n");
 
 	return 0;
