@@ -45,13 +45,13 @@ static void show_devinfo(gii_cmd_event *ev)
 	}
 
 	printf("deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
-	       "    axes=%d buttons=%d valuators=%d generate=0x%06x\n", 
+	       "    buttons=%d valuators=%d generate=0x%06x\n", 
 	       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
-	       DI->num_axes, DI->num_buttons, DI->num_valuators,
+	       DI->num_buttons, DI->num_valuators,
 	       DI->can_generate);
 	
 	/* ask device for register info */
-	if (DI->num_axes > 0) {
+	if (DI->num_valuators > 0) {
 		qev.any.size   = sizeof(gii_cmd_event);
 		qev.any.type   = evCommand;
 		qev.any.origin = GII_EV_ORIGIN_NONE;
@@ -65,7 +65,7 @@ static void show_devinfo(gii_cmd_event *ev)
 
 	/* ask device for valuator info */
 	
-	if (DI->num_axes > 0) {
+	if (DI->num_valuators > 0) {
 		qev.any.size   = sizeof(gii_cmd_event);
 		qev.any.type   = evCommand;
 		qev.any.origin = GII_EV_ORIGIN_NONE;

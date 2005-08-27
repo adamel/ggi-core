@@ -353,7 +353,7 @@ prepare_fds:
 notify_sources:
 	/* notify sources */
 	input_FOREACH_SOURCE(inp, src) {
-		if(SOURCE_REACTOR(rea->source)->seen) {
+		if(SOURCE_REACTOR(src)->seen) {
 			/* Reactions can safely be
 			 * registered/unregistered during this
 			 * call. New sources can even be added to this
@@ -370,7 +370,7 @@ notify_sources:
 			 * - CLOSE: close the source
 			 * - POLL_AGAIN_VERSION: recall the poll function with a small delay.
 			 */
-			SOURCE_REACTOR(rea->source)->seen = 0;
+			SOURCE_REACTOR(src)->seen = 0;
 			source_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
 		}

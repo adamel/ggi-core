@@ -489,7 +489,7 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	int err;
 	
 	
-	if((inp = malloc(sizeof(struct gii_input))) == NULL) {
+	if((inp = calloc(1, sizeof(struct gii_input))) == NULL) {
 		DPRINT_CORE("! could not allocate input struct.\n");
 		return GGI_ENOMEM;
 	}

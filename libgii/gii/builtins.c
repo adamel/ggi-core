@@ -211,7 +211,7 @@ static int GIIdlinit(struct gii_source *src, const char *target,
 }
 
 static void * _builtins_get(void * _, const char *symbol) {
-	if(!strcmp(symbol,"GIIdl_@libgii")) {
+	if(!strcmp(symbol,"GIIdlinit")) {
 		DPRINT_LIBS("Symbol \"GIIdl_@libgii\" found\n");
 		return (void *)GIIdlinit;
 	}
