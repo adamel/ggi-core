@@ -188,11 +188,11 @@ static inline void update_winparam(xwin_priv *priv)
 	}
 }
 
-static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
+static int GII_xwin_eventpoll(struct gii_source *src)
 {
 	xwin_priv  *priv = XWIN_PRIV(src);
 	int n, i;
-	int rc = 0;
+	/* int rc = 0; */
 	gii_event releasecache;
 	Time      releasetime = 0;
 	int       havecached = 0;
@@ -232,19 +232,19 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 			    releasecache.key.button == giiev.key.button) {
 				if (xev.xkey.time == releasetime) {
 					giiev.any.type = evKeyRepeat;
-					rc |= emKeyRepeat;
+					/* rc |= emKeyRepeat; */
 				} else {
 					giiPostEvent(src, &releasecache);
-					rc |= emKeyRelease;
-					rc |= emKeyPress;
+					/* rc |= emKeyRelease;
+					   rc |= emKeyPress; */
 					if (releasecache.key.label < 0x60) {
 						priv->symstat[releasecache.key.label] = 0;
 					}
 				}
 				havecached = 0;
-			} else {
+			} /* else {
 				rc |= emKeyPress;
-			}
+				} */
 			_gii_xev_trans(&xev.xkey, &giiev.key,
 				       &priv->compose_status, priv->xic,
 				       &priv->oldcode);
@@ -272,7 +272,7 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 			priv->key_vector[keycode/8]&=~(1<<(keycode&7));
 			if (havecached) {
 				giiPostEvent(src, &releasecache);
-				rc |= emKeyRelease;
+				/* rc |= emKeyRelease; */
 			}
 			giiEventBlank(&releasecache, sizeof(gii_key_event));
 			releasecache.any.size = sizeof(gii_key_event);
@@ -335,7 +335,7 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 						giiev.any.type = evKeyPress;
 						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
 						giiev.key.button = keycode - 8;
-						rc |= emKeyPress;
+						/* rc |= emKeyPress; */
 						fake_xev.xkey.type      =KeyPress;
 						_gii_xev_trans(&fake_xev.xkey, &giiev.key,
 								&priv->compose_status, priv->xic,
@@ -350,7 +350,7 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 						giiev.any.type = evKeyRelease;
 						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
 						giiev.key.button = keycode - 8;
-						rc |= emKeyRelease;
+						/* rc |= emKeyRelease; */
 						fake_xev.xkey.type      =KeyRelease;
 						_gii_xev_trans(&fake_xev.xkey, &giiev.key,
 								&priv->compose_status, NULL, NULL);
@@ -368,7 +368,7 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
 			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
-			rc |= emPtrButtonPress;
+			/* rc |= emPtrButtonPress; */
 			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
 			break;
@@ -376,7 +376,7 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
 			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
-			rc |= emPtrButtonRelease;
+			/* rc |= emPtrButtonRelease; */
 			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
 			break;
@@ -407,14 +407,14 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 				    (giiev.pmove.x == 0 && giiev.pmove.y == 0))
 					goto dont_queue_this_event;
 				giiev.any.type = evPtrRelative;
-				rc |= emPtrRelative;
+				/* rc |= emPtrRelative; */
 			} else {
 				if (priv->alwaysrel) {
 					giiev.any.type = evPtrRelative;
-					rc |= emPtrRelative;
+					/* rc |= emPtrRelative; */
 				} else {
 					giiev.any.type = evPtrAbsolute;
-					rc |= emPtrAbsolute;
+					/* rc |= emPtrAbsolute; */
 				}
 				giiev.pmove.x = xev.xmotion.x;
 				giiev.pmove.y = xev.xmotion.y;
@@ -518,17 +518,17 @@ static gii_event_mask GII_xwin_eventpoll(struct gii_source *src)
 
 	if (havecached) {
 		giiPostEvent(src, &releasecache);
-		rc |= emKeyRelease;
+		/* rc |= emKeyRelease; */
 		if (releasecache.key.label < 0x60) {
 			priv->symstat[releasecache.key.label] = 0;
 		}
 	}
 
-	return rc;
+	return GGI_OK;
 }
 
 
-static int GII_xwin_close(struct gii_source *src)
+static void GII_xwin_close(struct gii_source *src)
 {
 	xwin_priv  *priv = XWIN_PRIV(src);
 	
@@ -542,8 +542,6 @@ static int GII_xwin_close(struct gii_source *src)
 	free(priv);
 	
 	DPRINT_MISC("GII_xwin_close(%p) called\n", src);
-
-	return 0;
 }
 
 
@@ -554,7 +552,7 @@ static struct gii_cmddata_devinfo mouse_devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
 	1,
-	0,0,0
+	0,0
 };
 
 static struct gii_cmddata_devinfo key_devinfo =
@@ -564,7 +562,7 @@ static struct gii_cmddata_devinfo key_devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emKey,
 	1,
-	0,0,0
+	0,0
 };
 
 static int GIIsendevent(struct gii_source *src, gii_event *ev)
@@ -616,8 +614,7 @@ int GIIdl_xwin(struct gii_source *src,
 	gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
 	int minkey, maxkey;
-	union gii_nerve nrv;
-
+	
 	DPRINT_LIBS("GIIdl_xwin(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
 		    args ? args : "",
@@ -691,8 +688,7 @@ int GIIdl_xwin(struct gii_source *src,
 	
 	/* XXX add another device for expose events */
 	
-	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, ConnectionNumber(priv->disp));
-	giiSetNerve(src, &nrv);
+	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);

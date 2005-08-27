@@ -225,7 +225,7 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 	}
 	
 	/* Tell all the filters */
-	FOREACH_SOURCE(src, inp)
+	input_FOREACH_SOURCE(inp, src)
 		if (src->ops.filter)
 			/*  the source is not allowed to close the input
 			 *  during the callback, but that should never append
@@ -451,7 +451,7 @@ _giiCloseSource(struct gii_source *src)
 	ggClearPublisher(&src->impl.inp->pub_src_change);
 	
 	/* free all devices */
-	while((dev = FIRST_DEVICE(src))) {
+	while((dev = source_FIRST_DEVICE(src))) {
 		if(!(src->flags & GII_SRCFLAG_OPENING)) {
 			giiEventBlank((gii_event*)&ev, sizeof(ev));
 			ev.origin = dev->origin;
@@ -459,7 +459,7 @@ _giiCloseSource(struct gii_source *src)
 			ev.code   = GII_CMDCODE_DEVICE_CLOSE;
 			giiPostEvent(src, (gii_event*)&ev);
 		}
-		REM_DEVICE(dev, src);
+		source_REM_DEVICE(src, dev);
 		free(dev);
 	}
 	
@@ -496,7 +496,7 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	
 	GII_PRIV(stem) = inp;
 	
-	INIT_SOURCES(inp);
+	input_INIT_SOURCES(inp);
 	
 	INIT_PUBLISHER(&(inp->pub_src_change));
 	
@@ -566,9 +566,9 @@ _giiFindDevice(struct gii_input *inp, uint32_t origin)
 	struct gii_source *src;
 	struct gii_device *dev;
 	
-	FOREACH_SOURCE(src, inp) {
+	input_FOREACH_SOURCE(inp, src) {
 		if (GII_IS_SAME_SOURCE(src->origin,origin)) {
-			FOREACH_DEVICE(dev, src)
+			source_FOREACH_DEVICE(src, dev)
 				if (dev->origin == origin)
 					return dev;
 		}
@@ -631,7 +631,7 @@ giiAddDevice(struct gii_source *src,
 	dev->valinfo = valinfo;
 	dev->origin = ++src->impl.next_origin;
 	
-	ADD_DEVICE(dev, src);
+	source_ADD_DEVICE(src, dev);
 	
 	mask = src->mask | devinfo->can_generate;
 	
@@ -669,7 +669,7 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	tmp = NULL;
 	mask = emNothing;
 	
-	FOREACH_DEVICE(dev, src)
+	source_FOREACH_DEVICE(src, dev)
 		if (dev->origin == origin)
 			tmp = dev;
 		else
@@ -688,7 +688,7 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 		giiPostEvent(src, (gii_event*)&ev);
 	}
 	
-	REM_DEVICE(tmp, src);
+	source_REM_DEVICE(src, tmp);
 	free(tmp);
 	
 	if(src->mask != mask) {
@@ -725,8 +725,8 @@ giiSetNerve(struct gii_source *src, union gii_nerve *nrv)
 		return GGI_EBUSY;
 	}
 	
-	if(nrv->type >= GII_NERVE_LAST) {
-		DPRINT_CORE("! invalid nerve type %i.", nrv->type);
+	if(nrv->any.type >= GII_NERVE_LAST) {
+		DPRINT_CORE("! invalid nerve type %i.", nrv->any.type);
 		return GGI_EARGINVAL;
 	}
 	
@@ -798,7 +798,7 @@ _giiAddSource(struct gii_input *inp,
 		return GGI_ENOMEM;
 	}
 	
-	INIT_DEVICES(src);
+	source_INIT_DEVICES(src);
 	src->impl.inp = inp;
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
@@ -810,14 +810,14 @@ _giiAddSource(struct gii_input *inp,
 		return GGI_EUNKNOWN;
 	}
 	
-	ADD_SOURCE(src, inp);
+	input_ADD_SOURCE(inp, src);
 	
 	if(init(src, target, options, argptr) < 0) {
 		DPRINT_CORE("! init failed\n");
 		/* if init failed, close must not be called */
 		src->ops.close = NULL;
 		_giiCloseSource(src);
-		REM_SOURCE(src, inp);
+		input_REM_SOURCE(inp, src);
 		free(src);
 		return GGI_EUNKNOWN;
 	}
@@ -828,7 +828,7 @@ _giiAddSource(struct gii_input *inp,
 	_origins += GII_MAXDEVICES;
 	
 	/* now that the source is up, send all devices event */
-	FOREACH_DEVICE(dev, src)
+	source_FOREACH_DEVICE(src, dev)
 		_giiSendDevInfo(src, dev);
 	
 	src->flags &= ~GII_SRCFLAG_OPENING;
@@ -869,9 +869,9 @@ giiClose(gii_input stem, uint32_t target)
 	inp = GII_INPUT(stem);
 	
 	if(target == GII_EV_TARGET_ALL) {
-		while((src = FIRST_SOURCE(inp))) {
+		while((src = input_FIRST_SOURCE(inp))) {
 			_giiCloseSource(src);
-			REM_SOURCE(src, inp);
+			input_REM_SOURCE(inp, src);
 			free(src);
 		}
 		inp->eventmask = emNothing;
@@ -880,10 +880,10 @@ giiClose(gii_input stem, uint32_t target)
 	
 	target &= GII_SOURCEMASK;
 	
-	FOREACH_SOURCE(src, inp)
+	input_FOREACH_SOURCE(inp, src)
 		if(GII_IS_SAME_SOURCE(src->origin, target)) {
 			_giiCloseSource(src);
-			REM_SOURCE(src, inp);
+			input_REM_SOURCE(inp, src);
 			free(src);
 			/* XXX update the input */
 			return GGI_OK;
@@ -976,7 +976,7 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	
 	inp = GII_INPUT(stem);
 	
-	FOREACH_SOURCE(src, inp)
+	input_FOREACH_SOURCE(inp, src)
 		if(src->ops.setmask)
 			/*  This might result in devices to be
 			 *  closed or brought back, as well as
@@ -1039,12 +1039,12 @@ giiEventSend(gii_input stem, gii_event *ev)
 	 */
 	
 	if(ev->any.target == GII_EV_TARGET_ALL) {
-		FOREACH_SOURCE(src, inp)
+		input_FOREACH_SOURCE(inp, src)
 			if(src->ops.event)
 				src->ops.event(src, ev);
 	}
 	else
-		FOREACH_SOURCE(src, inp)
+		input_FOREACH_SOURCE(inp, src)
 			if(GII_IS_SAME_SOURCE(src->origin,ev->any.target))
 				if(src->ops.event)
 					return src->ops.event(src, ev);
@@ -1101,7 +1101,7 @@ giiQueryValInfo(gii_input stem,
 	
 	dev = _giiFindDevice(inp,origin);
 	if (dev) {
-		if (valnumber >= dev->devinfo->num_axes)
+		if (valnumber >= dev->devinfo->num_valuators)
 			return GGI_ENOSPACE;
 		*info = dev->valinfo[valnumber];
 		return 0;
@@ -1238,11 +1238,11 @@ _giiShowDevice(struct gii_device *dev) {
 	printf("        [device] origin=0x%08x\n"
 	       "                 name=\"%s\"\n"
 	       "                 vendor=0x%08x product=0x%08x generate=0x%08x\n"
-	       "                 registers=%d axes=%d buttons=%d valuators=%d\n", 
+	       "                 registers=%d buttons=%d valuators=%d\n", 
 	       dev->origin,
 	       DI->devname,
 	       DI->vendor_id, DI->product_id, DI->can_generate,
-	       DI->num_registers, DI->num_axes, DI->num_buttons, DI->num_valuators);
+	       DI->num_registers, DI->num_buttons, DI->num_valuators);
 }
 
 static void
@@ -1258,7 +1258,7 @@ _giiShowSource(struct gii_source *src) {
 	       src->mask, src->flags,
 	       src->priv, src->impl.scope);
 	
-	FOREACH_DEVICE(dev, src)
+	source_FOREACH_DEVICE(src, dev)
 		_giiShowDevice(dev);
 }
 
@@ -1268,7 +1268,7 @@ _giiShowInput(struct gii_input *inp) {
 	
 	printf("[input] %p\n", (void*)inp);
 	
-	FOREACH_SOURCE(src, inp)
+	input_FOREACH_SOURCE(inp, src)
 		_giiShowSource(src);
 }
 

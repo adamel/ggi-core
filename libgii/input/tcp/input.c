@@ -54,7 +54,6 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emAll,				/* all event types */
 	1,
-	~(0U),		/* all buttons */
 	~(0U),		/* all valuators */
 	~(0U),		/* all buttons */
 };
@@ -90,28 +89,26 @@ static gii_event_mask handle_packets(struct gii_source *src)
 }
 
 
-static gii_event_mask GII_tcp_poll(struct gii_source *src)
+static int GII_tcp_poll(struct gii_source *src)
 {
 	gii_tcp_priv *priv = src->priv;
 	size_t read_len;
-	union gii_nerve nrv;
 	
 	DPRINT_EVENTS("GII_tcp_poll(%p) called\n", src);
 
-	if (!priv->state) return 0;
+	if (!priv->state)
+		return GGI_OK;
 	
 	if (priv->state == GIITCP_LISTEN) {
 		if (_gii_tcp_accept(priv) == 0) {
-			DPRINT_LIBS("GII_tcp_poll: eccepted connection\n");
+			DPRINT_LIBS("GII_tcp_poll: accepted connection\n");
 			giiCutNerve(src, &priv->nerve);
-			GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, priv->fd);
-			if (giiSetNerve(src, &nrv) < 0) {
-				DPRINT_MISC("GII_tcp_poll: cannot set new nerve\n");
-			}
+			if (giiSetNerveReadFD(src, &priv->nerve, priv->fd) < 0)
+				DPRINT_LIBS("GII_tcp_poll: cannot set new nerve\n");
 		} else {
 			DPRINT_LIBS("GII_tcp_poll: failed to accept connection\n");
 		}
-		return 0;
+		return GGI_OK;
 	}
 	
 	read_len = GIITCP_BUFSIZE - priv->count;
@@ -126,10 +123,8 @@ static gii_event_mask GII_tcp_poll(struct gii_source *src)
 			if (priv->listenfd != -1) {
 				/* Start listening again. */
 				priv->state = GIITCP_LISTEN;
-				GII_NERVE_PREPARE_FD_READ(&nrv,&priv->nerve,priv->listenfd);
-				if (giiSetNerve(src, &nrv) < 0) {
+				if (giiSetNerveReadFD(src, &priv->nerve, priv->listenfd) < 0)
 					DPRINT_MISC("GII_tcp_poll: cannot set new nerve\n");
-				}
 				fprintf(stderr,	"input-tcp: starting to listen again\n");
 			} else {
 				/* Just close the fd. */
@@ -138,16 +133,17 @@ static gii_event_mask GII_tcp_poll(struct gii_source *src)
 			}
 			priv->fd = -1;
 		}
-		return 0;
+		return GGI_OK;
 	}
 	
 	priv->count += read_len;
+	handle_packets(src);
 	
-	return handle_packets(src);
+	return GGI_OK;
 }
 
 
-static int GII_tcp_close(struct gii_source *src)
+static void GII_tcp_close(struct gii_source *src)
 {
 	gii_tcp_priv *priv = src->priv;
 
@@ -159,8 +155,6 @@ static int GII_tcp_close(struct gii_source *src)
 	free(priv);
 
 	DPRINT_LIBS("GII_tcp_close done\n");
-
-	return 0;
 }
 
 
@@ -176,7 +170,6 @@ int GIIdl_tcp(struct gii_source *src,
 	      const char *args,
 	      void *argptr)
 {
-	union gii_nerve nrv;
 	char host[MAX_HLEN];
 	const char *portstr;
 	size_t hlen;
@@ -235,8 +228,7 @@ int GIIdl_tcp(struct gii_source *src,
 
 	src->priv = priv;
 	
-	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, fd);
-	if (giiSetNerve(src, &nrv) < 0) {
+	if (giiSetNerveReadFD(src, &priv->nerve, fd) < 0) {
 		GII_tcp_close(src);
 		return GGI_ENODEVICE;
 	}

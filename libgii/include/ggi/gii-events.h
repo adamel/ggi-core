@@ -190,9 +190,9 @@ struct gii_cmddata_devinfo {
 	gii_event_mask  can_generate;
 	
 	uint32_t        num_registers;
+
 	uint32_t        num_valuators;
 	uint32_t        num_buttons;
-	uint32_t        num_axes;
 };
 
 /*

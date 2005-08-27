@@ -93,25 +93,22 @@ static inline int is_event_ready(struct gii_source *src)
 	return 0;
 }
 
-static void GII_file_poll(struct gii_source *src)
+static int GII_file_poll(struct gii_source *src)
 {
 	file_priv *priv = src->priv;
-	int rc = 0;
-
+	
 	DPRINT_EVENTS("GII_file_poll(%p) called\n", src);
 	
 	while (is_event_ready(src)) {
-
-		rc |= (1 << priv->event.any.type);
 		giiPostEvent(src, &priv->event);
-
-		if (!read_event(priv)) {
+		if (!read_event(priv))
 			giiCutNerve(src, &priv->nerve);
-		}
 	}
+	
+	return GGI_OK;
 }
 
-static int GII_file_close(struct gii_source *src)
+static void GII_file_close(struct gii_source *src)
 {
 	file_priv *priv = src->priv;
 	
@@ -132,8 +129,6 @@ static int GII_file_close(struct gii_source *src)
 	free(priv);
 
 	DPRINT_LIBS("GII_file_close done\n");
-
-	return 0;
 }
 
 
@@ -150,7 +145,6 @@ static struct gii_cmddata_devinfo devinfo =
 	
 	~(0U),				/* all valuators */	
 	~(0U),				/* all buttons */
-	~(0U),				/* all axes */
 
 };
 
@@ -164,7 +158,6 @@ int GIIdl_file(struct gii_source *src,
 	       const char *args,
 	       void *argptr)
 {
-	union gii_nerve nrv;
 	struct timeval tv;
 	file_priv *priv;
 
@@ -230,8 +223,7 @@ int GIIdl_file(struct gii_source *src,
 	src->ops.close = GII_file_close;
 	src->ops.poll = GII_file_poll;
 	
-	GII_NERVE_PREPARE_INTERVAL(&nrv, &priv->nerve, 0);
-	if(giiSetNerve(src, &nrv) < 0) {
+	if(giiSetNerveTick(src, &priv->nerve, 0) < 0) {
 		DPRINT_EVENTS("could not register my nerve\n");
 		GII_file_close(src);
 		return GGI_ENODEVICE;

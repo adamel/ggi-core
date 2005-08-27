@@ -125,11 +125,11 @@ static inline void center_pointer(x_priv *priv)
 		     priv->width/2, priv->height/2);
 }
 
-static gii_event_mask GII_x_eventpoll(struct gii_source *src)
+static int GII_x_eventpoll(struct gii_source *src)
 {
 	x_priv  *priv = X_PRIV(src);
 	int n;
-	int rc = 0;
+	/* int rc = 0; */
 	gii_event releasecache;
 	Time      releasetime = 0;
 	int       havecached = 0;
@@ -163,19 +163,19 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 			    releasecache.key.button == giiev.key.button) {
 				if (xev.xkey.time == releasetime) {
 					giiev.any.type = evKeyRepeat;
-					rc |= emKeyRepeat;
+					/* rc |= emKeyRepeat; */
 				} else {
 					giiPostEvent(src, &releasecache);
-					rc |= emKeyRelease;
-					rc |= emKeyPress;
+					/* rc |= emKeyRelease;
+					   rc |= emKeyPress; */
 					if (releasecache.key.label < 0x60) {
 						priv->symstat[releasecache.key.label] = 0;
 					}
 				}
 				havecached = 0;
-			} else {
-				rc |= emKeyPress;
-			}
+			} /* else {
+				 rc |= emKeyPress;
+			} */
 			_gii_xev_trans(&xev.xkey, &giiev.key,
 				       &priv->compose_status, priv->xic,
 				       &priv->oldcode);
@@ -190,7 +190,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 		case KeyRelease: 
 			if (havecached) {
 				giiPostEvent(src, &releasecache);
-				rc |= emKeyRelease;
+				/* rc |= emKeyRelease; */
 			}
 
 			giiEventBlank(&releasecache, sizeof(gii_key_event));
@@ -215,7 +215,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
-			rc |= emPtrButtonPress;
+			/* rc |= emPtrButtonPress; */
 			DPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
 			break;
@@ -223,7 +223,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
-			rc |= emPtrButtonRelease;
+			/* rc |= emPtrButtonRelease; */
 			DPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
 					xev.xbutton.state);
 			break;
@@ -270,7 +270,7 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 			giiev.any.size = sizeof(gii_pmove_event);
 			giiev.any.type = evPtrRelative;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
-			rc |= emPtrRelative;
+			/* rc |= emPtrRelative; */
 			DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
 				      giiev.pmove.x, giiev.pmove.y);
 			break;
@@ -294,16 +294,16 @@ static gii_event_mask GII_x_eventpoll(struct gii_source *src)
 	}
 	if (havecached) {
 		giiPostEvent(src, &releasecache);
-		rc |= emKeyRelease;
+		/* rc |= emKeyRelease; */
 		if (releasecache.key.label < 0x60) {
 			priv->symstat[releasecache.key.label] = 0;
 		}
 	}
 
-	return rc;
+	return GGI_OK;
 }
 
-static int GII_x_close(struct gii_source *src)
+static void GII_x_close(struct gii_source *src)
 {
 	x_priv  *priv = X_PRIV(src);
 
@@ -317,8 +317,6 @@ static int GII_x_close(struct gii_source *src)
 	XDestroyWindow(priv->disp, priv->win);
 	XCloseDisplay(priv->disp);
 	free(priv);
-	
-	return 0;
 }
 
 
@@ -329,7 +327,7 @@ static struct gii_cmddata_devinfo mouse_devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
 	1,
-	0,0,0
+	0,0
 };
 
 static struct gii_cmddata_devinfo key_devinfo =
@@ -339,7 +337,7 @@ static struct gii_cmddata_devinfo key_devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emKey,
 	1,
-	0,0,0
+	0,0
 };
 
 static const char* driver  = "input-x";
@@ -367,7 +365,6 @@ int GIIdl_x(struct gii_source *src,
 	x_priv  *priv;
 	int minkey, maxkey;
 	gg_option options[NUM_OPTS];
-	union gii_nerve nrv;
 	
 	DPRINT_LIBS("GIIdl_x(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -492,8 +489,7 @@ int GIIdl_x(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 	
-	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, ConnectionNumber(disp));
-	giiSetNerve(src, &nrv);
+	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(disp));
 	
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);

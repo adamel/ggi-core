@@ -85,14 +85,14 @@ static inline void prepare_key_event(struct gii_source *src, gii_event *giiev,
 #define TestFlag( packed, index ) \
 	(priv->key_vector[keycode/8] & (1<<(keycode&7))) 
 
-static gii_event_mask GII_xdga_eventpoll(struct gii_source *src)
+static int GII_xdga_eventpoll(struct gii_source *src)
 {
 	xdga_priv  *priv = XDGA_PRIV(src);
 	XEvent xev;
 	XDGAEvent *dgaev = (XDGAEvent *)&xev;
 	gii_event giiev;
 	int n;
-	int rc = 0;
+	/* int rc = 0; */
 	int dga_event_base = priv->event_base;
 
 
@@ -113,10 +113,10 @@ static gii_event_mask GII_xdga_eventpoll(struct gii_source *src)
 			prepare_key_event(src, &giiev, keycode, dgaev);
 			if( TestFlag( priv->key_vector, keycode) ) {
 				giiev.any.type = evKeyRepeat;
-				rc |= emKeyRepeat;
+				/* rc |= emKeyRepeat; */
 			} else {
 				giiev.any.type = evKeyPress;
-				rc |= emKeyPress;
+				/* rc |= emKeyPress; */
 			}
 			/*DPRINT("press(%c)\n", giiev.key.sym);*/
 			SetFlag(priv->key_vector, keycode);
@@ -126,7 +126,7 @@ static gii_event_mask GII_xdga_eventpoll(struct gii_source *src)
 		case KeyRelease:
 			prepare_key_event(src, &giiev, keycode, dgaev);
 			giiev.any.type = evKeyRelease;
-			rc |= emKeyRelease;
+			/* rc |= emKeyRelease; */
 			/* DPRINT("release(%c)\n", giiev.key.sym);*/
 			ClearFlag(priv->key_vector, keycode);
 			giiPostEvent(src, &giiev);
@@ -135,19 +135,17 @@ static gii_event_mask GII_xdga_eventpoll(struct gii_source *src)
 
 	}
 
-	return rc;
+	return GGI_OK;
 }
 
 
-static int GII_xdga_close(struct gii_source *src)
+static void GII_xdga_close(struct gii_source *src)
 {
 	xdga_priv  *priv = XDGA_PRIV(src);
 	
 	free(priv);
 	
 	DPRINT_MISC("GII_xdga_close(%p) called\n", src);
-
-	return 0;
 }
 
 #if 0
@@ -168,7 +166,7 @@ static struct gii_cmddata_devinfo key_devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emKey,
 	1,
-	0,0,0
+	0,0
 };
 
 static const char* driver  = "input-xf86dga";
@@ -187,7 +185,6 @@ int GIIdl_xf86dga(struct gii_source *src,
 	gii_inputxf86dga_arg *xdgaarg = argptr;
 	xdga_priv  *priv;
 	int minkey, maxkey;
-	union gii_nerve nrv;
 	
 	DPRINT_LIBS("GIIdl_x(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -235,8 +232,7 @@ int GIIdl_xf86dga(struct gii_source *src,
 	}
 	*/
 
-	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, ConnectionNumber(priv->disp));
-	giiSetNerve(src, &nrv);
+	giiSetNerveReadFD(src,&priv->nerve, ConnectionNumber(priv->disp));
 	/*
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	*/

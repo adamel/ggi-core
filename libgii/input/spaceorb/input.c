@@ -34,7 +34,9 @@
 */
 
 #include "config.h"
-#include <ggi/internal/gii.h>
+#include <ggi/errors.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdlib.h>
@@ -80,7 +82,8 @@ typedef struct orb_hook
 	unsigned char packet_buf[MAX_PACKET_BUF];
 
 	gii_event_mask sent;
-
+	uint32_t origin;
+	uint32_t nerve;
 } SpaceOrbHook;
 
 #define SPACEORB_HOOK(inp)  ((SpaceOrbHook *) inp->priv)
@@ -94,20 +97,20 @@ typedef struct orb_hook
  **/
 
 static inline void
-orb_send_axes(gii_input *inp, int axes[6], int last_axes[6], int wobble)
+orb_send_axes(struct gii_source *src, int axes[6], int last_axes[6], int wobble)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 
 	gii_event ev;
 
 	int i, num_changed=0;
 	
 
-	_giiEventBlank(&ev, sizeof(gii_val_event));
+	giiEventBlank(&ev, sizeof(gii_val_event));
 
 	ev.any.size   = sizeof(gii_val_event);
 	ev.any.type   = evValAbsolute;
-	ev.any.origin = inp->origin;
+	ev.any.origin = orb->origin;
 
 	ev.val.first  = 0;
 	ev.val.count  = 6;
@@ -128,15 +131,15 @@ orb_send_axes(gii_input *inp, int axes[6], int last_axes[6], int wobble)
 		return;		/* no change */
 	}
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 
 	orb->sent |= emValAbsolute;
 }
 
 static inline void
-orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
+orb_send_buttons(struct gii_source *src, int buttons, int last_buttons)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 	gii_event ev;
 	int i, changed_buttons = buttons ^ last_buttons;
 
@@ -145,18 +148,18 @@ orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 		if (changed_buttons & (1 << i)) {
 			int state = (buttons & (1 << i));
 			
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			
 			ev.any.size   = sizeof(gii_key_event);
 			ev.any.type   = state ? evKeyPress : evKeyRelease;
-			ev.any.origin = inp->origin;
+			ev.any.origin = orb->origin;
 			
 			ev.key.modifiers = 0;
 			ev.key.sym    = GIIK_VOID;
 			ev.key.label  = GIIK_VOID;
 			ev.key.button = 1 + i;
 			
-			_giiEvQueueAdd(inp, &ev);
+			giiPostEvent(src, &ev);
 			
 			orb->sent |= (1 << ev.any.type);
 		}
@@ -168,7 +171,7 @@ orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
  **/
 
 static inline int
-orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
+orb_parse_greeting(struct gii_source *src, unsigned char *buf, int len)
 {
 	char name[MAX_GREETING];
 
@@ -218,9 +221,9 @@ orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 }
 
 static inline int
-orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
+orb_parse_buttons(struct gii_source *src, unsigned char *buf, int len)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 	
 	int time_ms;
 	int buts;
@@ -237,7 +240,7 @@ orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 	buts     = buf[2];
 	checksum = buf[4];
 
-	orb_send_buttons(inp, buts, orb->buttons);
+	orb_send_buttons(src, buts, orb->buttons);
 
 	orb->buttons = buts;
 
@@ -247,11 +250,11 @@ orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 }
 
 static inline int
-orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
+orb_parse_motion(struct gii_source *src, unsigned char *buf, int len)
 {
 	const char SpaceWare[] = "SpaceWare!";
 
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 
 	int buts;
 	int axes[6];
@@ -300,22 +303,22 @@ orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 		axes[i] *= 64;
 	}
 
-	orb_send_axes(inp, axes, orb->axes, DEFAULT_WOBBLE * 64);
+	orb_send_axes(src, axes, orb->axes, DEFAULT_WOBBLE * 64);
 
 	DPRINT_EVENTS("spaceorb motion packet OK.\n");
 
 	return 12;
 }
 
-static int M_spaceorb(gii_input *inp, unsigned char *buf, int len)
+static int M_spaceorb(struct gii_source *src, unsigned char *buf, int len)
 {
 	/* what kind of packet do we have ? */
 
 	switch (buf[0])
 	{
-		case 'R': return orb_parse_greeting(inp, buf, len);
-		case 'K': return orb_parse_buttons(inp,  buf, len);
-		case 'D': return orb_parse_motion(inp,   buf, len);
+		case 'R': return orb_parse_greeting(src, buf, len);
+		case 'K': return orb_parse_buttons(src,  buf, len);
+		case 'D': return orb_parse_motion(src,   buf, len);
 
 		/* skip any intervening CRs */
 
@@ -334,10 +337,10 @@ static int M_spaceorb(gii_input *inp, unsigned char *buf, int len)
 /* ---------------------------------------------------------------------- */
 
 
-static int do_spaceorb_open(gii_input *inp, char *filename,
+static int do_spaceorb_open(struct gii_source *src, char *filename,
 			    int dtr, int rts, int baud)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 	struct termios tio;
 
 	orb->fd = open(filename, O_RDWR | O_NOCTTY);
@@ -482,9 +485,9 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 
 static inline int
-GII_spaceorb_init(gii_input *inp, const char *typname)
+GII_spaceorb_init(struct gii_source *src, const char *typname)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb;
 	char _devname[256];
 	char options[256];
 	int dtr=-1, rts=-1, baud=-1;
@@ -492,7 +495,7 @@ GII_spaceorb_init(gii_input *inp, const char *typname)
 
 	/* allocate spaceorb private structure */
 
-	if ((orb = inp->priv = malloc(sizeof(SpaceOrbHook))) == NULL) {
+	if ((orb = src->priv = malloc(sizeof(SpaceOrbHook))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
@@ -507,15 +510,15 @@ GII_spaceorb_init(gii_input *inp, const char *typname)
 
  	/* open spaceorb */
 	
-	if ((ret = do_spaceorb_open(inp, _devname, dtr, rts, baud)) < 0) {
+	if ((ret = do_spaceorb_open(src, _devname, dtr, rts, baud)) < 0) {
 		free(orb);
 	}
 	return ret;
 }
 
-static void GII_spaceorb_exit(gii_input *inp)
+static void GII_spaceorb_exit(struct gii_source *src)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 
 	if (tcsetattr(orb->fd, TCSANOW, &orb->old_termios) < 0) {
 		DPRINT("tcsetattr failed.\n");
@@ -525,16 +528,16 @@ static void GII_spaceorb_exit(gii_input *inp)
 	orb->fd = -1;
 
 	free(orb);
-	inp->priv = NULL;
+	src->priv = NULL;
 
 	DPRINT("SpaceOrb: exit OK.\n");
 }
 
 
 static inline gii_event_mask
-GII_spaceorb_handle_data(gii_input *inp)
+GII_spaceorb_handle_data(struct gii_source *src)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	SpaceOrbHook *orb = SPACEORB_HOOK(src);
 	size_t buflen;
 	int read_len;
 
@@ -555,7 +558,7 @@ GII_spaceorb_handle_data(gii_input *inp)
 	while (orb->packet_len > 0) {
 		int used;
 
-		used = M_spaceorb(inp, orb->packet_buf, orb->packet_len);
+		used = M_spaceorb(src, orb->packet_buf, orb->packet_len);
 
 		if (used <= 0) {
 			break;	 /* not enough data yet */
@@ -584,54 +587,35 @@ GII_spaceorb_handle_data(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
-static gii_event_mask GII_spaceorb_poll(gii_input *inp, void *arg)
+static int GII_spaceorb_poll(struct gii_source *src)
 {
-	SpaceOrbHook *priv = SPACEORB_HOOK(inp);
-	int doselect = 1;
+	/*SpaceOrbHook *priv = SPACEORB_HOOK(src);
+	  int doselect = 1; */
 
-	DPRINT_EVENTS("GII_spaceorb_poll(%p, %p) called\n", inp, arg);
-
-	if (arg != NULL) {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_spaceorb_poll: dummypoll\n");
-			return 0;
-		}
-		doselect = 0;
-	}
+	DPRINT_EVENTS("GII_spaceorb_poll(%p) called\n", src);
 	
-	priv->sent = 0;
-
-	do {
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-
-		if (doselect) {
-			if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-				return priv->sent;
-			}
-		} else {
-			doselect = 1;
-		}
-	} while (GII_spaceorb_handle_data(inp));
-
-	return priv->sent;
+	/* XXX the logic is probably broken here.*/
+	while (GII_spaceorb_handle_data(src));
+	
+	return GGI_OK /* priv->sent */;
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static gii_cmddata_getdevinfo spaceorb_devinfo =
+
+static struct gii_cmddata_devinfo spaceorb_devinfo =
 {
-	"SpaceOrb 360",			/* long device name */
-	"sorb",				/* shorthand */
-	emKey |	emValuator,		/* can_generate */
-	8,				/* num_buttons */
-	6				/* num_axes */
+	"SpaceOrb 360",   /* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emKey |	emValuator,
+	1,
+	6,8
 };
 
-static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
+static struct gii_cmddata_valinfo spaceorb_valinfo[6] =
 {
     {	0,				/* valuator number */
     	"Side to side",			/* long valuator name */
@@ -677,145 +661,63 @@ static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
     }
 };
 
-static int GII_spaceorb_senddevinfo(gii_input *inp)
-{
-	gii_cmddata_getdevinfo *DI;
-	
-	gii_event ev;
-
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
-		       sizeof(gii_cmddata_getdevinfo));
-
-	ev.any.size   = sizeof(gii_cmd_nodata_event) +
-			sizeof(gii_cmddata_getdevinfo);
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	DI = (gii_cmddata_getdevinfo *) ev.cmd.data;
-
-	*DI = spaceorb_devinfo;
-
-	return _giiEvQueueAdd(inp, &ev);
-}
-
-static int GII_spaceorb_sendvalinfo(gii_input *inp, uint32_t val)
-{
-	gii_cmddata_getvalinfo *VI;
-
-	gii_event ev;
-
-	if (val > 5) return GGI_ENOSPACE;
-
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
-		       sizeof(gii_cmddata_getvalinfo));
-
-	ev.any.size   = sizeof(gii_cmd_nodata_event) +
-		         sizeof(gii_cmddata_getvalinfo);
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETVALINFO;
-
-	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
-
-	*VI = spaceorb_valinfo[val];
-
-	return _giiEvQueueAdd(inp, &ev);
-}
-
-static int GII_spaceorb_sendevent(gii_input *inp, gii_event *ev)
-{
-	if ((ev->any.target != inp->origin) &&
-	    (ev->any.target != GII_EV_TARGET_ALL)) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		return GII_spaceorb_senddevinfo(inp);
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
-	
-		uint32_t i;
-		gii_cmddata_getvalinfo *vi;
-		
-		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
-		
-		if (vi->number == GII_VAL_QUERY_ALL) {
-			for (i=0; i < 6; i++) {
-				GII_spaceorb_sendvalinfo(inp, i);
-			}
-			return 0;
-		}
-
-		return GII_spaceorb_sendvalinfo(inp, vi->number);
-	}
-
-	return GGI_EEVUNKNOWN;  /* Unknown command */
-}
-
-
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_spaceorb_close(gii_input *inp)
+static void GII_spaceorb_close(struct gii_source *src)
 {
 	DPRINT_MISC("SpaceOrb cleanup\n");
 
-	if (SPACEORB_HOOK(inp)) {
-		GII_spaceorb_exit(inp);
+	if (SPACEORB_HOOK(src)) {
+		GII_spaceorb_exit(src);
 	}
 
-	return 0;
 }
 
+static const char* driver  = "input-spaceorb";
+static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_spaceorb(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_spaceorb(struct gii_source *src,
+		       const char * target,
+		       const char *args,
+		       void *argptr);
 
-int GIIdl_spaceorb(gii_input *inp, const char *args, void *argptr)
+int GIIdl_spaceorb(struct gii_source *src,
+		   const char * target,
+		   const char *args,
+		   void *argptr)
 {
 	int ret;
 	const char *spec = "";
 	
-	DPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
-
+	DPRINT_LIBS("GIIdl_spaceorb(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
 	/* Initialize */
 
 	if (args && *args) {
 		spec = args;
 	}
 	
-	if(_giiRegisterDevice(inp,&spaceorb_devinfo,spaceorb_valinfo)==0) {
-		return GGI_ENOMEM;
-	}
-
-	if ((ret = GII_spaceorb_init(inp, spec)) < 0) {
+	
+	if ((ret = GII_spaceorb_init(src, spec)) < 0) {
 		return ret;
 	}
+
+	if((SPACEORB_HOOK(src)->origin =
+	    giiAddDevice(src,&spaceorb_devinfo,spaceorb_valinfo)) ==0) {
+		return GGI_ENOMEM;
+	}
 	
-	/* We leave these on the default handlers
-	 *	inp->GIIseteventmask = _GIIstdseteventmask;
-	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 */
+	src->ops.poll = GII_spaceorb_poll;
+	src->ops.close = GII_spaceorb_close;
 	
-	inp->GIIeventpoll = GII_spaceorb_poll;
-	inp->GIIclose = GII_spaceorb_close;
-	inp->GIIsendevent = GII_spaceorb_sendevent;
-
-	inp->targetcan = emKey | emValuator;
-	inp->GIIseteventmask(inp, emKey | emValuator);
-
-	inp->maxfd = SPACEORB_HOOK(inp)->fd + 1;
-	FD_SET((unsigned)(SPACEORB_HOOK(inp)->fd), &inp->fdset);
-
-	/* Send initial cmdDevInfo event */
-	GII_spaceorb_senddevinfo(inp);
+	giiSetNerveReadFD(src, &(SPACEORB_HOOK(src)->nerve), SPACEORB_HOOK(src)->fd);
 	
 	DPRINT_MISC("SpaceOrb fully up\n");
 

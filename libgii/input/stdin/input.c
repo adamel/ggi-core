@@ -99,25 +99,24 @@ static gii_event_mask GII_send_key(struct gii_source *src, uint32_t sym)
 	return emKeyPress | emKeyRelease;
 }
 
-static gii_event_mask GII_stdin_poll(struct gii_source *src, void *arg)
+static int GII_stdin_poll(struct gii_source *src)
 {
 	unsigned char	buf[6];
 	
 	DPRINT_EVENTS("input-stdin: poll(%p);\n",src);
 	
 	read(STDIN_FD, buf, 1);
-
-	/* XXX the correct way to wait for the next char after escape
-	  to handle ansi escape sequence is to register a short timer
-	  nerve and test if the nerve exhaust before a valid sequence
-	  is read.
-	 */
 	
-	return GII_send_key(src, (uint32_t) buf[0]);
+	/* XXX To handle ansi escape, define a return code that ask
+	 * libgii to poll again in a very short time.
+	 */
+	GII_send_key(src, (uint32_t) buf[0]);
+	
+	return GGI_OK;
 }
 
 
-static int GII_stdin_close(struct gii_source *src)
+static void GII_stdin_close(struct gii_source *src)
 {
 	stdin_priv *priv = STDIN_PRIV(src);
 
@@ -133,8 +132,6 @@ static int GII_stdin_close(struct gii_source *src)
 	free(priv);
 	
 	DPRINT_MISC("input-stdin: closed\n");
-
-	return 0;
 }
 
 
@@ -174,9 +171,8 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emKeyPress | emKeyRelease,			/* kdb event */
 	1,
+	0,		/* all valuators */
 	256,		/* buttons */
-	~(0U),		/* all valuators */
-	~(0U),		/* all buttons */
 };
 
 
@@ -190,7 +186,6 @@ int GIIdl_stdin(struct gii_source *src,
 		const char *args,
 		void *argptr)
 {
-	union gii_nerve nrv;
 	const char *str;
 	stdin_priv *priv;
 	gg_option options[NUM_OPTS];
@@ -252,8 +247,7 @@ int GIIdl_stdin(struct gii_source *src,
 	}
 #endif
 
-	GII_NERVE_PREPARE_FD_READ(&nrv, &priv->nerve, STDIN_FD);
-	if (giiSetNerve(src, &nrv) < 0) {
+	if (giiSetNerveReadFD(src, &priv->nerve, STDIN_FD) < 0) {
 		GII_stdin_close(src);
 		return GGI_ENODEVICE;
 	}

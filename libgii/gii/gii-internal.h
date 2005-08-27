@@ -99,11 +99,11 @@ struct gii_input {
 	struct gg_publisher     pub_src_change;
 };
 
-#define INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
-#define FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
-#define FOREACH_SOURCE(v,inp) GG_LIST_FOREACH(v,&inp->sources,impl.sources)
-#define ADD_SOURCE(v,inp)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.sources)
-#define REM_SOURCE(v,inp)     GG_LIST_REMOVE(v,impl.sources)
+#define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
+#define input_FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
+#define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl.le0)
+#define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.le0)
+#define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl.le0)
 
 /*
 ************************************************************************
@@ -112,7 +112,6 @@ struct gii_input {
 */
 
 GG_LIST_HEAD(gii_devices, gii_device);
-
 
 struct gii_device {
 	uint32_t                    origin;
@@ -134,16 +133,19 @@ struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
 	gg_scope                  scope;     /* where is the module code  */
 	uint32_t                  next_origin;
-	GG_LIST_ENTRY(gii_source) sources;   /* sibling sources           */
+	
+	GG_LIST_ENTRY(gii_source) le0;   /* other sources on that input   */
+	GG_LIST_ENTRY(gii_source) le1;   /* spare list entry              */
+	
         struct gii_devices        devices;   /* device list               */
 	void                     *reactor;   /* reactor specific data     */
 };
 
-#define INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
-#define FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
-#define FOREACH_DEVICE(v,src) GG_LIST_FOREACH(v,&src->impl.devices,devices)
-#define ADD_DEVICE(v,src)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
-#define REM_DEVICE(v,src)     GG_LIST_REMOVE(v,devices)
+#define source_INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
+#define source_FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
+#define source_FOREACH_DEVICE(src,v) GG_LIST_FOREACH(v,&src->impl.devices,devices)
+#define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
+#define source_REM_DEVICE(src,v)     GG_LIST_REMOVE(v,devices)
 
 /* This is missing from gg-queue.h. Maybe we should use openbsd header
  */
