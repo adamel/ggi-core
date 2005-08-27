@@ -175,7 +175,7 @@ typedef struct {
 #define GII_CMDCODE_DEVICE_INFO           0x10001
 struct gii_cmddata_devinfo {
 
-#       define GII_MAX_DEVNAME   16
+#       define GII_MAX_DEVNAME   32
 	char            devname[GII_MAX_DEVNAME];
 	
 #       define GII_VENDOR_EXTERNAL  ((uint32_t)(1<<31))
