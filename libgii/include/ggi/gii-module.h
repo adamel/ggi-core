@@ -76,9 +76,7 @@ typedef void (giifunc_src_close)  (struct gii_source *);
 typedef int  (giifunc_src_poll)   (struct gii_source *);
 typedef int  (giifunc_src_filter) (struct gii_source *, gii_event *);
 typedef int  (giifunc_src_event)  (struct gii_source *, gii_event *);
-
-typedef gii_event_mask(giifunc_src_setmask)(struct gii_source *,
-					    gii_event_mask);
+typedef int  (giifunc_src_setmask)(struct gii_source *, gii_event_mask);
 
 #define GII_OP_DONE      0 /* normal operation */
 #define GII_OP_CLOSE     1 /* request closing  */

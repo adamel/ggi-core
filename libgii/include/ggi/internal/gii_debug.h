@@ -34,9 +34,11 @@
 #define DEBUG_ISSYNC   (_giiDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
+#define DEBUG_REACTOR  (1<<4)	/*  16 */
 #define DEBUG_MISC     (1<<5)	/*  32 */
 #define DEBUG_LIBS     (1<<6)	/*  64 */
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
+
 
 __BEGIN_DECLS
 
@@ -44,6 +46,7 @@ GIIAPIVAR uint32_t _giiDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_giiDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_CORE);   }
+static inline void DPRINT_REACTOR(const char *form,...){ DPRINTIF(_giiDebug,DEBUG_REACTOR);}
 static inline void DPRINT_MISC(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_MISC);   }
 static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_LIBS);   }
 static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_giiDebug,DEBUG_EVENTS); }

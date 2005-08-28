@@ -202,7 +202,7 @@ static int GIIdlinit(struct gii_source *src, const char *target,
 	for(t = _targets; t->target != NULL; t++) {
 		if(!strcmp(t->target, target)) {
 			DPRINT_LIBS("Try to launch builtin target \"%s\"\n", target);
-			return t->func(src, target, argptr, args);
+			return t->func(src, target, args, argptr);
 		}
 	}
 	
