@@ -427,8 +427,8 @@ _giiStdSendValEvent(struct gii_source *src,
 	return _giiEvQueueAdd(src->impl.inp, &ev);
 }
 
-
-static void 
+/* required by the reactor */
+void 
 _giiCloseSource(struct gii_source *src)
 {
 	struct gii_device * dev;

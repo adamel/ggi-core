@@ -258,7 +258,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		if (ggTimeGT(now, &rea->_.timer.at))
 			break;
 		timers++;
-		*rea->nerve = 1;
+		*rea->nerve++;
 		if(SOURCE_REACTOR(rea->source) == 0)
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
 		SOURCE_REACTOR(rea->source)->seen++;
@@ -272,15 +272,12 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 static int
 _select_poll(struct gii_input* inp, struct timeval * tv)
 {
-	struct gii_reaction * rea;
-	struct gii_source * src;
-	struct timeval ttv;
-	struct timeval now;
-	struct timeval *ptv;
+	struct gii_reaction *rea;
+	struct gii_source *src, *src2;
+	struct timeval ttv, now, *ptv;
 	int ret, evts;
-	fd_set rfds;
-	fd_set wfds;
-
+	fd_set rfds, wfds;
+	
 	/* list of sources to poll */
 	struct gii_sources to_poll;
 	
@@ -313,7 +310,7 @@ start_over:
 		 */
 		ttv.tv_sec  = 0;
 		ttv.tv_usec = 0;
-		goto prepare_fds;
+		goto select_fds;
 	}
 	
 	/* There was no timeout, so we will wait forever or until the
@@ -324,19 +321,21 @@ start_over:
 			ptv = NULL;
 		else /* No scheduled timer, so use the given timeout */
 			ttv = *tv;
-		goto prepare_fds;
+		goto select_fds;
 	}
 	/* Compute the delay until next scheduled timer. a > b holds,
 	 * because otherwise the timer would have been triggered
 	 * already. use it by default. */
 	ggTimeSub(&rea->_.timer.at, &now, &ttv);
 	if(tv == NULL) /* No timeout given, so use our scheduled timer. */
-		goto prepare_fds;
+		goto select_fds;
 	if(ggTimeGT(tv, &ttv)) /* Scheduled timer will happen before... */
-		goto prepare_fds;
+		goto select_fds;
 	ttv = *tv; /* Use the provided timeout... */
 	
-prepare_fds:
+select_fds:
+	
+	/* Prepare the file descriptor vectors */
 	
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
@@ -346,8 +345,6 @@ prepare_fds:
 		if((rea->_.fd.mode & GII_NERVE_FD_WRITE))
 			FD_SET(rea->_.fd.fd, &wfds);
 	}
-	
-	/* select */
 	ret = select(INPUT_REACTOR(inp)->maxfd, &rfds, &wfds, NULL, &ttv);
 	
 	if(ret < 0) {
@@ -358,59 +355,65 @@ prepare_fds:
 		 *    goto start_over;
 		 */
 	} else if(ret > 0) {
+		/* At least one fd is ready. */
 		FOREACH_INPUT_FD(inp, rea) {
 			if(((rea->_.fd.mode & GII_NERVE_FD_READ) &&
 			    FD_ISSET(rea->_.fd.fd, &rfds)) ||
 			   ((rea->_.fd.mode & GII_NERVE_FD_WRITE) &&
 			    FD_ISSET(rea->_.fd.fd, &wfds))) {
-				/* XXX: here we might want to do +=1,
-				 * so that the same nerve can be used
-				 * by different reaction, but then, it
-				 * would be impossible to distinguish
-				 * between them in giiCutNerve.
-				 */
-				*rea->nerve = 1;
+				*rea->nerve++;
 				if(SOURCE_REACTOR(rea->source) == 0)
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
 				SOURCE_REACTOR(rea->source)->seen++;
 				evts++;
 			}
 		}
-	}
-	
-	/* Retry timers */
-	if (FIRST_INPUT_TIMER(inp)) {
-		/* XXX: Only check timers on select timeout? */
-		ggCurTime(&now);
-		evts += _check_timers(inp, &to_poll, &now);
-	}
+	} else {
+		/* A timeout occured, so we collect the potential events. */
+		if (FIRST_INPUT_TIMER(inp)) {
+			ggCurTime(&now);
+			evts += _check_timers(inp, &to_poll, &now);
+		}
+	};
 	
 poll_candidates:
 	
-	/* Notify sources that have been selected for poll.
-	 * They can return GII_OP_POLL_AGAIN to be polled again.
+	/* Notify sources that have been selected for poll.  They can
+	 * return GII_OP_POLLAGAIN to be polled again with a very
+	 * short delay, without redoing a whole loop. This can be
+	 * useful in some cases for inputs that can not decide yet
+	 * what event to generate (eg: detecting a very quick key
+	 * sequence).
 	 */
-	
 	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
+	skip:
 		ret = src->ops.poll(src);
 		SOURCE_REACTOR(src)->seen = 0;
 		
 		if(ret == GII_OP_POLLAGAIN) 
 			continue; /* Leave the source in the poll list */
 		
+		/* We will not poll this source anymore */
 		GG_LIST_REMOVE(src, impl.le1);
 		
 		if(ret == GII_OP_DONE) {
+			/* Reset the nerves for this source */
 			source_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
 			continue;
 		}
 		
 		if(ret == GII_OP_CLOSE) {
-			/*
-			 * XXX close the source, but need to adjust src before
-			 */
-			continue;
+			/* Tricky, next will be invalidated when source is freed */
+			src2 = src;
+			src = src->impl.le1.le_next;
+			
+			/* Close the source */
+			_giiCloseSource(src2);
+			input_REM_SOURCE(src2->impl.inp, src2);
+			free(src2);
+			
+			goto skip;
 		}
 		
 		DPRINT_CORE("! %i: invalid return code from polling\n",ret);
