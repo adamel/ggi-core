@@ -119,9 +119,7 @@ struct gii_reactor_src {
  * a = b  ->  1
  * a < b  ->  0
  */
-static inline int
-_cmptv(struct timeval *a, struct timeval *b)
-{
+static inline int ggCompTime(struct timeval *a, struct timeval *b) {
 	if (a->tv_sec  > b->tv_sec)  return -1;
 	if (a->tv_sec  < b->tv_sec)  return 1;
 	if (a->tv_usec > b->tv_usec) return -1;
@@ -129,8 +127,23 @@ _cmptv(struct timeval *a, struct timeval *b)
 	return 0;
 }
 
-static struct gii_reactions reaction_pool = { NULL };
-static int reaction_pool_size = 0;
+#define ggTimeGT(a,b) \
+        (((a)->tv_sec > (b)->tv_sec)||(((a)->tv_sec == (b)->tv_sec)&&(a)->tv_usec > (b)->tv_usec))
+#define ggTimeGE(a,b) \
+        (((a)->tv_sec > (b)->tv_sec)||(((a)->tv_sec == (b)->tv_sec)&&(a)->tv_usec >= (b)->tv_usec))
+
+/* c = a - b (a > b _must_ hold) */
+#define ggTimeSub(a, b, c) do {                                        \
+	(c)->tv_sec = (a)->tv_sec - (b)->tv_sec;                       \
+	if((b)->tv_usec > (a)->tv_usec) {                              \
+		(c)->tv_usec = 1000000 - (b)->tv_usec + (a)->tv_usec;  \
+		(c)->tv_sec++;                                         \
+	} else {                                                       \
+		(c)->tv_usec = (a)->tv_usec - (b)->tv_usec;            \
+	} } while(0)
+
+static struct gii_reactions reaction_pool;
+static int reaction_pool_size;
 
 static struct gii_reaction*
 _new_reaction(struct gii_source *src, int type, uint32_t *nrv)
@@ -198,7 +211,7 @@ _schedule(struct gii_reaction *rea, unsigned int delay) {
 	
 	/* XXX: not a nice loop */
 	FOREACH_INPUT_TIMER(rea->source->impl.inp, tmp) {
-		if(_cmptv(&tmp->_.timer.at,&rea->_.timer.at) < 0) {
+		if(ggTimeGT(&tmp->_.timer.at,&rea->_.timer.at)) {
 			ADD_INPUT_TIMER_BEFORE(rea->source->impl.inp,tmp,rea);
 			return;
 		}
@@ -225,15 +238,16 @@ _new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 
 
 
+/*
+ *  Count all exhausted timers and add the associated sources to the given poll list.
+ *  The timers reactions are deleted. Returns the number of exhausted timers.
+ */
 static inline int
-_check_timers(struct gii_input* inp, struct gii_sources * to_poll)
+_check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval *now)
 {
 	struct gii_reaction * rea;
 	int timers;
-	struct timeval now;
 	timers = 0;
-	
-	ggCurTime(&now);
 	
 	while((rea = FIRST_INPUT_TIMER(inp))) {
 		/*
@@ -241,7 +255,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll)
 		 * the timer cannot be scheduled earlier than an already 
 		 * exhausted one.
 		 */
-		if (_cmptv(&now, &rea->_.timer.at) < 0)
+		if (ggTimeGT(now, &rea->_.timer.at))
 			break;
 		timers++;
 		*rea->nerve = 1;
@@ -249,6 +263,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll)
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
 		SOURCE_REACTOR(rea->source)->seen++;
 		REM_INPUT_TIMER(inp,rea);
+		_del_reaction(rea); /* also removes the reaction from the source */
 	}
 	
 	return timers;
@@ -260,6 +275,7 @@ _select_poll(struct gii_input* inp, struct timeval * tv)
 	struct gii_reaction * rea;
 	struct gii_source * src;
 	struct timeval ttv;
+	struct timeval now;
 	struct timeval *ptv;
 	int ret, evts;
 	fd_set rfds;
@@ -269,49 +285,56 @@ _select_poll(struct gii_input* inp, struct timeval * tv)
 	struct gii_sources to_poll;
 	
 	GG_LIST_INIT(&to_poll);
-
-
-	/* see later */
+	
+	/*
+	  The idea is very simple:
+	  
+	  1. For all reactions installed on that input, check wether
+	     the underlying lowelevel event occured. If yes, mark its
+	     nerve, and add the associated source to the poll list
+	     (only once).
+	  
+	  2. Poll all sources that have been added in to the poll list.
+	*/
+	
 start_over:
+
+	/* By default, we will be using our timeval */
+	ptv = &ttv;
 	
-	/* check for exhausted timers */
-	evts = _check_timers(inp, &to_poll);
+	/* First, collect exhausted timers */
+	ggCurTime(&now);
+	evts = _check_timers(inp, &to_poll, &now);
 	
-	/* set timer for select */
+	/* Then, choose a timeout for the select call */
 	if(evts) {
-		/* some timers have exhausted, so no need to wait */
+		/* At least a timeout occured, so no need to wait. We
+		 * will just poll the fd without timeout.
+		 */
 		ttv.tv_sec  = 0;
 		ttv.tv_usec = 0;
-		ptv = &ttv;
 		goto prepare_fds;
 	}
 	
-	rea = FIRST_INPUT_TIMER(inp);
-	if(rea == NULL) {
-		/* not timers */
-		if(tv == NULL)
+	/* There was no timeout, so we will wait forever or until the
+	 * next scheduled timer.
+	 */
+	if((rea = FIRST_INPUT_TIMER(inp)) == NULL) {
+		if(tv == NULL) /* No scheduled timer and no given timeout, so wait forever */
 			ptv = NULL;
-		else {
+		else /* No scheduled timer, so use the given timeout */
 			ttv = *tv;
-			ptv = &ttv;
-		}
 		goto prepare_fds;
 	}
-	
-	if(tv == NULL) {
-		ttv = rea->_.timer.at;
-		ptv = &ttv;
+	/* Compute the delay until next scheduled timer. a > b holds,
+	 * because otherwise the timer would have been triggered
+	 * already. use it by default. */
+	ggTimeSub(&rea->_.timer.at, &now, &ttv);
+	if(tv == NULL) /* No timeout given, so use our scheduled timer. */
 		goto prepare_fds;
-	}
-	
-	if(_cmptv(tv, &rea->_.timer.at) < 0) {
-		/* rea will happen before... */
-		ttv = rea->_.timer.at;
-		ptv = &ttv;
+	if(ggTimeGT(tv, &ttv)) /* Scheduled timer will happen before... */
 		goto prepare_fds;
-	}
-	ttv = *tv;
-	ptv = &ttv;
+	ttv = *tv; /* Use the provided timeout... */
 	
 prepare_fds:
 	
@@ -355,8 +378,12 @@ prepare_fds:
 		}
 	}
 	
-	/* XXX: Only check timers if select timeout? */
-	evts += _check_timers(inp, &to_poll);
+	/* Retry timers */
+	if (FIRST_INPUT_TIMER(inp)) {
+		/* XXX: Only check timers on select timeout? */
+		ggCurTime(&now);
+		evts += _check_timers(inp, &to_poll, &now);
+	}
 	
 poll_candidates:
 	
@@ -505,7 +532,8 @@ _giiInitReactor()
 	
 	DPRINT("- using reactor \"select\" at %p\n", &select_reactor);
 	
-	/* XXX pre-alloc some reactions in the pool? */
+	GG_LIST_INIT(&reaction_pool);
+	reaction_pool_size = 0;
 	
 	return &select_reactor;
 }
@@ -513,8 +541,12 @@ _giiInitReactor()
 void
 _giiExitReactor(struct gii_reactor * reactor)
 {
+	struct gii_reaction * rea;
+	
 	DPRINT("_giiReactorExit(reactor=%p)\n");
 	
-	/* XXX free all reactions in pool */
-
+	while((rea = GG_LIST_FIRST(&reaction_pool))) {
+		GG_LIST_REMOVE(rea, le0);
+		free(rea);
+	}
 }
