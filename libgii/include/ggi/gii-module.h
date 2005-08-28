@@ -185,7 +185,7 @@ static inline int giiSetNerveFD(struct gii_source *src, uint32_t *addr, int fd, 
 	return giiSetNerve(src,&nrv);
 }
 
-#define giiSetNerveReadFD(src, addr, fd) giiSetNerveFD(src, addr, fd, GII_NERVE_FD)
+#define giiSetNerveReadFD(src, addr, fd) giiSetNerveFD(src, addr, fd, GII_NERVE_FD_READ)
 
 /*
 **  One-shot timers

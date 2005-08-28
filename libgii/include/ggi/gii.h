@@ -145,8 +145,7 @@ GIIAPIFUNC int giiQueryValInfo(gii_input inp,
 ************************************************************************
 */
 
-
-/* Issued after a source join or leav an input */
+/* Issued after a source join or leave an input */
 #define GII_PUBLISHER_SOURCE_CHANGE  0
 #define GII_PUBLISH_SOURCE_OPENED 0
 #define GII_PUBLISH_SOURCE_CLOSED 1

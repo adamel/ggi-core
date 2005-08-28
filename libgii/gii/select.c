@@ -35,7 +35,7 @@
 #include <sys/time.h>
 #include <string.h>
 #include <unistd.h>
-
+#include <errno.h>
 
 struct gii_reaction {
 	
@@ -180,6 +180,8 @@ static int
 _new_fd(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 {
 	struct gii_reaction *rea;
+
+	DPRINT_REACTOR("- new fd src=%p, nrv=%p, fd=%i mode=%i\n", src, nrv, fd, mode);
 	
 	if ((mode & (GII_NERVE_FD_READ | GII_NERVE_FD_WRITE)) == 0) {
 		DPRINT_CORE("! invalid mode for fd event.\n");
@@ -227,6 +229,8 @@ static int
 _new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 {
 	struct gii_reaction *rea;
+
+	DPRINT_REACTOR("- new timer src=%p, nrv=%p, delay=%i\n", src, nrv, delay);
 	
 	if((rea = _new_reaction(src, GII_NERVE_TIMER, nrv)) == NULL)
 		return GGI_ENOMEM;
@@ -249,6 +253,8 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 	int timers;
 	timers = 0;
 	
+	DPRINT_REACTOR("- checking timers at %i.%06i.\n", now->tv_sec, now->tv_usec);
+
 	while((rea = FIRST_INPUT_TIMER(inp))) {
 		/*
 		 * This work because time is strictly monotonic, so
@@ -257,6 +263,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		 */
 		if (ggTimeGT(now, &rea->_.timer.at))
 			break;
+		DPRINT_REACTOR("- timer exhausted at %i.%06i for source %s.\n",rea->_.timer.at.tv_sec, rea->_.timer.at.tv_usec, rea->source);
 		timers++;
 		*rea->nerve++;
 		if(SOURCE_REACTOR(rea->source) == 0)
@@ -280,6 +287,8 @@ _select_poll(struct gii_input* inp, struct timeval * tv)
 	
 	/* list of sources to poll */
 	struct gii_sources to_poll;
+	
+	DPRINT_REACTOR("- _select_poll inp=%p, tv=%p\n",inp, tv);
 	
 	GG_LIST_INIT(&to_poll);
 	
@@ -305,6 +314,7 @@ start_over:
 	
 	/* Then, choose a timeout for the select call */
 	if(evts) {
+		DPRINT_REACTOR("- %i timers exhausted\n");
 		/* At least a timeout occured, so no need to wait. We
 		 * will just poll the fd without timeout.
 		 */
@@ -313,54 +323,78 @@ start_over:
 		goto select_fds;
 	}
 	
+	DPRINT_REACTOR("- no timer exhausted\n");
 	/* There was no timeout, so we will wait forever or until the
 	 * next scheduled timer.
 	 */
 	if((rea = FIRST_INPUT_TIMER(inp)) == NULL) {
-		if(tv == NULL) /* No scheduled timer and no given timeout, so wait forever */
+		if(tv == NULL) {/* No scheduled timer and no given timeout, so wait forever */
 			ptv = NULL;
+			DPRINT_REACTOR("- no scheduled timer\n");
+		}
 		else /* No scheduled timer, so use the given timeout */
+			DPRINT_REACTOR("- using the given timeout\n");
 			ttv = *tv;
+		
 		goto select_fds;
 	}
 	/* Compute the delay until next scheduled timer. a > b holds,
 	 * because otherwise the timer would have been triggered
 	 * already. use it by default. */
 	ggTimeSub(&rea->_.timer.at, &now, &ttv);
-	if(tv == NULL) /* No timeout given, so use our scheduled timer. */
+	if(tv == NULL) { /* No timeout given, so use our scheduled timer. */
+		DPRINT_REACTOR("- using the next scheduled timeout\n");
 		goto select_fds;
+	}
 	if(ggTimeGT(tv, &ttv)) /* Scheduled timer will happen before... */
+		DPRINT_REACTOR("- next scheduled timeout will happen before the given one\n");
 		goto select_fds;
+	DPRINT_REACTOR("- using provided timeout\n");
 	ttv = *tv; /* Use the provided timeout... */
 	
 select_fds:
-	
+	if (ptv) {
+		DPRINT_REACTOR("- will select for %i.%06is\n",ptv->tv_sec, ptv->tv_usec);
+	} else {
+		DPRINT_REACTOR("- will select forever.\n");
+	}
 	/* Prepare the file descriptor vectors */
 	
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
 	FOREACH_INPUT_FD(inp, rea) {
-		if((rea->_.fd.mode & GII_NERVE_FD_READ))
+		if((rea->_.fd.mode & GII_NERVE_FD_READ)) {
 			FD_SET(rea->_.fd.fd, &rfds);
-		if((rea->_.fd.mode & GII_NERVE_FD_WRITE))
+			DPRINT_REACTOR("- select fd %i for reading\n", rea->_.fd.fd);
+		}
+		if((rea->_.fd.mode & GII_NERVE_FD_WRITE)) {
 			FD_SET(rea->_.fd.fd, &wfds);
+			DPRINT_REACTOR("- select fd %i for writing\n", rea->_.fd.fd);
+		}
 	}
-	ret = select(INPUT_REACTOR(inp)->maxfd, &rfds, &wfds, NULL, &ttv);
+	
+	ret = select(INPUT_REACTOR(inp)->maxfd, &rfds, &wfds, NULL, ptv);
 	
 	if(ret < 0) {
-		DPRINT_CORE("! error %i in select.\n", ret);
+		if (ret == EINTR) {
+			DPRINT_REACTOR("! system call interrupted.\n");
+		} else {
+			DPRINT_REACTOR("! error %i in select.\n", ret);
+		}
 		/* XXX: It may be a signal interrupt, in this case we may
 		 * want to startover (becareful of evts count then):
 		 * if (ret == EINTR)
 		 *    goto start_over;
 		 */
 	} else if(ret > 0) {
+		DPRINT_REACTOR("- % fds were seen.\n", ret);
 		/* At least one fd is ready. */
 		FOREACH_INPUT_FD(inp, rea) {
 			if(((rea->_.fd.mode & GII_NERVE_FD_READ) &&
 			    FD_ISSET(rea->_.fd.fd, &rfds)) ||
 			   ((rea->_.fd.mode & GII_NERVE_FD_WRITE) &&
 			    FD_ISSET(rea->_.fd.fd, &wfds))) {
+				DPRINT_REACTOR("- seen fd %i for source %s.\n",rea->_.fd.fd, rea->source);
 				*rea->nerve++;
 				if(SOURCE_REACTOR(rea->source) == 0)
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
@@ -369,6 +403,7 @@ select_fds:
 			}
 		}
 	} else {
+		DPRINT_REACTOR("- no fd was seen. checking timers again.\n", ret);
 		/* A timeout occured, so we collect the potential events. */
 		if (FIRST_INPUT_TIMER(inp)) {
 			ggCurTime(&now);
@@ -387,16 +422,27 @@ poll_candidates:
 	 */
 	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
 	skip:
+		DPRINT_REACTOR("- no fd was seen. checking timers again\n", ret);
+		if (src->ops.poll) {
+			DPRINT_REACTOR("! source has no poll function.\n",src);
+			GG_LIST_REMOVE(src, impl.le1);
+			source_FOREACH_REACTION(src, rea)
+				*rea->nerve = 0;
+			continue;
+		}
+		
 		ret = src->ops.poll(src);
 		SOURCE_REACTOR(src)->seen = 0;
 		
-		if(ret == GII_OP_POLLAGAIN) 
+		if(ret == GII_OP_POLLAGAIN) {
+			DPRINT_REACTOR("- source wants to be polled again.\n",src);
 			continue; /* Leave the source in the poll list */
-		
+		}
 		/* We will not poll this source anymore */
 		GG_LIST_REMOVE(src, impl.le1);
 		
 		if(ret == GII_OP_DONE) {
+			DPRINT_REACTOR("- normal return code.\n",src);
 			/* Reset the nerves for this source */
 			source_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
@@ -404,6 +450,7 @@ poll_candidates:
 		}
 		
 		if(ret == GII_OP_CLOSE) {
+			DPRINT_REACTOR("- source want to be closed.\n",src);
 			/* Tricky, next will be invalidated when source is freed */
 			src2 = src;
 			src = src->impl.le1.le_next;
@@ -415,8 +462,7 @@ poll_candidates:
 			
 			goto skip;
 		}
-		
-		DPRINT_CORE("! %i: invalid return code from polling\n",ret);
+		DPRINT_REACTOR("! invalid return code %i.\n",src);
 		source_FOREACH_REACTION(src, rea)
 			*rea->nerve = 0;
 	}
@@ -441,7 +487,7 @@ _select_set_nerve(struct gii_source *src, union gii_nerve *nrv)
 	case GII_NERVE_TIMER:
 		return _new_timer(src,nrv->any.nerve,nrv->timer.delay);
 	default:
-		DPRINT_CORE("! nerve type %i not supported.\n", nrv->any.type);
+		DPRINT_REACTOR("! nerve type %i not supported.\n", nrv->any.type);
 	}
 	return GGI_ENOFUNC;
 }
@@ -451,9 +497,10 @@ _select_cut_nerve(struct gii_source *src, uint32_t *nrv)
 {
 	struct gii_reaction *rea;
 	int found = 0;
-	
+
 	source_FOREACH_REACTION(src, rea)
 		if(rea->nerve == nrv) {
+			DPRINT_REACTOR("- deleting reaction %p\n", rea);
 			found ++;
 			switch(rea->type) {
 			case GII_NERVE_FD:
@@ -463,6 +510,7 @@ _select_cut_nerve(struct gii_source *src, uint32_t *nrv)
 				REM_INPUT_TIMER(src->impl.inp, rea);
 				break;
 			default:
+				DPRINT_REACTOR("! unknown reaction type i\n", rea->type);
 				break;
 			}
 			_del_reaction(rea);
@@ -531,9 +579,9 @@ static struct gii_reactor select_reactor = {
 struct gii_reactor *
 _giiInitReactor()
 {
-	DPRINT("_giiReactorInit()\n");
+	DPRINT_REACTOR("_giiReactorInit()\n");
 	
-	DPRINT("- using reactor \"select\" at %p\n", &select_reactor);
+	DPRINT_REACTOR("- using reactor \"select\" at %p\n", &select_reactor);
 	
 	GG_LIST_INIT(&reaction_pool);
 	reaction_pool_size = 0;
@@ -546,7 +594,7 @@ _giiExitReactor(struct gii_reactor * reactor)
 {
 	struct gii_reaction * rea;
 	
-	DPRINT("_giiReactorExit(reactor=%p)\n");
+	DPRINT_REACTOR("_giiReactorExit(reactor=%p)\n");
 	
 	while((rea = GG_LIST_FIRST(&reaction_pool))) {
 		GG_LIST_REMOVE(rea, le0);
