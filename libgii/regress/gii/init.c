@@ -98,6 +98,11 @@ static void testcase3(const char *desc)
 	inp = giiOpen(NULL);
 	if (inp == NULL) {
 		printfailure("giiOpen: Couldn\'t open default input.\n");
+		err = giiExit();
+		if (err != GGI_OK) {
+			printfailure("giiExit: expected return value: 0\n"
+				"actual return value: %i\n", err);
+		}
 		return;		
 	}
 
