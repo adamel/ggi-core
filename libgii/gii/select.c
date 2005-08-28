@@ -470,6 +470,7 @@ poll_candidates:
 	if(GG_LIST_FIRST(&to_poll)) {
 		/* some sources asked to be polled again after a short delay */
 #define POLL_AGAIN_DELAY 100000 /* 100 milliseconds */
+		DPRINT_REACTOR("- some source asked for delayed poll, sleeping 0.1 seconds\n",src);
 		ggUSleep(POLL_AGAIN_DELAY);
 		goto poll_candidates;
 	}
