@@ -77,9 +77,13 @@ typedef int  (giifunc_src_poll)   (struct gii_source *);
 typedef int  (giifunc_src_filter) (struct gii_source *, gii_event *);
 typedef int  (giifunc_src_event)  (struct gii_source *, gii_event *);
 
-typedef gii_event_mask(giifunc_src_getmask)(struct gii_source *);
 typedef gii_event_mask(giifunc_src_setmask)(struct gii_source *,
 					    gii_event_mask);
+
+#define GII_OP_DONE      0 /* normal operation */
+#define GII_OP_CLOSE     1 /* request closing  */
+#define GII_OP_DISCARD   2 /* discard event (for filters) */
+#define GII_OP_POLLAGAIN 3 /* wait a bit and poll again (for inputs) */
 
 struct gii_source_ops {
 	giifunc_src_close   *close;   /* close that source            */

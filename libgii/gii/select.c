@@ -226,7 +226,7 @@ _new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 
 
 static inline int
-_check_timers(struct gii_input* inp)
+_check_timers(struct gii_input* inp, struct gii_sources * to_poll)
 {
 	struct gii_reaction * rea;
 	int timers;
@@ -245,10 +245,10 @@ _check_timers(struct gii_input* inp)
 			break;
 		timers++;
 		*rea->nerve = 1;
+		if(SOURCE_REACTOR(rea->source) == 0)
+			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
 		SOURCE_REACTOR(rea->source)->seen++;
 		REM_INPUT_TIMER(inp,rea);
-		
-		/* XXX the */
 	}
 	
 	return timers;
@@ -264,12 +264,18 @@ _select_poll(struct gii_input* inp, struct timeval * tv)
 	int ret, evts;
 	fd_set rfds;
 	fd_set wfds;
+
+	/* list of sources to poll */
+	struct gii_sources to_poll;
 	
+	GG_LIST_INIT(&to_poll);
+
+
 	/* see later */
 start_over:
 	
 	/* check for exhausted timers */
-	evts = _check_timers(inp);
+	evts = _check_timers(inp, &to_poll);
 	
 	/* set timer for select */
 	if(evts) {
@@ -341,6 +347,8 @@ prepare_fds:
 				 * between them in giiCutNerve.
 				 */
 				*rea->nerve = 1;
+				if(SOURCE_REACTOR(rea->source) == 0)
+					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
 				SOURCE_REACTOR(rea->source)->seen++;
 				evts++;
 			}
@@ -348,32 +356,46 @@ prepare_fds:
 	}
 	
 	/* XXX: Only check timers if select timeout? */
-	evts += _check_timers(inp);
+	evts += _check_timers(inp, &to_poll);
 	
-notify_sources:
-	/* notify sources */
-	input_FOREACH_SOURCE(inp, src) {
-		if(SOURCE_REACTOR(src)->seen) {
-			/* Reactions can safely be
-			 * registered/unregistered during this
-			 * call. New sources can even be added to this
-			 * input, However, the source cannot be closed
-			 * immediatly as the result of this call.
-			 * Probably we want to do src->flags |= POLLING;
-			 * to detect potentially dangerous things,
-			 * mark the requested action (e.g. close),
-			 * and perform it at safe time.
-			 */
-			src->ops.poll(src);
-			/* XXX the poll return value could be used in some very useful ways:
-			 * - DONE: normal
-			 * - CLOSE: close the source
-			 * - POLL_AGAIN_VERSION: recall the poll function with a small delay.
-			 */
-			SOURCE_REACTOR(src)->seen = 0;
+poll_candidates:
+	
+	/* Notify sources that have been selected for poll.
+	 * They can return GII_OP_POLL_AGAIN to be polled again.
+	 */
+	
+	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
+		ret = src->ops.poll(src);
+		SOURCE_REACTOR(src)->seen = 0;
+		
+		if(ret == GII_OP_POLLAGAIN) 
+			continue; /* Leave the source in the poll list */
+		
+		GG_LIST_REMOVE(src, impl.le1);
+		
+		if(ret == GII_OP_DONE) {
 			source_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
+			continue;
 		}
+		
+		if(ret == GII_OP_CLOSE) {
+			/*
+			 * XXX close the source, but need to adjust src before
+			 */
+			continue;
+		}
+		
+		DPRINT_CORE("! %i: invalid return code from polling\n",ret);
+		source_FOREACH_REACTION(src, rea)
+			*rea->nerve = 0;
+	}
+	
+	if(GG_LIST_FIRST(&to_poll)) {
+		/* some sources asked to be polled again after a short delay */
+#define POLL_AGAIN_DELAY 100000 /* 100 milliseconds */
+		ggUSleep(POLL_AGAIN_DELAY);
+		goto poll_candidates;
 	}
 	
 	return evts;
