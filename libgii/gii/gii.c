@@ -479,6 +479,13 @@ _giiCloseSource(struct gii_source *src)
 ******************************************************************************
 */
 
+static inline void _updateMask(struct gii_input *inp) {
+	struct gii_source *src;
+	inp->canmask = emNothing;
+	input_FOREACH_SOURCE(inp, src)
+		inp->canmask |= src->mask;
+}
+
 /* Allocate memory for an input descriptor and initialize it.
  * It also allocates an event queue.
  */
@@ -513,7 +520,8 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	}
 	
 	/* By default, we listen to all events */
-	inp->eventmask = emAll;
+	inp->canmask = emNothing;
+	inp->setmask = emAll;
 	
 	if (_gii_threadsafe)
 		inp->mutex = ggLockCreate();
@@ -608,8 +616,7 @@ giiAddDevice(struct gii_source *src,
 	     struct gii_cmddata_valinfo *valinfo)
 {
 	struct gii_device *dev;
-	gii_event_mask mask;
-	
+		
 	DPRINT("giiAddDevice(%p, %p, %p)\n",src, devinfo, valinfo);
 	
 	if(src->flags & GII_SRCFLAG_CLOSING) {
@@ -633,7 +640,8 @@ giiAddDevice(struct gii_source *src,
 	
 	source_ADD_DEVICE(src, dev);
 	
-	mask = src->mask | devinfo->can_generate;
+	src->mask |= devinfo->can_generate;
+	src->impl.inp->canmask |= src->mask;
 	
 	/*  If the device was added during the source initialization,
 	 *  we do not want to send the device info right now in case
@@ -643,10 +651,6 @@ giiAddDevice(struct gii_source *src,
 	if(!(src->flags & GII_SRCFLAG_OPENING))
 		_giiSendDevInfo(src, dev);
 	
-	if(src->mask != mask) {
-		src->mask = mask;
-		/* XXX update the input mask */
-	}
 	
 	return dev->origin;
 }
@@ -693,7 +697,7 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	
 	if(src->mask != mask) {
 		src->mask = mask;
-		/* XXX update the input mask */
+		_updateMask(src->impl.inp);
 	}
 	
 	return GGI_OK;
@@ -706,7 +710,7 @@ giiPostEvent(struct gii_source *src, gii_event *ev)
 	DPRINT_EVENTS("giiPostEvent(%p, %p)\n", src, ev);
 	
 	/* block event if not in the current event mask */
-	if(!(src->impl.inp->eventmask & (1 << ev->any.type))) {
+	if(!(src->impl.inp->setmask & (1 << ev->any.type))) {
 		DPRINT_EVENTS("! blocking event type=%i origin=0x%08x\n",
 			     ev->any.type, ev->any.origin);
 		return GGI_EARGINVAL;
@@ -799,6 +803,7 @@ _giiAddSource(struct gii_input *inp,
 	}
 	
 	source_INIT_DEVICES(src);
+	src->mask = emNothing;
 	src->impl.inp = inp;
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
@@ -822,8 +827,13 @@ _giiAddSource(struct gii_input *inp,
 		return GGI_EUNKNOWN;
 	}
 	
+	
 	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
 		    target, options, argptr, src->origin);
+	
+	/* set the requested mask now */
+	if (src->ops.setmask)
+		src->ops.setmask(src, inp->setmask);
 	
 	_origins += GII_MAXDEVICES;
 	
@@ -836,7 +846,7 @@ _giiAddSource(struct gii_input *inp,
 	
 	/* notify the observers */
 	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
-	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
+	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
 	
 	return GGI_OK;
 }
@@ -874,7 +884,7 @@ giiClose(gii_input stem, uint32_t target)
 			input_REM_SOURCE(inp, src);
 			free(src);
 		}
-		inp->eventmask = emNothing;
+		inp->canmask = emNothing;
 		return GGI_OK;
 	}
 	
@@ -885,7 +895,7 @@ giiClose(gii_input stem, uint32_t target)
 			_giiCloseSource(src);
 			input_REM_SOURCE(inp, src);
 			free(src);
-			/* XXX update the input */
+			_updateMask(inp);
 			return GGI_OK;
 		}
 	
@@ -896,13 +906,36 @@ int
 giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 {
 	struct gii_input  *inp1, *inp2;
+	struct gii_source *src;
+	int res;
 	
 	DPRINT_MISC("giiTransfer(%p, %p, 0x%x)\n", s1, s2, target);
 	
 	inp1 = GII_INPUT(s1);
 	inp2 = GII_INPUT(s2);
 	
-	return GGI_ENOFUNC;
+	input_FOREACH_SOURCE(inp1, src)
+		if(GII_IS_SAME_SOURCE(src->origin,target))
+			break;
+	
+	if (src == NULL)
+		return GGI_ENOTFOUND;
+	
+	if ((res = reactor->transfer(src, inp2)) != GGI_OK) {
+		DPRINT_CORE("! reactor couldn't transfer source\n");
+		return res;
+	}
+	
+	input_REM_SOURCE(inp1, src);
+	input_ADD_SOURCE(inp2, src);
+	
+	/* update the inputs mask */
+	inp2->canmask |= src->mask;
+	if (src->ops.setmask)
+		src->ops.setmask(src, inp1->setmask);
+	_updateMask(inp1);
+	
+	return GGI_OK;
 }
 
 int
@@ -976,6 +1009,8 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	
 	inp = GII_INPUT(stem);
 	
+	inp->setmask = evm;
+	
 	input_FOREACH_SOURCE(inp, src)
 		if(src->ops.setmask)
 			/*  This might result in devices to be
@@ -1013,7 +1048,7 @@ giiGetEventMask(gii_input stem)
 	
 	inp = GII_INPUT(stem);
 	
-	return inp->eventmask;
+	return inp->setmask;
 }
 
 int

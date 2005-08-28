@@ -91,7 +91,8 @@ GG_LIST_HEAD(gii_sources, gii_source);
 struct gii_input {
 	void                   *mutex;     /* lock for this input    */
 	struct gii_ev_queue_set	queue;     /* event queue            */
-	gii_event_mask          eventmask; /* current event mask     */
+	gii_event_mask          setmask;   /* desired events         */
+	gii_event_mask          canmask;   /* possible events        */
 	struct gii_sources      sources;   /* list of opened sources */
 	void *                  reactor;   /* reactor specific data  */
 	
@@ -191,6 +192,7 @@ typedef int(giifunc_reactor_bind)(struct gii_source *);
 typedef void(giifunc_reactor_unbind)(struct gii_source *);
 typedef int(giifunc_reactor_set_nerve)(struct gii_source *, union gii_nerve *);
 typedef int(giifunc_reactor_cut_nerve)(struct gii_source *, uint32_t *);
+typedef int(giifunc_reactor_transfer)(struct gii_source *, struct gii_input*);
 
 struct gii_reactor {
 	giifunc_reactor_init      *init;
@@ -200,6 +202,7 @@ struct gii_reactor {
 	giifunc_reactor_poll      *poll;
 	giifunc_reactor_cut_nerve *cut_nerve;
 	giifunc_reactor_set_nerve *set_nerve;
+	giifunc_reactor_transfer  *transfer;
 };
 
 /* Reactor subsystem initialization */

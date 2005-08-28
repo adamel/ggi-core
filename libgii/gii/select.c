@@ -567,6 +567,13 @@ _select_exit(struct gii_input * inp)
 	inp->reactor = NULL;
 }
 
+
+static int
+_select_transfer(struct gii_source *src, struct gii_input *inp) {
+	/* XXX todo */
+	return GGI_ENOFUNC;
+}
+
 static struct gii_reactor select_reactor = {
 	&_select_init,
 	&_select_exit,
@@ -574,7 +581,8 @@ static struct gii_reactor select_reactor = {
 	&_select_unbind,
 	&_select_poll,
 	&_select_cut_nerve,
-	&_select_set_nerve
+	&_select_set_nerve,
+	&_select_transfer
 };
 
 struct gii_reactor *
