@@ -37,6 +37,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/errors.h>
+#include <ggi/gii.h>
 #include <ggi/gii-module.h>
 #include <ggi/gii-keyboard.h>
 #include <ggi/internal/gg_replace.h>

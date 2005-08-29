@@ -36,6 +36,7 @@ ggNewScope
 ggNewStem
 ggNotifyObservers
 ggOpenTarget
+ggPanic
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup

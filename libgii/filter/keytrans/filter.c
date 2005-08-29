@@ -31,10 +31,10 @@
 #include "config.h"
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
-
-static void send_devinfo(gii_input *inp);
 
 typedef struct mapentry {
   /* GIIK_NIL means dontcare/dontchange. */
@@ -52,34 +52,31 @@ typedef struct {
 } fkey_priv;
  
 static void
-fkey_send_key(gii_input *inp, uint8_t type, uint32_t modifier, 
+fkey_send_key(struct gii_source *src, uint8_t type, uint32_t modifier, 
 	uint32_t button, uint32_t label, uint32_t symbol)
 {
 	gii_event ev;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.pbutton.type = type;
 	ev.key.size     = sizeof(gii_key_event);
-	ev.key.origin   = inp->origin;
+	ev.key.origin   = src->origin;
 	ev.key.target   = GII_EV_TARGET_ALL;
 	ev.key.button   = button;
 	ev.key.label    = label;
 	ev.key.sym      = symbol;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 }
 
 static int
-GII_fkey_handler(gii_input *inp, gii_event *event)
+GII_fkey_handler(struct gii_source *src, gii_event *event)
 {
-	fkey_priv   *priv = inp->priv;
+	fkey_priv   *priv = src->priv;
 	mapping_entry *entry;
 	int x;
-	static int di_sent=0;
-	
-	if (di_sent==0) { di_sent=1;send_devinfo(inp); }
-	
+		
 	DPRINT_MISC("filter-keymap: Filt check.\n");
-	if (event->any.origin==inp->origin) 
+	if (event->any.origin==src->origin) 
 		return 0;	/* avoid recursion ! */
 	DPRINT_MISC("filter-keymap: Real check.\n");
 
@@ -97,7 +94,7 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 		     (entry->labelin ==GIIK_NIL || entry->labelin ==event->key.label) && 
 		     (entry->buttonin==GIIK_NIL || entry->buttonin==event->key.button) ) {
 			DPRINT_MISC("filter-keymap: Key event - got it - sending.\n");
-			fkey_send_key(inp,
+			fkey_send_key(src,
 				event->key.type,
 				(event->key.modifiers&~entry->modifier_changemask)|entry->modifier_ormask,
 				(entry->buttonout==GIIK_NIL) ? event->key.button : entry->buttonout,
@@ -110,46 +107,24 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 	return 0;
 }
 
-static int GII_fkey_close(gii_input *inp)
+static void GII_fkey_close(struct gii_source *src)
 {
-	fkey_priv   *priv = inp->priv;
-	DPRINT_MISC("GII_fkey_close(%p) called\n", inp);
+	fkey_priv   *priv = src->priv;
+	DPRINT_MISC("GII_fkey_close(%p) called\n", src);
 
 	free(priv->table);
-	free(inp->priv);
-
-	return 0;
+	free(src->priv);
 }
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"Keymap filter",	/* long device name */
-	"keyf",		/* shorthand */
-	emKey,	/* can_generate */
-	4,		/* num_buttons	(no supported device have more) */
-	0		/* num_axes 	(only for valuators) */
+	"Keymap filter",   /* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emKey |	emValuator,
+	1,
+	4,0
 };
-
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
 
 static int fkey_doload(const char *filename,fkey_priv *priv) {
 
@@ -221,23 +196,35 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 	return 1;	/* Failure */
 }
 
+static const char* driver  = "filter-keytrans";
+static const char* version = "0.1.0";
 
+EXPORTFUNC int GIIdl_filter_keytrans(struct gii_source *src,
+				  const char * target,
+				  const char *args,
+				  void *argptr);
 
-EXPORTFUNC int GIIdl_filter_keytrans(gii_input *inp, const char *args, void *argptr);
-
-int GIIdl_filter_keytrans(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_keytrans(struct gii_source *src,
+			  const char * target,
+			  const char *args,
+			  void *argptr)
 {
 	fkey_priv   *priv;
 
-	DPRINT_MISC("filter-keymap init(%p, \"%s\") called\n", inp,
-		    args ? args : "");
-
+	DPRINT_LIBS("GIIdl_filter_keytrans(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-	  free(priv);
-	  return GGI_ENOMEM;
+	if(giiAddDevice(src,&devinfo,NULL)==0) {
+		free(priv);
+		return GGI_ENOMEM;
 	}
 
 
@@ -245,9 +232,9 @@ int GIIdl_filter_keytrans(gii_input *inp, const char *args, void *argptr)
 	priv->numentries = 0;
 	fkey_loadmap(args,priv);
 	
-	inp->priv       = priv;
-	inp->GIIhandler = GII_fkey_handler;
-	inp->GIIclose   = GII_fkey_close;
+	src->priv       = priv;
+	src->ops.filter = GII_fkey_handler;
+	src->ops.close  = GII_fkey_close;
 	
 	DPRINT_MISC("filter-keymap fully up\n");
 	

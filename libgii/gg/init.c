@@ -32,6 +32,7 @@
 #include <signal.h>
 
 #include <ggi/internal/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/internal/gg_debug.h>
 
 uint32_t         _ggDebug   = 0;
@@ -189,6 +190,8 @@ int ggInit(void)
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 
+	ggInstallRealm(NULL);
+
 	return 0;
 }
 
@@ -247,4 +250,9 @@ int ggExit(void)
 	_gg_global_mutex = NULL;
 
 	return 0;
+}
+
+void ggPanic(const char* str) {
+  	fprintf(stderr, str);
+	abort();
 }

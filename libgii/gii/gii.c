@@ -72,7 +72,7 @@ uint32_t _giiDebug;
 static struct gii_reactor * reactor = NULL;
 
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
-static int      _gii_threadsafe   = 0;
+static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
 static void    *_gii_confhandle	  = NULL;
 
 static struct gg_publisher pub_src_change;
@@ -746,11 +746,30 @@ giiCutNerve(struct gii_source *src, uint32_t *nrv)
 	return reactor->cut_nerve(src, nrv);
 }
 
+static int
+_giiAddSource(struct gii_input *, gg_scope, giifunc_src_init*,
+	      const char *, const char *, void *);
+
+int
+giiAddSource(struct gii_source *src, const char * input, void *argptr)
+{
+	return ggOpenTarget(input, _gii_confhandle, "GIIdlinit",
+			    (ggfunc_target_open*)_giiAddSource,
+			    src->impl.inp,argptr,0);
+}
+
 /*
 ******************************************************************************
 ** User API
 ******************************************************************************
 */
+
+const char *
+giiGetConfDir(void)
+{
+	/* XXX is this for real?? */
+	return GIICONFDIR + GIITAGLEN;
+}
 
 int
 giiAttach(struct gg_stem *stem)
@@ -804,6 +823,7 @@ _giiAddSource(struct gii_input *inp,
 	
 	source_INIT_DEVICES(src);
 	src->mask = emNothing;
+	src->setmask = inp->setmask;
 	src->impl.inp = inp;
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
@@ -830,10 +850,6 @@ _giiAddSource(struct gii_input *inp,
 	
 	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
 		    target, options, argptr, src->origin);
-	
-	/* set the requested mask now */
-	if (src->ops.setmask)
-		src->ops.setmask(src, inp->setmask);
 	
 	_origins += GII_MAXDEVICES;
 	
@@ -933,6 +949,8 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 	inp2->canmask |= src->mask;
 	if (src->ops.setmask)
 		src->ops.setmask(src, inp1->setmask);
+	src->setmask = inp1->setmask;
+	
 	_updateMask(inp1);
 	
 	return GGI_OK;
@@ -1011,13 +1029,16 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	
 	inp->setmask = evm;
 	
-	input_FOREACH_SOURCE(inp, src)
+	input_FOREACH_SOURCE(inp, src) {
 		if(src->ops.setmask)
 			/*  This might result in devices to be
 			 *  closed or brought back, as well as
 			 *  lowlevel event (un)registrations.
 			 */
 			src->ops.setmask(src, evm);
+		/* change after, so that the source can now the old one */
+		src->setmask = evm;
+	}
 	
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy
@@ -1087,19 +1108,6 @@ giiEventSend(gii_input stem, gii_event *ev)
 	return GGI_EEVNOTARGET;
 }
 
-void
-giiPanic(const char *format, ...)
-{
-	va_list ap;
-
-	va_start(ap, format);
-	vfprintf(stderr, format, ap);
-	fflush(stderr);
-	va_end(ap);
-
-	while(giiExit() > 0);	/* kill all instances ! */
-	exit(1);
-}
 
 int
 giiQueryDeviceInfo(gii_input stem, uint32_t origin,
@@ -1144,20 +1152,11 @@ giiQueryValInfo(gii_input stem,
 	return GGI_ENOMATCH;
 }
 
-int
-giiMTInit(void)
-{
-	DPRINT_CORE("giiMTInit()\n");
-	
-	_gii_threadsafe = 1;
-	return 0;
-}
 
 static int
 _giiInit(struct gg_api* api)
 {
 	char *str;
-	const char *str2;
 	int l;
 
 	str = getenv("GII_DEBUGSYNC");
@@ -1172,35 +1171,37 @@ _giiInit(struct gg_api* api)
 			    _giiDebug);
 	}
 	
-	/*  config file:
-	 *  1) if GII_CONFIG is set, use that
-	 *  2) if $HOME/.ggi/libgii.conf exists, use that
-	 *  3) if /etc/ggi/libgii.conf exists, use that
-	 */
-	
 	/* if GII_CONFIG is set, use that */
 	str = getenv("GII_CONFIG");
 	if(str)
 		if(ggLoadConfig(str, &_gii_confhandle) == GGI_OK)
 			goto have_config;
+	
 	/* if $HOME/.ggi/libgii.conf exists, use that */
-#define GII_CONFIG_FILE ".ggi/libgii.conf"
-	l = strlen(getenv("HOME")) + 1 + strlen(GII_CONFIG_FILE) + 1;
+	l = strlen(getenv("HOME")) + 6 + strlen(GIICONFFILE) + 1;
 	str = malloc(l);
 	if (str) {
 		ggstrlcpy(str, getenv("HOME"), l);
+		ggstrlcat(str, "/.gii/", l);
+		ggstrlcat(str, GIICONFFILE, l);
+		l = ggLoadConfig(str, &_gii_confhandle);
+		free(str);
+		if(l == GGI_OK)
+			goto have_config;
+	}
+	/* try default location */
+	l = strlen(giiGetConfDir()) + 1 + strlen(GIICONFFILE) + 1;
+	str = malloc(l);
+	if (str) {
+		ggstrlcpy(str, giiGetConfDir(), l);
 		ggstrlcat(str, "/", l);
-		ggstrlcat(str, GII_CONFIG_FILE, l);
+		ggstrlcat(str, GIICONFFILE, l);
 		l = ggLoadConfig(str, &_gii_confhandle);
 		free(str);
 		if(l == GGI_OK)
 			goto have_config;
 	}
 	
-	str2 = GIICONFFILE;
-	if (ggLoadConfig(str2, &_gii_confhandle) == GGI_OK)
-		goto have_config;
-
 	DPRINT_CORE("! fatal error - could not find libgii config\n");
 	return GGI_ENOFILE;
 	

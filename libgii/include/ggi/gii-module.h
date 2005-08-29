@@ -98,7 +98,8 @@ struct gii_source {
 	/** These must not be changed by the module itself. **/
 	
 	uint32_t              origin;   /* set by libgii, do not change */
-	gii_event_mask        mask;     /* currently set event mask     */
+	gii_event_mask        setmask;  /* currently set event mask     */
+	gii_event_mask        mask;     /* mask provided by devices     */
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
 	
@@ -126,7 +127,13 @@ GIIAPIFUNC int      giiDelDevice(struct gii_source *, uint32_t);
 
 /*  This function is used by a source to queue an event.
  */
-GIIAPIFUNC int    giiPostEvent(struct gii_source *, gii_event *);
+GIIAPIFUNC int      giiPostEvent(struct gii_source *, gii_event *);
+
+
+/*
+ *  This function is used by module that want to add new sources to an input.
+ */
+GIIAPIFUNC int      giiAddSource(struct gii_source *, const char *, void *);
 
 /*
 ************************************************************************

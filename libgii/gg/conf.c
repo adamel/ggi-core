@@ -344,8 +344,8 @@ int ggLoadConfig(const char *filename, gg_config * confptr)
 	/* res != NULL mostly comes from re-instantiating libg* again
 	 * w/o re-initializing the confhandles (= global variables)
 	 */
-	LIB_ASSERT(res == NULL, "res != NULL causes memory corruption later\n");
-
+	/*LIB_ASSERT(res == NULL, "res != NULL causes memory corruption later\n");
+	 */
 	if (res == NULL) {
 		res = malloc(sizeof(*res));
 		if (res == NULL) {

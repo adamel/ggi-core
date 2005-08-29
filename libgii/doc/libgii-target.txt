@@ -303,10 +303,10 @@ block an event.  The poll function can return GII_OP_POLLAGAIN to ask
 libgii to call the poll function again after a short time. This can be
 useful if the device needs to wait a little bit more to know what to
 do with an event (for example to check for a very quick key sequence).
-All these functions are free to use giiPostEvent, gii[Set|Cut]Nerve
-and gii[Add|Del]Device functions.  This means that all devices and
-nerves a module can have do *not* have to be registered at init time,
-but it can happen later.
+All these functions are free to use giiPostEvent, giiAddSource,
+gii[Set|Cut]Nerve and gii[Add|Del]Device functions.  This means that
+all devices and nerves a module can have do *not* have to be
+registered at init time, but it can happen later.
 
 
 Note that none of the above functions is mandatory. They can all be
@@ -355,6 +355,8 @@ it mainly consists in removing unnecessary code.
 - `_giiRegisterDevice` and `_giiUnregisterDevice` have been renamed
   `giiAddDevice` and `giiDelDevice` respectively.
 
+- Opening a new source is doen by calling `giiAddSource`.
+
 - There is no need to handle devinco info request, nor to send them
   when the device is brought up. This is handled automatically by
   libgii when devices are added/deleted through the giiAddDevice and
@@ -371,5 +373,5 @@ it mainly consists in removing unnecessary code.
 - There is `getmask` function anymore.
 
 - the POLL, FILTER, SETMASK callbacks, can use giiPostEvent,
-  gii[Set|Cut]Nerve and gii[Add|Del]Device. If they want to close the
-  source, they can simply return GII_OP_CLOSE.
+  giiAddSource, gii[Set|Cut]Nerve and gii[Add|Del]Device. If they want
+  to close the source, they can simply return GII_OP_CLOSE.

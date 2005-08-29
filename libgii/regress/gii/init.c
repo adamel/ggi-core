@@ -18,6 +18,7 @@
 #include "config.h"
 
 #include <ggi/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/gii.h>
 
 #include "../testsuite.inc.c"
@@ -82,7 +83,8 @@ static void testcase2(const char *desc)
 static void testcase3(const char *desc)
 {
 	int err;
-	gii_input_t inp;
+	gii_input inp;
+	int success = 1;
 	
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
@@ -91,38 +93,50 @@ static void testcase3(const char *desc)
 	err = giiInit();
 	if (err != GGI_OK) {
 		printfailure("giiInit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
+			     "actual return value: %i\n", err);
+		success = 0;
+		goto do_return;
+	}
+	
+	inp = giiInput();
+	if(inp == NULL) {
+		printfailure("giiInput returned NULL\n");
+		success = 0;
+		goto do_exit;
+	}
+	
+	err == giiOpen(inp, NULL, NULL);
+	if (err == NULL) {
+		printfailure("giiOpen: expected return value: %i\n"
+			     "actual return value: %i\n",
+			     GGI_OK, err);
+		success = 0;
+		goto do_del;
 	}
 
-	inp = giiOpen(NULL);
-	if (inp == NULL) {
-		printfailure("giiOpen: Couldn\'t open default input.\n");
-		err = giiExit();
-		if (err != GGI_OK) {
-			printfailure("giiExit: expected return value: 0\n"
-				"actual return value: %i\n", err);
-		}
-		return;		
-	}
-
-	err = giiClose(inp);
+	err = giiClose(inp, 0xffffffff);
 	if (err != GGI_OK) {
 		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_OK, err);
-		return;
+			     "actual return value: %i\n",
+			     GGI_OK, err);
+		success = 0;
 	}
 
+do_del:
+	ggDelStem(inp);
+	
+ do_exit:
 	err = giiExit();
 	if (err != GGI_OK) {
 		printfailure("giiExit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
+			     "actual return value: %i\n", err);
+		success = 0;
+		goto do_return;
 	}
-
-
-	printsuccess();
+	
+ do_return:
+	if (success)
+		printsuccess();
 	return;
 }
 
@@ -135,7 +149,7 @@ static void testcase4(const char *desc)
 	if (dontrun) return;
 
 
-	err = giiClose(NULL);
+	err = giiClose(NULL, 0);
 	if (err != GGI_EARGINVAL) {
 		printfailure("giiClose: expected return value: %i\n"
 			"actual return value: %i\n",
@@ -150,7 +164,7 @@ static void testcase4(const char *desc)
 		return;
 	}
 
-	err = giiClose(NULL);
+	err = giiClose(NULL, 0);
 	if (err != GGI_EARGINVAL) {
 		printfailure("giiClose: expected return value: %i\n"
 			"actual return value: %i\n",

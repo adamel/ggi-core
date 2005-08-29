@@ -193,14 +193,14 @@ int main(int ac, char** av)
 	ggInstallRealm(NULL);
 	
 	rc = giiInit();
-	if (rc < 0) giiPanic("Couldn't initialize libgii\n");
+	if (rc < 0)
+		ggPanic("Couldn't initialize libgii\n");
 	
 	/* open default input */
 	inp = giiInput();
 	
 	if(giiOpen(inp, NULL, NULL) < 0)
-		giiPanic("Couldn't open default input\n");
-	
+		ggPanic("Couldn't open default input\n");
 	
 	if (dump) {
 		/* show internal input state*/

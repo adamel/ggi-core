@@ -43,8 +43,8 @@ struct gii_reaction {
 	struct gii_source  *source;
 	uint32_t           *nerve; /* user slot for event notification */
 	
-	GG_LIST_ENTRY(gii_reaction) le0;
-	GG_LIST_ENTRY(gii_reaction) le1;
+	GG_LIST_ENTRY(gii_reaction) le0; /* input and pool */
+	GG_LIST_ENTRY(gii_reaction) le1; /* source */
 	
 	union {
 		struct { int fd;   int mode;} fd;
@@ -57,11 +57,6 @@ GG_LIST_HEAD(gii_reactions, gii_reaction);
 struct gii_reactor_inp {
 	struct gii_reactions r_fds;
 	struct gii_reactions r_timers;
-	
-	int        maxfd;
-	fd_set     rfds;
-	fd_set     wfds;
-	fd_set     efds;
 };
 
 struct gii_reactor_src {
@@ -89,9 +84,9 @@ struct gii_reactor_src {
 #define INPUT_REACTOR(inp) ((struct gii_reactor_inp*)(inp->reactor))
 
 #define INPUT_FDS(inp)     (&(INPUT_REACTOR(inp)->r_fds))
-#define FOREACH_INPUT_FD(inp, rea) GG_LIST_FOREACH(rea,INPUT_FDS(inp),le0)
-#define ADD_INPUT_FD(inp, rea) GG_LIST_INSERT_HEAD(INPUT_FDS(inp),rea,le0)
-#define REM_INPUT_FD(inp, rea) GG_LIST_REMOVE(rea,le0)
+#define input_FOREACH_FD(inp, rea) GG_LIST_FOREACH(rea,INPUT_FDS(inp),le0)
+#define input_ADD_FD(inp, rea) GG_LIST_INSERT_HEAD(INPUT_FDS(inp),rea,le0)
+#define input_REM_FD(inp, rea) GG_LIST_REMOVE(rea,le0)
 
 /* 
  * Use LIST, because we often need to remove random elements to
@@ -99,19 +94,19 @@ struct gii_reactor_src {
  */
 #define INPUT_TIMERS(inp)     (&(INPUT_REACTOR(inp)->r_timers))
 
-#define FOREACH_INPUT_TIMER(inp, rea) \
+#define input_FOREACH_TIMER(inp, rea) \
             GG_LIST_FOREACH(rea,INPUT_TIMERS(inp),le0)
-#define FIRST_INPUT_TIMER(inp) \
+#define input_FIRST_TIMER(inp) \
             GG_LIST_FIRST(INPUT_TIMERS(inp))
-#define ADD_INPUT_TIMER_FIRST(inp, rea) \
+#define input_ADD_TIMER_FIRST(inp, rea) \
             GG_LIST_INSERT_HEAD(INPUT_TIMERS(inp),rea,le0)
-#define ADD_INPUT_TIMER_AFTER(inp, rea, ref) \
+#define input_ADD_TIMER_AFTER(inp, rea, ref) \
             GG_LIST_INSERT_AFTER(ref,rea,le0)
-#define ADD_INPUT_TIMER_BEFORE(inp, rea, ref) \
+#define input_ADD_TIMER_BEFORE(inp, rea, ref) \
             GG_LIST_INSERT_BEFORE(ref,rea,le0)
-#define REM_INPUT_TIMER(inp, rea) \
+#define input_REM_TIMER(inp, rea) \
             GG_LIST_REMOVE(rea,le0)
-#define NEXT_INPUT_TIMER(rea) \
+#define input_NEXT_TIMER(rea) \
             GG_LIST_NEXT(rea,le0)
 
 
@@ -196,9 +191,27 @@ _new_fd(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 	rea->_.fd.fd   = fd;
 	rea->_.fd.mode = mode;
 	
-	ADD_INPUT_FD(src->impl.inp, rea);
+	input_ADD_FD(src->impl.inp, rea);
 	
 	return GGI_OK;
+}
+
+/* timers are always sorted */
+static inline void input_ADD_TIMER(struct gii_input *inp,
+				   struct gii_reaction *rea) {
+	struct gii_reaction *tmp;
+	/* XXX: not a nice loop, can probably be improved */
+	input_FOREACH_TIMER(inp, tmp) {
+		if(ggTimeGT(&tmp->_.timer.at,&rea->_.timer.at)) {
+			input_ADD_TIMER_BEFORE(rea->source->impl.inp,tmp,rea);
+			return;
+		}
+		if(input_NEXT_TIMER(tmp) == NULL) {
+			input_ADD_TIMER_AFTER(rea->source->impl.inp,tmp,rea);
+			return;
+		}
+	}
+	input_ADD_TIMER_FIRST(rea->source->impl.inp, rea);
 }
 
 static void
@@ -211,18 +224,7 @@ _schedule(struct gii_reaction *rea, unsigned int delay) {
 		+ rea->_.timer.at.tv_usec/1000000;
 	rea->_.timer.at.tv_usec %= 1000000;
 	
-	/* XXX: not a nice loop */
-	FOREACH_INPUT_TIMER(rea->source->impl.inp, tmp) {
-		if(ggTimeGT(&tmp->_.timer.at,&rea->_.timer.at)) {
-			ADD_INPUT_TIMER_BEFORE(rea->source->impl.inp,tmp,rea);
-			return;
-		}
-		if(NEXT_INPUT_TIMER(tmp) == NULL) {
-			ADD_INPUT_TIMER_AFTER(rea->source->impl.inp,tmp,rea);
-			return;
-		}
-	}
-	ADD_INPUT_TIMER_FIRST(rea->source->impl.inp, rea);
+	input_ADD_TIMER(rea->source->impl.inp, rea);
 }
 
 static int
@@ -255,7 +257,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 	
 	DPRINT_REACTOR("- checking timers at %i.%06i.\n", now->tv_sec, now->tv_usec);
 
-	while((rea = FIRST_INPUT_TIMER(inp))) {
+	while((rea = input_FIRST_TIMER(inp))) {
 		/*
 		 * This work because time is strictly monotonic, so
 		 * the timer cannot be scheduled earlier than an already 
@@ -269,7 +271,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		if(SOURCE_REACTOR(rea->source) == 0)
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
 		SOURCE_REACTOR(rea->source)->seen++;
-		REM_INPUT_TIMER(inp,rea);
+		input_REM_TIMER(inp,rea);
 		_del_reaction(rea); /* also removes the reaction from the source */
 	}
 	
@@ -282,7 +284,7 @@ _select_poll(struct gii_input* inp, struct timeval * tv)
 	struct gii_reaction *rea;
 	struct gii_source *src, *src2;
 	struct timeval ttv, now, *ptv;
-	int ret, evts;
+	int ret, evts, maxfd;
 	fd_set rfds, wfds;
 	
 	/* list of sources to poll */
@@ -327,7 +329,7 @@ start_over:
 	/* There was no timeout, so we will wait forever or until the
 	 * next scheduled timer.
 	 */
-	if((rea = FIRST_INPUT_TIMER(inp)) == NULL) {
+	if((rea = input_FIRST_TIMER(inp)) == NULL) {
 		if(tv == NULL) {/* No scheduled timer and no given timeout, so wait forever */
 			ptv = NULL;
 			DPRINT_REACTOR("- no scheduled timer\n");
@@ -360,20 +362,23 @@ select_fds:
 	}
 	/* Prepare the file descriptor vectors */
 	
+	maxfd = 0;
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
-	FOREACH_INPUT_FD(inp, rea) {
+	input_FOREACH_FD(inp, rea) {
 		if((rea->_.fd.mode & GII_NERVE_FD_READ)) {
+			if(rea->_.fd.fd >= maxfd) maxfd = rea->_.fd.fd+1;
 			FD_SET(rea->_.fd.fd, &rfds);
 			DPRINT_REACTOR("- select fd %i for reading\n", rea->_.fd.fd);
 		}
 		if((rea->_.fd.mode & GII_NERVE_FD_WRITE)) {
+			if(rea->_.fd.fd >= maxfd) maxfd = rea->_.fd.fd+1;
 			FD_SET(rea->_.fd.fd, &wfds);
 			DPRINT_REACTOR("- select fd %i for writing\n", rea->_.fd.fd);
 		}
 	}
 	
-	ret = select(INPUT_REACTOR(inp)->maxfd, &rfds, &wfds, NULL, ptv);
+	ret = select(maxfd, &rfds, &wfds, NULL, ptv);
 	
 	if(ret < 0) {
 		if (ret == EINTR) {
@@ -389,7 +394,7 @@ select_fds:
 	} else if(ret > 0) {
 		DPRINT_REACTOR("- % fds were seen.\n", ret);
 		/* At least one fd is ready. */
-		FOREACH_INPUT_FD(inp, rea) {
+		input_FOREACH_FD(inp, rea) {
 			if(((rea->_.fd.mode & GII_NERVE_FD_READ) &&
 			    FD_ISSET(rea->_.fd.fd, &rfds)) ||
 			   ((rea->_.fd.mode & GII_NERVE_FD_WRITE) &&
@@ -405,7 +410,7 @@ select_fds:
 	} else {
 		DPRINT_REACTOR("- no fd was seen. checking timers again.\n", ret);
 		/* A timeout occured, so we collect the potential events. */
-		if (FIRST_INPUT_TIMER(inp)) {
+		if (input_FIRST_TIMER(inp)) {
 			ggCurTime(&now);
 			evts += _check_timers(inp, &to_poll, &now);
 		}
@@ -505,13 +510,13 @@ _select_cut_nerve(struct gii_source *src, uint32_t *nrv)
 			found ++;
 			switch(rea->type) {
 			case GII_NERVE_FD:
-				source_REM_REACTION(src, rea);
+				input_REM_FD(src->impl.inp, rea);
 				break;
 			case GII_NERVE_TIMER:
-				REM_INPUT_TIMER(src->impl.inp, rea);
+				input_REM_TIMER(src->impl.inp, rea);
 				break;
 			default:
-				DPRINT_REACTOR("! unknown reaction type i\n", rea->type);
+				DPRINT_REACTOR("! unknown reaction type %i\n", rea->type);
 				break;
 			}
 			_del_reaction(rea);
@@ -570,8 +575,23 @@ _select_exit(struct gii_input * inp)
 
 static int
 _select_transfer(struct gii_source *src, struct gii_input *inp) {
-	/* XXX todo */
-	return GGI_ENOFUNC;
+	struct gii_reaction * rea;
+	
+	source_FOREACH_REACTION(src, rea) {
+		GG_LIST_REMOVE(rea, le0);
+		switch(rea->type) {
+		case GII_NERVE_FD:
+			input_ADD_FD(inp, rea);
+			break;
+		case GII_NERVE_TIMER:
+			input_ADD_TIMER(inp, rea);
+			break;
+		default:
+			DPRINT_REACTOR("! unknown reaction type %i\n", rea->type);
+		}
+	}
+	
+	return GGI_OK;
 }
 
 static struct gii_reactor select_reactor = {

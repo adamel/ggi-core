@@ -51,13 +51,7 @@ __BEGIN_DECLS
 GIIAPIFUNC int  giiInit(void);
 GIIAPIFUNC int  giiExit(void);
 
-/* Abort.
- */
-GIIAPIFUNC void giiPanic(const char *format, ...);
-
-/* Turn on thread safe operation
- */
-GIIAPIFUNC int giiMTInit(void);
+const char * giiGetConfDir(void);
 
 /*
 ************************************************************************

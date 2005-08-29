@@ -25,7 +25,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii-dl.h>
+#include <ggi/errors.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #define MAX_PACKET_BUF	128
@@ -38,7 +39,7 @@
 
 typedef struct parser_type {
 	const char *names[8];			  /* Case insensitive names */
-	int (*parser)(gii_input *, uint8_t *, int); /* Parser function */
+	int (*parser)(struct gii_source*, uint8_t *, int); /* Parser function */
 	int	 min_packet_len;
 	uint8_t	*init_data;
 	int	 init_len;
@@ -47,7 +48,7 @@ typedef struct parser_type {
 } parser_type;
 
 typedef struct {
-	int	(*parser)(gii_input *, uint8_t *, int); /* Parser function */
+	int	(*parser)(struct gii_source*, uint8_t *, int); /* Parser function */
 	int	min_packet_len;
 	int	fd;
 	int	eof;	/* Non-zero when end-of-file has occured */
@@ -58,10 +59,12 @@ typedef struct {
 	int		packet_len;
 	uint8_t        	packet_buf[MAX_PACKET_BUF];
 	gii_event_mask	sent;
+	uint32_t        origin;
+	uint32_t        nerve;
 } mouse_priv;
 
 #define MOUSE_PRIV(inp)  ((mouse_priv *) inp->priv)
 
 extern parser_type *_gii_mouse_parsers[];
 
-extern giifunc_eventpoll	GII_mouse_poll;
+extern giifunc_src_poll	GII_mouse_poll;
