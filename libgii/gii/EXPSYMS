@@ -15,7 +15,6 @@ giiGetEventMask
 giiInit
 giiInput
 giiOpen
-giiPanic
 giiPostEvent
 giiQueryDeviceInfo
 giiQueryValInfo
