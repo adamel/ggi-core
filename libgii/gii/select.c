@@ -57,6 +57,18 @@ GG_LIST_HEAD(gii_reactions, gii_reaction);
 struct gii_reactor_inp {
 	struct gii_reactions r_fds;
 	struct gii_reactions r_timers;
+	/*
+	  XXX possible improvement:
+	  
+	  The always keep fd sets for read/write file descriptiors.
+	  When a fd reaction is added, simply add it to the set.
+	  When a fd recation is cut, mark the fdsets as dirty.
+	  
+	  At poll time, check if the fd sets are dirty. If so iterate over
+	  the registered fd reactions and rebuild the fd set.
+	  Its avoid setting the fds all the time, and it is likely to
+	  be more efficient if fds are not often removed.
+	*/
 };
 
 struct gii_reactor_src {

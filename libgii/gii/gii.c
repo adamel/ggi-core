@@ -479,6 +479,13 @@ _giiCloseSource(struct gii_source *src)
 ******************************************************************************
 */
 
+/*
+ *  XXX possible improvement
+ *
+ *  It is not sure that the canmask is really useful.  We might want
+ *  to drop this feature. In this adding and removing devices would be
+ *  more direct.
+ */
 static inline void _updateMask(struct gii_input *inp) {
 	struct gii_source *src;
 	inp->canmask = emNothing;
@@ -1287,11 +1294,11 @@ _giiShowSource(struct gii_source *src) {
 	
 	printf("    [source] origin=0x%08x\n"
 	       "             driver=\"%s\" version=\"%s\"\n"
-	       "             mask=0x%08x flags=0x%08x\n"
+	       "             setmask=0x08x mask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
 	       src->origin,
 	       src->driver, src->version,
-	       src->mask, src->flags,
+	       src->setmask, src->mask, src->flags,
 	       src->priv, src->impl.scope);
 	
 	source_FOREACH_DEVICE(src, dev)
@@ -1302,7 +1309,10 @@ static void
 _giiShowInput(struct gii_input *inp) {
 	struct gii_source *src;
 	
-	printf("[input] %p\n", (void*)inp);
+	printf("[input] %p\n"
+	       "        setmask=0x08x canmask=0x%08x\n",
+	       (void*)inp,
+	       inp->setmask, inp->setmask);
 	
 	input_FOREACH_SOURCE(inp, src)
 		_giiShowSource(src);
