@@ -57,6 +57,10 @@ GG_LIST_HEAD(gii_reactions, gii_reaction);
 struct gii_reactor_inp {
 	struct gii_reactions r_fds;
 	struct gii_reactions r_timers;
+	struct gii_reactions r_ticks;
+
+	struct gii_reaction * tick; /* the tick installed on this input */
+	
 	/*
 	  XXX possible improvement:
 	  
@@ -121,6 +125,16 @@ struct gii_reactor_src {
 #define input_NEXT_TIMER(rea) \
             GG_LIST_NEXT(rea,le0)
 
+#define INPUT_TICKS(inp)     (&(INPUT_REACTOR(inp)->r_ticks))
+
+#define input_HAS_TICK(inp) \
+            GG_LIST_FIRST(INPUT_TICKS(inp))
+#define input_FOREACH_TICK(inp, rea) \
+            GG_LIST_FOREACH(rea,INPUT_TICKS(inp),le0)
+#define input_ADD_TICK(inp, rea) \
+            GG_LIST_INSERT_HEAD(INPUT_TICKS(inp),rea,le0)
+#define input_REM_TICK(inp, rea) \
+            GG_LIST_REMOVE(rea,le0)
 
 /* a > b  -> -1 
  * a = b  ->  1
@@ -147,6 +161,14 @@ static inline int ggCompTime(struct timeval *a, struct timeval *b) {
 		(c)->tv_sec++;                                         \
 	} else {                                                       \
 		(c)->tv_usec = (a)->tv_usec - (b)->tv_usec;            \
+	} } while(0)
+
+#define ggTimeAdd(a, b, c) do {                                        \
+	(c)->tv_sec = (a)->tv_sec + (b)->tv_sec;                       \
+	(c)->tv_usec = (a)->tv_usec + (b)->tv_usec;                    \
+	if ((c)->tv_usec > 999999) {                                   \
+		(c)->tv_sec++;                                         \
+		(c)->tv_usec %= 1000000;                               \
 	} } while(0)
 
 static struct gii_reactions reaction_pool;
@@ -226,34 +248,53 @@ static inline void input_ADD_TIMER(struct gii_input *inp,
 	input_ADD_TIMER_FIRST(rea->source->impl.inp, rea);
 }
 
-static void
-_schedule(struct gii_reaction *rea, unsigned int delay) {
-	struct gii_reaction *tmp;
-	
-	ggCurTime(&rea->_.timer.at);
-	rea->_.timer.at.tv_usec += (delay%1000) * 1000;
-	rea->_.timer.at.tv_sec  += delay/1000
-		+ rea->_.timer.at.tv_usec/1000000;
-	rea->_.timer.at.tv_usec %= 1000000;
-	
-	input_ADD_TIMER(rea->source->impl.inp, rea);
-}
-
 static int
 _new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 {
 	struct gii_reaction *rea;
-
+	struct timeval tv;
+	
 	DPRINT_REACTOR("- new timer src=%p, nrv=%p, delay=%i\n", src, nrv, delay);
 	
 	if((rea = _new_reaction(src, GII_NERVE_TIMER, nrv)) == NULL)
 		return GGI_ENOMEM;
 	
-	_schedule(rea, delay);
+	tv.tv_sec  = delay / 1000;
+	tv.tv_usec = delay % 1000;
+	ggCurTime(&rea->_.timer.at);
+	ggTimeAdd(&rea->_.timer.at, &tv, &rea->_.timer.at);
+	input_ADD_TIMER(rea->source->impl.inp, rea);
 	
 	return GGI_OK;
 }
 
+static int
+_new_tick(struct gii_source *src, uint32_t *nrv, unsigned int freq)
+{
+	struct gii_reaction *rea, *tick;
+	struct timeval tv;
+	
+	DPRINT_REACTOR("- new tick src=%p, nrv=%p, freq=%i\n", src, nrv, freq);
+	
+	if((rea = _new_reaction(src, GII_NERVE_TICK, nrv)) == NULL)
+		return GGI_ENOMEM;
+	
+	if (input_HAS_TICK(rea->source->impl.inp) == NULL) {
+		/* We are the first to use ticks, so we need to schedule the
+		 * fake tick reaction (100ms). Freq is not used right now.
+		 */
+		tick = INPUT_REACTOR(rea->source->impl.inp)->tick;
+		tv.tv_sec  = 0;
+		tv.tv_usec = 100000;
+		ggCurTime(&tick->_.timer.at);
+		ggTimeAdd(&tick->_.timer.at, &tv, &tick->_.timer.at);
+		input_ADD_TIMER(rea->source->impl.inp, tick);
+	}
+	
+	input_ADD_TICK(rea->source->impl.inp, rea);
+	
+	return GGI_OK;
+}
 
 
 /*
@@ -263,7 +304,8 @@ _new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 static inline int
 _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval *now)
 {
-	struct gii_reaction * rea;
+	struct gii_reaction *rea, *tmp;
+	struct timeval tv;
 	int timers;
 	timers = 0;
 	
@@ -277,6 +319,17 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		 */
 		if (ggTimeGT(now, &rea->_.timer.at))
 			break;
+		
+		/* Intercept our tick */
+		if(rea == INPUT_REACTOR(inp)->tick) {
+			DPRINT_REACTOR("- tick!\n");
+			input_FOREACH_TICK(inp, tmp)
+				SOURCE_REACTOR(tmp->source)->seen++;
+			/* We will reschedule it later if needed */
+			input_REM_TIMER(inp,rea);
+			continue;
+		}
+		
 		DPRINT_REACTOR("- timer exhausted at %i.%06i for source %s.\n",rea->_.timer.at.tv_sec, rea->_.timer.at.tv_usec, rea->source);
 		timers++;
 		*rea->nerve++;
@@ -287,8 +340,17 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		_del_reaction(rea); /* also removes the reaction from the source */
 	}
 	
+	if (input_HAS_TICK(inp)) {
+		/* Schedule the next tick */
+		tv.tv_sec = 0;
+		tv.tv_usec = 100000;
+		ggTimeAdd(now, &tv, &(INPUT_REACTOR(inp)->tick->_.timer.at));
+		input_ADD_TIMER(inp, INPUT_REACTOR(inp)->tick);
+	}
+	
 	return timers;
 }
+
 
 static int
 _select_poll(struct gii_input* inp, struct timeval * tv)
@@ -504,6 +566,8 @@ _select_set_nerve(struct gii_source *src, union gii_nerve *nrv)
 		return _new_fd(src,nrv->any.nerve,nrv->fd.fd,nrv->fd.mode);
 	case GII_NERVE_TIMER:
 		return _new_timer(src,nrv->any.nerve,nrv->timer.delay);
+	case GII_NERVE_TICK:
+		return _new_tick(src,nrv->any.nerve,nrv->timer.delay);
 	default:
 		DPRINT_REACTOR("! nerve type %i not supported.\n", nrv->any.type);
 	}
@@ -526,6 +590,9 @@ _select_cut_nerve(struct gii_source *src, uint32_t *nrv)
 				break;
 			case GII_NERVE_TIMER:
 				input_REM_TIMER(src->impl.inp, rea);
+				break;
+			case GII_NERVE_TICK:
+				input_REM_TICK(src->impl.inp, rea);
 				break;
 			default:
 				DPRINT_REACTOR("! unknown reaction type %i\n", rea->type);
@@ -571,15 +638,21 @@ _select_init(struct gii_input * inp)
 
 	if ((r = calloc(1, sizeof(*r))) == NULL)
 		return GGI_ENOMEM;
-
+	
+	if((r->tick = _new_reaction(NULL, -1, NULL)) == NULL) {
+		free(r);
+		return GGI_ENOMEM;
+	}
+	
 	inp->reactor = (void*)r;
-
+		
 	return GGI_OK;
 }
 
 static void
 _select_exit(struct gii_input * inp)
 {
+	_del_reaction(INPUT_REACTOR(inp)->tick);
 	free(inp->reactor);
 	inp->reactor = NULL;
 }

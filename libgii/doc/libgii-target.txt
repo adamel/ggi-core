@@ -241,6 +241,8 @@ libgii convention.
 
 The code will look like this::
 
+  #include <ggi/gii-module.h>   /* The semi-internal API for modules */
+
   int GIIdl_foo(struct gii_source *src, const char *tgt, const char *arg, void *argptr)
   {
   
