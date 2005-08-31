@@ -122,16 +122,16 @@ cocoa_la_SOURCES =
 cocoa_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/cocoa/EXPSYMS \
-	-Xlinker -framework -Xlinker ApplicationServices \
-	-Xlinker -framework -Xlinker Cocoa
+	-framework ApplicationServices \
+	-framework Cocoa
 
 quartz_la_LIBADD = ${top_builddir}/input/quartz/libquartz.la ${libgii}
 quartz_la_SOURCES =
 quartz_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/quartz/EXPSYMS \
-	-Xlinker -framework -Xlinker ApplicationServices \
-	-Xlinker -framework -Xlinker Carbon
+	-framework ApplicationServices \
+	-framework Carbon
 
 
 DISTCLEANFILES = Makefile .deps
