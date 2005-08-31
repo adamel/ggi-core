@@ -350,7 +350,7 @@ it mainly consists in removing unnecessary code.
   There is only one device name, additional vendor and product id and
   a number of registers.
 
-- `_giiEventBlanck` is renamed to `giiEventBlanck`.
+- `_giiEventBlank` is renamed to `giiEventBlank`.
 
 - `_giiRegisterDevice` and `_giiUnregisterDevice` have been renamed
   `giiAddDevice` and `giiDelDevice` respectively.
