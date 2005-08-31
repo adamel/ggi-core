@@ -39,14 +39,14 @@ endif
 
 if BUILTIN_INPUT_COCOA
 builtins_libs += ${inputdir}/cocoa/libcocoa.la
-builtins_flags += -Xlinker -framework -Xlinker ApplicationServices \
-		-Xlinker -framework -Xlinker Cocoa
+builtins_flags += -framework ApplicationServices \
+		-framework Cocoa
 endif
 
 if BUILTIN_INPUT_QUARTZ
 builtins_libs += ${inputdir}/quartz/libquartz.la
-builtins_flags += -Xlinker -framework -Xlinker ApplicationServices \
-		-Xlinker -framework -Xlinker Carbon
+builtins_flags += -framework ApplicationServices \
+		-framework Carbon
 endif
 
 if BUILTIN_INPUT_X
