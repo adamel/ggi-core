@@ -1446,7 +1446,6 @@ display/svgalib/Makefile
 display/vgl/Makefile
 display/wsfb/Makefile
 display/tele/Makefile
-display/tele/server/Makefile
 display/terminfo/Makefile
 display/tile/Makefile
 display/trueemu/Makefile
@@ -1502,6 +1501,7 @@ programs/regress/display.trueemu/Makefile
 programs/regress/display.x/Makefile
 programs/util/Makefile
 programs/util/monitest/Makefile
+programs/util/ggiteleserver/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
