@@ -168,6 +168,8 @@ static int GII_quartz_close(gii_input *inp)
 }	/* GII_quartz_close */
 
 
+EXPORTFUNC int GIIdl_quartz(gii_input *inp, const char *args, void *argptr);
+
 int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
 {
 	int rc = 0;
