@@ -1,7 +1,7 @@
 SUBDIRS = $(GGSUBDIRS)
 
 AM_CPPFLAGS = -DBUILDING_LIBGG -DDEBUG_NAMESPACE='"libgg"'
-INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+INCLUDES  = -I$(top_builddir)/include -I$(top_srcdir)/include $(extra_includes)
 libgg_la_LIBADD = $(GGDLLIBS) $(REPLACELIB)
 
 
