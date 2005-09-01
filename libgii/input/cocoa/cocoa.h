@@ -40,6 +40,8 @@ typedef struct {
 	NSApplication *GIIApp;
 	GIIObject *giiobject;
 	NSWindow *window;
+	uint32_t  origin;
+	uint32_t  nerve;
 } cocoa_priv;
 
 #define COCOA_PRIV(inp) ((cocoa_priv *)inp->priv)
