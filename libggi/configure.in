@@ -324,6 +324,10 @@ if test "x$ac_cv_header_sys_shm_h" != "xyes"; then
 	build_ipc_target="no"
 fi
 
+if test "x$ac_cv_header_ddraw_h" != "xyes"; then
+	build_directx_target="no"
+fi
+
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
 
@@ -1038,8 +1042,7 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build directx  target)
-if test "x$build_directx_target" != "xno" -a \
-	"x$ac_cv_header_ddraw_h" = "xyes"; then
+if test "x$build_directx_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS directx"
   build_directx_target="yes"
   AC_MSG_RESULT(yes)
