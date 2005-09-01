@@ -27,22 +27,22 @@
 
 #include <stdlib.h>
 #include "config.h"
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
+#include <ggi/gii-events.h>
 
 #include <ggi/input/cocoa.h>
 #include "cocoa.h"
 #include "keysyms.h"
 
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"Cocoa Input Driver",			/* long name */
-	"CID",					/* short name */
-	emKey | emPtrButton | emPtrRelative,	/* targetcan */
-#if 0
-	emAll,					/* targetcan */
-#endif
+	"Cocoa Input Driver",			/* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_VENDOR_GGI_PROJECT,
+	emKey | emPtrButton | emPtrRelative,	/* can_generate */
 	256,					/* 256 pseudo-buttons */
 	0					/* num axes */
 };
@@ -64,7 +64,7 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 //	sym = keymap[ scancode ];
 	sym = scancode;
 
-	_giiEventBlank(ge, sizeof(gii_key_event));
+	giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
 	ge->any.origin = inp->origin;
 	
@@ -829,9 +829,17 @@ static int GII_cocoa_close(gii_input *inp)
 }	/* GII_cocoa_close */
 
 
-EXPORTFUNC int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
+
+static const char *driver  = "input-cocoa";
+static const char *version = "0.1.0";
+
+EXPORTFUNC int GIIdl_cocoa(struct gii_source *src, const char *tgt,
+			const char *args, void *argptr);
+
+
+int GIIdl_cocoa(struct gii_source *src, const char *tgt,
+		const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputcocoa_arg *cocoaarg = argptr;
@@ -840,14 +848,20 @@ int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
 	DPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
 		    args, argptr);
 
+	src->driver = driver;
+	src->version = version;
+
 	priv = malloc(sizeof(cocoa_priv));
 	if (priv == NULL) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
+	src->priv = priv;
+
 	priv->GIIApp = cocoaarg->GGIApp;
 	priv->window = cocoaarg->window;
+
 
 	if (_giiRegisterDevice(inp, &devinfo, NULL) == 0) {
 		rc = GGI_ENOMEM;
