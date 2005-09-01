@@ -343,9 +343,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 EXPORTFUNC
-int GGIdl_radeon(int func, void **funcptr);
+int GGIdl_kgi_radeon(int func, void **funcptr);
 
-int GGIdl_radeon(int func, void **funcptr)
+int GGIdl_kgi_radeon(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
