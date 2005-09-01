@@ -57,6 +57,8 @@ static int            _ggiLibIsUp      = 0;
 static char           ggiconfstub[512] = GGICONFDIR;
 static char          *ggiconfdir       = ggiconfstub + GGITAGLEN;
 
+void _ggiInitBuiltins(void);
+void _ggiExitBuiltins(void);
 
 
 /* 
@@ -153,6 +155,7 @@ int ggiInit(void)
 	err = ggLoadConfig(conffile, &_ggiConfigHandle);
 	free(conffile);
 	if (err == GGI_OK) {
+		_ggiInitBuiltins();
 		DPRINT_CORE("ggiInit() successfull\n");
 		return GGI_OK;
 	}
@@ -191,6 +194,8 @@ int ggiExit(void)
 	ggLockDestroy(_ggi_global_lock);
 
 	ggiExtensionExit();
+
+	_ggiExitBuiltins();
 
 	ggFreeConfig(_ggiConfigHandle);
 	giiExit();
