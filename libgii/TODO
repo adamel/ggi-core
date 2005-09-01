@@ -18,18 +18,20 @@ Due : ???
 
 - add support for non-gcc compilers
 
-- ggi/system.h typedefs of uint{8,16,32,64}:
+* ggi/system.h typedefs of uint{8,16,32,64}:
   instead of unconditionally typdef'ing uint{8,16,32,64}, peruse stdint.h
   and only fallback to the old typedefs ifndef HAVE_STDINT_H.
-  Will fix using softfloat.
+  Will fix using softfloat. (Eric Faurot)
 
-- building modules as built-in is a bit hackish for now.  we need a
+* building modules as built-in is a bit hackish for now.  we need a
   better way to describe each module build requirements and use that
   info to:
   - compile some of them in libgii
   - build independent library (.la .so)
   - build mixed libraries (several module in a library)
   - automatically generate relevant config file portion
+  (Eric Faurot, Peter Ekberg, Christoph Egger)
+
 
 [Common issues]
 
@@ -59,6 +61,7 @@ Due : ???
   roughly the same.  This is how builtins modules are activated. GII
   modules are passed their suggest string as last argument, so they
   are binary compatible with the old scheme.
+  (Eric Faurot)
 
 
 - Implement per-device key/value hash.
