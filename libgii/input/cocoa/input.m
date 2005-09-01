@@ -31,6 +31,7 @@
 #include <ggi/gii-module.h>
 #include <ggi/gii-keyboard.h>
 #include <ggi/gii-events.h>
+#include <ggi/errors.h>
 
 #include <ggi/input/cocoa.h>
 #include "cocoa.h"
@@ -823,7 +824,7 @@ int GIIdl_cocoa(struct gii_source *src, const char *tgt,
 	priv->window = cocoaarg->window;
 
 
-	if ((priv->origin = giiAddDevice(inp, &devinfo, NULL)) == 0) {
+	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		rc = GGI_ENOMEM;
 		goto err1;
 	}	/* if */
@@ -833,7 +834,7 @@ int GIIdl_cocoa(struct gii_source *src, const char *tgt,
 		goto err2;
 	}	/* if */
 
-	inp->ops.poll  = GII_cocoa_poll;
+	src->ops.poll  = GII_cocoa_poll;
 	src->ops.close = GII_cocoa_close;
 
 	/* Register a tick, as this used to be polled */
