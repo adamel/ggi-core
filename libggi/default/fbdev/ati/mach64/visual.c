@@ -456,9 +456,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 
 EXPORTFUNC
-int GGIdl_mach64(int func, void **funcptr);
+int GGIdl_fbdev_mach64(int func, void **funcptr);
 
-int GGIdl_mach64(int func, void **funcptr)
+int GGIdl_fbdev_mach64(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:

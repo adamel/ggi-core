@@ -276,9 +276,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 
 EXPORTFUNC
-int GGIdl_mga_g400(int func, void **funcptr);
+int GGIdl_fbdev_mga_g400(int func, void **funcptr);
 
-int GGIdl_mga_g400(int func, void **funcptr)
+int GGIdl_fbdev_mga_g400(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
