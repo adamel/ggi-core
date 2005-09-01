@@ -333,9 +333,8 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		DPRINT_REACTOR("- timer exhausted at %i.%06i for source %s.\n",rea->_.timer.at.tv_sec, rea->_.timer.at.tv_usec, rea->source);
 		timers++;
 		*rea->nerve++;
-		if(SOURCE_REACTOR(rea->source) == 0)
+		if(SOURCE_REACTOR(rea->source)->seen++ == 0)
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
-		SOURCE_REACTOR(rea->source)->seen++;
 		input_REM_TIMER(inp,rea);
 		_del_reaction(rea); /* also removes the reaction from the source */
 	}
@@ -475,9 +474,8 @@ select_fds:
 			    FD_ISSET(rea->_.fd.fd, &wfds))) {
 				DPRINT_REACTOR("- seen fd %i for source %s.\n",rea->_.fd.fd, rea->source);
 				*rea->nerve++;
-				if(SOURCE_REACTOR(rea->source) == 0)
+				if(SOURCE_REACTOR(rea->source)->seen++ == 0)
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
-				SOURCE_REACTOR(rea->source)->seen++;
 				evts++;
 			}
 		}
