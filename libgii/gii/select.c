@@ -191,8 +191,11 @@ _new_reaction(struct gii_source *src, int type, uint32_t *nrv)
 	rea->nerve  = nrv;
 	rea->source = src;
 	
-	*rea->nerve = 0;
-	source_ADD_REACTION(src, rea);
+	/* Normal reaction*/
+	if(rea->nerve)
+		*rea->nerve = 0;
+	if(src)
+		source_ADD_REACTION(src, rea);
 	
 	return rea;
 }
@@ -333,8 +336,10 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 		DPRINT_REACTOR("- timer exhausted at %i.%06i for source %s.\n",rea->_.timer.at.tv_sec, rea->_.timer.at.tv_usec, rea->source);
 		timers++;
 		*rea->nerve++;
-		if(SOURCE_REACTOR(rea->source)->seen++ == 0)
+		if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
+			DPRINT("- adding source %p to poll list\n", (void*)rea->source);
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
+		}
 		input_REM_TIMER(inp,rea);
 		_del_reaction(rea); /* also removes the reaction from the source */
 	}
@@ -352,7 +357,7 @@ _check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeva
 
 
 static int
-_select_poll(struct gii_input* inp, struct timeval * tv)
+_select_poll(struct gii_input* inp, struct timeval *tv)
 {
 	struct gii_reaction *rea;
 	struct gii_source *src, *src2;
@@ -407,10 +412,10 @@ start_over:
 			ptv = NULL;
 			DPRINT_REACTOR("- no scheduled timer\n");
 		}
-		else /* No scheduled timer, so use the given timeout */
+		else {/* No scheduled timer, so use the given timeout */
 			DPRINT_REACTOR("- using the given timeout\n");
 			ttv = *tv;
-		
+		}
 		goto select_fds;
 	}
 	/* Compute the delay until next scheduled timer. a > b holds,
@@ -465,17 +470,19 @@ select_fds:
 		 *    goto start_over;
 		 */
 	} else if(ret > 0) {
-		DPRINT_REACTOR("- % fds were seen.\n", ret);
+		DPRINT_REACTOR("- %i fds were seen.\n", ret);
 		/* At least one fd is ready. */
 		input_FOREACH_FD(inp, rea) {
 			if(((rea->_.fd.mode & GII_NERVE_FD_READ) &&
 			    FD_ISSET(rea->_.fd.fd, &rfds)) ||
 			   ((rea->_.fd.mode & GII_NERVE_FD_WRITE) &&
 			    FD_ISSET(rea->_.fd.fd, &wfds))) {
-				DPRINT_REACTOR("- seen fd %i for source %s.\n",rea->_.fd.fd, rea->source);
+				DPRINT_REACTOR("- seen fd %i for source %p.\n",rea->_.fd.fd, (void*)rea->source);
 				*rea->nerve++;
-				if(SOURCE_REACTOR(rea->source)->seen++ == 0)
+				if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
+					DPRINT("- adding source %p to poll list\n", (void*)rea->source);
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
+				}
 				evts++;
 			}
 		}
@@ -489,7 +496,9 @@ select_fds:
 	};
 	
 poll_candidates:
-	
+
+	DPRINT_REACTOR("- polling all candidates...\n");
+
 	/* Notify sources that have been selected for poll.  They can
 	 * return GII_OP_POLLAGAIN to be polled again with a very
 	 * short delay, without redoing a whole loop. This can be
@@ -499,9 +508,8 @@ poll_candidates:
 	 */
 	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
 	skip:
-		DPRINT_REACTOR("- no fd was seen. checking timers again\n", ret);
 		if (src->ops.poll) {
-			DPRINT_REACTOR("! source has no poll function.\n",src);
+			DPRINT_REACTOR("! source %p has no poll function.\n",src);
 			GG_LIST_REMOVE(src, impl.le1);
 			source_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
@@ -551,6 +559,8 @@ poll_candidates:
 		ggUSleep(POLL_AGAIN_DELAY);
 		goto poll_candidates;
 	}
+
+	DPRINT_REACTOR("- poll finished with %i event(s) triggered\n", evts);
 	
 	return evts;
 }
