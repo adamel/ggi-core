@@ -25,25 +25,26 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/gg.h>
+#include <ggi/gii-events.h>
+#include <ggi/gii-keyboard.h>
 
 #include "quartz.h"
 #include "keysyms.h"
 
 
-int GII_quartz_seteventmask(gii_input *inp, gii_event_mask evm)
+int GII_quartz_seteventmask(gii_source *src, gii_event_mask evm)
 {
 	return 0;
 }
 
-int GII_quartz_geteventmask(gii_input *inp)
+int GII_quartz_geteventmask(gii_source *src)
 {
 	return 0;
 }
 
-gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg)
+gii_event_mask GII_quartz_eventpoll(gii_source *src, void *arg)
 {
 	gii_event_mask mask = 0;
 

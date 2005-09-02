@@ -26,27 +26,33 @@
 */
 
 #include "config.h"
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-events.h>
+
 
 #include <ggi/input/quartz.h>
 #include "quartz.h"
 
 
-static gii_cmddata_getdevinfo mouse_devinfo =
+static gii_cmddata_devinfo mouse_devinfo =
 {
 	"Quartz Mouse",				/* long name */
-	"QZMS",					/* short name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_VENDOR_GGI_PROJECT,
 	emPointer,				/* can_generate (targetcan) */
+	1,					/* num registers */
 	5,					/* num_buttons  (filled in runtime) */
 	0					/* num_axes     (only for valuators) */
 };
 
-static gii_cmddata_getdevinfo key_devinfo =
+static gii_cmddata_devinfo key_devinfo =
 {
 	"Quartz Keyboard",	/* long name */
-	"QZKB",			/* short name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_VENDOR_GGI_PROJECT,
 	emKey,			/* can_generate (targetcan) */
+	1,					/* num registers */
 	100,			/* num_buttons (filled in runtime) */
 	0			/* num_axes    (only for valuators) */
 };
@@ -59,38 +65,6 @@ static int update_winparam(gii_input *inp)
 
 	return GGI_OK;
 }	/* update_winparam */
-
-
-static int send_devinfo(gii_input *inp, enum quartz_devtype devtype)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-	quartz_priv *priv = QUARTZ_PRIV(inp);
-
-	size = sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-
-	ev.any.size = size;
-	ev.any.type = evCommand;
-	ev.any.origin = priv->origin[devtype];
-	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	switch (devtype) {
-	case QZ_DEV_MOUSE:
-		*dinfo = mouse_devinfo;
-		break;
-	case QZ_DEV_KEY:
-		*dinfo = key_devinfo;
-		break;
-	default:
-		return GGI_EEVNOTARGET;
-	}
-
-	return _giiEvQueueAdd(inp, &ev);
-}	/* send_devinfo */
 
 
 static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
@@ -109,24 +83,6 @@ static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 	}
 
 	switch (ev->cmd.code) {
-	case GII_CMDCODE_GETDEVINFO:
-		if (ev->any.target == GII_EV_TARGET_ALL) {
-			send_devinfo(inp, QZ_DEV_KEY);
-			send_devinfo(inp, QZ_DEV_MOUSE);
-			return GGI_OK;
-		} else {
-			if (ev->any.target == priv->origin[QZ_DEV_KEY]) {
-				send_devinfo(inp, QZ_DEV_KEY);
-				return GGI_OK;
-			}
-			if (ev->any.target == priv->origin[QZ_DEV_MOUSE]) {
-				send_devinfo(inp, QZ_DEV_MOUSE);
-				return GGI_OK;
-			}
-			return GGI_EEVNOTARGET;
-		}
-		break;
-
 	case GII_CMDCODE_QZSETPARAM:
 		do {
 			int err = GGI_OK;
@@ -168,7 +124,16 @@ static int GII_quartz_close(gii_input *inp)
 }	/* GII_quartz_close */
 
 
-int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
+
+static const char *driver = "input-quartz";
+static const char *version = "0.1.0";
+
+
+EXPORTFUNC int GIIdl_quartz(gii_source *src, const char *target,
+				const char *args, void *argptr);
+
+int GIIdl_quartz(gii_source *src, const char *target,
+		const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputquartz_arg *quartzarg = argptr;
@@ -183,6 +148,9 @@ int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
 		goto err0;
 	}
 
+	src->driver = driver;
+	src->version = version;
+
 	/* Attention: quartzarg->theWindow is invalid at this point.
 	 * It becomes valid once a mode has been set up.
 	 */
@@ -191,15 +159,16 @@ int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
 	LIB_ASSERT(priv->theWindow != NULL, "quartzarg->theWindow is NULL\n");
 #endif
 
+
 	if (0 == (priv->origin[QZ_DEV_KEY] =
-		_giiRegisterDevice(inp, &key_devinfo, NULL)))
+		giiAddDevice(src, &key_devinfo, NULL)))
 	{
 		rc = GGI_ENODEVICE;
 		goto err1;
 	}	/* if */
 
 	if (0 == (priv->origin[QZ_DEV_MOUSE] =
-		_giiRegisterDevice(inp, &mouse_devinfo, NULL)))
+		giiAddDevice(src, &mouse_devinfo, NULL)))
 	{
 		rc = GGI_ENODEVICE;
 		goto err1;
@@ -211,30 +180,20 @@ int GIIdl_quartz(gii_input *inp, const char *args, void *argptr)
 		goto err2;
 	}
 
-	inp->GIIsendevent    = GII_quartz_send_event;
-	inp->GIIeventpoll    = GII_quartz_eventpoll;
-#if 0
-	inp->GIIseteventmask = GII_quartz_seteventmask;
-	inp->GIIgeteventmask = GII_quartz_geteventmaks;
-#endif
-	inp->GIIclose        = GII_quartz_close;
 
-	inp->targetcan = emKey | emPointer;
-	inp->curreventmask = emKey | emPointer;
+	src->priv = priv;
 
-	inp->maxfd = 0; /* We poll from an event queue - ouch! */
-	inp->flags |= GII_FLAGS_HASPOLLED;
-	inp->priv = priv;
+	src->ops.event = GII_quartz_send_event;
+	src->ops.poll = GII_quartz_eventpoll;
+	src->ops.close = GII_quartz_close;
 
-	inp->GIIseteventmask(inp, inp->targetcan);
+	/* Register a tic, as this used to be polled */
+	giiSetNerveReadFD(src, &priv->nerve, 50 /* msec, but ignored */);
 
 	if (GGI_OK != QuartzFinishLaunch(inp)) {
 		rc = GGI_ENODEVICE;
 		goto err2;
 	}
-
-	send_devinfo(inp, QZ_DEV_KEY);
-	send_devinfo(inp, QZ_DEV_MOUSE);
 
 	DPRINT_MISC("quartz input fully up\n");
 

@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-events.h>
 #include "quartz.h"
 
 
@@ -62,7 +62,7 @@ int QuartzInit(quartz_priv *priv)
 }
 
 
-int QuartzFinishLaunch(gii_input *inp)
+int QuartzFinishLaunch(gii_source *src)
 {
 	quartz_priv *priv = QUARTZ_PRIV(inp);
 
@@ -84,7 +84,7 @@ int QuartzExit(quartz_priv *priv)
 }
 
 
-int QuartzUninitEventHandler(gii_input *inp)
+int QuartzUninitEventHandler(gii_source *src)
 {
 	quartz_priv *priv = QUARTZ_PRIV(inp);
 	OSStatus err;
@@ -108,9 +108,9 @@ int QuartzUninitEventHandler(gii_input *inp)
 	return GGI_OK;
 }
 
-int QuartzInitEventHandler(gii_input *inp)
+int QuartzInitEventHandler(gii_source *src)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 	OSStatus err;
 
 	LIB_ASSERT(priv != NULL, "invalid argument");
