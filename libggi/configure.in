@@ -624,7 +624,7 @@ else
     DISPLAYMODULES="$DISPLAYMODULES mansync.la"
   fi
   if test "$enable_static" = "yes"; then
-    AC_DEFINE(BULITIN_HELPER_MANSYNC, 1, [Support for builtin helper-mansync])
+    AC_DEFINE(BUILTIN_HELPER_MANSYNC, 1, [Support for builtin helper-mansync])
   fi
   build_mansync_helper="yes"
   AC_MSG_RESULT(yes)
