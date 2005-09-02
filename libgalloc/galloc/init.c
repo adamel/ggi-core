@@ -115,27 +115,28 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	switch (whatchanged) {
 	case GGI_CHG_APILIST: {
 		int i;
-		const char *fname;
 		ggi_dlhandle *lib;
+		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_GALLOCEXT(vis));
 
+		match.config = _gallocConfigHandle;
 		for(i = 0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-
 			ggstrlcat(api,"-galloc", sizeof(api));
-			DPRINT_LIBS("LibGAlloc: looking for "
-					  "a sublib named %s\n", api);
-			fname = ggMatchConfig(_gallocConfigHandle, api, NULL);
-			if (fname == NULL) {
-				/* No special implementation for this sublib */
-				continue;
+			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+
+			match.name = api;
+			ggConfigIterTarget(&match);
+			GG_ITER_FOREACH(&match) {
+				lib = ggiExtensionLoadDL(vis, match.location,
+							args, NULL, SUBLIB_PREFIX);
+				if (lib != NULL) break;
 			}
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
-						 SUBLIB_PREFIX);
+			GG_ITER_DONE(&match);
 		}
-	}
-	break;
+		}
+		break;
 	}
                                 
 	return 0;
