@@ -230,11 +230,13 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 				     strdup(c + 1)) == NULL)
 					goto module1;
 			}
-			if (w[1][0] == '/') {
+			if (w[1][0] == '/' || w[1][0] == '@') {
+				/* absolute file path or builtin scope */
 				if ((module->location =
 				     strdup(w[1])) == NULL)
 					goto module1;
 			} else {
+				/* relative path */
 				n = strlen(root) + strlen(w[1]) + 1;
 				if ((module->location = malloc(n)) == NULL)
 					goto module1;

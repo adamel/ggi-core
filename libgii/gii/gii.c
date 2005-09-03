@@ -823,7 +823,7 @@ struct gii_input *giiOpen(const char *input,...)
 		_gii_origin_count &= GII_MAINMASK;
 		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 		
-		inp->dlhand = _giiLoadDL(match.target, NULL);
+		inp->dlhand = _giiLoadDL(match.target);
 		DPRINT_LIBS("_giiLoadDL returned %p\n", inp->dlhand);
 		
 		if (inp->dlhand == NULL) {

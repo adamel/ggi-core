@@ -40,6 +40,8 @@ typedef struct gii_input  *gii_input_t;
 #include <ggi/gii.h>
 #include <ggi/gg-queue.h>
 
+/* Default symbol form libgii modules */
+#define GII_DLINIT_SYM		"GIIdlinit"
 
 #define GII_MAXSUBLIBS	256
 #define GII_SUBLIBMASK	0x000000ff
@@ -164,7 +166,7 @@ typedef struct gii_dlhandle {
  */
 __BEGIN_DECLS
 
-gii_dlhandle *_giiLoadDL(const char *name, const char *version);
+gii_dlhandle *_giiLoadDL(const char *name);
 int _giiCloseDL(gii_dlhandle *hand);
 
 GIIAPIFUNC void _giiEventBlank(gii_event *ev, size_t size);
