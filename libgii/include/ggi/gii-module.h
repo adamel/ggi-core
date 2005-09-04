@@ -69,6 +69,7 @@ struct gii_source;
 /*  Module hook.
  */
 typedef int (giifunc_src_init) (struct gii_source *, const char *, const char *, void *);
+#define GII_DLINIT_SYM "GIIdlinit"
 
 /*  Callback prototypes for source operation.
  */

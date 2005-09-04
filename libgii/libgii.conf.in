@@ -62,5 +62,5 @@ filter-tcp			filter/tcp.@DLLEXT@:GIIdl_filter_tcp
 #
 # Builtins targets
 # ----------------
-filter-*			/@libgii
-input-*				/@libgii
+filter-*			@libgii
+input-*				@libgii

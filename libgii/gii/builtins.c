@@ -195,26 +195,26 @@ static struct target _targets[] = {
 	{ NULL, NULL }
 };
 
+
 static int GIIdlinit(struct gii_source *src, const char *target,
 		     const char *args, void *argptr) {
 	struct target * t;
 	
 	for(t = _targets; t->target != NULL; t++) {
 		if(!strcmp(t->target, target)) {
-			DPRINT_LIBS("Try to launch builtin target \"%s\"\n", target);
+			DPRINT_LIBS("- try to launch builtin target \"%s\"\n", target);
 			return t->func(src, target, args, argptr);
 		}
 	}
 	
-	DPRINT_LIBS("Unknown builtin target \"%s\"\n", target);
+	DPRINT_LIBS("! unknown builtin target \"%s\"\n", target);
 	return GGI_ENOTFOUND;
 }
 
 static void * _builtins_get(void * _, const char *symbol) {
-	if(!strcmp(symbol,"GIIdlinit")) {
-		DPRINT_LIBS("Symbol \"GIIdl_@libgii\" found\n");
+	if(!strcmp(symbol, GII_DLINIT_SYM))
 		return (void *)GIIdlinit;
-	}
+	DPRINT_LIBS("! builtin symbol '%s' not found\n",symbol);
 	return NULL;
 }
 
@@ -225,7 +225,7 @@ void _giiExitBuiltins(void);
 
 void _giiInitBuiltins(void)
 {
-	_builtins = ggNewScope("/@libgii", NULL, &_builtins_get,  NULL);
+	_builtins = ggNewScope("@libgii", NULL, &_builtins_get,  NULL);
 }
 
 void _giiExitBuiltins(void)
