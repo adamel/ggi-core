@@ -687,9 +687,14 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 				ggDelScope(scope);
 				continue;
 			}
-			ret = func(arg, scope, hook,
-				   target.target, target.options, tgtargptr);
-			
+			if ((ret = func(arg, scope, hook,
+					target.target,
+					target.options,
+					tgtargptr)) == GGI_OK) {
+				break;
+			}
+			DPRINT("! provided init callback failed with errcode %i.\n", ret);
+			ggDelScope(scope);
 		}
 		GG_ITER_DONE(&location);
 		DPRINT("- no more locations\n");
