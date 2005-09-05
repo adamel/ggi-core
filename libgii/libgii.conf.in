@@ -24,7 +24,7 @@ input-zaurus-touchscreen	input/zaurus.@DLLEXT@:GIIdl_zaurus
 input-kii			input/kii.@DLLEXT@:GIIdl_kii
 input-cocoa			input/cocoa.@DLLEXT@:GIIdl_cocoa
 input-quartz			input/quartz.@DLLEXT@:GIIdl_quartz
-input-xf86dga			input/x.@DLLEXT@:GIIdl_xf86gda
+input-xf86dga			input/x.@DLLEXT@:GIIdl_xf86dga
 
 # Aliases
 # -------
