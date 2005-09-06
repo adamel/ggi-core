@@ -116,7 +116,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (priv->default_callbacks[8] == priv->dummy)
 		priv->default_callbacks[8] = ggiGA_default_release;
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
 }	/* GGIopen */
 

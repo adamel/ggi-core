@@ -53,7 +53,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
   /*-* Apply initial values */
   priv->vgasoftcursor = 1;
   
-  *dlret = GGI_DL_EXTENSION;
+  *dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
   return 0;
 }
 
