@@ -242,7 +242,8 @@ typedef struct ggi_visual {
 	struct ggi_visual_opgc      *opgc;	/* GC operations */
 	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
 	struct ggi_visual_opdraw    *opdraw;	/* Drawing operations */
-	void	*opdummy[6];			/* For future expansion */
+	void	*opdummy[5];			/* For future expansion */
+	GG_SLIST_HEAD(generic_ext,ggi_dlhandle_l) generic_ext; /* extensions for generic libs */
 
 	/*
 	  Other pointers [36/36] (Adding stuff to the end of the visual is no
