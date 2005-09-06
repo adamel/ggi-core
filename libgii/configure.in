@@ -4,10 +4,9 @@ dnl Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.59)
 
 dnl Should perhaps add the ggi-develop ML as the 3rd argument
-dnl to AC_INIT but it's a bit unfriendly to require a subscription
-dnl to report bugs...
+dnl to AC_INIT but someone has to take care of the spam...
 AC_INIT([libgii],[1.0.0],[http://www.ggi-project.org/contact.html])
-AC_CONFIG_SRCDIR(input/stdin/input.c)
+AC_CONFIG_SRCDIR([input/stdin/input.c])
 AC_CONFIG_MACRO_DIR(m4)
 
 AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
