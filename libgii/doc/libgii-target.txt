@@ -359,7 +359,7 @@ it mainly consists in removing unnecessary code.
 
 - Opening a new source is doen by calling `giiAddSource`.
 
-- There is no need to handle devinco info request, nor to send them
+- There is no need to handle devinfo info request, nor to send them
   when the device is brought up. This is handled automatically by
   libgii when devices are added/deleted through the giiAddDevice and
   giiDelDevice functions.  If no other event are to be handled, simply
