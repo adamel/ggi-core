@@ -357,7 +357,7 @@ it mainly consists in removing unnecessary code.
 - `_giiRegisterDevice` and `_giiUnregisterDevice` have been renamed
   `giiAddDevice` and `giiDelDevice` respectively.
 
-- Opening a new source is doen by calling `giiAddSource`.
+- Opening a new source is done by calling `giiAddSource`.
 
 - There is no need to handle devinfo info request, nor to send them
   when the device is brought up. This is handled automatically by
