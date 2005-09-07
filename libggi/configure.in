@@ -293,10 +293,7 @@ dnl Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 
-if test "$ac_cv_header_inttypes_h" != "yes"; then
-  AC_DEFINE(GG_NEED_INTTYPES, 1,
-	    [Tell libgg to define integer types when building])
-fi
+GGI_NEED_INTTYPES
 
 AC_CHECK_HEADERS(ggi/gii.h limits.h unistd.h fcntl.h getopt.h sys/times.h \
 sys/select.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h \
