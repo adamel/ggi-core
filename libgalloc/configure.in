@@ -114,6 +114,9 @@ dnl Checks for header files.
 
 dnl Check for standard C headers
 AC_HEADER_STDC
+
+GGI_NEED_INTTYPES
+
 dnl Check for ggi/ggi.h and linux/fb.h
 AC_CHECK_HEADERS([fcntl.h stdint.h stdlib.h string.h unistd.h \
 		linux/fb.h libkgi/libkgi.h])
