@@ -3,11 +3,14 @@ dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
 
-AC_INIT
+dnl Should perhaps add the ggi-develop ML as the 3rd argument
+dnl to AC_INIT but someone has to take care of the spam...
+AC_INIT([libggigalloc],[1.0.0],[http://www.ggi-project.org/contact.html])
 AC_CONFIG_SRCDIR([include/ggi/galloc.h])
+AC_CONFIG_MACRO_DIR(m4)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libggigalloc,1.0.0,-)
+AM_INIT_AUTOMAKE([libggigalloc],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
 
