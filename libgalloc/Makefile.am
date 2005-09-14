@@ -5,7 +5,7 @@ SUBDIRS = mmutil galloc include display demos doc m4
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = galloc.conf
 
-DISTCLEANFILES = galloc.conf
+DISTCLEANFILES = galloc.conf config.lt
 
 EXTRA_DIST = autogen.sh checkversion.sh
 
