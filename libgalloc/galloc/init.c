@@ -127,7 +127,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
 
 			match.name = api;
-			ggConfigIterTarget(&match);
+			ggConfigIterLocation(&match);
 			GG_ITER_FOREACH(&match) {
 				lib = ggiExtensionLoadDL(vis, match.location,
 							args, NULL, SUBLIB_PREFIX);
@@ -138,7 +138,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		}
 		break;
 	}
-                                
+
 	return 0;
 }	/* changed */
 
