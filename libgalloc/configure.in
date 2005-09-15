@@ -21,7 +21,7 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-galloc_conffile="galloc.conf"
+galloc_conffile="libgalloc.conf"
 ggi_subdir="ggi"
 
 build_libgalloc="yes" # Build libgalloc core lib
@@ -427,6 +427,6 @@ demos/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
-galloc.conf
+libgalloc.conf
 ])
 AC_OUTPUT
