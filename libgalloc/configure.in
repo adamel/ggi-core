@@ -29,14 +29,21 @@ build_libgalloc="yes" # Build libgalloc core lib
 use_debug="yes"
 use_memdebug="no"
 
-dnl Targets
+
+dnl - Targets
+
+dnl Common usable Targets
 build_stubs_target="yes"
 build_x_target="no"
 build_kgi_targets="auto"
 dnl build_libkgi_target="auto"
 build_libkgi_target="no"
-build_fbdev_target="no"
 build_terminfo_target="no"
+
+
+dnl Linux specific targets
+build_fbdev_target="no"
+
 
 dnl ========================================================================
 dnl Checks for programs.
