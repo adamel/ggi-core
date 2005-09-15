@@ -12,3 +12,10 @@ kgi-Radeon-galloc               display/kgi_Radeon_galloc.@DLLEXT@
 #display-libkgi-galloc		display/libkgi_galloc.@DLLEXT@
 
 
+
+generic-stubs-galloc		@libggigalloc:GALLOCdl_stubs_galloc
+kgi-Radeon-galloc               @libggigalloc:GALLOCdl_kgi_Radeon_galloc
+#display-x-galloc		@libggigalloc:GALLOCdl_X_galloc
+#display-fbdev-galloc		@libggigalloc:GALLOCdl_fbdev_galloc
+#display-libkgi-galloc		@libggigalloc:GALLOCdl_libkgi_galloc
+
