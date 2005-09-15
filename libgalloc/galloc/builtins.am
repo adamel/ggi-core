@@ -1,0 +1,18 @@
+if BUILTIN_DISPLAY
+  builtins_libs += $(top_builddir)/display/stubs/libstubs_galloc.la
+endif
+if BUILTIN_DISPLAY_X
+  builtins_libs += $(top_builddir)/display/X/libXgalloc.la
+endif
+if BUILTIN_DISPLAY_KGI
+  builtins_libs += $(top_builddir)/display/kgi/Radeon/libkgi_Radeon_galloc.la
+endif
+if BUILTIN_DISPLAY_LIBKGI
+  builtins_libs += $(top_builddir)/display/libkgi/liblibkgi_galloc.la
+endif
+if BUILTIN_DISPLAY_FBDEV
+  builtins_libs += $(top_builddir)/display/fbdev/libfbdev_galloc.la
+endif
+if BUILTIN_DISPLAY_TERMINFO
+  builtins_libs += $(top_builddir)/display/terminfo/libterminfo_galloc.la
+endif

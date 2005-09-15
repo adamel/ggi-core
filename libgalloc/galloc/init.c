@@ -144,6 +144,10 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 
 
+void _ggigallocInitBuiltins(void);
+void _ggigallocExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int ggiGAInit(void)
@@ -198,6 +202,8 @@ int ggiGAInit(void)
 		return _gallocID;
 	}	/* if */
 
+	_ggigallocInitBuiltins();
+
 	return 0;
 }	/* ggiGAInit */
 
@@ -215,6 +221,8 @@ int ggiGAExit(void)
 		_gallocLibIsUp--;
 		return 0;
 	}	/* if */
+
+	_ggigallocExitBuiltins();
 
 	rc = ggiExtensionUnregister(_gallocID);
 	ggFreeConfig(_gallocConfigHandle);

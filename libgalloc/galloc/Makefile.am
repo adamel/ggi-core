@@ -1,10 +1,15 @@
+builtins_libs =
+
+include $(srcdir)/builtins.am
+
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc"' -DBUILDING_LIBGALLOC
 INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
-libggigalloc_la_LIBADD = $(top_builddir)/mmutil/libmmutil.la -lggi -lgg
+
+libggigalloc_la_LIBADD = $(builtins_libs) $(top_builddir)/mmutil/libmmutil.la -lggi -lgg
 
 lib_LTLIBRARIES = libggigalloc.la
 
-libggigalloc_la_SOURCES = init.c compound.c coordbase.c galloc.c rescmp.c \
+libggigalloc_la_SOURCES = builtins.c init.c compound.c coordbase.c galloc.c rescmp.c \
 		reslist_ops.c res_ops.c storage.c stubs.c tag.c taggroup.c \
 		templates.c
 
