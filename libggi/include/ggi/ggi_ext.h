@@ -47,7 +47,8 @@ GGIAPIFUNC int          ggiExtensionUnregister(ggi_extid id);
 GGIAPIFUNC int          ggiExtensionAttach(ggi_visual_t vis,ggi_extid id);
 GGIAPIFUNC int          ggiExtensionDetach(ggi_visual_t vis,ggi_extid id);
 GGIAPIFUNC ggi_lib_id   ggiExtensionLoadDL(ggi_visual_t vis,
-					   const char *filename,
+					   const void *conffilehandle,
+					   const char *api,
 					   const char *args, void *argptr,
 					   const char *symprefix);
 

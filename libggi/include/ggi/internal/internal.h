@@ -63,7 +63,9 @@ GGIAPIFUNC ggi_directbuffer *_ggi_db_find_frame(ggi_visual * vis,
 						int frameno);
 
 /* dl.c */
-GGIAPIFUNC ggi_dlhandle *_ggiAddExtDL(ggi_visual * vis, const char *filename,
+GGIAPIFUNC ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis,
+				      const void *conffilehandle,
+				      const char *api,
 				      const char *args, void *argptr,
 				      const char *symprefix);
 GGIAPIFUNC int _ggiOpenDL(ggi_visual * vis, const char *name,
