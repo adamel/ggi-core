@@ -141,7 +141,8 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 	for (id=1; GGI_trueemu_getapi(vis, id, libname, libargs) == 0; id++) {
-		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		err = _ggiOpenDL(vis, _ggiGetConfigHandle(),
+				libname, libargs, NULL);
 		if (err) {
 			fprintf(stderr,"display-tryeeny: Error opening the "
 				"%s (%s) library.\n", libname, libargs);

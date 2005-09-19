@@ -463,7 +463,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		vtswarg.novt = novt;
 
-		err = _ggiAddDL(vis, "helper-linux-vtswitch", NULL,
+		err = _ggiAddDL(vis, _ggiGetConfigHandle(),
+				"helper-linux-vtswitch", NULL,
 				&vtswarg, 0);
 		if (!err) {
 			vtnum = vtswarg.vtnum;

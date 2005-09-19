@@ -425,7 +425,8 @@ GGI_directx_setmode(ggi_visual *vis, ggi_mode *mode)
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	if (!compatible) {
 		for (id = 1; !GGI_directx_getapi(vis, id, lib, args); id++) {
-			int rc = _ggiOpenDL(vis, lib, args, NULL);
+			int rc = _ggiOpenDL(vis, _ggiGetConfigHandle(),
+					lib, args, NULL);
 			if (rc != 0) {
 				fprintf(stderr,
 					"display-directx: Error opening the "

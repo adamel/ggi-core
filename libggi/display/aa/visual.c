@@ -133,7 +133,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->fastrender = (*args && options[OPT_FASTRENDER].result[0] == 'y');
 	}
 
-	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+	err = _ggiAddDL(vis, _ggiGetConfigHandle(),
+			"helper-mansync", NULL, priv->opmansync, 0);
 	if (err) {
 		fprintf(stderr, 
 			"display-aa: Cannot load required helper-mansync!\n");

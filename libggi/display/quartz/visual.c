@@ -138,7 +138,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			err = GGI_ENOMEM;
 			goto out;
 		}	/* if */
-		err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+		err = _ggiAddDL(vis, _ggiGetConfigHandle(),
+				"helper-mansync", NULL, priv->opmansync, 0);
 		if (err != GGI_OK) {
 			fprintf(stderr,
 				"display-quartz: Cannot load required helper-mansync!\n");

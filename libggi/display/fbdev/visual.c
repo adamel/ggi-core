@@ -665,7 +665,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		vtswarg.novt = novt;
 
-		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
+		if (_ggiAddDL(vis, _ggiGetConfigHandle(),
+				"helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    == 0) {
 			vtnum = vtswarg.vtnum;
 			priv->doswitch = vtswarg.doswitch;

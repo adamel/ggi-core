@@ -79,7 +79,8 @@ static int _GGIdomode(ggi_visual *vis)
 	LIBGGI_PAL(vis)->clut.size = 256;	
 
 	for(id=1;0==GGI_aa_getapi(vis,id,sugname,args);id++) {
-		err = _ggiOpenDL(vis, sugname, args, NULL);
+		err = _ggiOpenDL(vis, _ggiGetConfigHandle(),
+				sugname, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-aa: Can't open the %s (%s) library.\n",
 				sugname,args);

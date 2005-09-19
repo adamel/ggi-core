@@ -38,7 +38,7 @@ ggi_visual_t _ggiProbeTarget(void)
 	ggi_visual_t vis = NULL;
 
 	DPRINT_CORE("Launch display-auto\n");
-	err = _ggiProbeDL(NULL, "display-auto", NULL, &vis, 0,
+	err = _ggiProbeDL(NULL, _ggiGetConfigHandle(), "display-auto", NULL, &vis, 0,
 			  &dlh, &dlret);
 	if (err) {
 		DPRINT_CORE("display-auto failed\n");
