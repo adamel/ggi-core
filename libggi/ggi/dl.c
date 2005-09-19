@@ -171,7 +171,7 @@ ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis, const void *conffilehandle,
 	ggi_dlhandle_l *tmp;
 	ggi_dlhandle *dlh;
 	uint32_t dlret = 0;
-	int err = 0;
+	int err = GGI_ENODEVICE;
 	struct gg_location_iter match;
 
 
