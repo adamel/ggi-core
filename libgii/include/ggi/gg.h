@@ -273,7 +273,7 @@ GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
  * The function will always fail currently, but the symbol is there
  * to not break builds
  */
-GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
+GGAPIFUNC int ggConfigExpandAlias(const void *confhandle, const char *list_in,
 				  char *list_out, size_t outmax);
 
 /*
