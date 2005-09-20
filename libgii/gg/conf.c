@@ -494,6 +494,7 @@ int ggConfigExpandAlias(const void *confhandle, const char *list_in,
 	struct gg_target_iter match;
 	int count = 0;
 	
+	DPRINT("*** ggConfigExpandAlias is deprecated.\n");
 	*list_out = '\0';
 	match.config = confhandle;
 	match.input = list_in;
