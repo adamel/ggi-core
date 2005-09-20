@@ -1,7 +1,7 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
-noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched \
-		  scope config
+noinst_PROGRAMS = config cpuinfo demo inputinfo \
+		filter scope tasksched
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
