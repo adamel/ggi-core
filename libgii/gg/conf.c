@@ -500,7 +500,7 @@ int ggConfigExpandAlias(const void *confhandle, const char *list_in,
 	ggConfigIterTarget(&match);
 	GG_ITER_FOREACH(&match) {
 		if(count++)
-			strlcat(list_out,":",outmax);
+			ggstrlcat(list_out,":",outmax);
 		ggstrlcat(list_out,"(",outmax);
 		ggstrlcat(list_out,match.target,outmax);
 		ggstrlcat(list_out,":",outmax);
