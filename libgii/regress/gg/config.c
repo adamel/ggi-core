@@ -62,7 +62,7 @@ static void testcase2(const char *desc)
 	n = 0;
 	err = 0;
 	GG_ITER_FOREACH(&match) {
-		if (!strcmp(match.target, expected_names[n])) {
+		if (strcmp(match.target, expected_names[n]) != 0) {
 			printfailure("expected target value: '%s'\n"
 				"actual target value: '%s'\n",
 				expected_names[n], match.target);
@@ -70,7 +70,7 @@ static void testcase2(const char *desc)
 			break;
 		}
 
-		if (!strcmp(match.options, expected_options[n])) {
+		if (strcmp(match.options, expected_options[n]) != 0) {
 			printfailure("expected option value: '%s'\n"
 				"actual option value: '%s'\n",
 				expected_options[n], match.options);
@@ -126,14 +126,14 @@ static void testcase3(const char *desc)
 		match.config = cfg;
 		ggConfigIterLocation(&match);
 		GG_ITER_FOREACH(&match) {
-			if (!strcmp(match.location, expected_module[n])) {
+			if (strcmp(match.location, expected_module[n]) != 0) {
 				printfailure("expected location value: '%s'\n"
 					"actual location value: '%s'\n",
 					expected_module[n], match.location);
 				err = 1;
 				break;
 			}
-			if (!strcmp(match.symbol, expected_symbol[n])) {
+			if (strcmp(match.symbol, expected_symbol[n]) != 0) {
 				printfailure("expected symbol value: '%s'\n"
 					"actual symbol value: '%s'\n",
 					expected_symbol[n], match.symbol);
@@ -143,6 +143,8 @@ static void testcase3(const char *desc)
 		}
 		GG_ITER_DONE(&match);
 		n++;
+
+		if (err) break;
 	}
 
 	ggFreeConfig(cfg);
