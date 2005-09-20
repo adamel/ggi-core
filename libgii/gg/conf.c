@@ -491,55 +491,23 @@ const char *ggMatchConfig(const void *conf, const char *name,
 int ggConfigExpandAlias(const void *confhandle, const char *list_in,
 			char *list_out, size_t outmax)
 {
-	char *current;
-	const char *newcur;
-	char buffer[1024];
-	int loopcnt = 0;
-	int matchlen, outremain;
-
 	struct gg_target_iter match;
-
-	DPRINT("*** ggConfigExpandAlias is deprecated.\n");
-
-
-	if (outmax > 0) *list_out = '\0';
-	if (strlen(list_in) + 1 > outmax) return GGI_ENOMEM;
-	ggstrlcpy(list_out, list_in, outmax * sizeof(*list_out));
-	outremain = outmax - strlen(list_out) - 1;
-
-	current = list_out;
-	while (*current) {
-		if (*current == ':') {
-			current++;
-			continue;
-		}
-
-		newcur = ggParseTarget(current, buffer, sizeof(buffer));
-		if (NULL == newcur) return GGI_EARGINVAL;
-
-		match.input = current;
-		match.config = confhandle;
-		ggConfigIterTarget(&match);
-		GG_ITER_FOREACH(&match) {
-			if (match.target && match.target[0] == '*') {
-				if (loopcnt++ > 100) return GGI_EARGINVAL;
-				matchlen = strlen(match.target + 2);
-				if ((outremain + newcur - current - matchlen) > 0) {
-					memmove(current + matchlen,
-						newcur, strlen(newcur)+1);
-					memcpy(current, match.target + 2,
-						(unsigned)matchlen);
-					outremain += newcur - current - matchlen - 1;
-				} else {
-					return GGI_ENOMEM;
-				}
-			} else {
-				current = newcur;
-			}
-		}
-		GG_ITER_DONE(&match);
+	int count = 0;
+	
+	*list_out = '\0';
+	match.config = confhandle;
+	match.input = list_in;
+	ggConfigIterTarget(&match);
+	GG_ITER_FOREACH(&match) {
+		if(count++)
+			strlcat(list_out,":",outmax);
+		ggstrlcat(list_out,"(",outmax);
+		ggstrlcat(list_out,match.target,outmax);
+		ggstrlcat(list_out,":",outmax);
+		ggstrlcat(list_out,match.options,outmax);
+		ggstrlcat(list_out,")",outmax);
 	}
-
+	GG_ITER_DONE(&match);
 	return 0;
 }
 
