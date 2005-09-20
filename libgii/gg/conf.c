@@ -503,8 +503,10 @@ int ggConfigExpandAlias(const void *confhandle, const char *list_in,
 			ggstrlcat(list_out,":",outmax);
 		ggstrlcat(list_out,"(",outmax);
 		ggstrlcat(list_out,match.target,outmax);
-		ggstrlcat(list_out,":",outmax);
-		ggstrlcat(list_out,match.options,outmax);
+		if (match.options != "") {
+			ggstrlcat(list_out,":",outmax);
+			ggstrlcat(list_out,match.options,outmax);
+		}
 		ggstrlcat(list_out,")",outmax);
 	}
 	GG_ITER_DONE(&match);
