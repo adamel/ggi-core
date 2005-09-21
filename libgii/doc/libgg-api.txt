@@ -29,7 +29,7 @@ Synopsis
 
   int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 
-  struct gg_observable *
+  struct gg_publisher *
 	 ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
 
 
