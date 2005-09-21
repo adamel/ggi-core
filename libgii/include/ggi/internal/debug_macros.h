@@ -3,7 +3,7 @@
 
    Debug macros definition
 
-   Copyright (C) 2004      Eric Faurot	        [eric.faurot@info.unicaen.fr]
+   Copyright (C) 2004      Eric Faurot	        [eric.faurot@gmail.com]
    Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -35,7 +35,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#define DEBUG_ALL	0x0fffffff /* Allowed fields mask */
+#define DEBUG_ALL	0x0fffffff /* Allowed fields mask  */
 #define DEBUG_ENABLED	0x80000000 /* debug enabled        */
 #define DEBUG_SYNC	0x40000000 /* debug sync           */
 #define DEBUG_LEVEL     0x30000000 /* debug level mask     */
@@ -62,8 +62,8 @@
     if ((state&field) && ((state&DEBUG_LEVEL) >= level)) {                   \
 	    va_list args;                                                    \
 	    fprintf(stderr, "[" DEBUG_NAMESPACE "] " severity);              \
-	    va_start(args, form);                                          \
-	    vfprintf(stderr, form, args);                                  \
+	    va_start(args, form);                                            \
+	    vfprintf(stderr, form, args);                                    \
 	    va_end(args);                                                    \
 	    if (state & DEBUG_SYNC) fflush(stderr);                          \
     }                                                                        \
@@ -146,6 +146,8 @@ static inline void _dmessage(unsigned int state,
 /* */
 
 #else   /* DEBUG */
+
+#define DMESSAGE(state, severity, level, field) do {}while(0)
 
 #define DNOTICE0(state, field)  do{}while(0)
 #define DWARNING0(state, field) do{}while(0)

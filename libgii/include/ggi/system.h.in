@@ -52,10 +52,22 @@
  * dllimport even if there is no need to import it
  * from a dll (i.e. when linking statically).
  */
-# define EXPORTVAR	extern
-# define IMPORTVAR	extern __declspec(dllimport)
-# define EXPORTFUNC	/* empty */
-# define IMPORTFUNC	extern
+# define EXPORTVAR      extern
+# define IMPORTVAR      extern __declspec(dllimport)
+# define EXPORTFUNC     /* empty */
+# define IMPORTFUNC     extern
+#elif defined(__WIN32__)
+/* But on win32, gcc can't build shared and static
+ * libraries at the same time. auto-import should work
+ * but it doesn't for variables (segfault in libggiwmh,
+ * libgii and libggi seem fine by themselves).
+ * So favour shared, and force users to configure
+ * --disable-static.
+ */
+# define EXPORTVAR      extern __declspec(dllexport)
+# define IMPORTVAR      extern __declspec(dllimport)
+# define EXPORTFUNC     __declspec(dllexport)
+# define IMPORTFUNC     extern __declspec(dllimport)
 #else
 # define EXPORTVAR	extern
 # define IMPORTVAR	extern
