@@ -1,7 +1,7 @@
 Dynamic Interface Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggInstallRealm ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIByID ggGetObservable
+.. manpage:: 3 ggInstallRealm ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIByID ggGetAPIPublisher
 
 
 Synopsis
@@ -196,5 +196,4 @@ argument.
 See also
 --------
 
-
-man:`ggObserve(3)`, man:`ggDelObserver(3)`, man:`ggTellObservers(3)`
+man:`ggAddObserver(3)`, man:`ggDelObserver(3)`
