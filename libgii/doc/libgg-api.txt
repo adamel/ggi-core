@@ -68,7 +68,7 @@ Description
 
 `ggInstallRealm` is used to prepare a new realm.  LibGG provides
 default realm that will be known as ``NULL``, so it is usually not
-usefulle to define another one.  All functions taking a :p:`realm`
+usefull to define another one.  All functions taking a :p:`realm`
 argument can take ``NULL`` instead. It is also recommended.
 
 `ggInitAPI` registers an interface to the given :p:`realm` and
@@ -90,14 +90,14 @@ installed on a realm, so it is unique within the same realm at
 runtime. The api name, on the other hand is unique by design.
 
 `ggNewStem` and `ggDelStem` are used to create and destroy stem
-objects. For all its lifetime, a stem belong to the realm that created
-it.  When created, a stem does not provide any functionnality, besides
-the ones defined in this framework.  Upon deletion, all interface
-still attached on it will be cleanly detached.
+objects. For all its lifetime, a stem belongs to the realm that
+created it.  When created, a stem does not provide any functionnality,
+besides the ones defined in this framework.  Upon deletion, all
+interfaces still attached on it will be cleanly detached.
 
 `ggAttachAPI` and `ggDetachAPI` are used to attach and detach an
 interface on a stem respectively. An attachment count is kept
-internally, so the initialization/finalization will only occur if
+internally, so initialization/finalization will only occur if
 necessary (on first attachmeent or when the counter is down to 0).
 
 
@@ -126,7 +126,7 @@ Return value
 - `GGI_ENOMEM` if the default realm could not be allocated.
 
 
-`ggInitAPI` return the number of time this interface is already
+`ggInitAPI` returns the number of time this interface is already
 registered (0 means first time) or a negative error code:
 
 - `GGI_ENOTFOUND` if the interface is registered on the default realm
@@ -137,7 +137,7 @@ registered (0 means first time) or a negative error code:
 - `GGI_EUNKNOWN` if the interface was installed for the first time,
   but the interface-specific initialization failed.
 
-`ggExitAPI` return the number of time this interface is still
+`ggExitAPI` returns the number of time this interface is still
 installed (0 means not anymore) or a negatice error code:
 
 - `GGI_ENOTALLOC` if the interface is not currently installed.
