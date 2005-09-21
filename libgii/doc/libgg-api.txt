@@ -36,8 +36,31 @@ Synopsis
 Description
 -----------
 
+These functions provides a framework for managing dynamic interfaces,
+or capacities attached to or revoked from object at runtime.  There
+are three structures involved: gg_realm, gg_api, and gg_stem.  A
+`gg_stem` is an *void object*. As the name suggests, it is an object
+that has no application-specific behavior when created, but that can
+be *blessed* with any capability at runtime, by *attaching* an
+interface to it. Once an interface is attached to a stem, the stem
+*provides* this interface (meaning that interface-specific functions
+can be used with this item) until the interface is *detached*.  Each
+interface that can be attached dynamically to a stem is described by a
+`gg_api` structure.  To be usable, an interface must first be
+*installed* on a `gg_realm`.  A realm basically defines a pool of
+interfaces that can be attached at the same on a stem.  The realm is
+also responsible for creating new stems. Every stem belong to only one
+realm, and can be blessed with any interface installed on that realm.
 
-TODO
+Note that the framework is very generic and does not impose any
+restriction on interfaces which can be attached to stems, providing it
+with orthogonal capabilities.  The only requirements is that each API
+must have a unique name.  The point is to allow possible (but not
+mandatory) cooperations between interfaces installed on the same stem.
+Using simple message passing features offered by the observer
+implementation, interfaces can be notified of each other's presence
+and activity on the same stem, without depending on one another at
+build time.
 
 
 Return value
