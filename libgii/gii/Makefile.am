@@ -12,7 +12,7 @@ lib_LTLIBRARIES = libgii.la
 
 libgii_la_SOURCES = builtins.c dl.c gii.c init.c unix.c
 libgii_la_LDFLAGS = $(extra_libraries) $(builtins_flags) \
-	-version-info 1:0:0 -no-undefined \
+	-version-info 1:1:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
