@@ -1807,7 +1807,6 @@ display/palemu/Makefile
 display/sub/Makefile
 display/svgalib/Makefile
 display/vgl/Makefile
-display/wsfb/Makefile
 display/tele/Makefile
 display/terminfo/Makefile
 display/tile/Makefile
