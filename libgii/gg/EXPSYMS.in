@@ -30,6 +30,7 @@ ggMLoadModule
 ggMatchConfig
 ggNewScope
 ggNotifyObservers
+ggPanic
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup

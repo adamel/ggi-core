@@ -248,3 +248,8 @@ int ggExit(void)
 
 	return 0;
 }
+
+void ggPanic(const char* str) {
+  	fprintf(stderr, str);
+	abort();
+}

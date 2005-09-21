@@ -46,6 +46,8 @@ GGAPIFUNC int ggInit(void);
 
 GGAPIFUNC int ggExit(void);
 
+GGAPIFUNC void ggPanic(const char*);
+
 /*
 ******************************************************************************
  Time functions
