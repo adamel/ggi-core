@@ -20,8 +20,8 @@ ggFreeConfig
 ggFromScope
 ggGetAPIByID
 ggGetAPIByName
+ggGetAPIPublisher
 ggGetFileOpt
-ggGetPublisherForAPI
 ggGetScope
 ggGetSwarType
 ggGetUserDir

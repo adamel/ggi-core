@@ -232,13 +232,14 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
 	struct gg_api_change msg;
-	int res;
 	
 	DPRINT_API("ggAttachAPI(api=%p, stem=%p)\n", api, stem);
-	
-	APP_ASSERT((api->_realm == stem->_realm),
-		   "- api and stem do not belong to the same realm.\n");
-	
+
+	if(api->_realm == stem->_realm) {
+	      DPRINT_API("! api and stem do not belong to the same realm.\n");
+	      return GGI_ENOMATCH;
+	}
+
 	/* alloc more slots in the api slot vector if needed */
 	
 	if (api->id >= stem->_api_num) {
@@ -268,10 +269,9 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	slot->_attachcount = 0;
 	
 	if(api->ops.attach) {
-		res = api->ops.attach(api, stem); /* OUT */
-		if(res) {
+		if(api->ops.attach(api, stem)) { /* OUT */
 			DPRINT_API("! api attach callback failed.\n");
-			return res;
+			return GGI_EUNKNOWN;
 		}
 	}
 	
@@ -293,8 +293,10 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
 	
-	APP_ASSERT((api->_realm == stem->_realm),
-		   "! api and stem do not belong to the same realm.\n");
+	if(api->_realm == stem->_realm) {
+	      DPRINT_API("! api and stem do not belong to the same realm.\n");
+	      return GGI_ENOMATCH;
+	}
 	
 	if (!STEM_HAS_API(stem, api)) {
 		DPRINT_API("! api not attached.\n");
@@ -436,7 +438,7 @@ ggDumpStem(struct gg_api *api, struct gg_stem *stem)
 
 
 struct gg_publisher *
-ggGetPublisherForAPI(struct gg_api * api, struct gg_stem * stem, int code)
+ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 {
 	struct gg_publisher * obs;
 	

@@ -97,7 +97,7 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem(NULL);
 	
-	obs = ggAddObserver(ggGetPublisherForAPI(NULL, o1, GG_PUBLISHER_API_CHANGE),
+	obs = ggAddObserver(ggGetAPIPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
 			    &_apiChange,
 			    NULL);
 	

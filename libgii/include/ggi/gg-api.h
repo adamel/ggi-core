@@ -317,75 +317,20 @@ struct gg_realm {
 */
 int ggInstallRealm(struct gg_realm *realm);
 
-/*
-**  Register a new API to the realm.
-**
-**  @realm: the realm on which this api is installed.
-**  @api: the api structure. It must be correctly initialized.
-**
-**  returns:
-**  - GGI_EBUSY if the API is already installed on another realm,
-**    or if another API with the same name is already installed
-**  - >= 0, API has been successfully installed on the realm, and
-**  the number of precedent attachments is returned. 0 means first
-**  time.
-**
-**  Code that successfully calls ggInitAPI on an API is responsible
-**  for calling ggExitAPI "symetrically" later.
-*/
 int ggInitAPI(struct gg_realm *, struct gg_api *);
 
-/*
-**  Remove the API from the realm it is registered on.
-**
-**  returns: 
-**  - GGI_ENOTALLOC if the API is not installed on a realm
-**  - GGI_EBUSY is the API must really shutdown, but is still attached
-**    on one or more stems.
-**  - >= 0, the number of time this API is still installed on the
-**  realm. 0 means the API can be safely shutdown.
-*/
 int ggExitAPI(struct gg_api *);
 
-/*
-**  Retrieve an API by its canonical name.
-**
-**  @name:  canonical name of the API.
-**
-**  return: the api, or NULL if it is not registered.
-*/
 struct gg_api* ggGetAPIByName(struct gg_realm*, const char *);
 
-/*
-**  Retrieve an API by its id.
-*/
 struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
 
-
-/*
-**  Create a new stem object from the given realm.
-*/
 struct gg_stem* ggNewStem(struct gg_realm *);
 
-/*
-**  Delete an stem. This will detach all API attached to it.
-*/
 void ggDelStem(struct gg_stem *);
 
-/*
-**  Attach the API to a stem.
-**  return the number of times this API has already been attached
-**  0 means first time.
-**
-**  Code that successfully calls ggAttachPI on an stem is responsible
-**  for calling ggDetachAPI "symetrically" later.
-*/
 int  ggAttachAPI(struct gg_api *, struct gg_stem *);
 
-/*
-**  Detach the API from the stem.
-**  Return the number of times this API is still attached.
-*/
 int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 
 /*
@@ -427,7 +372,7 @@ int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 **
 */
 struct gg_publisher *
-ggGetPublisherForAPI(struct gg_api *, struct gg_stem *, int code);
+ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
 
 
 /*
