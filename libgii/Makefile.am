@@ -6,7 +6,7 @@ SUBDIRS = include gg input filter gii input-shared filter-shared regress demos d
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
 giiconfdata_DATA = libgii.conf
 
-DISTCLEANFILES = libgii.conf
+DISTCLEANFILES = libgii.conf config.lt
 
 MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
 	Makefile.in config.h.in
