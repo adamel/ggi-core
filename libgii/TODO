@@ -8,61 +8,17 @@ Status symbols
 ------------------------------------------
 Next release
 ------------------------------------------
-Version : 1.0.0
+Version : 1.1.0
 Due : ???
 
 [Building issues]
 
-* update build system to libtool 2.0, make use of latest
-  autotools features (Christoph Egger)
-
 - add support for non-gcc compilers
-
-* ggi/system.h typedefs of uint{8,16,32,64}:
-  instead of unconditionally typdef'ing uint{8,16,32,64}, peruse stdint.h
-  and only fallback to the old typedefs ifndef HAVE_STDINT_H.
-  Will fix using softfloat. (Eric Faurot)
-
-* building modules as built-in is a bit hackish for now.  we need a
-  better way to describe each module build requirements and use that
-  info to:
-  - compile some of them in libgii
-  - build independent library (.la .so)
-  - build mixed libraries (several module in a library)
-  - automatically generate relevant config file portion
-  (Eric Faurot, Peter Ekberg, Christoph Egger)
-
 
 [Common issues]
 
 * enhance config file system: aliases, in-file option strings, wildcards
   (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
-
-* static linking support. (merged from ggbundle)
-
-* enhance dl system: allow single library to serve multiple suggest strings.
-  When you load a DL, you get a GIIdlinit symbol which defines an 
-  initialization hook at .init.  Pass two additional parameters to .init:
-  the dl handle and a string named "suggest".  When you open a dl, first 
-  try to open it with suggest == the target name in the configuration file.
-  If that fails, try to open it with suggest == NULL as a fallback.  Init 
-  is allowed to alter the other hooks in the dl handle.  This way you can 
-  have one .so file do different things, depending on what it was called 
-  inside the configuration file.  So if you have two very similar input 
-  devices, you do not have to have an extra .so (or whatever) holding 
-  shared code in those cases where the expense of an extra .so is not 
-  justified (and they will be pretty expensive on static embedded systems 
-  when we get that part working).  To phrase it in a different way, this 
-  allows the configuration file to alter the behavior of an .so by 
-  referring to it with a different target name.
-  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
- 
-  Note: It is not implemented exactly like this but the result is the
-  roughly the same.  This is how builtins modules are activated. GII
-  modules are passed their suggest string as last argument, so they
-  are binary compatible with the old scheme.
-  (Eric Faurot)
-
 
 - Implement per-device key/value hash.
 
