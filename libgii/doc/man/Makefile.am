@@ -3,6 +3,7 @@ MAINTAINERCLEANFILES = Makefile.in
 man_MANS = \
            ggInit.3 \
            ggExit.3 \
+           ggPanic.3 \
            ggCurTime.3 \
            ggUSleep.3 \
            ggUSlumber.3 \
