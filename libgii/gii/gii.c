@@ -1259,7 +1259,7 @@ giiInit(void)
 	
 	DPRINT_CORE("giiInit()\n");
 	
-	return ggInitAPI(NULL, &_gii_api);
+	return ggInitAPI(&_gii_api);
 }
 
 int

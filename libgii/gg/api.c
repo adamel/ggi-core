@@ -61,44 +61,25 @@
 
 /* Default realm */
 
-static struct gg_realm *_realm = NULL;
+static struct gg_realm _realm;
 
-int
-ggInstallRealm(struct gg_realm *realm)
+void
+_ggInitRealm()
 {
-	DPRINT_API("ggInstallRealm(realm=%p)\n", realm);
-	
-	if (realm == NULL) {
-		if (_realm) {
-			DPRINT_API("! default realm %p already installed.\n", _realm);
-			return GGI_EBUSY;
-		}
-		
-		if((realm = _realm = calloc(1, sizeof(*realm))) == NULL) {
-			DPRINT_API("! can not alloc new default realm.\n");
-			return GGI_ENOMEM;
-		}
-	}
-	
-	if (realm->_stem_alloc < sizeof(struct gg_stem))
-		realm->_stem_alloc = sizeof(struct gg_stem);
-	
-	DPRINT_API("- realm %p installed with stem size %i.\n", realm, realm->_stem_alloc);
-	
+	struct gg_realm *realm = &_realm;
+	realm->_stem_alloc = sizeof(struct gg_stem);
 	realm->_api_ids = 0;
 	GG_LIST_INIT(&(realm->_stems));
 	GG_LIST_INIT(&(realm->_apis));
-	
-	return GGI_OK;
 }
 
-
 struct gg_api *
-ggGetAPIByName(struct gg_realm *realm, const char *name)
+ggGetAPIByName(const char *name)
 {
+	struct gg_realm *realm = NULL;
 	struct gg_api *api;
-	
-	DPRINT_API("ggGetAPIByName(realm=%p, name=\"%s\")\n", realm, name);
+
+	DPRINT_API("ggGetAPIByName(name=\"%s\")\n", name);
 	
 	if (realm == NULL)
 		if ((realm = _realm) == NULL) {
@@ -114,34 +95,13 @@ ggGetAPIByName(struct gg_realm *realm, const char *name)
 }
 
 
-struct gg_api *
-ggGetAPIByID(struct gg_realm *realm, int id)
-{
-	struct gg_api *api;
-
-	
-	DPRINT_API("ggGetAPIByID(realm=%p, id=%i)\n", realm, id);
-	
-	if (realm == NULL)
-		if ((realm = _realm) == NULL) {
-			DPRINT_API("! default realm not installed.\n");
-			return NULL;
-		}
-	
-	FOREACH_API(realm, api)
-		if(api->id == id)
-			break;
-	
-	return api;
-}
-
-
 int
-ggInitAPI(struct gg_realm *realm, struct gg_api* api)
+ggInitAPI(struct gg_api* api)
 {
+	struct gg_realm *realm = NULL;
 	int err;
 	
-	DPRINT_API("ggInitAPI(realm=%p, api=%p)\n", realm, api);
+	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
 	
 	if (realm == NULL)
 		if ((realm = _realm) == NULL) {
@@ -327,11 +287,12 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 
 
 struct gg_stem *
-ggNewStem(struct gg_realm *realm)
+ggNewStem(void)
 {
+	struct gg_realm *realm = NULL;
 	struct gg_stem *stem;
 	
-	DPRINT_API("ggNewStem(realm=%p)\n", realm);
+	DPRINT_API("ggNewStem()\n");
 	
 	if (realm == NULL)
 		realm = _realm;

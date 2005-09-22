@@ -91,11 +91,10 @@ int main(int ac, char **av) {
 	struct gg_observer *obs;
 	
 	ggInit();
-	ggInstallRealm(NULL);
 	
-	ggInitAPI(NULL, &listen);
+	ggInitAPI(&listen);
 	
-	o1 = ggNewStem(NULL);
+	o1 = ggNewStem();
 	
 	obs = ggAddObserver(ggGetAPIPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
 			    &_apiChange,

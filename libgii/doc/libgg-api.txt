@@ -1,7 +1,7 @@
 Dynamic Interface Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggInstallRealm ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIByID ggGetAPIPublisher
+.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIPublisher
 
 
 Synopsis
@@ -11,17 +11,13 @@ Synopsis
 
   #include <ggi/gg-api.h>
 
-  int ggInstallRealm(struct gg_realm *realm);
-
-  int ggInitAPI(struct gg_realm *, struct gg_api *);
+  int ggInitAPI(struct gg_api *);
 
   int ggExitAPI(struct gg_api *);
   
-  struct gg_api* ggGetAPIByName(struct gg_realm*, const char *);
+  struct gg_api* ggGetAPIByName(const char *);
 
-  struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
-
-  struct gg_stem* ggNewStem(struct gg_realm *);
+  struct gg_stem* ggNewStem();
   
   void ggDelStem(struct gg_stem *);
 
@@ -62,36 +58,28 @@ implementation, interfaces can be notified of each other's presence
 and activity on the same stem, without depending on one another at
 build time.
 
+Currently, the realms are not exposed on the API. LibGG will provide a
+default realm, so the programmer should not care about this.
 
 Description
 -----------
 
-`ggInstallRealm` is used to prepare a new realm.  LibGG provides
-default realm that will be known as ``NULL``, so it is usually not
-usefull to define another one.  All functions taking a :p:`realm`
-argument can take ``NULL`` instead. It is also recommended.
-
-`ggInitAPI` registers an interface to the given :p:`realm` and
-initializes it if needed. :p:`api` must be a pointer to a valid
-structure describing the interface.  This function will count the
-number of time an interface is installed on a stem.  Code that
-successfully calls `ggInitAPI` is responsible for calling `ggExitAPI`
-*symetrically* later.
+`ggInitAPI` registers an interface and initializes it if
+needed. :p:`api` must be a pointer to a valid structure describing the
+interface.  This function will count the number of time an interface
+is installed on a stem.  Code that successfully calls `ggInitAPI` is
+responsible for calling `ggExitAPI` *symetrically* later.
 
 `ggExitAPI` is used to bring an interface down when not needed any
 more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements
 the use count.
 
-`ggGetAPIByName` and `ggGetAPIByID` are used to retreive an interface
-installed on a realm by its well-known name or unique id respectively.
-Note that the id is given at runtime when the interface is first
-installed on a realm, so it is unique within the same realm at
-runtime. The api name, on the other hand is unique by design.
+`ggGetAPIByName` is used to retreive an installed interface by its
+well-known name.  The name is supposed to be unique by design.
 
 `ggNewStem` and `ggDelStem` are used to create and destroy stem
-objects. For all its lifetime, a stem belongs to the realm that
-created it.  When created, a stem does not provide any functionnality,
+objects.  When created, a stem does not provide any functionnality,
 besides the ones defined in this framework.  Upon deletion, all
 interfaces still attached on it will be cleanly detached.
 
@@ -118,22 +106,11 @@ defiend by LibGG.
 Return value
 ------------
 
-
-`ggInstallRealm` returns:
-
-- `GGI_OK` on success,
-- `GGI_EBUSY` if ``NULL`` is given and the default realm is already installed,
-- `GGI_ENOMEM` if the default realm could not be allocated.
-
-
 `ggInitAPI` returns the number of time this interface is already
 registered (0 means first time) or a negative error code:
 
-- `GGI_ENOTFOUND` if the interface is registered on the default realm
-  but this one is not installed yet.
 - `GGI_EBUSY` if this interface is already installed on another relam,
-  or if an interface with the same name is already installed on that
-  realm.
+  or if an interface with the same name is already installed.
 - `GGI_EUNKNOWN` if the interface was installed for the first time,
   but the interface-specific initialization failed.
 

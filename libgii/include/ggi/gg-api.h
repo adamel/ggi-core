@@ -308,24 +308,13 @@ struct gg_realm {
 ************************************************************************
 */
 
-/*
-**  Realm initialisation. use NULL to get the default libgg realm.
-**  For conveniency, the realm object may become hidden in the standard
-**  API. In this case the following functions would not take the realm
-**  parameter, and additional functions would be provided when the
-**  realm is not the default.
-*/
-int ggInstallRealm(struct gg_realm *realm);
-
-int ggInitAPI(struct gg_realm *, struct gg_api *);
+int ggInitAPI(struct gg_api *);
 
 int ggExitAPI(struct gg_api *);
 
-struct gg_api* ggGetAPIByName(struct gg_realm*, const char *);
+struct gg_api* ggGetAPIByName(const char *);
 
-struct gg_api* ggGetAPIByID(struct gg_realm*, int id);
-
-struct gg_stem* ggNewStem(struct gg_realm *);
+struct gg_stem* ggNewStem(void);
 
 void ggDelStem(struct gg_stem *);
 

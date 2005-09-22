@@ -18,7 +18,6 @@ ggExit
 ggExitAPI
 ggFreeConfig
 ggFromScope
-ggGetAPIByID
 ggGetAPIByName
 ggGetAPIPublisher
 ggGetFileOpt
@@ -27,7 +26,6 @@ ggGetSwarType
 ggGetUserDir
 ggInit
 ggInitAPI
-ggInstallRealm
 ggLoadConfig
 ggLock
 ggLockCreate

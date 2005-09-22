@@ -190,7 +190,7 @@ int ggInit(void)
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 
-	ggInstallRealm(NULL);
+	_ggInitRealm();
 
 	return 0;
 }
