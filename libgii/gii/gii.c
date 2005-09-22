@@ -1217,12 +1217,14 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 void giiPanic(const char *format, ...)
 {
 	va_list ap;
-
+	
+	DPRINT_CORE("! giiPanic is deprecated\n");
+	
 	va_start(ap, format);
 	vfprintf(stderr, format, ap);
 	fflush(stderr);
 	va_end(ap);
-
+		
 	while(giiExit() > 0);	/* kill all instances ! */
 	exit(1);
 }

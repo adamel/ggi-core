@@ -150,7 +150,6 @@ man_MANS = \
            giiInit.3 \
            giiExit.3 \
            giiMTInit.3 \
-           giiPanic.3 \
            giiOpen.3 \
            giiJoinInputs.3 \
            giiSplitInputs.3 \

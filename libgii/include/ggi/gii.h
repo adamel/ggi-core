@@ -55,7 +55,8 @@ GIIAPIFUNC const char *giiGetConfDir(void);
  */
 GIIAPIFUNC int  giiInit(void);
 GIIAPIFUNC int  giiExit(void);
-GIIAPIFUNC void giiPanic(const char *format, ...);
+
+/* XXX DEPRECATED */ GIIAPIFUNC void giiPanic(const char *format, ...);
 
 /* Turn on thread safe operation
  */

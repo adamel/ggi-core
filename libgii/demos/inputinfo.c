@@ -154,12 +154,16 @@ int main(void)
 	gii_event ev;
 
 	rc = giiInit();
-	if (rc < 0) giiPanic("Couldn't initialize libgii\n");
-
+	if (rc < 0) {
+		printf("Couldn't initialize libgii\n");
+		return rc;
+	}
 	/* open default input */
 	inp = giiOpen(NULL);
-	if (!inp) giiPanic("Couldn't open default input\n");
-
+	if (!inp) {
+		printf("Couldn't open default input\n");
+		goto exit;
+	}
 	/* The input target sends device infos
 	 * about all available devices at opening time.
 	 * So we just read them here and that's it.
@@ -176,7 +180,7 @@ int main(void)
 	}
 
 	giiClose(inp);
-
+exit:
 	giiExit();
 	return 0;
 }
