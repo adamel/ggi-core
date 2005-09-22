@@ -1251,14 +1251,7 @@ _giiExit(struct gg_api* api)
 int
 giiInit(void)
 {
-	/* XXX not clear yet whose responsability */
-	if(ggInit() < 0) {
-		printf("*** could not initialize libgg.\n");
-		return -1;
-	}
-	
 	DPRINT_CORE("giiInit()\n");
-	
 	return ggInitAPI(&_gii_api);
 }
 
@@ -1266,9 +1259,6 @@ int
 giiExit(void)
 {
 	DPRINT_CORE("giiExit()\n");
-	
-	ggExit();
-	
 	return ggExitAPI(&_gii_api);
 }
 
@@ -1323,9 +1313,8 @@ _giiDumpInput(struct gg_api *api, struct gg_stem *stem) {
 	_giiShowInput(GII_INPUT(stem));
 }
 
-static struct gg_publisher* _giiGetPublisher(struct gg_api * api,
-					     struct gg_stem * stem,
-					     int code) {
+static struct gg_publisher*
+_giiGetPublisher(struct gg_api * api, struct gg_stem * stem, int code) {
 	if (stem) {
 		switch(code) {
 		case GII_PUBLISHER_SOURCE_CHANGE:

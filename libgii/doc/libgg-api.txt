@@ -112,7 +112,8 @@ registered (0 means first time) or a negative error code:
 - `GGI_EBUSY` if this interface is already installed on another relam,
   or if an interface with the same name is already installed.
 - `GGI_EUNKNOWN` if the interface was installed for the first time,
-  but the interface-specific initialization failed.
+  but the interface-specific initialization failed, or if libgg could
+  be initialized.
 
 `ggExitAPI` returns the number of time this interface is still
 installed (0 means not anymore) or a negatice error code:

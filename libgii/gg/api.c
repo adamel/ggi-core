@@ -61,17 +61,8 @@
 
 /* Default realm */
 
-static struct gg_realm _realm;
-
-void
-_ggInitRealm()
-{
-	struct gg_realm *realm = &_realm;
-	realm->_stem_alloc = sizeof(struct gg_stem);
-	realm->_api_ids = 0;
-	GG_LIST_INIT(&(realm->_stems));
-	GG_LIST_INIT(&(realm->_apis));
-}
+static struct gg_realm _realm = GG_REALM_INITIALIZER(sizeof(struct gg_stem),
+						     NULL, NULL);
 
 struct gg_api *
 ggGetAPIByName(const char *name)
@@ -82,10 +73,7 @@ ggGetAPIByName(const char *name)
 	DPRINT_API("ggGetAPIByName(name=\"%s\")\n", name);
 	
 	if (realm == NULL)
-		if ((realm = _realm) == NULL) {
-			DPRINT_API("! default realm not installed.\n");
-			return NULL;
-		}
+		realm = &_realm;
 	
 	FOREACH_API(realm, api)
 		if(!strcmp(api->name, name))
@@ -103,22 +91,26 @@ ggInitAPI(struct gg_api* api)
 	
 	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
 	
+	if (ggInit() < 0) {
+		DPRINT_API("! Coul not initialize libgg.\n");
+		return GGI_EUNKNOWN;
+	}
+	
 	if (realm == NULL)
-		if ((realm = _realm) == NULL) {
-			DPRINT_API("! default realm not installed.\n");
-			return GGI_ENOTFOUND;
-		}
+		realm = &_realm;
 	
 	if (api->_realm != NULL) {
 		if (api->_realm == realm)
 			goto skip;
 		DPRINT_API("! api \"%s\" already bound to realm %p.\n",
 			   api->name, api->_realm);
+		ggExit();
 		return GGI_EBUSY;
 	}
 	
 	if(ggGetAPIByName(realm, api->name)) {
 		DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
+		ggExit();
 		return GGI_EBUSY;
 	}
 	
@@ -139,6 +131,7 @@ ggInitAPI(struct gg_api* api)
 				realm->_api_ids--;
 			REMOVE_API(realm, api);
 			api->_realm = NULL;
+			ggExit();
 			return GGI_EUNKNOWN;
 		}
 	
@@ -168,9 +161,11 @@ ggExitAPI(struct gg_api *api)
 		return GGI_EBUSY;
 	}
 	
+	
 	left = --api->_initcount;
 	if (left) {
 		DPRINT_API("- api \"%s\" has %i invication left.\n", api->name, left);
+		ggExit();
 		return left;
 	}
 	
@@ -182,9 +177,9 @@ ggExitAPI(struct gg_api *api)
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
 	
+	ggExit();
 	return GGI_OK;
 }
-
 
 
 int

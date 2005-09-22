@@ -90,8 +90,6 @@ int main(int ac, char **av) {
 	struct gg_stem *o1;
 	struct gg_observer *obs;
 	
-	ggInit();
-	
 	ggInitAPI(&listen);
 	
 	o1 = ggNewStem();
