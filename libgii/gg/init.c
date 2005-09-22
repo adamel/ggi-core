@@ -252,7 +252,13 @@ int ggExit(void)
 	return 0;
 }
 
-void ggPanic(const char* str) {
-  	fprintf(stderr, str);
+void ggPanic(const char* format, ...) {
+	va_list ap;
+
+	va_start(ap, format);
+	vfprintf(stderr, format, ap);
+	fflush(stderr);
+	va_end(ap);
+	
 	abort();
 }

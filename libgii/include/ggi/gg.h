@@ -46,7 +46,7 @@ GGAPIFUNC int ggInit(void);
 
 GGAPIFUNC int ggExit(void);
 
-GGAPIFUNC void ggPanic(const char*);
+GGAPIFUNC void ggPanic(const char*, ...);
 
 /*
 ******************************************************************************
