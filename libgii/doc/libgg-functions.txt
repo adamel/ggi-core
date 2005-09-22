@@ -18,7 +18,7 @@ Synopsis
 
   int ggExit();
 
-  void ggPanic(const char* message);
+  void ggPanic(const char* format, ...);
 
 Description
 -----------
@@ -92,8 +92,8 @@ See the `ggAddTask` manpage for more detail on that subject.
 
 
 `ggPanic` can be used when the program reaches an erroneous and
-unrecoverable state.  It will simply display the given error
-:p:`message` and shutdown the program, possibly dumping the process
+unrecoverable state.  It will simply display the given :p:`format`ted
+message error and shutdown the program, possibly dumping the process
 image for an autopsy.
 
 
