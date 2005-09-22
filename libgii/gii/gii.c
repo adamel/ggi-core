@@ -93,6 +93,8 @@ static struct gg_api _gii_api = GG_API_INITIALIZER(
 		   _giiDumpInput)
 	);
 
+struct gg_api * libgii = &_gii_api;
+
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
 #define GII_PRIV(stem) STEM_API_PRIV(stem,(&_gii_api))
 
@@ -778,22 +780,6 @@ giiGetConfDir(void)
 	return GIICONFDIR + GIITAGLEN;
 }
 
-int
-giiAttach(struct gg_stem *stem)
-{
-	DPRINT_CORE("giiAttach(%p)\n", stem);
-	
-	return ggAttachAPI(&_gii_api, stem);
-}
-
-int
-giiDetach(struct gg_stem *stem)
-{
-	DPRINT_CORE("giiDetach(%p)\n", stem);
-	
-	return ggDetachAPI(&_gii_api, stem);
-}
-
 gii_input
 giiInput(void)
 {
@@ -801,7 +787,7 @@ giiInput(void)
 	
 	DPRINT_CORE("giiInput()\n");
 	
-	if((stem = ggNewStem(NULL)) == NULL)
+	if((stem = ggNewStem()) == NULL)
 		return NULL;
 	
 	if(giiAttach(stem) < 0) {
@@ -1248,19 +1234,6 @@ _giiExit(struct gg_api* api)
 	api = NULL;
 }
 
-int
-giiInit(void)
-{
-	DPRINT_CORE("giiInit()\n");
-	return ggInitAPI(&_gii_api);
-}
-
-int
-giiExit(void)
-{
-	DPRINT_CORE("giiExit()\n");
-	return ggExitAPI(&_gii_api);
-}
 
 static void
 _giiShowDevice(struct gii_device *dev) {

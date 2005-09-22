@@ -30,6 +30,7 @@
 #ifndef _GGI__GII_H
 #define _GGI__GII_H
 
+#include <ggi/gg-api.h>
 #include <ggi/gii-defs.h>
 #include <ggi/gii-events.h>
 
@@ -42,38 +43,32 @@ __BEGIN_DECLS
 
 /*
 ************************************************************************
-**  Administrative functions
+**  API definition
 ************************************************************************
 */
 
-/* Enter and leave the library.
- */
-GIIAPIFUNC int  giiInit(void);
-GIIAPIFUNC int  giiExit(void);
+/*  The LibGII interface.
+*/
+GIIAPIVAR struct gg_api *libgii;
 
-const char * giiGetConfDir(void);
+/*  A stem on wich the gii api is attached.
+*/
+typedef struct gg_stem *gii_input;
+
+/*  Publishers and events.
+*/
+
+/*  Issued after a source join or leave an input
+*/
+#define GII_PUBLISHER_SOURCE_CHANGE  0
+#define GII_PUBLISH_SOURCE_OPENED 0
+#define GII_PUBLISH_SOURCE_CLOSED 1
 
 /*
 ************************************************************************
 **  Input manipulation functions
 ************************************************************************
 */
-
-/*  gii_input designate a stem on wich the gii api is attached.
- */
-typedef struct gg_stem * gii_input;
-
-/*  Attach/Detach the gii API to/from a stem.
- */
-GIIAPIFUNC int giiAttach(struct gg_stem *);
-GIIAPIFUNC int giiDetach(gii_input);
-
-/*  Creates a new stem and attach the gii api to it.
- *  This is actually a conveniency shortcut for
- *     if((s = ggNewStem())) if(giiAttach(s) < 0) {ggDelStem(s);s=NULL;}
- *     return s
- */
-GIIAPIFUNC gii_input giiInput(void);
 
 /*  Add one or more source to an input. return the number of
  *  sources that were added, 0 for none, or an error code.
@@ -132,17 +127,13 @@ GIIAPIFUNC int giiQueryValInfo(gii_input inp,
 			       uint32_t valnumber,
 			       struct gii_cmddata_valinfo *info);
 
+GIIAPIFUNC const char * giiGetConfDir(void);
 
 /*
 ************************************************************************
 **  Publishers
 ************************************************************************
 */
-
-/* Issued after a source join or leave an input */
-#define GII_PUBLISHER_SOURCE_CHANGE  0
-#define GII_PUBLISH_SOURCE_OPENED 0
-#define GII_PUBLISH_SOURCE_CLOSED 1
 
 __END_DECLS
 
