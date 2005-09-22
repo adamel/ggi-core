@@ -5,7 +5,7 @@ AC_PREREQ(2.13)
 
 AC_INIT(input/stdin/input.c)
 
-AM_INIT_AUTOMAKE([libgii],[0.9.1],[-])
+AM_INIT_AUTOMAKE([libgii],[0.9.2],[-])
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
