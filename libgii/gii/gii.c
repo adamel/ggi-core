@@ -780,24 +780,6 @@ giiGetConfDir(void)
 	return GIICONFDIR + GIITAGLEN;
 }
 
-gii_input
-giiInput(void)
-{
-	struct gg_stem * stem;
-	
-	DPRINT_CORE("giiInput()\n");
-	
-	if((stem = ggNewStem()) == NULL)
-		return NULL;
-	
-	if(giiAttach(stem) < 0) {
-		ggDelStem(stem);
-		return NULL;
-	}
-	
-	return (gii_input)stem;
-}
-
 static int
 _giiAddSource(struct gii_input *inp,
 	      gg_scope scope,
@@ -1257,7 +1239,7 @@ _giiShowSource(struct gii_source *src) {
 	
 	printf("    [source] origin=0x%08x\n"
 	       "             driver=\"%s\" version=\"%s\"\n"
-	       "             setmask=0x08x mask=0x%08x flags=0x%08x\n"
+	       "             setmask=0x%08x mask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
 	       src->origin,
 	       src->driver, src->version,
@@ -1273,7 +1255,7 @@ _giiShowInput(struct gii_input *inp) {
 	struct gii_source *src;
 	
 	printf("[input] %p\n"
-	       "        setmask=0x08x canmask=0x%08x\n",
+	       "        setmask=0x%08x canmask=0x%08x\n",
 	       (void*)inp,
 	       inp->setmask, inp->setmask);
 	

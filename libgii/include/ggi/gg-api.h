@@ -300,7 +300,7 @@ struct gg_realm {
 	GG_LIST_HEAD(gg_api_list,  gg_api)  _apis;
 };
 
-#define GG_REALM_INITIALIZER(al, in, fi) {0,al,in,NULL,{ NULL },{ NULL }}
+#define GG_REALM_INITIALIZER(al, in, fi) {0,al,in,fi,NULL,{ NULL },{ NULL }}
 
 /*
 ************************************************************************

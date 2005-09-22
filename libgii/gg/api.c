@@ -87,6 +87,7 @@ int
 ggInitAPI(struct gg_api* api)
 {
 	struct gg_realm *realm = NULL;
+	struct gg_api *tmp;
 	int err;
 	
 	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
@@ -108,11 +109,12 @@ ggInitAPI(struct gg_api* api)
 		return GGI_EBUSY;
 	}
 	
-	if(ggGetAPIByName(realm, api->name)) {
-		DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
-		ggExit();
-		return GGI_EBUSY;
-	}
+	FOREACH_API(realm, tmp)
+		if(!strcmp(tmp->name, api->name)) {
+			DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
+			ggExit();
+			return GGI_EBUSY;
+		}
 	
 	api->id = realm->_api_ids++;
 	api->_stemcount = 0;
@@ -190,7 +192,7 @@ ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("ggAttachAPI(api=%p, stem=%p)\n", api, stem);
 
-	if(api->_realm == stem->_realm) {
+	if(api->_realm != stem->_realm) {
 	      DPRINT_API("! api and stem do not belong to the same realm.\n");
 	      return GGI_ENOMATCH;
 	}
@@ -248,7 +250,7 @@ ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
 	
-	if(api->_realm == stem->_realm) {
+	if(api->_realm != stem->_realm) {
 	      DPRINT_API("! api and stem do not belong to the same realm.\n");
 	      return GGI_ENOMATCH;
 	}
@@ -290,7 +292,7 @@ ggNewStem(void)
 	DPRINT_API("ggNewStem()\n");
 	
 	if (realm == NULL)
-		realm = _realm;
+		realm = &_realm;
 	
 	if ((stem = calloc(1, sizeof(*stem) + realm->_stem_alloc)) == NULL) {
 		DPRINT_API("! could no alloc stem\n");
@@ -326,7 +328,9 @@ ggDelStem(struct gg_stem *stem)
 	
 	for(i = 0; i < stem->_api_num; i++)
 		if (STEM_HAS_APIID(stem, i)) {
-			api = ggGetAPIByID(realm, i);
+			FOREACH_API(realm, api)
+				if (api->id == i)
+					break;
 			DPRINT_API("- detaching api \"%s\".\n", api->name);
 			/* XXX: this may be a problem, since some
 			   library may depend on one another, so
