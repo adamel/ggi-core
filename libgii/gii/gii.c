@@ -57,14 +57,6 @@
 
 /*
 ******************************************************************************
-**  Exported variables
-******************************************************************************
-*/
-
-uint32_t _giiDebug;
-
-/*
-******************************************************************************
 **  Static variables
 ******************************************************************************
 */
@@ -84,7 +76,7 @@ static void _giiDetach(struct gg_api *, struct gg_stem *);
 static void _giiDumpInput(struct gg_api *, struct gg_stem *);
 static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
 
-static struct gg_api _gii_api = GG_API_INITIALIZER(
+static struct gg_api _libgii = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
 	GG_API_OPS(_giiInit,_giiExit,
@@ -93,10 +85,10 @@ static struct gg_api _gii_api = GG_API_INITIALIZER(
 		   _giiDumpInput)
 	);
 
-struct gg_api * libgii = &_gii_api;
+struct gg_api * libgii = &_libgii;
 
-#define GII_INPUT(stem) STEM_API_DATA(stem,(&_gii_api),struct gii_input*)
-#define GII_PRIV(stem) STEM_API_PRIV(stem,(&_gii_api))
+#define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii),struct gii_input*)
+#define GII_PRIV(stem) STEM_API_PRIV(stem,(&_libgii))
 
 /*
 ******************************************************************************
@@ -1136,14 +1128,14 @@ _giiInit(struct gg_api* api)
 
 	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL)
-		_giiDebug |= DEBUG_SYNC;
+		api->debug |= DEBUG_SYNC;
 	
 	str = getenv("GII_DEBUG");
 	if (str != NULL) {
-		_giiDebug |= atoi(str) & DEBUG_ALL;
+		api->debug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("- %s debugging=%d\n",
 			    DEBUG_ISSYNC ? "sync":"async",
-			    _giiDebug);
+			    api->debug);
 	}
 	
 	/* if GII_CONFIG is set, use that */

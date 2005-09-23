@@ -29,7 +29,6 @@
 
 #include <ggi/gg.h>
 #include <ggi/gii-events.h>
-#include <ggi/internal/gii_debug.h>
 #include "libtcp.h"
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)

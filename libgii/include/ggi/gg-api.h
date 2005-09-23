@@ -28,6 +28,7 @@
 #ifndef _GGI_GG_API_H
 #define _GGI_GG_API_H
 
+#include <ggi/gg.h>
 #include <ggi/gg-queue.h>
 
 struct gg_stem;
@@ -242,7 +243,12 @@ struct gg_api {
 	**  and before being attached to any stem.
 	*/
 	struct gg_api_ops ops; 
-	
+
+	/*
+	**  Debugging flags (avoid exporting the variable)
+	*/
+	uint32_t debug;
+
 	/*
 	**  Number of stems on which this API is currently
 	**  attached. Unlesss forced, the API will not be deleted

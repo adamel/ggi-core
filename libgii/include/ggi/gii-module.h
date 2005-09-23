@@ -30,8 +30,7 @@
 #ifndef _GGI__GII_MODULE_H
 #define _GGI__GII_MODULE_H
 
-#include <ggi/gii-defs.h>
-#include <ggi/gii-events.h>
+#include <ggi/gii.h>
 
 /*
  *  This header defines the module API for gii for input/filter module
@@ -39,10 +38,6 @@
  */
 
 __BEGIN_DECLS
-
-/*  Input module might want those
- */
-/* GIIAPIVAR uint32_t _giiDebug; */
 
 /*
 ************************************************************************
