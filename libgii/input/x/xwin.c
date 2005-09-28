@@ -217,6 +217,17 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		_giiEventBlank(&giiev, sizeof(gii_event));
 
+
+		/* Note, X11 keycode range starts from 8,
+		 * while GGI's keycode range starts from 0.
+		 * So we need to do some transformation.
+		 *
+		 * XXX: Does the X11 keycode range always
+		 *    start from 8 by X11 standard or should we
+		 *    read out the value from somewhere?
+		 *    (xdpyinfo seems to do so)
+		 */
+
 		switch(xev.type) {
 		case KeyPress:
 			giiev.any.size = sizeof(gii_key_event);

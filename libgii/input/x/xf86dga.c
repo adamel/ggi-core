@@ -63,6 +63,17 @@ static inline void prepare_key_event( gii_input *inp, gii_event *giiev,
 	XKeyEvent xkeyev;
 	KeySym xsym;
 
+
+	/* Note, X11 keycode range starts from 8,
+	 * while GGI's keycode range starts from 0.
+	 * So we need to do some transformation.
+	 *
+	 * XXX: Does the X11 keycode range always
+	 *    start from 8 by X11 standard or should we
+	 *    read out the value from somewhere?
+	 *    (xdpyinfo seems to do so)
+	 */
+
 	giiev->any.size = sizeof(gii_key_event);
 	giiev->any.origin = priv->origin[XDGA_DEV_KEY];
 	giiev->key.button = keycode - 8;
