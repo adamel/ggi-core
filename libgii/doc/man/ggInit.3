@@ -1,4 +1,4 @@
-.TH "ggInit" 3 "2005-09-22" "libgg-current" GGI
+.TH "ggInit" 3 "2005-09-28" "libgg-current" GGI
 .SH NAME
 \fBggInit\fR, \fBggExit\fR, \fBggPanic\fR : Initialize and uninitialize LibGG
 .SH SYNOPSIS
@@ -75,7 +75,7 @@ The same applies to cancelation of tasks scheduled with \fBggAddTask(3)\fR.
 See the \fBggAddTask(3)\fR manpage for more detail on that subject.
 
 \fBggPanic\fR can be used when the program reaches an erroneous and
-unrecoverable state.  It will simply display the given :p:format`ted
+unrecoverable state.  It will simply display the given \fIformat\fR-ted
 message error and shutdown the program, possibly dumping the process
 image for an autopsy.
 .SH RETURN VALUE
