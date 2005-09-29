@@ -131,6 +131,7 @@ GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
  * through LibGAlloc API functions.  This keeps us from losing our minds.
  */
 #define GA_RESOURCE_COMMON_MEMBERS \
+	int dummy;	/* prevents user from overriding internal states */ \
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
 	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
 	/* The following are used internally to contain parsed structure. */\

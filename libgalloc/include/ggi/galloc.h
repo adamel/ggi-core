@@ -64,7 +64,7 @@ typedef struct ggiGA_resource *ggiGA_resource_handle;
 typedef struct ggiGA_resource *ggiGA_resource_taggroup;
 typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 #else
-struct ggiGA_resource { };
+struct ggiGA_resource { int dummy; };
 
 typedef struct ggiGA_resource *ggiGA_resource_list;
 typedef struct ggiGA_resource *ggiGA_resource_handle;
