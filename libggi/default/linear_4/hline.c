@@ -55,7 +55,8 @@ do_drawhline(ggi_visual *vis, int x, int y, int w)
 
 	/* Dangling right pixel. */
 	if (w & 0x01) {
-		*(fb+(w/2)) = (*(fb+(w/2)) & 0x0F) | (fg & 0xF0);
+		fb += w/2;
+		*fb = (*fb & 0x0F) | (fg & 0xF0);
 	}
 }
 
