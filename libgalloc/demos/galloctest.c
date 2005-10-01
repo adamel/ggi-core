@@ -142,10 +142,10 @@ static int do_demo(ggi_visual_t vis)
 	r2 = NULL;
 	res1 = res2 = res3 = res4 = res5 = NULL;
 
-        /* From here down external API functions only should be used. */
+	/* From here down external API functions only should be used. */
 
 	/* Check Addmode */
-        printf("Adding a mode to the list with ggiGAAddSimpleMode\n");
+	printf("Adding a mode to the list with ggiGAAddSimpleMode\n");
 	fflush(stdout);
 	frame_res = NULL;
 	rc = ggiGAAddSimpleMode(vis, &r1,
@@ -193,10 +193,10 @@ static int do_demo(ggi_visual_t vis)
 
 		ggi_event ev;
 
-                struct timeval timeout={0,1000};
+		struct timeval timeout={0,1000};
 
-                ggiEventPoll(vis, emAll, &timeout);
-                ggUSleep(timeout.tv_usec);
+		ggiEventPoll(vis, emAll, &timeout);
+		ggUSleep(timeout.tv_usec);
 
 		while (ggiEventsQueued(vis, emAll)) {
 			ggiEventRead(vis, &ev, emAll);
