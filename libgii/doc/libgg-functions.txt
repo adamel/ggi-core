@@ -92,7 +92,7 @@ See the `ggAddTask` manpage for more detail on that subject.
 
 
 `ggPanic` can be used when the program reaches an erroneous and
-unrecoverable state.  It will simply display the given :p:`format`ted
+unrecoverable state.  It will simply display the given :p:`format`-ted
 message error and shutdown the program, possibly dumping the process
 image for an autopsy.
 
