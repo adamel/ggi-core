@@ -1,0 +1,42 @@
+.TH "ggiGACreateList" 3 "2005-10-01" "libgalloc-current" GGI
+.SH NAME
+\fBggiGACreateList\fR, \fBggiGADestroyList\fR : Create and destroy LibGAlloc resource list
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/galloc.h>
+
+ggiGA_resource_list ggiGACreateList(void);
+
+int ggiGADestroyList(ggiGA_resource_list *list);
+.fi
+
+.SH DESCRIPTION
+\fBggiGACreateList\fR creates an empty resource list.
+
+\fBggiGADestroyList\fR destroys the resource list. It empties the list via 
+\f(CWggiGAEmptyList(3)\fR before destroying.
+.SH RETURN VALUE
+\fBggiGACreateList\fR returns a pointer to the list, NULL on failure.
+
+\fBggiGADestroyList\fR returns GALLOC_OK on success or an error code,
+otherwise.
+.SH EXAMPLE
+.nb
+.nf
+int rc;
+ggiGA_resource_list list;
+
+list = ggiGACreateList();
+if (list == NULL) {
+        /* error handling */
+}
+
+/* do something with list */
+
+rc = ggiGADestroy(list);
+if (rc != GALLOC_OK) {
+        /* error handling */
+}
+.fi
+

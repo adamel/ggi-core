@@ -15,6 +15,8 @@ man_MANS = \
            ggiGASet.3 \
            ggiGAHandle.3 \
            ggiGAanprintf.3 \
+           ggiGACreateList.3 \
+           ggiGADestroyList.3 \
            ggiGAEmptyList.3 \
            ggiGAEmptyFailures.3 \
            ggiGARelease.3 \
