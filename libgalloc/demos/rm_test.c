@@ -4,7 +4,7 @@
    Test for the Range Manager.
 
    Authors:     2001 Eric Faurot     [eric.faurot@gmail.com]
-  
+
    This code is placed in the public domain and may be used freely for any
    purpose.
 
@@ -54,7 +54,7 @@ static void draw_block(size_t x, size_t l) {
 static void draw_range(rm_range_list_t * rm, int idx) {
 	unsigned int i;
 	size_t off;
-	
+
 	off=RM_START(rm,idx);
 	ggiSetGCForeground(vis,*((ggi_pixel *)RM_OWNER(rm,idx)));
 	for(i=0;i<RM_HEIGHT(rm,idx);i++) {
@@ -138,9 +138,9 @@ int main(void) {
 	rm_range_list_t * rm1;
 	rm_range_list_t * list;
 	rm_range_t r;
-	
+
 	display_init();
-	
+
 	rm_list_init(&rm1);
 	rm_list_init(&list);
 	rm_list_print(rm1,size);
@@ -149,8 +149,8 @@ int main(void) {
 	display_list(rm1);
 	display_grid(grey,size);
 	display_wait();
-	
-	
+
+
 
 	r.attribute.width=100;
 	r.attribute.height=50;
@@ -158,19 +158,19 @@ int main(void) {
 	r.constraint.stride_align=17;
 	r.attribute.flags=RANGE_STRIDE_ALIGN;
 	rm_list_add(rm1,&r);
-	
+
 	r.attribute.width=70;
 	r.attribute.height=20;
 	r.attribute.owner=&red;
 	r.attribute.flags=0;
 	rm_list_add(rm1,&r);
-	
+
 	r.attribute.width=200;
 	r.attribute.height=20;
 	r.attribute.owner=&blue;
 	r.attribute.flags=0;
 	rm_list_add(rm1,&r);
-	
+
 	r.attribute.width=40;
 	r.attribute.height=30;
 	r.attribute.owner=&green;
@@ -179,22 +179,22 @@ int main(void) {
 	r.constraint.stride_align=3;
 	r.attribute.flags= RANGE_START_MIN | RANGE_START_MAX | RANGE_STRIDE_ALIGN ;
 	rm_list_add(rm1,&r);
-	
-	
+
+
 	rm_list_fit(list,rm1,size);
 	rm_list_alloc(list,rm1);
-	
+
 	rm_list_print(list,size);
-	
+
 	display_clean();
 	display_list(list);
 	display_grid(grey,size);
 	display_wait();
-	
+
 	rm_list_exit(&rm1);
 	rm_list_exit(&list);
-	
+
 	display_exit();
-	
+
 	return 0;
 }

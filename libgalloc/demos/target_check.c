@@ -3,8 +3,8 @@
 
    Demo of the Galloc extension.
 
-   Authors:	2001 Christoph Egger	[Christoph_Egger@t-online.de]
-  
+   Authors: 2001 Christoph Egger	[Christoph_Egger@t-online.de]
+
    This code is placed in the public domain and may be used freely for any
    purpose.
 
@@ -75,7 +75,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			fflush(stdout);
 			break;
 
-		case 's':	/* Add a GA_RT_SPRITE CAP */    
+		case 's':	/* Add a GA_RT_SPRITE CAP */
 			printf("Add sprite-pointer cap...");
 			fflush(stdout);
 			ggiGAClearTankProperties(&p);
@@ -168,7 +168,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 				 ? 't' : 'T';
 
 		if (ggiGAGetState(handle) & GA_STATE_SEEABOVE)
-			*(ptr++) = '^';      
+			*(ptr++) = '^';
 		if ((ggiGAGetState(handle) & GA_STATE_TAG_MASK) == 1)
 			*(ptr++) = '1';
 		if ((ggiGAGetState(handle) & GA_STATE_TAG_MASK) == 2)
@@ -176,7 +176,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 
 		handle = ggiGAGetNext(handle);
 	}	/* while */
-  
+
 	ggiGAEmptyList(&reqlist);
 	*ptr = '\0';
 	return rc;
@@ -300,10 +300,10 @@ int main(void)
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
 	}	/* if */
-	
+
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
+
 	/* Attach the Galloc extension to the visual */
 	if (ggiGAAttach(vis) < 0) {
 		ggiPanic("Unable to attach Galloc extension to visual\n");
@@ -314,7 +314,7 @@ int main(void)
 	/* Try the API functions */
 	do_demo(vis);
 
-	
+
 	/* Detach extension from visual */
 	ggiGADetach(vis);
 

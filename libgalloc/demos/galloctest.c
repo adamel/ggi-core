@@ -4,7 +4,7 @@
    Demo of the LibGAlloc extension.
 
    Authors:	2001 Christoph Egger	[Christoph_Egger@t-online.de]
-  
+
    This code is placed in the public domain and may be used freely for any
    purpose.
 
@@ -57,7 +57,7 @@ static int do_demo(ggi_visual_t vis)
 	fflush(stdout);
 	r1 = NULL;
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -67,7 +67,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("ggiGAanprintf of a one element list:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -80,7 +80,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("ggiGAanprintf of a six element list:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8192, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -89,7 +89,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("Same list with second resource ggiGARemove()d:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -98,7 +98,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("Same list with first resource ggiGARemove()d:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -107,7 +107,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("Same list with last resource ggiGARemove()d:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -117,7 +117,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("A ggiGACopyList of that last list\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r2, (size_t)8092, NULL, &pr);
-	printf("%s", pr);	    
+	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
@@ -260,10 +260,10 @@ int main(void)
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
 	}
-	
+
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
+
 	/* Attach the Galloc extension to the visual */
 	if (ggiGAAttach(vis) < 0) {
 		ggiPanic("Unable to attach Galloc extension to visual\n");
@@ -274,7 +274,7 @@ int main(void)
 	/* Try the API functions */
 	do_demo(vis);
 
-	
+
 	/* Detach extension from visual */
 	ggiGADetach(vis);
 
