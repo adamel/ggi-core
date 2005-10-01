@@ -421,6 +421,60 @@ Example
        exit(-1);
   }
 
+Create and destroy LibGAlloc resource list
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiGACreateList ggiGADestroyList
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/galloc.h>
+
+  ggiGA_resource_list ggiGACreateList(void);
+
+  int ggiGADestroyList(ggiGA_resource_list *list);
+
+
+Description
+-----------
+
+`ggiGACreateList` creates an empty resource list.
+
+`ggiGADestroyList` destroys the resource list. It empties the list via 
+:man:`ggiGAEmptyList(3)` before destroying.
+
+
+Return value
+------------
+
+`ggiGACreateList` returns a pointer to the list, NULL on failure.
+
+`ggiGADestroyList` returns GALLOC_OK on success or an error code,
+otherwise.
+
+Example
+-------
+
+::
+
+	int rc;
+	ggiGA_resource_list list;
+
+	list = ggiGACreateList();
+	if (list == NULL) {
+		/* error handling */
+	}
+
+	/* do something with list */
+
+	rc = ggiGADestroy(list);
+	if (rc != GALLOC_OK) {
+		/* error handling */
+	}
+
 
 Free LibGAlloc resource list structure
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

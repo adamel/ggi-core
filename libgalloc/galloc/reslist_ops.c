@@ -139,6 +139,27 @@ int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
 }	/* ggiGAFreeDetachedHandle */
 
 
+ggiGA_resource_list ggiGACreateList(void)
+{
+	ggiGA_resource_list list = NULL;
+
+	list = calloc((size_t)1, sizeof(struct ggiGA_resource));
+	return list;
+}
+
+int ggiGADestroyList(ggiGA_resource_list *list)
+{
+	if (list == NULL) return GGI_EARGINVAL;
+	LIB_ASSERT(list[0] != NULL, "invalid list\n");
+
+	ggiGAEmptyList(list);
+	free(list[0]);
+	list[0] = NULL;
+
+	return GALLOC_OK;
+}
+
+
 int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 {
 	ggiGA_resource_handle current = NULL;

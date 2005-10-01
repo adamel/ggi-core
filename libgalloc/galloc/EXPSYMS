@@ -14,6 +14,8 @@ ggiGAClearMotorProperties
 ggiGAClearTankProperties
 ggiGACopyIntoResource
 ggiGACopyList
+ggiGACreateList
+ggiGADestroyList
 ggiGADetach
 ggiGAEmptyList
 ggiGAExit
