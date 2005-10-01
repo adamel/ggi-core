@@ -112,7 +112,7 @@ Make sure that any additional source files are listed in libfoo_la_SOURCES
 and that any additional header files (or others) are listed in EXTRA_DIST.
 
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.foo"'
-INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+INCLUDES  = -I$(top_builddir)/include -I$(top_srcdir)/include $(extra_includes)
 libfoo_la_LIBADD = -lbar
 
 noinst_LTLIBRARIES = libfoo.la
@@ -372,7 +372,7 @@ it mainly consists in removing unnecessary code.
   called it can assume that one of the event registered to libgii
   occured.  check the associated nerves to know which one.
 
-- There is `getmask` function anymore.
+- There is no `getmask` function anymore.
 
 - the POLL, FILTER, SETMASK callbacks, can use giiPostEvent,
   giiAddSource, gii[Set|Cut]Nerve and gii[Add|Del]Device. If they want
