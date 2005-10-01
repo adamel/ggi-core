@@ -985,7 +985,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	ggiGA_resource_handle tmp, compound, active, appendat;
 	ggiGA_taghead_t taghead;
 
-	LIB_ASSERT(request != NULL, "request == NULL");
+	APP_ASSERT(request != NULL, "request == NULL");
 	if (request == NULL) return GALLOC_ESPECIFY;
 
 	if (result != NULL) {
