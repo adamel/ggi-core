@@ -217,7 +217,7 @@ typedef int (GASet)(ggi_visual_t vis, ggiGA_resource_list request,
 typedef int (GARelease)(ggi_visual_t vis, ggiGA_resource_list *list,
 			ggiGA_resource_handle *handle);
 typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request,
-			 size_t size, char *format, char **out);
+			 size_t size, const char *format, char **out);
 
 /* This one is private, for use by ggiGAAddMode */
 typedef int (GA_Mode)(ggi_visual_t vis, ggiGA_resource_handle *out);

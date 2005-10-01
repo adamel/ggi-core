@@ -230,7 +230,7 @@ static int tank_str(char *buf, size_t size, struct ggiGA_resource_props *props)
 }
 
 int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
-			  size_t size, char *format, char **out)
+			  size_t size, const char *format, char **out)
 {
 	ggiGA_resource_handle ptr;
 	char *result, *curr;
