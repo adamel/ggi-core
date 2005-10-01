@@ -612,24 +612,24 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle)
 
 /* Returns the pointer of the next member of the list
  */
-ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list)
+ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle)
 {
-	if (list == NULL) return NULL;
+	if (handle == NULL) return NULL;
 
-	return list->next;
+	return handle->next;
 }	/* ggiGAGetNext */
 
 
 /* As above, but skips the cap, if present
  */
-ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list)
+ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle)
 {
-	if (list == NULL) return NULL;
+	if (handle == NULL) return NULL;
 
-	list = list->next;
-	if (ggiGAIsCap(list)) list = list->next;
+	handle = handle->next;
+	if (ggiGAIsCap(handle)) handle = handle->next;
 
-	return list;
+	return handle;
 }	/* ggiGAGetNextSkipCap */
 
 #if 0

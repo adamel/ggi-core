@@ -317,17 +317,17 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
 
 /* Returns the pointer of the next member of the list
  */
-GGIGAAPIFUNC ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle);
 
 /* As above, but skips the cap, if present
  */
-GGIGAAPIFUNC ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle);
 
 /* As above, but returns the previous member (or last member if handle == NULL)
  */
-ggiGA_resource_list ggiGAGetPrev(ggiGA_resource_list list,
+ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list,
 				 ggiGA_resource_handle handle);
-ggiGA_resource_list ggiGAGetPrevSkipCap(ggiGA_resource_list list,
+ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 					ggiGA_resource_handle handle);
 
 /* Set/Get a tag number to the handle.
