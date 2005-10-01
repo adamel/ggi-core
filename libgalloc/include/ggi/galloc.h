@@ -140,7 +140,7 @@ GGIGAAPIFUNC int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 
 
 /* See manual page ggiGACreateList(3) */
-GGIGAAPIFUNC ggiGA_resource_list ggiGACreateList(void);
+GGIGAAPIFUNC ggiGA_resource_list *ggiGACreateList(void);
 GGIGAAPIFUNC int ggiGADestroyList(ggiGA_resource_list *list);
 
 /* See manual page ggiGAEmptyList(3) */

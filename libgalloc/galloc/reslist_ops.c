@@ -139,11 +139,11 @@ int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
 }	/* ggiGAFreeDetachedHandle */
 
 
-ggiGA_resource_list ggiGACreateList(void)
+ggiGA_resource_list *ggiGACreateList(void)
 {
-	ggiGA_resource_list list = NULL;
+	ggiGA_resource_list *list = NULL;
 
-	list = calloc((size_t)1, sizeof(struct ggiGA_resource));
+	list[0] = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	return list;
 }
 
