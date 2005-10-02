@@ -39,21 +39,21 @@ int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
                ggiGA_resource_list *result)
 {
 	return LIBGGI_GALLOCEXT(vis)->check(vis, request, result);
-}       /* ggiGACheck */
+}	/* ggiGACheck */
 
 
 int ggiGASet(ggi_visual_t vis, ggiGA_resource_list request,
              ggiGA_resource_list *result)
 {
 	return LIBGGI_GALLOCEXT(vis)->set(vis, request, result);
-}       /* ggiGASet */
+}	/* ggiGASet */
 
 
 int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
                  ggiGA_resource_handle *handle)
 {
 	return LIBGGI_GALLOCEXT(vis)->release(vis, list, handle);
-}       /* ggiGARelease */
+}	/* ggiGARelease */
 
 int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list request, 
 		  size_t size, const char *format, char **out)
