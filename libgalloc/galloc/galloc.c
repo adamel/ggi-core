@@ -51,7 +51,7 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 	result->res_type = rt;	
 
 	result->next = NULL;
-	rc = ggiGAAppendList(result, reqlist);
+	rc = ggiGAAppend(result, reqlist, 0);
 
 	if (handle != NULL) handle[0] = result;
 
@@ -97,7 +97,7 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 	ggiGA_Mode(vis, &result);
 
-	rc = ggiGAAppendList(result, reqlist);
+	rc = ggiGAAppend(result, reqlist, 0);
 	LIB_ASSERT(rc == GALLOC_OK, "Could not create result list");
 
 	if (handle != NULL) handle[0] = result;

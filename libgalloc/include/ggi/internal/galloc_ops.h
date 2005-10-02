@@ -80,10 +80,11 @@ int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
 /* Append a copy of the resource at "handle" to the list "*list".
+ * If "copy" is false, it links the "handle" to the end of the list "*list".
  */
 GGIGAAPIFUNC int ggiGAAppend(
 	ggiGA_resource_handle handle,
-	ggiGA_resource_list *list);
+	ggiGA_resource_list *list, int copy);
 
 
 /* Removes (and frees) the resource pointed to by "handle" out of the

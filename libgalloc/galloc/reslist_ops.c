@@ -264,7 +264,7 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	/* We know that &list will not be changed, because we know
 	 * It is not empty.  (As long as noone changes AppendList's behavior.)
 	 */
-	rc = ggiGAAppendList(result, &list);
+	rc = ggiGAAppend(result, &list, 0);
 
 	handle[0] = result;
 
@@ -278,7 +278,8 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 }	/* ggiGAAddMutual */
 
 
-int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
+int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list,
+		int copy)
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle tmp = NULL;
@@ -287,8 +288,12 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
-	ggiGAClone(handle, &tmp);
-	tmp->next = NULL;
+	if (copy) {
+		ggiGAClone(handle, &tmp);
+		tmp->next = NULL;
+	} else {
+		tmp = handle;
+	}
 
 	if (list[0] == NULL) {
 		/* Oops! - The first element in this list! */

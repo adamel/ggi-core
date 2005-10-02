@@ -1090,7 +1090,7 @@ setact:
 
 			tmp2 = ggiGAPropsHandle(resultlist, tmp);
 			if (tmp2 == tmp) {
-				ggiGAAppend(tmp, &active);
+				ggiGAAppend(tmp, &active, 1);
 			} else {
 				tmp2 = ggiGAHandle(active, resultlist, tmp2);
 				ggiGAAddMutual(active, &tmp2);
