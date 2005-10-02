@@ -61,18 +61,18 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 /* Create a copy of a resource structure and any associated
  * private data.
  */
-int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
 /* Copy of a resource structure and any associated
  * private data. If out[0] == NULL, then it fails. This behaviour
  * allows you to make sure to not cause any kind of damage.
  */
-int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out);
+int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out);
 
 /* Makes a copy of a resource structure but does not copy the props/priv
  * like ggiGACopy does, instead, sets them to NULL pointers;
  */
-int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
 /* Prepend a copy of the resource at "handle" to the list "*list".
  * On success, "list" has a different value assigned to it.
@@ -109,7 +109,7 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
  * care not to free any mutual props.  The handle should of course
  * NOT be present in the list at the time.
  */
-int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
+int ggiGAFreeDetachedHandle(const ggiGA_resource_list list,
 			    ggiGA_resource_handle *handle);
 
 
@@ -117,7 +117,7 @@ int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
  * private data.
  */
 GGIGAAPIFUNC int ggiGACopyList(
-	ggiGA_resource_list in,
+	const ggiGA_resource_list in,
 	ggiGA_resource_list *out);
 
 /* Link the list "this" to the end of the list "tothis".  No copying is done.
@@ -125,7 +125,7 @@ GGIGAAPIFUNC int ggiGACopyList(
  * list (e.g. from NULL to a real value if the list was empty.)
  */
 GGIGAAPIFUNC int ggiGAAppendList(
-	ggiGA_resource_list this,
+	const ggiGA_resource_list this,
 	ggiGA_resource_list *tothis);
 
 /* Take any extra resources from the end of "list" and put them on the end
@@ -149,7 +149,7 @@ GGIGAAPIFUNC int ggiGASpliceList(
  * know the converse.)  This is a very internal function you must know
  * what you are doing to use correctly.
  */
-ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
+ggiGA_resource_handle ggiGAPropsHandle(const ggiGA_resource_list list,
 				       ggiGA_resource_handle handle);
 
 /* Find the last resource in the compound resource to which "handle"
@@ -158,15 +158,15 @@ ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
  * are not returned, rather the resource before them is.
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastSeeabove(
-	ggiGA_resource_list list,
-	ggiGA_resource_handle handle);
+					const ggiGA_resource_list list,
+					ggiGA_resource_handle handle);
 
 
 /* Finds and returns the handle of the first (successful) GA_RT_FRAME
  * resource. If the returned "handle" is NULL, then there is _no_
  * GA_RT_FRAME in the list, which should never happen.
  */
-ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist);
+ggiGA_resource_handle ggiGAFindFirstMode(const ggiGA_resource_list reslist);
 
 
 /* Find the last successful GA_RT_FRAME resource before "handle" in
@@ -175,8 +175,8 @@ ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist);
  * returns NULL, not the last one that would have succeeded.
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastMode(
-	ggiGA_resource_list reslist,
-	ggiGA_resource_handle handle);
+			const ggiGA_resource_list reslist,
+			const ggiGA_resource_handle handle);
 
 ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
@@ -196,25 +196,25 @@ GGIGAAPIFUNC int ggiGAAddSeeabove(ggiGA_resource_list *reqlist,
                      enum ggiGA_resource_type rt,
                      ggiGA_resource_handle *handle);
 
-int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
+int ggiGAIsCompoundHead(const ggiGA_resource_handle handle);
 
-GGIGAAPIFUNC int ggiGAIsCap(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsCap(const ggiGA_resource_handle handle);
 
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindCompoundHead(
-	ggiGA_resource_list list,
-	ggiGA_resource_handle handle);
+			const ggiGA_resource_list list,
+			const ggiGA_resource_handle handle);
 
-int ggiGAIsSeeabove(ggiGA_resource_handle handle);
+int ggiGAIsSeeabove(const ggiGA_resource_handle handle);
 
-int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
-			      ggiGA_resource_handle handle);
+int ggiGAHasAttachedSeeAboves(const ggiGA_resource_list list,
+			      const ggiGA_resource_handle handle);
 
 
 /* Basic sanity check functions for resources and their caps. */
-int ggiGAModeCapSanity(ggiGA_resource_handle mode);
-int ggiGAMotorCapSanity(ggiGA_resource_handle res);
-int ggiGATankCapSanity(ggiGA_resource_handle res);
-int ggiGACarbCapSanity(ggiGA_resource_handle res);
+int ggiGAModeCapSanity(const ggiGA_resource_handle mode);
+int ggiGAMotorCapSanity(const ggiGA_resource_handle res);
+int ggiGATankCapSanity(const ggiGA_resource_handle res);
+int ggiGACarbCapSanity(const ggiGA_resource_handle res);
 
 /* Some handy macros for dealing with caps/GGI_AUTO */
 

@@ -54,7 +54,9 @@ GAanprintf		GALLOC_Stubs_anprintf;
 GACheck			GALLOC_Stubs_Check;
 GA_Mode			GALLOC_Stubs__Mode;
 
-extern ggiGA_resource_list stubs_haslist;
+
+int InitHaslist(gallocpriv *priv);
+
 
 ggiGA_reslist_callback stubs_galloc_check_mode;
 ggiGA_reslist_callback stubs_galloc_check_cladbuf;

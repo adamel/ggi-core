@@ -78,17 +78,19 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 		to_handle->priv_size = from_handle->priv_size;
 	}	/* if */
 
-	LIB_ASSERT(from_handle->priv_size == to_handle->priv_size, "properties of from_handle and to_handle have different sizes");
+	LIB_ASSERT(from_handle->priv_size == to_handle->priv_size,
+		"properties of from_handle and to_handle have different sizes");
 	memcpy(to_handle->priv, from_handle->priv, from_handle->priv_size);
 
 	return GALLOC_OK;
 }	/* ggiGACopyPriv */
 
 
-int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out)
+int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle tmp = NULL;
+
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
@@ -103,7 +105,7 @@ int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	}	/* if */
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));
-	tmp->next = NULL;	
+	GG_SIMPLEQ_NEXT(tmp, listentry) = NULL;
 	tmp->priv = NULL;
 	tmp->props = NULL;
 
@@ -133,7 +135,7 @@ err0:
 }	/* ggiGAClone */
 
 
-int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
+int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 {
 	ggiGA_resource_handle tmp = NULL;
 
@@ -149,7 +151,7 @@ int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));
 
-	tmp->next  = NULL;
+	GG_SIMPLEQ_NEXT(tmp, listentry) = NULL;
 	tmp->props = NULL;
 	tmp->priv  = NULL;
 
@@ -157,7 +159,7 @@ int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 }	/* ggiGACloneNoProps */
 
 
-int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out)
+int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle next = NULL;
@@ -170,11 +172,11 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out)
 	}	/* if */
 
 	/* Save pointer to next handle */
-	next = out->next;
+	next = GG_SIMPLEQ_NEXT(out, listentry);
 	memcpy(out, in, sizeof(struct ggiGA_resource));
 
 	/* Restore pointer to next handle */
-	out->next = next;
+	GG_SIMPLEQ_NEXT(out, listentry) = next;
 
 	if (in->priv != NULL) {
 		rc = ggiGACopyPriv(in, out);
@@ -201,7 +203,7 @@ err0:
 
 /* Check that the values in a GA_RT_FRAME resource are not ridiculous,
    including comparing to those in its resource cap if present. */
-int ggiGAModeCapSanity(ggiGA_resource_handle handle)
+int ggiGAModeCapSanity(const ggiGA_resource_handle handle)
 {
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
@@ -211,20 +213,22 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 	}	/* if */
 
 	/* Do we have a cap? */
-	if (!ggiGAIsCap(handle->next)) {
+	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(handle, listentry))) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
 
-	LIB_ASSERT (handle->next->priv != NULL, "handle->next->priv == NULL");
-	if (handle->next->priv == NULL) {
+	LIB_ASSERT(GG_SIMPLEQ_NEXT(handle, listentry)->priv != NULL,
+		"GG_SIMPLEQ_NEXT(handle, listentry)->priv == NULL");
+	if (GG_SIMPLEQ_NEXT(handle, listentry)->priv == NULL) {
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
-	{
+	do {
 		struct ggiGA_mode *res, *cap;
+
 		res = (struct ggiGA_mode *)(handle->priv);
-		cap = (struct ggiGA_mode *)(handle->next->priv);
+		cap = (struct ggiGA_mode *)(GG_SIMPLEQ_NEXT(handle, listentry)->priv);
 		GA_CAPCMP_ASSERT(mode.visible.x, >=);
 		GA_CAPCMP_ASSERT(mode.visible.y, >=);
 		GA_CAPCMP_ASSERT(mode.virt.x, >=);
@@ -237,7 +241,7 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		fprintf(stderr, "fixme: %s:%s:%d: TODO: db.*\n",
 			DEBUG_INFO);
 #endif
-	}	/* if */
+	} while(0);
 
 	return GALLOC_OK;
 }	/* ggiGAModeCapSanity */
@@ -245,7 +249,7 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 
 /* Check that the values in a motor resource are not ridiculous,
  * including comparing to those in its resource cap if present. */
-int ggiGAMotorCapSanity(ggiGA_resource_handle res)
+int ggiGAMotorCapSanity(const ggiGA_resource_handle res)
 {
 	ggiGA_resource_handle cap = NULL;
 
@@ -260,18 +264,19 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 	/* More to check here?  Fields that cannot be GGI_AUTO? */
 
 	/* Now, do we have a cap? */
-	if (!ggiGAIsCap(res->next)) {
+	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
 
-	cap = res->next;
+	cap = GG_SIMPLEQ_NEXT(res, listentry);
 	LIB_ASSERT (ggiGAIsMotor(cap), "cap resource must be a motor type");
 	if (!ggiGAIsMotor(cap)) return GALLOC_EUNAVAILABLE;
 	LIB_ASSERT (cap->props != NULL, "cap resource must have properties");
 	if (cap->props == NULL) return GALLOC_ESPECIFY;
 	
-	LIB_ASSERT((res->priv == NULL) || (cap->priv != NULL), "both motor and caps must have target areas");
+	LIB_ASSERT((res->priv == NULL) || (cap->priv != NULL),
+		"both motor and caps must have target areas");
 	if ((res->priv != NULL) && (cap->priv != NULL)) return GALLOC_EFAILED;
 	
 	GA_CAPCMP_ASSERT(props->qty, >=);
@@ -299,7 +304,7 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 /* Check that the values in a tank resource are not ridiculous,
  * including comparing to those in its resource cap if present.
  */
-int ggiGATankCapSanity(ggiGA_resource_handle res)
+int ggiGATankCapSanity(const ggiGA_resource_handle res)
 {
 #ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
@@ -312,7 +317,7 @@ int ggiGATankCapSanity(ggiGA_resource_handle res)
 /* Check that the values in a carb resource are not ridiculous,
  * including comparing to those in its resource cap if present.
  */
-int ggiGACarbCapSanity(ggiGA_resource_handle res)
+int ggiGACarbCapSanity(const ggiGA_resource_handle res)
 {
 #ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",

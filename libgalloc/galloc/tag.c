@@ -102,12 +102,10 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 		return rc;
 
 	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
-		current = reslist;
-		while (current != NULL) {
+		GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
 			if (tag == ggiGA_TAG(current))
 				break;
-			current = current->next;
-		}		/* while */
+		}	/* foreach */
 		if (current == NULL)
 			break;
 	}	/* for */
@@ -117,7 +115,8 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 		return 0;
 	}	/* if */
 	rc = ggiGASetTag(handle, tag);
-	LIB_ASSERT(rc == GALLOC_OK, "we return success, although ggiGASetTag() failed");
+	LIB_ASSERT(rc == GALLOC_OK,
+		"we return success, although ggiGASetTag() failed");
 
 	return tag;
 }	/* ggiGASetAutoTag */
@@ -173,11 +172,10 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 	LIB_ASSERT(ggiGAFind(reslist, handle), "handle with same tag id not in resource list");
 
-	current = reslist;
-	while (current != NULL) {
+	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
 
 		if (current == handle)
-			goto finish;
+			break;
 
 		if (ggiGACompareTag(current, handle)) {
 			result = current;
@@ -188,11 +186,9 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 			 */
 			LIB_ASSERT(!ggiGAIsFailed(result), "uh oh... something nasty happened");
 		}	/* if */
-		current = current->next;
-	}	/* while */
+	}	/* foreach */
 
-finish:
-	return (result);
+	return result;
 
 }	/* ggiGAFindPrevTag */
 
@@ -204,19 +200,17 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 
 	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
-	current = reslist;
-	while (current != NULL) {
+	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
 		if (current == handle)
 			break;
-		current = current->next;
-	}	/* while */
+	}	/* foreach */
 
 	LIB_ASSERT(current != NULL, "handle not in resource list");
 	if (current == NULL)
 		return NULL;
 
 	while (current != NULL) {
-		current = current->next;
+		current = GG_SIMPLEQ_NEXT(current, listentry);
 
 		if (ggiGACompareTag(current, handle)) {
 			LIB_ASSERT(!ggiGAIsFailed(current), "tag ids do not match");
@@ -244,20 +238,18 @@ ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
 	if (handle == NULL)
 		return NULL;
 
-	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK,
+		"handle not in resource list");
 
-	current = reslist;
-	while (current != NULL) {
+	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
 		if (ggiGAIsFailed(current))
-			goto cont;
+			continue;
 
 		if (ggiGACompareTag(current, handle)) {
 			first = current;
 			goto finish;
 		}	/* if */
-cont:
-		current = current->next;
-	}	/* if */
+	}	/* foreach */
 
 	LIB_ASSERT(current == NULL, "nothing found");
 	LIB_ASSERT(first == NULL, "nothing found");
@@ -281,7 +273,7 @@ ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
 
 	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
-	current = reslist;
+	current = GG_SIMPLEQ_FIRST(reslist);
 	while (current != NULL) {
 		last = current;
 
@@ -308,8 +300,7 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
-	current = reslist;
-	while (current != NULL) {
+	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
 
 		if (ggiGAIsCompoundHead(current)) {
 			compound = current;
@@ -322,12 +313,10 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 		}	/* if */
 		if (ggiGACompareTag(current, handle)) {
 			LIB_ASSERT(compound != NULL, "tag id do not match");
-			goto finish;
+			break;
 		}	/* if */
-		current = current->next;
 	}	/* while */
 
-finish:
 	return compound;
 
 }	/* ggiGAFindCompoundByTag */

@@ -33,6 +33,7 @@
 #include "stubsgalloc.h"
 #include <string.h>
 
+
 static struct ggiGA_resource_props drawcarb_props = {
 	.storage_ok =   GA_STORAGE_SWAP,
 	.storage_need = GA_STORAGE_REALRAM,
@@ -52,12 +53,13 @@ static struct ggiGA_resource_props drawcarb_props = {
 	}
 };
 
+
 static struct ggiGA_resource drawcarb_res = {
 	.res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
 	.res_state =	GA_STATE_SEEABOVE | 1,
-	.next = NULL,
 	.props = &drawcarb_props,
 };
+
 
 static struct ggiGA_resource_props zbuf_props = {
 	.storage_ok =	GA_STORAGE_SWAP,
@@ -67,7 +69,6 @@ static struct ggiGA_resource_props zbuf_props = {
 static struct ggiGA_resource zbuf_res = {
 	.res_type = GA_RT_BUFFER_ZBUFFER,
 	.res_state = GA_STATE_SEEABOVE,
-	.next = &drawcarb_res,
 	.props = &zbuf_props,
 	.cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
 	.cb1 = &stubs_galloc_check_cladbuf
@@ -81,7 +82,6 @@ static struct ggiGA_resource_props alphabuf_props = {
 static struct ggiGA_resource alphabuf_res = {
 	.res_type = GA_RT_BUFFER_ABUFFER,
 	.res_state = GA_STATE_SEEABOVE,
-	.next = &zbuf_res,
 	.props = &alphabuf_props,
 	.cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
 	.cb1 = &stubs_galloc_check_cladbuf
@@ -102,7 +102,6 @@ static struct ggiGA_resource frame_res = {
 	.res_type = GA_RT_FRAME,
 	.priv = &frame_priv,
 	.priv_size = sizeof(struct ggiGA_mode),
-	.next = &alphabuf_res,
 	.cbflags1 = GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
 	.cb1 = stubs_galloc_check_mode,
 	.cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
@@ -123,11 +122,32 @@ static struct ggiGA_resource_props drawops_motor_props = {
 static struct ggiGA_resource drawops_motor_res = {
 	.res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
 	.res_state = 1,		/* Tag group 1 */
-	.next = &frame_res,
 	.props = &drawops_motor_props
 };
 
-ggiGA_resource_list stubs_haslist = &drawops_motor_res;
+
+static struct ggiGA_resource_listhead stubs_haslist;
+
+
+int InitHaslist(gallocpriv *priv)
+{
+	ggiGA_resource_list list = &stubs_haslist;
+
+	GG_SIMPLEQ_INIT(list);
+
+	GG_SIMPLEQ_INSERT_HEAD(list, &drawops_motor_res, listentry);
+	GG_SIMPLEQ_INSERT_TAIL(list, &frame_res, listentry);
+	GG_SIMPLEQ_INSERT_TAIL(list, &alphabuf_res, listentry);
+	GG_SIMPLEQ_INSERT_TAIL(list, &zbuf_res, listentry);
+	GG_SIMPLEQ_INSERT_TAIL(list, &drawcarb_res, listentry);
+
+	/* Apply initial values */
+	if (priv->haslist == priv->dummy) {
+		priv->haslist = list;
+	}
+
+	return 0;
+}
 
 
 /******************************** callbacks *********************************/
@@ -164,9 +184,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	/* check and recheck are the same for us. */
 
 	/* If we have a cap, try it first */
-	if (!ggiGAIsCap(res->next)) goto nocap;
+	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) goto nocap;
 
-	memcpy(&mode, ggiGAGetGGIMode(res->next), sizeof(ggi_mode));
+	memcpy(&mode, ggiGAGetGGIMode( GG_SIMPLEQ_NEXT(res, listentry)), sizeof(ggi_mode));
 	rc = ggiCheckMode(vis, &mode);
 
         /* Now we try again, using the adjusted values that came 
@@ -201,9 +221,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	if (rc == GALLOC_OK) {
 		ggiGAFlagModified(res);
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-		if (!ggiGAIsCap(res->next)) return 0;
-		res->next->res_state |= GA_STATE_MODIFIED;
-		memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
+		if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) return 0;
+		GG_SIMPLEQ_NEXT(res, listentry)->res_state |= GA_STATE_MODIFIED;
+		memcpy(ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res, listentry)), &mode, sizeof(ggi_mode));
 		return 0;
 	}	/* if */
 	
@@ -235,8 +255,8 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
 
-		if (!ggiGAIsCap(res->next)) goto done;
-		maxmode = ggiGAGetGGIMode(res->next);
+		if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res,listentry))) goto done;
+		maxmode = ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res, listentry));
 		rc |= (maxmode->visible.x < mode.visible.x);
 		rc |= (maxmode->visible.y < mode.visible.y);
 		rc |= (maxmode->virt.x < mode.virt.x);
@@ -248,9 +268,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
  done:
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-	if (!ggiGAIsCap(res->next)) return (rc ? 0 : 2);
-	res->next->res_state |= GA_STATE_MODIFIED;
-	memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
+	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) return (rc ? 0 : 2);
+	GG_SIMPLEQ_NEXT(res,listentry)->res_state |= GA_STATE_MODIFIED;
+	memcpy(ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res,listentry)), &mode, sizeof(ggi_mode));
 	return (rc ? 0 : 2);
 	
 uncheck:

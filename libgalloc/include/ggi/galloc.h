@@ -31,6 +31,8 @@
 
 #include <ggi/ggi.h>
 #include <ggi/galloc-defs.h>
+#include <ggi/gg-queue.h>
+
 
 __BEGIN_DECLS
 
@@ -59,14 +61,16 @@ GGIGAAPIFUNC int ggiGADetach(ggi_visual_t vis);
  */
 
 #ifdef HAVE_STRUCT_GALLOC
-typedef struct ggiGA_resource *ggiGA_resource_list;
+GG_SIMPLEQ_HEAD(ggiGA_resource_listhead, ggiGA_resource);
+typedef struct ggiGA_resource_listhead *ggiGA_resource_list;
 typedef struct ggiGA_resource *ggiGA_resource_handle;
 typedef struct ggiGA_resource *ggiGA_resource_taggroup;
 typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 #else
-struct ggiGA_resource { int dummy; };
+struct ggiGA_resource { GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry; };
 
-typedef struct ggiGA_resource *ggiGA_resource_list;
+GG_SIMPLEQ_HEAD(ggiGA_resource_listhead, ggiGA_resource);
+typedef struct ggiGA_resource_listhead *ggiGA_resource_list;
 typedef struct ggiGA_resource *ggiGA_resource_handle;
 typedef struct ggiGA_resource *ggiGA_resource_taggroup;
 typedef struct ggiGA_resource *ggiGA_resource_taghandle;

@@ -145,6 +145,8 @@ GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
 
 
 struct ggiGA_resource {
+	/* next resource in list -- see typedef in ggi/galloc.h */
+	GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry;
 
 	/* As above. */
 	GA_RESOURCE_COMMON_MEMBERS;
@@ -154,9 +156,6 @@ struct ggiGA_resource {
 
 	/* Flags describing the sharing of the storage with other resources */
 	enum ggiGA_storage_share storage_share;
-
-	/* next resource in list -- see typedef in ggi/galloc.h */
-	ggiGA_resource_handle next;
 
 	/* The visual this resource contains to */
 	ggi_visual_t vis;

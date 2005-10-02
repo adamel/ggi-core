@@ -120,12 +120,17 @@ static int idx_str(char *buf, size_t size, ggiGA_resource_list list,
 		   ggiGA_resource_handle cthis)
 {
 	int i;
+	ggiGA_resource_handle tmp;
+
 	if (ggiGAFind(list, cthis)) {
 		return snprintf(buf, size, "<%p>", (void *)cthis);
 	}	/* if */
-	for (i = 0; 
-	     (list != NULL) && (list != cthis); 
-	     i++, list = list->next);
+
+	i = 0;
+	GG_SIMPLEQ_FOREACH(tmp, list, listentry) {
+		i++;
+		if (tmp == cthis) break;
+	}
 	return snprintf(buf, size, "(%d)", i);
 }
 
@@ -247,19 +252,26 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		return (0);
 	}	/* if */
 
-	if (request == NULL) { /* This resource list is empty. */
-		if (size > 13) size = 13;
-		result = calloc(size + 1, (size_t)1);
-		strncpy(result, "<Empty List>\n", size);
+	if (request == NULL || GG_SIMPLEQ_EMPTY(request)) {
+		/* This resource list is empty. */
+		if (request == NULL) {
+			if (size > 17) size = 17;
+			result = calloc(size + 1, sizeof(char));
+			strncpy(result, "<No list header>\n", size);
+		} else {
+			if (size > 13) size = 13;
+			result = calloc(size + 1, sizeof(char));
+			strncpy(result, "<Empty List>\n", size);
+		}
 		*out = result;
 		return (size);
 	}	/* if */
 
 	/* This is the lazy person's implementation. */
 	curr = result = calloc((size + 1), sizeof(char));
-	ptr = request;
 	count = 0;
-	while(ptr != NULL) {
+
+	GG_SIMPLEQ_FOREACH(ptr, request, listentry) {
 		int tsize;
 
 #define POST_SNPRINTF \
@@ -362,8 +374,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 			}	/* if */
 			else break;
 		}	/* if */
-		ptr = ptr->next;
-	}	/* while */
+	}	/* foreach */
 
 	*out = result;
 	return (strlen(result));

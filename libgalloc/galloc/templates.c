@@ -41,9 +41,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 {
 	ggiGA_resource_handle cur, last, grep;
 
-	cur = list;
 	last = NULL;
-	while (cur) {
+	LIB_ASSERT(list != NULL, "invalid list");
+
+
+	GG_SIMPLEQ_FOREACH(cur, list, listentry) {
 		int variant_cur;
 
 		/* Initialize resource by making it a 1-member list */
@@ -63,7 +65,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		 * with tag == 2 are put in another list, etc.
 		 */
 		if (!ggiGA_TAG(cur)) goto taghead;
-		grep = list;
+		grep = GG_SIMPLEQ_FIRST(list);
 		while ((grep != NULL) && (grep != cur)) {
 			int variant_grep;
 
@@ -105,7 +107,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				break;
 			}	/* if */
 		nextgrep1:
-			grep = grep->next;
+			grep = GG_SIMPLEQ_NEXT(grep, listentry);
 		}	/* while */
 
 	taghead:
@@ -118,7 +120,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			th = (ggiGA_taghead_t)cur;
 			if (!th->tag2) break;
 
-			grep = list;
+			grep = GG_SIMPLEQ_FIRST(list);
 			while (grep && (grep != cur)) {
 				int variant_grep;
 
@@ -139,13 +141,12 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 					break;
 				}	/* if */
 			nextgrep2:
-				grep = grep->next;
+				grep = GG_SIMPLEQ_NEXT(grep, listentry);
 			}	/* while */
 		}	/* if */
 	nextres1:
 		last = cur;
-		cur = cur->next;
-	}	/* while */
+	}	/* foreach */
 
 
 	/* Pass 2: Find rings of carbs which have no Tag Group Head
@@ -153,14 +154,13 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 	 * tag.  If the motor ring contains a tag group head, use that as
 	 * the linking point.
 	 */
-	cur = list;
-	while (cur) {
+	GG_SIMPLEQ_FOREACH(cur, list, listentry) {
 		int found;
 
-		if (!ggiGAIsCarb(cur)) goto nextres2;
+		if (!ggiGAIsCarb(cur)) continue;
 
 		/* Check if this carb has already been unlinked */
-		if (!ggiGAIsCarb(cur->left)) goto nextres2;
+		if (!ggiGAIsCarb(cur->left)) continue;
 
 		/* Check if there is a tag group head for this
 		 * ring (Note: "for this ring", not "in this ring").
@@ -191,20 +191,18 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		/* A tag group head was found for this ring, so we leave
 		 * it alone. 
 		 */
-		if (found) goto nextres2;
+		if (found) continue;
 
 		/* Now look for a matching motor ring */
-		grep = list;
 		found = 0;
-		while (grep) {
+		GG_SIMPLEQ_FOREACH(grep, list, listentry) {
 			if (ggiGAIsMotor(grep) && 
 			    (ggiGA_TAG(grep) == ggiGA_TAG(cur))) {
 				found = 1;
 				break;
 			}	/* if */
-			grep = grep->next;
-		}	/* while */
-		if (!found) goto nextres2;
+		}	/* foreach */
+		if (!found) continue;
 
 		/* Look for a tag group head in the motor ring */
 		found = 0;
@@ -236,11 +234,9 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			grep = grep->right;
 		} while (grep != cur);
 
-	nextres2:
-		cur = cur->next;
-	}	/* while */
+	}	/* foreach */
 
-	return 0;
+	return GALLOC_OK;
 }	/* ggiGA_basic_parse_list */
 
 
@@ -255,39 +251,43 @@ static inline void reset_haslist(ggi_visual_t vis,
 {
 	struct ggiGA_resource res;
 	ggiGA_resource_handle master;
+	ggiGA_resource_handle slave;
 
-	master = GA_HASLIST(vis);
-	while (master) {
-		memcpy(&res, haslist, sizeof(struct ggiGA_resource));
-		if (haslist->props != NULL) {
-			memcpy(haslist->props, master->props, 
+	slave = GG_SIMPLEQ_FIRST(haslist);
+	GG_SIMPLEQ_FOREACH(master, GA_HASLIST(vis), listentry) {
+		memcpy(&res, slave, sizeof(struct ggiGA_resource));
+		if (slave->props != NULL) {
+			LIB_ASSERT(master->props != NULL,
+				"master resource has no properties. No target loaded?\n");
+			memcpy(slave->props, master->props,
 			       sizeof(struct ggiGA_resource_props));
 		}	/* if */
-		if (haslist->priv != NULL) {
-			memcpy(haslist->priv, master->priv, 
-			       haslist->priv_size);
+		if (slave->priv != NULL) {
+			LIB_ASSERT(master->priv != NULL,
+				"master resource has no private data. No target loaded?\n");
+			memcpy(slave->priv, master->priv,
+			       slave->priv_size);
 		}	/* if */
 
-		memcpy(haslist, master, sizeof(struct ggiGA_resource));
-		haslist->master = master;
-		haslist->props  = res.props;
-		haslist->priv   = res.priv;
-		haslist->left   = res.left;
-		haslist->right  = res.right;
+		memcpy(slave, master, sizeof(struct ggiGA_resource));
+		slave->master = master;
+		slave->props  = res.props;
+		slave->priv   = res.priv;
+		slave->left   = res.left;
+		slave->right  = res.right;
 
 		if ((res.res_type & GA_RT_FULLTYPE_MASK)
 		    == GA_RT_RESLIST_TAGHEAD)
 		{
-			((ggiGA_taghead_t)haslist)->left2 =
+			((ggiGA_taghead_t)slave)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
-			((ggiGA_taghead_t)haslist)->right2 =
+			((ggiGA_taghead_t)slave)->right2 =
 			  ((ggiGA_taghead_t)&res)->right2;
 		}	/* if */
-		haslist->next   = res.next;
+		GG_SIMPLEQ_NEXT(slave, listentry) = GG_SIMPLEQ_NEXT(&res, listentry);
 
-		master = master->next;
-		haslist = haslist->next;
-	}	/* while */
+		slave = GG_SIMPLEQ_NEXT(slave, listentry);
+	}	/* foreach */
 }	/* reset_haslist */
 
 
@@ -297,39 +297,44 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 				 ggiGA_resource_list reqlist)
 {
 	struct ggiGA_resource res;
+	ggiGA_resource_handle tmp_origreq, tmp_reqlist;
 
-	while (origreq) {
-		memcpy(&res, reqlist, sizeof(struct ggiGA_resource));
-		if (reqlist->props != NULL) {
-			memcpy(reqlist->props, origreq->props, 
+	tmp_reqlist = GG_SIMPLEQ_FIRST(reqlist);
+	GG_SIMPLEQ_FOREACH(tmp_origreq, origreq, listentry) {
+		memcpy(&res, tmp_reqlist, sizeof(struct ggiGA_resource));
+		if (tmp_reqlist->props != NULL) {
+			LIB_ASSERT(tmp_origreq->props != NULL,
+				"request has no properties?\n");
+			memcpy(tmp_reqlist->props, tmp_origreq->props,
 			       sizeof(struct ggiGA_resource_props));
 		}	/* if */
-		if (reqlist->priv != NULL) {
-			memcpy(reqlist->priv, origreq->priv, 
-			       reqlist->priv_size);
+		if (tmp_reqlist->priv != NULL) {
+			LIB_ASSERT(tmp_origreq->priv != NULL,
+				"request has no private data?\n");
+			memcpy(tmp_reqlist->priv, tmp_origreq->priv,
+			       tmp_reqlist->priv_size);
 		}	/* if */
 
-		memcpy(reqlist, origreq, sizeof(struct ggiGA_resource));
-		reqlist->master = res.master;
-		reqlist->props  = res.props;
-		reqlist->priv   = res.priv;
-		reqlist->left   = res.left;
-		reqlist->right  = res.right;
+		memcpy(tmp_reqlist, tmp_origreq, sizeof(struct ggiGA_resource));
+		tmp_reqlist->master = res.master;
+		tmp_reqlist->props  = res.props;
+		tmp_reqlist->priv   = res.priv;
+		tmp_reqlist->left   = res.left;
+		tmp_reqlist->right  = res.right;
 
 		if ((res.res_type & GA_RT_FULLTYPE_MASK)
 		    == GA_RT_RESLIST_TAGHEAD)
 		{
-			((ggiGA_taghead_t)reqlist)->left2 =
+			((ggiGA_taghead_t)tmp_reqlist)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
-			((ggiGA_taghead_t)reqlist)->right2 =
+			((ggiGA_taghead_t)tmp_reqlist)->right2 =
 			  ((ggiGA_taghead_t)&res)->right2;
 		}	/* if */
-		reqlist->next   = res.next;
-		reqlist->res_state |= GA_STATE_FAILED;
+		GG_SIMPLEQ_NEXT(tmp_reqlist, listentry) = GG_SIMPLEQ_NEXT(&res, listentry);
+		tmp_reqlist->res_state |= GA_STATE_FAILED;
 
-		origreq = origreq->next;
-		reqlist = reqlist->next;
-	}	/* while */
+		tmp_reqlist = GG_SIMPLEQ_NEXT(tmp_reqlist, listentry);
+	}	/* foreach */
 }	/* reset_reqlist */
 
 
@@ -349,11 +354,15 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 
 	memcpy(&res, req, sizeof(struct ggiGA_resource));
 	if (req->props != NULL) {
+		LIB_ASSERT(origreq->props != NULL,
+			"request has no properties?\n");
 		memcpy(req->props, origreq->props, 
 			sizeof(struct ggiGA_resource_props));
 	}	/* if */
 	if (req->priv != NULL) {
-		memcpy(req->priv, origreq->priv,  req->priv_size);
+		LIB_ASSERT(origreq->priv != NULL,
+			"request has no private data?\n");
+		memcpy(req->priv, origreq->priv, req->priv_size);
 	}	/* if */
 
 	memcpy(req, origreq, sizeof(struct ggiGA_resource));
@@ -369,7 +378,7 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 		  ((ggiGA_taghead_t)&res)->right2;
 	}	/* if */
 
-	req->next   = res.next;
+	GG_SIMPLEQ_NEXT(req, listentry) = GG_SIMPLEQ_NEXT(&res, listentry);
 	req->res_state |= GA_STATE_FAILED;
 }	/* reset_reqres */
 
@@ -608,7 +617,8 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	int rc = GALLOC_OK;
 
-	if (request == NULL) {
+
+	if (request == NULL || GG_SIMPLEQ_EMPTY(request)) {
 
 		/* ggiGAGet -- begin */
 
@@ -662,11 +672,9 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	if (rc != GALLOC_OK) return rc;
 	ggiGA_basic_parse_list(reqlist);
-	tmp1 = reqlist;
-	while (tmp1 != NULL) {
+	GG_SIMPLEQ_FOREACH(tmp1, reqlist, listentry) {
 		tmp1->master = NULL;
-		tmp1 = tmp1->next;
-	}	/* while */
+	}	/* foreach */
 
 #if 0
 	reset_reqlist(request, reqlist);
@@ -684,12 +692,12 @@ int ggiGACheck_template (ggi_visual_t vis,
 #endif
 
 #define CALLBACK_REQ(_cbflag) do_callback(vis, reqlist, _cbflag, \
-tmp2, compound, taghead, tmp2->master, state, privstate)
+	tmp2, compound, taghead, tmp2->master, state, privstate)
 
 #define CALLBACK_HAS(_cbflag) do_callback(vis, haslist, _cbflag, \
-tmp1, compound, taghead, tmp2, state, privstate)
+	tmp1, compound, taghead, tmp2, state, privstate)
 
-	tmp1 = reqlist;
+	tmp1 = GG_SIMPLEQ_FIRST(reqlist);
 	reset_reqlist(request, reqlist);
 	reset_haslist(vis, haslist);
 
@@ -701,7 +709,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			reset_reqlist(request, reqlist);
 			reset_haslist(vis, haslist);
 			reset_state(vis, state, privstate);
-			tmp2 = reqlist;
+			tmp2 = GG_SIMPLEQ_FIRST(reqlist);
 
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
@@ -720,7 +728,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 			nocheck1:
 				ggiGAFlagSuccess(tmp2);
-				if (ggiGAIsCap(tmp2->next)) {
+				if (ggiGAIsCap(GG_SIMPLEQ_NEXT(tmp2, listentry))) {
 					ggiGAFlagSuccess(tmp2);
 				}	/* if */
 
@@ -734,7 +742,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 		if (need_reset & 1) {
 			reset_state(vis, state, privstate);
-			tmp2 = reqlist;
+			tmp2 = GG_SIMPLEQ_FIRST(reqlist);
 
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
@@ -749,7 +757,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 		taghead = find_taghead(reqlist, tmp1);
 		compound = find_compound(reqlist, tmp1);
-		tmp2 = (tmp1->master == NULL) ? haslist : tmp1->master->next;
+		tmp2 = (tmp1->master == NULL) ?
+			GG_SIMPLEQ_FIRST(haslist) : GG_SIMPLEQ_NEXT(tmp1->master, listentry);
 		rc = 0;
 		while (tmp2 != NULL) {
 			if (rc & 2) {
@@ -763,7 +772,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			if (rc & 1) {
 				ggiGA_resource_handle tmp3;
 				reset_state(vis, state, privstate);
-				tmp3 = reqlist;
+				tmp3 = GG_SIMPLEQ_FIRST(reqlist);
 				while (tmp3 != tmp1) {
 					taghead = find_taghead(reqlist,tmp3);
 					compound = find_compound(reqlist,tmp3);
@@ -793,8 +802,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			rc = CALLBACK_HAS(GA_CB_POSTCHECK);
 			if (rc) goto nexthas;
 			ggiGAFlagSuccess(tmp1);
-			if (ggiGAIsCap(tmp1->next)) {
-				ggiGAFlagSuccess(tmp1->next);
+			if (ggiGAIsCap(GG_SIMPLEQ_NEXT(tmp1, listentry))) {
+				ggiGAFlagSuccess(GG_SIMPLEQ_NEXT(tmp1, listentry));
 			}	/* if */
 			tmp1->master = tmp2;
 			break;
@@ -816,7 +825,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 			if (rc & 1) {
 				reset_state(vis, state, privstate);
-				tmp2 = reqlist;
+				tmp2 = GG_SIMPLEQ_FIRST(reqlist);
 				while (tmp2 != tmp1) {
 					taghead = find_taghead(reqlist,tmp2);
 					compound = find_compound(reqlist,tmp2);
@@ -827,14 +836,14 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				}	/* while */
 			}	/* if */
 
-			if (tmp1 != reqlist) {
+			if (tmp1 != GG_SIMPLEQ_FIRST(reqlist)) {
 				tmp1->master = NULL;
-				tmp2 = reqlist;
-				while (tmp2->next != tmp1 &&
-					(!ggiGAIsCap(tmp2->next) ||
-					tmp2->next->next != tmp1))
+				tmp2 = GG_SIMPLEQ_FIRST(reqlist);
+				while (GG_SIMPLEQ_NEXT(tmp2, listentry) != tmp1 &&
+					(!ggiGAIsCap(GG_SIMPLEQ_NEXT(tmp2, listentry)) ||
+					GG_SIMPLEQ_NEXT(GG_SIMPLEQ_NEXT(tmp2, listentry), listentry) != tmp1))
 				{
-					tmp2 = tmp2->next;
+					tmp2 = GG_SIMPLEQ_NEXT(tmp2, listentry);
 				}	/* while */
 			}	/* if */
 
@@ -851,10 +860,10 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				ggiGAFlagFailed(tmp2);
 				taghead = find_taghead(reqlist, tmp1);
 				compound = find_compound(reqlist, tmp1);
-				tmp2 = tmp2->next;
+				tmp2 = GG_SIMPLEQ_NEXT(tmp2, listentry);
 				while (tmp2 != NULL) {
 					tmp2->master = NULL;
-					tmp2 = tmp2->next;
+					tmp2 = GG_SIMPLEQ_NEXT(tmp2, listentry);
 				}	/* while */
 
 				LIB_ASSERT(tmp1->master != NULL, "must be a master");
@@ -901,9 +910,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		ggiGACopyList(request, result);
 	}	/* if */
 
-	tmp1 = reslist;
-	tmp2 = result[0];
-	while (tmp1) {
+	tmp2 = GG_SIMPLEQ_FIRST(result[0]);
+	GG_SIMPLEQ_FOREACH(tmp1, reslist, listentry) {
 		struct ggiGA_resource_props *props;
 		ggiGA_resource_handle next;
 		void *priv;
@@ -911,11 +919,11 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		/* The resource part is always copied */
 		props = tmp2->props;
 		priv  = tmp2->priv;
-		next  = tmp2->next;
+		next  = GG_SIMPLEQ_NEXT(tmp2, listentry);
 		memcpy (tmp2, tmp1, sizeof(struct ggiGA_resource));
 		tmp2->props  = props;
 		tmp2->priv   = priv;
-		tmp2->next   = next;
+		GG_SIMPLEQ_NEXT(tmp2, listentry) = next;
 		tmp2->right  = NULL;
 		tmp2->left   = NULL;
 
@@ -935,9 +943,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 	nochange:
 		if (ggiGAIsFailed(tmp1)) break; /* Quit after first failure */
-		tmp1 = tmp1->next;
-		tmp2 = tmp2->next;
-	}	/* while */
+		tmp2 = GG_SIMPLEQ_NEXT(tmp2, listentry);
+	}	/* foreach */
 
  out_noresult:
 	do {
@@ -982,7 +989,8 @@ int ggiGASet_template(ggi_visual_t vis,
 	ggiGA_resource_list haslist = NULL;
 	ggiGA_resource_list resultlist = NULL;
 	int rc = GALLOC_OK;
-	ggiGA_resource_handle tmp, compound, active, appendat;
+	ggiGA_resource_list active = NULL;
+	ggiGA_resource_handle tmp, compound, appendat;
 	ggiGA_taghead_t taghead;
 
 	APP_ASSERT(request != NULL, "request == NULL");
@@ -1001,11 +1009,9 @@ int ggiGASet_template(ggi_visual_t vis,
 
 
 	/* Ignore/turn off GA_STATE_NOCHANGE_FLAGS */
-	tmp = reqlist;
-	while (tmp != NULL) {
+	GG_SIMPLEQ_FOREACH(tmp, reqlist, listentry) {
 		tmp->res_state &= ~GA_STATE_NOCHANGE;
-		tmp = tmp->next;
-	}	/* while */
+	}	/* foreach */
 
 	rc = ggiGACheck_template(vis, reqlist, &resultlist, state, privstate);
 
@@ -1040,19 +1046,31 @@ int ggiGASet_template(ggi_visual_t vis,
 	 * active also.  They can be told apart because their properties
 	 * are at the same memory location.
 	 */
-	active = appendat = GA_RESLIST(vis);
-	tmp = resultlist;
+	active = GA_RESLIST(vis);
+	if (active != NULL) {
+		appendat = GG_SIMPLEQ_FIRST(active);
+	} else {
+		appendat = NULL;
+	}
+	tmp = GG_SIMPLEQ_FIRST(resultlist);
 	while ((tmp != NULL) && (appendat != NULL)) {
 		ggiGA_resource_handle mutual;
 
 		if (!(tmp->res_state & GA_STATE_NORESET)) break;
+
 		mutual = ggiGAPropsHandle(resultlist, tmp);
+
 		if ((mutual != NULL) && (mutual != tmp) &&
 		    (ggiGAPropsHandle(active, appendat)
-		     != ggiGAHandle(active, resultlist, mutual))) break;
-		tmp = tmp->next;
-		appendat = appendat->next;
+		     != ggiGAHandle(active, resultlist, mutual)))
+		{
+			break;
+		}
+
+		tmp = GG_SIMPLEQ_NEXT(tmp, listentry);
+		appendat = GG_SIMPLEQ_NEXT(appendat, listentry);
 	};
+
 	/* The above code block has advanced appendat and tmp to the 
 	 * point at which we want to splice the lists together.  The 
 	 * resources before appendat (in active) will be kept.  The resources
@@ -1064,9 +1082,14 @@ int ggiGASet_template(ggi_visual_t vis,
 		ggiGAReleaseList(vis, &GA_RESLIST(vis), &appendat);
 	}	/* if */
 
-	tmp = resultlist;
-	appendat = active = GA_RESLIST(vis);
-	while (tmp != NULL) {
+	active = GA_RESLIST(vis);
+	if (active != NULL) {
+		appendat = GG_SIMPLEQ_FIRST(active);
+	} else {
+		appendat = NULL;
+	}
+
+	GG_SIMPLEQ_FOREACH(tmp, resultlist, listentry) {
 		if (ggiGAIsCap(tmp)) goto setact;
 
 		taghead = find_taghead(resultlist, tmp);
@@ -1099,9 +1122,14 @@ setact:
 			}	/* if */
 		}	/* if */
 
-		tmp = tmp->next;
-		if (appendat) appendat = appendat->next;
-	}	/* while */
+		if (appendat) appendat = GG_SIMPLEQ_NEXT(appendat, listentry);
+	}	/* foreach */
+
+
+	if (rc != GALLOC_OK) {
+		goto err0;
+	}
+
 	ggiGA_basic_parse_list(active);	/* Keep this parsed for Release. */
 	GA_RESLIST(vis) = active;
 
@@ -1117,8 +1145,7 @@ setact:
 	/* Clean up the result list for use by the caller, by removing parsed 
 	 * state and master links which they have no business touching.
 	 */
-	tmp = resultlist;
-	while (tmp) {
+	GG_SIMPLEQ_FOREACH(tmp, resultlist, listentry) {
 		struct ggiGA_resource_props *props;
 
 		props = tmp->props;
@@ -1129,8 +1156,7 @@ setact:
 			((ggiGA_taghead_t)tmp)->left2 = NULL;
 			((ggiGA_taghead_t)tmp)->right2 = NULL;
 		}	/* if */
-		tmp = tmp->next;
-	}	/* while */
+	}	/* foreach */
 
 	DPRINT("%s:%s:%d: rc = %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) {
@@ -1143,6 +1169,7 @@ err0:
 	if (result == NULL) {
 		ggiGAEmptyList(&resultlist);
 	}	/* if */
+
 	return rc;
 }	/* ggiGASet_template */
 
@@ -1153,7 +1180,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 			  struct ggiGA_template_state *state,
 			  void *privstate)
 {
-	ggiGA_resource_list res = NULL;
+	ggiGA_resource_handle res = NULL;
 
 	ggiGA_resource_handle tmp1 = NULL;
 
@@ -1179,7 +1206,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	/* It is not OK to remove a resource when something outside of 
 	 * its ring is pointing to it.  This will only happen with .left.
 	 */
-	tmp1 = GA_RESLIST(vis);
+	tmp1 = GG_SIMPLEQ_FIRST(GA_RESLIST(vis));
 	while (tmp1 != NULL) {
 		if ((tmp1 != res)
 		  && (!ggiGAInTagGroup(tmp1, ggiGA_TAG(res)))
@@ -1258,18 +1285,19 @@ int ggiGA_default_match(CALLBACK_ARGS)
 
 
 #define _GA_TEMPLATES_INITVARS(subtype)			\
-	res_c = res->next; has_c = has->next;		\
+	res_c = GG_SIMPLEQ_NEXT(res, listentry);	\
+	has_c = GG_SIMPLEQ_NEXT(has, listentry);	\
 	res_c_p = res_p = res->props;			\
 	res_c_sp = res_sp = &(res_p->sub.subtype);	\
 	has_c_p = has_p = has->props;			\
 	has_c_sp = has_sp = &(has_p->sub.subtype);	\
-	if (ggiGAIsCap(res->next)) {			\
-		res_c = res->next;			\
+	if (ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) {\
+		res_c = GG_SIMPLEQ_NEXT(res, listentry);\
 		res_c_p = res_c->props;			\
 		res_c_sp = &(res_c_p->sub.subtype);	\
 	}						\
-	if (ggiGAIsCap(has->next)) {			\
-		has_c = has->next;			\
+	if (ggiGAIsCap(GG_SIMPLEQ_NEXT(has, listentry))) {\
+		has_c = GG_SIMPLEQ_NEXT(has, listentry);\
 		has_c_p = has_c->props;			\
 		has_c_sp = &(has_c_p->sub.subtype);	\
 	}
@@ -1334,12 +1362,12 @@ static int ggiGA_default_tank_precheck(CALLBACK_ARGS)
 		return GALLOC_EFAILED;
 	}	/* if */
         
-	if (ggiGAIsCap(res->next)) {
+	if (ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) {
 		if (ggiGATankCapSanity(res) != GALLOC_OK) {
 			return 4;
 		}	/* if */
 
-		res_c = res->next;
+		res_c = GG_SIMPLEQ_NEXT(res, listentry);
 		res_c_p = res_c->props; res_c_sp = &(res_c_p->sub.tank);
 	}	/* if */
 

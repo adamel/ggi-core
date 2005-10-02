@@ -51,19 +51,21 @@ static int do_demo(ggi_visual_t vis)
 
 	memset(&p, 0, sizeof(p));
 
+	r1 = ggiGACreateList();
+	r2 = ggiGACreateList();
 
 	/* Do some calisthenics with the internal list operations */
 	printf("ggiGAanprintf of an empty list:\n");
 	fflush(stdout);
-	r1 = NULL;
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
 
 	/* Make a 1-element list, using the "gray area" functions. */
-	r1 = ggiGACopyIntoResource(&p, NULL, (size_t)0);
-	ggiGASetType(r1, GA_RT_BUFFER_SBUFFER);
+	res1 = ggiGACopyIntoResource(&p, NULL, (size_t)0);
+	GG_SIMPLEQ_INSERT_HEAD(r1, res1, listentry);
+	ggiGASetType(res1, GA_RT_BUFFER_SBUFFER);
 	printf("ggiGAanprintf of a one element list:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
@@ -94,7 +96,7 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 
 	/* Delete the first element */
-	ggiGARemove(&r1, &r1);
+	ggiGARemove(&r1, &GG_SIMPLEQ_FIRST(r1));
 	printf("Same list with first resource ggiGARemove()d:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
@@ -112,7 +114,7 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 
 	/* Test CopyList */
-	r2 = NULL;
+	GG_SIMPLEQ_INIT(r2);
 	ggiGACopyList(r1, &r2);
 	printf("A ggiGACopyList of that last list\n");
 	fflush(stdout);
@@ -139,7 +141,7 @@ static int do_demo(ggi_visual_t vis)
 	fflush(stdout);
 	free(pr);
 
-	r2 = NULL;
+	GG_SIMPLEQ_INIT(r2);
 	res1 = res2 = res3 = res4 = res5 = NULL;
 
 	/* From here down external API functions only should be used. */
@@ -161,7 +163,8 @@ static int do_demo(ggi_visual_t vis)
 	fflush(stdout);
 	free(pr);
 
-	r2 = NULL;
+	ggiGAEmptyList(&r2);
+	ggiGADestroyList(&r2);
 
 	printf("galloctest: call ggiGACheck\n");
 	fflush(stdout);
@@ -188,6 +191,8 @@ static int do_demo(ggi_visual_t vis)
 	printf("galloctest: done - pr: \n%s\n", pr);
 	fflush(stdout);
 	free(pr);
+
+	if (rc != GALLOC_OK) goto cleanup;
 
 	for (;;) {
 
@@ -236,6 +241,9 @@ cleanup:
 	fflush(stdout);
 	free(pr);
 #endif
+
+	ggiGADestroyList(&r1);
+	ggiGADestroyList(&r2);
 
 	return rc;
 }
