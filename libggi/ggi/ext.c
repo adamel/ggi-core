@@ -213,7 +213,8 @@ int ggiExtensionDetach(ggi_visual *vis, ggi_extid id)
 	if (--LIBGGI_EXTAC(vis, id)) {
 		return LIBGGI_EXTAC(vis, id);
 	}
-	
+
+	free(vis->extlist);	
 	free(LIBGGI_EXT(vis, id));
 	LIBGGI_EXT(vis, id) = NULL;  /* Make sure ... */
 
