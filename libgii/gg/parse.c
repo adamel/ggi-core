@@ -374,7 +374,7 @@ const char *ggParseOptions(const char *str, gg_option *optlist, int count)
 		/* store value */
 
 		if (*str != '=') {
-			strcpy(cur->result, "y");
+			ggstrlcpy(cur->result, "y", sizeof(cur->result));
 		} else {
 			str = ggParseOptionValue(str+1, cur->result);
 		}

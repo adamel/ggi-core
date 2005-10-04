@@ -138,6 +138,36 @@ static int parse_array_init(struct _line_parser *iter, char ** array) {
 	return GGI_OK;
 }
 
+static int parse_string_next(struct _line_parser * iter) {
+	char *s = iter->_state;
+	while(*s) {
+		if (*s == '\n' || *s == '\r') {
+			memcpy(iter->line,
+			       (char*)iter->_state,
+			       s - ((char*)iter->_state));
+			ggstrlcat(iter->line, "", sizeof(iter->line));
+			if(*s=='\r') s++;
+			s++;
+			iter->_state = (void*)s;
+			iter->lineno++;
+			return ITER_YIELD;
+		}
+		s++;
+	}
+	return ITER_DONE;
+}
+
+static void parse_string_done(struct _line_parser *iter) {
+	return;
+}
+
+static int parse_string_init(struct _line_parser *iter, char * buffer) {
+	iter->_state = (void*)buffer;
+	iter->lineno = 0;
+	GG_ITER_PREPARE(iter, parse_string_next, parse_string_done);
+	return GGI_OK;
+}
+
 #define BETWEEN(x,a,b) (((x) >= (a)) && ((x) <= (b)))
 #define is_HTAB(c)     ((c) == 0x09)
 #define is_SP(c)       ((c) == ' ')
@@ -327,13 +357,30 @@ static int _doLoadFromArray(char **array,
 	int err;
 	char filename[64];
 	struct _line_parser lines;
-	sprintf(filename, "array@%p", (void *)array);
+	snprintf(filename, sizeof(filename), "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
 		DPRINT("! cannot initialize file parser\n");
 		return err;
 	}
 	return _doLoad(&lines, filename, latest, oroot, depth);
 }
+
+/*
+ * string must and with '\0'. Line separator is either LF or CR+LF
+ */
+static int _doLoadFromString(char *string,
+			     struct _gg_entry **latest, const char *oroot, int depth) {
+	int err;
+	char filename[64];
+	struct _line_parser lines;
+	snprintf(filename, sizeof(filename), "string@%p", (void *)string);
+	if ((err = parse_string_init(&lines, string)) != GGI_OK) {
+		DPRINT("! cannot initialize string parser\n");
+		return err;
+	}
+	return _doLoad(&lines, filename, latest, oroot, depth);
+}
+
 
 int ggLoadConfig(const char *filename, gg_config * confptr)
 {
