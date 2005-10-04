@@ -140,14 +140,16 @@ static int parse_array_init(struct _line_parser *iter, char ** array) {
 
 static int parse_string_next(struct _line_parser * iter) {
 	char *s = iter->_state;
+	size_t l;
 	while(*s) {
 		if (*s == '\n' || *s == '\r') {
-			memcpy(iter->line,
-			       (char*)iter->_state,
-			       s - ((char*)iter->_state));
-			ggstrlcat(iter->line, "", sizeof(iter->line));
-			if(*s=='\r') s++;
-			s++;
+			l = s - ((char*)iter->_state);
+			if(*s == '\r') s++;
+			if(*s == '\n') s++;
+			if(l >= sizeof(iter->line))
+				continue; /* line too long */
+			memcpy(iter->line, (char*)iter->_state, l);
+			iter->line[l] = '\0';
 			iter->_state = (void*)s;
 			iter->lineno++;
 			return ITER_YIELD;
