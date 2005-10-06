@@ -186,7 +186,7 @@ void ggClearPublisher(struct gg_publisher *publisher)
 	     curr != NULL;
 	     curr = next) {
 		next = GG_LIST_NEXT(curr, _others);
-		DPRINT_API("! observer update=%p, arg=%p still registered\n",curr->update,curr->arg);
+		DPRINT_MISC("! observer update=%p, arg=%p still registered\n",curr->update,curr->arg);
 		GG_LIST_REMOVE(curr, _others);
 		free(curr);
 	}
