@@ -727,23 +727,25 @@ int main(int ac, char** av)
 		}
 	}
 	
-	ggInstallRealm(NULL);
-	
-	rc = giiInit();
-	if (rc < 0)
+	if (ggInitAPI(libgii) < 0)
 		ggPanic("Couldn't initialize libgii\n");
 	
 	/* open default input */
-	inp = giiInput();
 	
-	if(giiOpen(inp, NULL, NULL) < 0)
+	if((inp = ggNewStem()) == NULL)
+		ggPanic("Couldn't create new stem\n");
+	
+	if(ggAttachAPI(libgii, inp) < 0)
+		ggPanic("Couldn't attach gii\n");
+		
+	if(giiOpen(inp, NULL, NULL) <= 0)
 		ggPanic("Couldn't open default input\n");
 	
 	if (dump) {
 		/* show internal input state*/
-		ggDumpStem(ggGetAPIByName(NULL, "gii"), inp);
+		ggDumpStem(libgii, inp);
 	}
-
+	
 	/* The input target sends device infos
 	 * about all available devices at opening time.
 	 * So we just read them here and that's it.
@@ -759,8 +761,8 @@ int main(int ac, char** av)
 			}
 		}
 
-	giiDetach(inp);
-	
-	giiExit();
+	ggDetachAPI(libgii, inp);
+	ggDelStem(inp);
+	ggExitAPI(libgii);
 	return 0;
 }

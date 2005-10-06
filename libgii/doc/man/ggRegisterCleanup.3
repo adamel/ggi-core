@@ -1,4 +1,4 @@
-.TH "ggRegisterCleanup" 3 "2005-09-28" "libgg-current" GGI
+.TH "ggRegisterCleanup" 3 "2005-10-06" "libgg-current" GGI
 .SH NAME
 \fBggRegisterCleanup\fR, \fBggUnregisterCleanup\fR, \fBggCleanupForceExit\fR : Cleanup callback facilities
 .SH SYNOPSIS
@@ -149,7 +149,7 @@ if (lasthandler == SIG_DFL) signal(signum, current_handler);
 else signal(signum, lasthandler);
 .fi
 
-This code looks circumlocuitous but each part is important for 
+This code looks circumlocutious but each part is important for 
 maintaining overloadability in a portable fashion.  The signal handler 
 should not reinstall itself unless it detects original UNIX signals 
 are in effect by detecting the automatically installed \fBSIG_DFL\fR, or else 

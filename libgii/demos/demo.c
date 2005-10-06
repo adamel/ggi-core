@@ -69,11 +69,11 @@ static void test_showevent(gii_event *ev)
 	}
 }
 
-static void test_gii_poll(gii_input_t inp, struct timeval *tval)
+static void test_gii_poll(gii_input inp, struct timeval *tval)
 {
-	gii_event_mask	mask;
-	gii_event	event;
-	gii_cmddata_getdevinfo devinfo;
+	gii_event_mask	    mask;
+	gii_event	    event;
+	struct gii_cmddata_devinfo devinfo;
 
 	mask = giiEventPoll(inp,emAll,tval);
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,
@@ -91,9 +91,9 @@ static void test_gii_poll(gii_input_t inp, struct timeval *tval)
 			giiEventRead(inp,&event,emAll);
 			test_showevent(&event);
 			printf("getdevinfo returned: %d\n",giiQueryDeviceInfo(inp,event.any.origin,&devinfo));
-			printf("%s (%s): %x %x %x\n",devinfo.longname,
-				devinfo.shortname,devinfo.can_generate,
-				devinfo.num_buttons,devinfo.num_axes);
+			printf("%s : %x %x %x\n",devinfo.devname,
+			       devinfo.can_generate,
+			       devinfo.num_buttons,devinfo.num_valuators);
 		}
 	}
 }
@@ -110,28 +110,42 @@ int main(int argc, char **argv)
 	int x, res;
 	struct timeval tval;
 
-	gii_input_t inp,inp2;
+	gii_input       inp;
 	gii_event	event;
 
 	/* Initialize the GII library. This must be called before any other
 	 * GII function.
 	 */
-	if (giiInit() != 0) {
+	if (ggInitAPI(libgii) != 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
-
-	/* First test the nulldevice ...
+	
+	/* Create a new stem
 	 */
-	inp = giiOpen("input-null", NULL);
-	if (inp == NULL) {
+	if((inp = ggNewStem()) == NULL) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_exit;
+	}
+	/* Bless that stem with the LibGII API.
+	 */
+	if(ggAttachAPI(libgii, inp) < 0) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_del_stem;
+	}
+	
+        /* First test the nulldevice ...
+	 */
+	if (giiOpen(inp, "input-null", NULL) <= 0) {
 		fprintf(stderr,
 			"%s: unable to open null-source, exiting.\n",
 			argv[0]);
-		giiExit();
-		exit(1);
+		goto do_detach;
 	}
+	
 	printf("Doing test of input-null.\n");
 	for(x = 0; x < 5; x++) {
 		event.any.type=evKeyPress;
@@ -146,29 +160,27 @@ int main(int argc, char **argv)
 		test_gii_poll(inp,&tval);
 	}
 
-	/* Open some input.
+	/* Open some more input.
 	 */
-	inp2 = giiOpen("input-stdin", NULL);
-	if (inp2 == NULL) {
+	if (giiOpen(inp, "input-stdin", NULL) <= 0) {
 		fprintf(stderr,
 			"%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
-		giiExit();
-		exit(1);
+		goto do_close;
 	}
 	printf("Doing test of input-stdin.\n");
 	for(x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
-		test_gii_poll(inp2,&tval);
+		test_gii_poll(inp,&tval);
 	}
 	for(x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
-		test_gii_poll(inp2,&tval);
+		test_gii_poll(inp,&tval);
 	}
-	printf("Joining inputs.\n");
-	inp = giiJoinInputs(inp,inp2);
+/*	printf("Joining inputs.\n");
+	inp = giiJoinInputs(inp,inp2); */
 	/* Note that this mend inp2 into inp. That is you may not call
 	   giiClose(inp2) - this happens together with giiClose(inp) ! */
 	for(x = 0; x < 10; x++) {
@@ -176,7 +188,7 @@ int main(int argc, char **argv)
 		tval.tv_usec = 0;
 		test_gii_poll(inp,&tval);
 	}
-
+/*
 	printf("Splitting inputs.\n");
 	res = giiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
 	if (res == 1) {
@@ -230,6 +242,7 @@ int main(int argc, char **argv)
 	inp=giiJoinInputs(inp,inp2);
 
 	printf("testing rejoined inputs\n");
+*/
 	for(x = 0; x < 5; x++) {
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
@@ -237,16 +250,21 @@ int main(int argc, char **argv)
 		event.key.label=x;
 		event.key.button=x;
 		event.key.sym=x;
-		if ( x & 1 ) giiEventSend(inp2,&event);
+		if ( x & 1 ) giiEventSend(inp,&event);
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp,&tval);
 	}
 
-	giiClose(inp);
-
+do_close:
+	giiClose(inp,  GII_EV_TARGET_ALL);
+do_detach:
+	ggDetachAPI(libgii, inp);
+do_del_stem:
+	ggDelStem(inp);
+do_exit:
 	/* Now close down LibGII. */
-	giiExit();
+	ggExitAPI(libgii);
 
 	/* Terminate the program.*/
 	return 0;

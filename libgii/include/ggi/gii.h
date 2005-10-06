@@ -83,8 +83,9 @@ GIIAPIFUNC int giiClose(gii_input inp, uint32_t source);
 
 /*  Transfer a source from an input to another.
  *  `source` is the origin of the source to transfer.
+ *  returns the number of transfered inputs.
  */
-GIIAPIFUNC int giiTransfer(gii_input src, gii_input dst, uint32_t source);
+GIIAPIFUNC int giiTransfer(gii_input src,gii_input dst,uint32_t source);
 
 /* Get/set event mask
  */

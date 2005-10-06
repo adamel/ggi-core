@@ -30,8 +30,10 @@ static void listen_detach(struct gg_api *, struct gg_stem *);
 static struct gg_api listen = GG_API_INITIALIZER(
 	"listen",
 	GG_API_VERSION(0,0,1,0),
-	GG_API_OPS(NULL, NULL, listen_attach, listen_detach, NULL, NULL)
-);
+	GG_API_OPS(NULL, NULL,
+		   listen_attach, listen_detach,
+		   NULL, NULL)
+	);
 
 /*
 **  Called the first time the listen API is attached on the stem

@@ -120,30 +120,36 @@ int main(int argc, char **argv)
 
  	gii_input inp;
 	
-	/* Initialize the GII library. This must be called before any other 
-	 * GII function. 
+	/* Initialize the GII library. This must be called before any other
+	 * GII function.
 	 */
-	if (giiInit() != 0) {
+	if (ggInitAPI(libgii) != 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
+	
+	/* Create a new stem
+	 */
+	if((inp = ggNewStem()) == NULL) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_exit;
+	}
+	/* Bless that stem with the LibGII API.
+	 */
+	if(ggAttachAPI(libgii, inp) < 0) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_del_stem;
+	}
 
 	/* Open some input.
 	 */
-	inp = giiInput();
-	if (inp == NULL) {
-		fprintf(stderr, "%s: unable to create input, exiting.\n",
-			argv[0]);
-		giiExit();
-		exit(1);
-	}
-	
 	if(giiOpen(inp, "input-stdin", NULL) <= 0) {
 		fprintf(stderr, "%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
-		giiExit();
-		exit(1);
+		goto do_detach;
 	}
 	
 	printf("Doing test of input-stdin.\n");
@@ -168,11 +174,15 @@ int main(int argc, char **argv)
 		test_gii_poll(inp,&tval);
 	}
 	
-	giiClose(inp, GII_EV_TARGET_ALL);
-	
+	giiClose(inp,  GII_EV_TARGET_ALL);
+do_detach:
+	ggDetachAPI(libgii, inp);
+do_del_stem:
+	ggDelStem(inp);
+do_exit:
 	/* Now close down LibGII. */
-	giiExit();	
-	
+	ggExitAPI(libgii);
+
 	/* Terminate the program.*/
 	return 0;
 }

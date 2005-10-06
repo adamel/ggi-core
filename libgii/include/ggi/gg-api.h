@@ -272,8 +272,17 @@ struct gg_api {
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
-#define GG_API_INITIALIZER(name, version, ops) {                       \
-	0, name, version, ops, 0, 0, NULL, NULL, { NULL, NULL }        \
+#define GG_API_INITIALIZER(name, version, ops) { \
+	0,                                       \
+	name,                                    \
+	version,                                 \
+	ops,                                     \
+	0,                                       \
+	0,                                       \
+	0,                                       \
+	NULL,                                    \
+	NULL,                                    \
+	{ NULL, NULL }                           \
 }
 
 /*

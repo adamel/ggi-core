@@ -527,17 +527,23 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	if (giiInit() != 0) {
+	if (ggInitAPI(libgii) != 0) {
 		fprintf(stderr, "%s: unable to init LibGII\n", progname);
 		exit(1);
 	}
 
-	if ((inp = giiInput()) == NULL) {
-		fprintf(stderr, "%s: unable to create a GII input\n",
+	if ((inp = ggNewStem()) == NULL) {
+		fprintf(stderr, "%s: unable to create a new stem\n",
 			progname);
 		exit(1);
 	}
 	
+	if (ggAttachAPI(libgii, inp) < 0) {
+		fprintf(stderr, "%s: unable to attach LibGII\n",
+			progname);
+		exit(1);
+	}
+		
 	if ((giiOpen(inp, NULL, NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to open default GII input\n",
 			progname);
@@ -582,7 +588,8 @@ main(int argc, char *argv[])
 	}
 	
 	giiClose(inp, GII_EV_TARGET_ALL);
-	giiExit();
+	ggDelStem(inp);
+	ggExitAPI(libgii);
 	
 	return 0;
 }
