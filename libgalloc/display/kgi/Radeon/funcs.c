@@ -106,7 +106,7 @@ int GALLOC_Kgi_Radeon_Check(ggi_visual_t vis, ggiGA_resource_list request,
 	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
 	rc = ggiGACheck_template(vis, request, result, &state, &pstate);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Kgi_Radeon_Check */
 
@@ -122,7 +122,7 @@ int GALLOC_Kgi_Radeon_Set(ggi_visual_t vis, ggiGA_resource_list request,
 	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
 	rc = ggiGASet_template(vis, request, result, &state, &pstate);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Kgi_Radeon_Set */
 

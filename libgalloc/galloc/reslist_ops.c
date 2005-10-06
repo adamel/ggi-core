@@ -533,7 +533,7 @@ int ggiGACopyList(const ggiGA_resource_list in, ggiGA_resource_list *out)
 	return GALLOC_OK;
 
  err2:
-	ggiGAEmptyList(out);
+	ggiGADestroyList(out);
 
  err1:
 	return GGI_ENOMEM;

@@ -367,7 +367,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
   /* Lists without any GA_RT_FRAMEs are considered too vague. */
   LIB_ASSERT(lastmode != NULL);
   if (lastmode == NULL) {
-    ggiGAEmptyList(&reqlist_tmp);
+    ggiGADestroyList(&reqlist_tmp);
     return GALLOC_ESPECIFY;
   }       /* if */
   
@@ -529,13 +529,13 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
   /* The rest of the processing is only needed if result is desired. */
   if (result != NULL) {
     if (request == result[0]) {
-      rc = ggiGAEmptyList(result);
+      rc = ggiGADestroyList(result);
       LIB_ASSERT(rc == GALLOC_OK);
     }       /* if */
     rc = ggiGACopyList(reslist_tmp, result);
     LIB_ASSERT(rc == GALLOC_OK);
   } else {    
-    rc = ggiGAEmptyList(&reslist_tmp);
+    rc = ggiGADestroyList(&reslist_tmp);
     LIB_ASSERT(rc == GALLOC_OK);
   }       /* if */
   
@@ -570,10 +570,10 @@ int GALLOC_Fbdev_Set(ggi_visual *vis, ggiGA_resource_list request,
     /* User didn't bother to ggiGACheck().
      *  Behave like ggiGACheck(). */
     if (result != NULL) {
-      if (request == *result) ggiGAEmptyList(result);
+      if (request == *result) ggiGADestroyList(result);
       *result = reqlist_tmp;
     }
-    else ggiGAEmptyList(&reqlist_tmp);
+    else ggiGADestroyList(&reqlist_tmp);
     return(rc);
   }	/* if */
   
@@ -645,11 +645,11 @@ int GALLOC_Fbdev_Set(ggi_visual *vis, ggiGA_resource_list request,
     current = current->next;
   }
 
-  ggiGAEmptyList(&(GA_RESLIST(vis)));
+  ggiGADestroyList(&(GA_RESLIST(vis)));
   GA_RESLIST(vis) = reqlist_tmp;
   if (result != NULL) {
     printf( "result before empty = %p\n", *result);
-    ggiGAEmptyList(result);
+    ggiGADestroyList(result);
     printf( "result after empty = %p\n", *result);
     ggiGACopyList(reqlist_tmp, result);
     printf( "result after copy = %p\n", *result);
@@ -781,13 +781,13 @@ int GALLOC_Fbdev_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 	  reqlast->next = reqcurrent->next;
 	  reslast->next = rescurrent->next;
 	}	/* if */
-	reqcurrent->next = NULL; ggiGAEmptyList(&reqcurrent);
-	rescurrent->next = NULL; ggiGAEmptyList(&rescurrent);
+	reqcurrent->next = NULL; ggiGADestroyList(&reqcurrent);
+	rescurrent->next = NULL; ggiGADestroyList(&rescurrent);
 	list[0] = reqlist;
 
  install:
 	memcpy(&(priv->curr), &newfeat, sizeof(struct galloc_fbdev_features));
-	rc = ggiGAEmptyList(&(GA_RESLIST(vis)));
+	rc = ggiGADestroyList(&(GA_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 	
 	rc = ggiGACopyList(reslist, &(GA_RESLIST(vis)));
@@ -796,7 +796,7 @@ int GALLOC_Fbdev_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 	return rc;
 
  cleanup:
-	ggiGAEmptyList(&reslist);
+	ggiGADestroyList(&reslist);
 	return rc;
 
 }	/* GALLOC_Fbdev_Release */

@@ -849,16 +849,16 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 	handle[0] = handle2;
 	rc = GALLOC_OK;
 
-	ggiGAEmptyList(&list2);
-	ggiGAEmptyList(&list);
+	ggiGADestroyList(&list2);
+	ggiGADestroyList(&list);
 	free(handle_data);
 	DPRINT_SHARE("%s:%s:%i: exit successful\n", DEBUG_INFO);
 	return rc;
 
 err2:
-	ggiGAEmptyList(&list2);
+	ggiGADestroyList(&list2);
 err1:
-	ggiGAEmptyList(&list);
+	ggiGADestroyList(&list);
 	memcpy(handle[0], handle_data, sizeof(handle[0]));
 	free(handle_data);
 err0:

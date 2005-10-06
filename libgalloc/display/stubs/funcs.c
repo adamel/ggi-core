@@ -67,7 +67,7 @@ int GALLOC_Stubs_Check(ggi_visual_t vis, ggiGA_resource_list request,
 	state.haslist = NULL;
 
 	rc = ggiGACheck_template(vis, request, result, &state, NULL);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Stubs_Check */
 
@@ -82,7 +82,7 @@ int GALLOC_Stubs_Set(ggi_visual_t vis, ggiGA_resource_list request,
 	state.haslist = NULL;
 
 	rc = ggiGASet_template(vis, request, result, &state, NULL);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Stubs_Set */
 
