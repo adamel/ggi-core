@@ -106,7 +106,7 @@ int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 	list->right = resource;
 
 	/* Caps get pointed to their owners. */
-	cap = GG_SIMPLEQ_NEXT(resource, listentry);
+	cap = RESLIST_NEXT(resource);
 	if (cap && ggiGAIsCap(cap)) {
 		cap->left = cap->right = resource;
 	}	/* if */
@@ -202,7 +202,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 
 	taghead = NULL;
 
-	tmp2 = GG_SIMPLEQ_FIRST(list);
+	tmp2 = RESLIST_FIRST(list);
 	while (tmp2 != cthis) {
 		if (ggiGAIsTagHead(tmp2)) {
 			taghead = (ggiGA_taghead_t)tmp2;
@@ -211,7 +211,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 			}	/* if */
 		}	/* if */
 
-		tmp2 = GG_SIMPLEQ_NEXT(tmp2, listentry);
+		tmp2 = RESLIST_NEXT(tmp2);
 	}	/* while */
 
 	return NULL;

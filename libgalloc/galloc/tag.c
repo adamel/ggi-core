@@ -102,7 +102,7 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 		return rc;
 
 	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
-		GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+		RESLIST_FOREACH(current, reslist) {
 			if (tag == ggiGA_TAG(current))
 				break;
 		}	/* foreach */
@@ -172,7 +172,7 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 	LIB_ASSERT(ggiGAFind(reslist, handle), "handle with same tag id not in resource list");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 
 		if (current == handle)
 			break;
@@ -200,7 +200,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 
 	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 		if (current == handle)
 			break;
 	}	/* foreach */
@@ -210,7 +210,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 		return NULL;
 
 	while (current != NULL) {
-		current = GG_SIMPLEQ_NEXT(current, listentry);
+		current = RESLIST_NEXT(current);
 
 		if (ggiGACompareTag(current, handle)) {
 			LIB_ASSERT(!ggiGAIsFailed(current), "tag ids do not match");
@@ -241,7 +241,7 @@ ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
 	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK,
 		"handle not in resource list");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 		if (ggiGAIsFailed(current))
 			continue;
 
@@ -273,7 +273,7 @@ ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
 
 	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
-	current = GG_SIMPLEQ_FIRST(reslist);
+	current = RESLIST_FIRST(reslist);
 	while (current != NULL) {
 		last = current;
 
@@ -300,7 +300,7 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 
 		if (ggiGAIsCompoundHead(current)) {
 			compound = current;

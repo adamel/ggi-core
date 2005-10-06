@@ -106,12 +106,12 @@ int ggiGAHasAttachedSeeAboves(const ggiGA_resource_list list,
 	LIB_ASSERT(rc == GALLOC_OK, "member not found below a compound resource");
 	if (rc != GALLOC_OK) return 0;
 
-	if (GG_SIMPLEQ_NEXT(handle, listentry) == NULL) return 0;
-	if (ggiGAIsCap(GG_SIMPLEQ_NEXT(handle, listentry))) {
-		handle = GG_SIMPLEQ_NEXT(handle, listentry);
-		if (GG_SIMPLEQ_NEXT(handle, listentry) == NULL) return 0;
+	if (RESLIST_NEXT(handle) == NULL) return 0;
+	if (ggiGAIsCap(RESLIST_NEXT(handle))) {
+		handle = RESLIST_NEXT(handle);
+		if (RESLIST_NEXT(handle) == NULL) return 0;
 	}	/* if */
-	if (ggiGAIsSeeabove(GG_SIMPLEQ_NEXT(handle, listentry))) return 1;
+	if (ggiGAIsSeeabove(RESLIST_NEXT(handle))) return 1;
 
 	return 0;
 }	/* ggiGAHasAttachedSeeAboves */
@@ -127,8 +127,8 @@ ggiGA_resource_handle ggiGAFindCompoundHead(const ggiGA_resource_list list,
 	rc = ggiGAFind(list, handle);
 	if (rc != GALLOC_OK) return NULL;
 
-	comp = GG_SIMPLEQ_FIRST(list);
-	GG_SIMPLEQ_FOREACH(cur, list, listentry) {
+	comp = RESLIST_FIRST(list);
+	RESLIST_FOREACH(cur, list) {
 		if (cur == handle) break;
 		if (ggiGAIsCompoundHead(cur)) comp = cur;
 	}	/* foreach */
@@ -147,21 +147,21 @@ ggiGA_resource_handle ggiGAFindLastSeeabove(const ggiGA_resource_list list,
 
 	for (;;) {
 		/* ggiGAIsCap also checks for the NULL case */
-		if (ggiGAIsCap(GG_SIMPLEQ_NEXT(handle, listentry))) {
+		if (ggiGAIsCap(RESLIST_NEXT(handle))) {
 
 			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(GG_SIMPLEQ_NEXT(GG_SIMPLEQ_NEXT(handle, listentry), listentry))) {
+			if (!ggiGAIsSeeabove(RESLIST_NEXT(RESLIST_NEXT(handle)))) {
 				return handle;
 			}	/* if */
-			handle = GG_SIMPLEQ_NEXT(GG_SIMPLEQ_NEXT(handle, listentry), listentry);
+			handle = RESLIST_NEXT(RESLIST_NEXT(handle));
 
 		} else {
 			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(GG_SIMPLEQ_NEXT(handle, listentry))) {
+			if (!ggiGAIsSeeabove(RESLIST_NEXT(handle))) {
 				return handle;
 			}	/* if */
 
-			handle = GG_SIMPLEQ_NEXT(handle, listentry);
+			handle = RESLIST_NEXT(handle);
 		}	/* if */
 	}	/* for */
 
@@ -197,7 +197,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		if (rc != GALLOC_OK) return rc; /* limit damage. */
 
 		handle[0] = tmp;
-		tmp = GG_SIMPLEQ_NEXT(tmp, listentry);
+		tmp = RESLIST_NEXT(tmp);
 		if (!ggiGAIsCap(tmp)) return 0;
 
 		rc = ggiGAAddMutual(list, &tmp);
@@ -213,7 +213,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		LIB_ASSERT(rc == GALLOC_OK, "Could not add a mutual resource");
 		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
 
-		current = GG_SIMPLEQ_NEXT(current, listentry);
+		current = RESLIST_NEXT(current);
 		if (handle[0] == NULL) handle[0] = tmp;
 	}	/* while */
 

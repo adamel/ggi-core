@@ -127,7 +127,7 @@ static int idx_str(char *buf, size_t size, ggiGA_resource_list list,
 	}	/* if */
 
 	i = 0;
-	GG_SIMPLEQ_FOREACH(tmp, list, listentry) {
+	RESLIST_FOREACH(tmp, list) {
 		i++;
 		if (tmp == cthis) break;
 	}
@@ -252,7 +252,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		return (0);
 	}	/* if */
 
-	if (request == NULL || GG_SIMPLEQ_EMPTY(request)) {
+	if (request == NULL || RESLIST_EMPTY(request)) {
 		/* This resource list is empty. */
 		if (request == NULL) {
 			if (size > 17) size = 17;
@@ -271,7 +271,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 	curr = result = calloc((size + 1), sizeof(char));
 	count = 0;
 
-	GG_SIMPLEQ_FOREACH(ptr, request, listentry) {
+	RESLIST_FOREACH(ptr, request) {
 		int tsize;
 
 #define POST_SNPRINTF \

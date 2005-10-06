@@ -52,7 +52,7 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 
 	result->res_type = rt;	
 
-	GG_SIMPLEQ_NEXT(result, listentry) = NULL;
+	RESLIST_NEXT(result) = NULL;
 	rc = ggiGAAppend(result, reqlist, 0);
 
 	if (handle != NULL) handle[0] = result;
@@ -91,7 +91,7 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	if (result == NULL) goto err1;
 
 	result->priv_size = sizeof(struct ggiGA_mode);
-	GG_SIMPLEQ_NEXT(result, listentry) = NULL;
+	RESLIST_NEXT(result) = NULL;
 
 	/* GA_RT_FRAME resources don't have a properties structure. */
 	result->props = NULL;
@@ -345,7 +345,7 @@ ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
 	LIB_ASSERT(tag_m != 0, "motor is not tagged, which do not have to be!");
 
 	/* A motor is always before the tank */
-	current = GG_SIMPLEQ_NEXT(motor, listentry);
+	current = RESLIST_NEXT(motor);
 	while (current != NULL) {
 
 		LIB_ASSERT(ggiGAIsTank(current), "This must be a tank resource");
@@ -357,7 +357,7 @@ ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
 			if (tag_c == tag_m) return current;
 		}	/* if */
 
-		current = GG_SIMPLEQ_NEXT(current, listentry);
+		current = RESLIST_NEXT(current);
 	}	/* while */
 
 
@@ -382,7 +382,7 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 	} else {
 		LIB_ASSERT(ggiGAIsCarb(carb), "this resource must be a carb type");
 
-		tmp = GG_SIMPLEQ_NEXT(carb, listentry);
+		tmp = RESLIST_NEXT(carb);
 		if (ggiGAIsCarb(tmp)) {
 			return tmp;
 		}	/* if */
@@ -440,13 +440,13 @@ ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
 	if (reqhandle == NULL) return NULL;
 
 
-	reqcurrent = GG_SIMPLEQ_FIRST(reqlist);
-	rescurrent = GG_SIMPLEQ_FIRST(reslist);
+	reqcurrent = RESLIST_FIRST(reqlist);
+	rescurrent = RESLIST_FIRST(reslist);
 	while (reqcurrent != NULL) {
 		if (reqcurrent == reqhandle) return rescurrent;
 
-		reqcurrent = GG_SIMPLEQ_NEXT(reqcurrent, listentry);
-		rescurrent = GG_SIMPLEQ_NEXT(rescurrent, listentry);
+		reqcurrent = RESLIST_NEXT(reqcurrent);
+		rescurrent = RESLIST_NEXT(rescurrent);
 		if (rescurrent == NULL && reqcurrent != NULL) {
 			return NULL;
 		}	/* if */
@@ -485,7 +485,7 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	if (list[0] == NULL) return GALLOC_OK; /* That was easy.  :-) */
 
-	if (handle == NULL) startfrom = GG_SIMPLEQ_FIRST(list[0]);
+	if (handle == NULL) startfrom = RESLIST_FIRST(list[0]);
 	else if (handle[0] != NULL) startfrom = handle[0];
 	else return GGI_EARGINVAL;
 
@@ -528,14 +528,14 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	LIB_ASSERT(startfrom != NULL, "startfrom == NULL");
 
-	GG_SIMPLEQ_INSERT_HEAD(&list2, startfrom, listentry);
+	RESLIST_INSERT_HEAD(&list2, startfrom);
 
 	lastmode = ggiGAFindLastMode(&list2, NULL);
 	LIB_ASSERT(lastmode != NULL, "there is no GA_RT_FRAME resource!");
 
 	current = ggiGAGetNextSkipCap(startfrom);
 	while (current != NULL) {
-		next_res = GG_SIMPLEQ_NEXT(current, listentry);
+		next_res = RESLIST_NEXT(current);
 
 		LIB_ASSERT(ggiGA_TYPE(current) == GA_RT_FRAME, "This must be a GA_RT_FRAME resource");
 		if (current == lastmode) break;
@@ -574,7 +574,7 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 	handle->storage_share = (props->storage_share & GA_SHARE_REQUEST_MASK);
 	handle->storage_ok = props->storage_ok;
 
-	handle->priv = GG_SIMPLEQ_NEXT(handle, listentry) = NULL;
+	handle->priv = RESLIST_NEXT(handle) = NULL;
 	return(handle);
 
  err1:
@@ -600,7 +600,7 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 	handle->props = props;
 	handle->priv = priv;
 	handle->priv_size = privlen;
-	GG_SIMPLEQ_NEXT(handle, listentry) = NULL;
+	RESLIST_NEXT(handle) = NULL;
 
 	handle->storage_share = (props->storage_share & GA_SHARE_REQUEST_MASK);
 	handle->storage_ok = props->storage_ok;
@@ -629,7 +629,7 @@ ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) return NULL;
 
-	return GG_SIMPLEQ_NEXT(handle, listentry);
+	return RESLIST_NEXT(handle);
 }	/* ggiGAGetNext */
 
 /* Returns the pointer of the first member of the list
@@ -638,7 +638,7 @@ ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list)
 {
 	if (list == NULL) return NULL;
 
-	return GG_SIMPLEQ_FIRST(list);
+	return RESLIST_FIRST(list);
 }
 
 
@@ -648,8 +648,8 @@ ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) return NULL;
 
-	handle = GG_SIMPLEQ_NEXT(handle, listentry);
-	if (ggiGAIsCap(handle)) handle = GG_SIMPLEQ_NEXT(handle, listentry);
+	handle = RESLIST_NEXT(handle);
+	if (ggiGAIsCap(handle)) handle = RESLIST_NEXT(handle);
 
 	return handle;
 }	/* ggiGAGetNextSkipCap */

@@ -133,13 +133,13 @@ int InitHaslist(gallocpriv *priv)
 {
 	ggiGA_resource_list list = &stubs_haslist;
 
-	GG_SIMPLEQ_INIT(list);
+	RESLIST_INIT(list);
 
-	GG_SIMPLEQ_INSERT_HEAD(list, &drawops_motor_res, listentry);
-	GG_SIMPLEQ_INSERT_TAIL(list, &frame_res, listentry);
-	GG_SIMPLEQ_INSERT_TAIL(list, &alphabuf_res, listentry);
-	GG_SIMPLEQ_INSERT_TAIL(list, &zbuf_res, listentry);
-	GG_SIMPLEQ_INSERT_TAIL(list, &drawcarb_res, listentry);
+	RESLIST_INSERT_HEAD(list, &drawops_motor_res);
+	RESLIST_INSERT_TAIL(list, &frame_res);
+	RESLIST_INSERT_TAIL(list, &alphabuf_res);
+	RESLIST_INSERT_TAIL(list, &zbuf_res);
+	RESLIST_INSERT_TAIL(list, &drawcarb_res);
 
 	/* Apply initial values */
 	if (priv->haslist == priv->dummy) {
@@ -184,9 +184,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	/* check and recheck are the same for us. */
 
 	/* If we have a cap, try it first */
-	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) goto nocap;
+	if (!ggiGAIsCap(RESLIST_NEXT(res))) goto nocap;
 
-	memcpy(&mode, ggiGAGetGGIMode( GG_SIMPLEQ_NEXT(res, listentry)), sizeof(ggi_mode));
+	memcpy(&mode, ggiGAGetGGIMode( RESLIST_NEXT(res)), sizeof(ggi_mode));
 	rc = ggiCheckMode(vis, &mode);
 
         /* Now we try again, using the adjusted values that came 
@@ -221,9 +221,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	if (rc == GALLOC_OK) {
 		ggiGAFlagModified(res);
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-		if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) return 0;
-		GG_SIMPLEQ_NEXT(res, listentry)->res_state |= GA_STATE_MODIFIED;
-		memcpy(ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res, listentry)), &mode, sizeof(ggi_mode));
+		if (!ggiGAIsCap(RESLIST_NEXT(res))) return 0;
+		RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+		memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 		return 0;
 	}	/* if */
 	
@@ -255,8 +255,8 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
 
-		if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res,listentry))) goto done;
-		maxmode = ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res, listentry));
+		if (!ggiGAIsCap(RESLIST_NEXT(res))) goto done;
+		maxmode = ggiGAGetGGIMode(RESLIST_NEXT(res));
 		rc |= (maxmode->visible.x < mode.visible.x);
 		rc |= (maxmode->visible.y < mode.visible.y);
 		rc |= (maxmode->virt.x < mode.virt.x);
@@ -268,9 +268,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
  done:
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) return (rc ? 0 : 2);
-	GG_SIMPLEQ_NEXT(res,listentry)->res_state |= GA_STATE_MODIFIED;
-	memcpy(ggiGAGetGGIMode(GG_SIMPLEQ_NEXT(res,listentry)), &mode, sizeof(ggi_mode));
+	if (!ggiGAIsCap(RESLIST_NEXT(res))) return (rc ? 0 : 2);
+	RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+	memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 	return (rc ? 0 : 2);
 	
 uncheck:

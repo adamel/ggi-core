@@ -43,7 +43,7 @@ int ggiGAFind(ggiGA_resource_list list, ggiGA_resource_handle handle)
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
 
-	GG_SIMPLEQ_FOREACH(current, list, listentry) {
+	RESLIST_FOREACH(current, list) {
 		if (current == handle) return GALLOC_OK;
 	}	/* foreach */
 
@@ -64,7 +64,7 @@ ggiGA_resource_handle ggiGAPropsHandle(const ggiGA_resource_list list,
 	if (ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD) return handle;
 	if ((handle->props == NULL) && (handle->priv == NULL)) return handle;
 
-	GG_SIMPLEQ_FOREACH(current, list, listentry) {
+	RESLIST_FOREACH(current, list) {
 		if ((handle->props != NULL) && 
 		    (current->props == handle->props)) break;
 		if ((handle->priv != NULL) &&
@@ -86,9 +86,9 @@ ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list,
 	 * since there is nothing before it.  Note this also correctly
 	 * handles the case where handle == list == NULL.
 	 */
-	if (GG_SIMPLEQ_FIRST(list) == handle) return NULL;
+	if (RESLIST_FIRST(list) == handle) return NULL;
 
-	GG_SIMPLEQ_FOREACH(tmp, list, listentry) {
+	RESLIST_FOREACH(tmp, list) {
 		if (tmp == handle) return tmp;
 	}	/* foreach */
 
@@ -108,9 +108,9 @@ ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 	 * since there is nothing before it.  Note this also correctly
 	 * handles the case where handle == list == NULL.
 	 */
-	if (GG_SIMPLEQ_FIRST(list) == handle) return NULL;
+	if (RESLIST_FIRST(list) == handle) return NULL;
 
-	for (tmp = GG_SIMPLEQ_FIRST(list); tmp; ) {
+	for (tmp = RESLIST_FIRST(list); tmp; ) {
 		if (ggiGAGetNextSkipCap(tmp) == handle) return tmp;
 		tmp = ggiGAGetNextSkipCap(tmp);
 	}
@@ -148,7 +148,7 @@ ggiGA_resource_list ggiGACreateList(void)
 	ggiGA_resource_list list = NULL;
 
 	list = calloc((size_t)1, sizeof(struct ggiGA_resource_listhead));
-	GG_SIMPLEQ_INIT(list);
+	RESLIST_INIT(list);
 
 	return list;
 }
@@ -190,24 +190,24 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 			if (current->priv) free(current->priv);
 		}	/* if */
 
-		LIB_ASSERT(current != GG_SIMPLEQ_NEXT(current, listentry),
+		LIB_ASSERT(current != RESLIST_NEXT(current),
 			"current == current->next => bogus list");
-		current = GG_SIMPLEQ_NEXT(current, listentry);
+		current = RESLIST_NEXT(current);
 	}	/* while */
 
 	current = handle[0];
 	while (current != NULL) {
 		ggiGA_resource_handle next;
 
-		next = GG_SIMPLEQ_NEXT(current, listentry);
-		GG_SIMPLEQ_REMOVE(list, current, ggiGA_resource, listentry);
+		next = RESLIST_NEXT(current);
+		RESLIST_REMOVE(list, current);
 		free(current);
 		current = next;
 	}	/* while */
 
 	handle[0] = NULL;
 
-	if (GG_SIMPLEQ_EMPTY(list)) GG_SIMPLEQ_INIT(list);
+	if (RESLIST_EMPTY(list)) RESLIST_INIT(list);
 
 	return GALLOC_OK;
 }	/* ggiGATruncateList */
@@ -216,7 +216,7 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 int ggiGAEmptyList(ggiGA_resource_list *list)
 {
 	if (list == NULL) return 0; /* Already an empty list */
-	return ggiGATruncateList(list[0], &GG_SIMPLEQ_FIRST(list[0]));
+	return ggiGATruncateList(list[0], &RESLIST_FIRST(list[0]));
 }	/* ggiGAEmptyList */
 
 
@@ -228,14 +228,14 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list)
 	if (list == NULL) return GGI_EARGINVAL;
 	if (list[0] == NULL) return GGI_EARGINVAL;
 
-	if (ggiGAIsFailed(GG_SIMPLEQ_FIRST(list[0]))) {
+	if (ggiGAIsFailed(RESLIST_FIRST(list[0]))) {
 		rc = ggiGAEmptyList(list);
 		goto done;
 	}	/* if */
 
-	GG_SIMPLEQ_FOREACH(current, list[0], listentry) {
-		if (ggiGAIsFailed(GG_SIMPLEQ_NEXT(current, listentry))) {
-			rc = ggiGATruncateList(list[0], &(GG_SIMPLEQ_NEXT(current, listentry)));
+	RESLIST_FOREACH(current, list[0]) {
+		if (ggiGAIsFailed(RESLIST_NEXT(current))) {
+			rc = ggiGATruncateList(list[0], &(RESLIST_NEXT(current)));
 			goto done;
 		}	/* if */
 	}	/* foreach */
@@ -262,7 +262,7 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	result->props = handle[0]->props;
 	result->priv = handle[0]->priv;
 
-	GG_SIMPLEQ_NEXT(result, listentry) = NULL;
+	RESLIST_NEXT(result) = NULL;
 
 	/* Indicate that this resource has not been checked yet,
 	 * even though it may be flagged active.
@@ -303,16 +303,16 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list,
 
 	if (copy) {
 		ggiGAClone(handle, &tmp);
-		GG_SIMPLEQ_NEXT(tmp, listentry) = NULL;
+		RESLIST_NEXT(tmp) = NULL;
 	} else {
 		tmp = handle;
 	}
 
-	if (GG_SIMPLEQ_EMPTY(list[0])) {
+	if (RESLIST_EMPTY(list[0])) {
 		/* Oops! - The first element in this list! */
-		GG_SIMPLEQ_INSERT_HEAD(list[0], tmp, listentry);
+		RESLIST_INSERT_HEAD(list[0], tmp);
 	} else {
-		GG_SIMPLEQ_INSERT_TAIL(list[0], tmp, listentry);
+		RESLIST_INSERT_TAIL(list[0], tmp);
 	}	/* if */
 
 	return GALLOC_OK;
@@ -329,22 +329,22 @@ int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list)
 	if (list == NULL) return GGI_EARGINVAL;
 	if (onto == NULL) return GGI_EARGINVAL;
 
-	if (GG_SIMPLEQ_EMPTY(onto[0])) {
+	if (RESLIST_EMPTY(onto[0])) {
 		onto[0] = list[0];
 		list[0] = NULL;
 		return GALLOC_OK;
 	}
 
-	onto_h = GG_SIMPLEQ_FIRST(onto[0]);
+	onto_h = RESLIST_FIRST(onto[0]);
 	do {	
-		if (GG_SIMPLEQ_EMPTY(list[0])) return GALLOC_EFAILED;
+		if (RESLIST_EMPTY(list[0])) return GALLOC_EFAILED;
 		/* Remove first resource and advance list[0] to next one. */
-		ggiGARemove(list, &GG_SIMPLEQ_FIRST(list[0])); 
-		if (GG_SIMPLEQ_NEXT(onto_h, listentry) == NULL) break;
-		onto_h = GG_SIMPLEQ_NEXT(onto_h, listentry);
+		ggiGARemove(list, &RESLIST_FIRST(list[0])); 
+		if (RESLIST_NEXT(onto_h) == NULL) break;
+		onto_h = RESLIST_NEXT(onto_h);
 	} while (1);
 
-	GG_SIMPLEQ_NEXT(onto_h, listentry) = GG_SIMPLEQ_FIRST(list[0]);
+	RESLIST_NEXT(onto_h) = RESLIST_FIRST(list[0]);
 	return GALLOC_OK;
 }
 
@@ -365,26 +365,26 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 	}	/* if */
 
 	res = handle[0];
-	curr = GG_SIMPLEQ_FIRST(list[0]);
+	curr = RESLIST_FIRST(list[0]);
 	if (curr == res) {
-		tmp = (void **)&GG_SIMPLEQ_FIRST(list[0]);
+		tmp = (void **)&RESLIST_FIRST(list[0]);
 	} else {
-		GG_SIMPLEQ_FOREACH(curr, list[0], listentry) {
-			if (res == GG_SIMPLEQ_NEXT(curr, listentry)) goto cont;
+		RESLIST_FOREACH(curr, list[0]) {
+			if (res == RESLIST_NEXT(curr)) goto cont;
 		}
 		LIB_ASSERT(curr == NULL,
 			"not found. Should have been catched by ggiGAFind");
 
 cont:
-		tmp = (void **)&GG_SIMPLEQ_NEXT(curr, listentry);
+		tmp = (void **)&RESLIST_NEXT(curr);
 	}
 
 
 	/* Unlink from list... */
-	GG_SIMPLEQ_REMOVE(list[0], res, ggiGA_resource, listentry);
+	RESLIST_REMOVE(list[0], res);
 
 	/* Empty next pointer */
-	GG_SIMPLEQ_NEXT(res, listentry) = NULL;
+	RESLIST_NEXT(res) = NULL;
 
 	/* Flushhh. */
 	ggiGAFreeDetachedHandle(list[0], &res);
@@ -419,8 +419,8 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
 		goto exit;
 	}	/* if */
 
-	if (ggiGAIsCap(GG_SIMPLEQ_NEXT(handle[0], listentry))) {
-		rc = ggiGARemove(list, &(GG_SIMPLEQ_NEXT(handle[0], listentry)));
+	if (ggiGAIsCap(RESLIST_NEXT(handle[0]))) {
+		rc = ggiGARemove(list, &(RESLIST_NEXT(handle[0])));
 		LIB_ASSERT(rc == GALLOC_OK, "Could not remove a cap");
 	}	/* if */
 
@@ -453,29 +453,29 @@ int ggiGACopyList(const ggiGA_resource_list in, ggiGA_resource_list *out)
 
 	LIB_ASSERT(out[0] != NULL, "invalid 'out' list header");
 
-	if (!GG_SIMPLEQ_EMPTY(out[0])) {
+	if (!RESLIST_EMPTY(out[0])) {
 		rc = ggiGAEmptyList(out);
 		LIB_ASSERT(rc == GALLOC_OK, "Could not make resource list empty");
 	}	/* if */
-	LIB_ASSERT(GG_SIMPLEQ_EMPTY(out[0]), "List not empty");
+	LIB_ASSERT(RESLIST_EMPTY(out[0]), "List not empty");
 
 	/* Return Empty list (NULL) if given empty list. */
 	LIB_ASSERT(in != NULL, "invalid 'in' listheader");
-	if (GG_SIMPLEQ_EMPTY(in)) goto exit;
+	if (RESLIST_EMPTY(in)) goto exit;
 
-	GG_SIMPLEQ_FOREACH(res, in, listentry) {
+	RESLIST_FOREACH(res, in) {
 		ggiGA_resource_handle tmp1 = NULL;
 
 		tail = NULL;
 
-		if (res == GG_SIMPLEQ_FIRST(in)) {
+		if (res == RESLIST_FIRST(in)) {
 			/* Do the first one */
-			rc = ggiGAClone(GG_SIMPLEQ_FIRST(in), &tail);
+			rc = ggiGAClone(RESLIST_FIRST(in), &tail);
 			if (rc != GALLOC_OK) goto err1;
-			LIB_ASSERT(GG_SIMPLEQ_NEXT(tail, listentry) == NULL,
+			LIB_ASSERT(RESLIST_NEXT(tail) == NULL,
 				"resource cloning failed");
 
-			GG_SIMPLEQ_INSERT_HEAD(out[0], tail, listentry);
+			RESLIST_INSERT_HEAD(out[0], tail);
 			LIB_ASSERT(tail != NULL, "tail == NULL");
 
 			LIB_ASSERT(*in->sqh_last == NULL,
@@ -520,7 +520,7 @@ int ggiGACopyList(const ggiGA_resource_list in, ggiGA_resource_list *out)
 				"bogus header: last pointer doesn't show to last next element");
 		}	/* if */
 
-		GG_SIMPLEQ_INSERT_TAIL(out[0], tail, listentry);
+		RESLIST_INSERT_TAIL(out[0], tail);
 
 		LIB_ASSERT(*in->sqh_last == NULL,
 			"bogus header: last pointer doesn't show to last next element");
@@ -553,17 +553,17 @@ int ggiGAAppendList(const ggiGA_resource_list this, ggiGA_resource_list *tothis)
 	LIB_ASSERT(*tothis[0]->sqh_last == NULL,
 		"bogus header: last pointer doesn't show to last next element");
 
-	if (GG_SIMPLEQ_EMPTY(this)) {
+	if (RESLIST_EMPTY(this)) {
 		/* There's nothing to append, so just return */
 		goto exit;
 	}	/* if */
 
 
-	if (GG_SIMPLEQ_EMPTY(tothis[0])) {
-		GG_SIMPLEQ_INSERT_HEAD(tothis[0], GG_SIMPLEQ_FIRST(this), listentry);
+	if (RESLIST_EMPTY(tothis[0])) {
+		RESLIST_INSERT_HEAD(tothis[0], RESLIST_FIRST(this));
 		tothis[0]->sqh_last = this->sqh_last;
 	} else {
-		*tothis[0]->sqh_last = GG_SIMPLEQ_FIRST(this);
+		*tothis[0]->sqh_last = RESLIST_FIRST(this);
 		tothis[0]->sqh_last = this->sqh_last;
 	}	/* if */
 
@@ -582,7 +582,7 @@ ggiGA_resource_handle ggiGAFindFirstMode(const ggiGA_resource_list reslist)
 
 	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 
 		if (ggiGA_TYPE(current) != GA_RT_FRAME) continue;
 
@@ -618,7 +618,7 @@ ggiGA_resource_handle ggiGAFindLastMode(const ggiGA_resource_list reslist,
 
 	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 
-	GG_SIMPLEQ_FOREACH(current, reslist, listentry) {
+	RESLIST_FOREACH(current, reslist) {
 
 		if (current == handle) goto finish;
 		if (ggiGAIsFailed(current)) return NULL;

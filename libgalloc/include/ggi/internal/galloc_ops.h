@@ -38,6 +38,19 @@
  */
 
 
+/* Convinient list macros
+ */
+#define RESLIST_FOREACH(n, head)	GG_SIMPLEQ_FOREACH(n,head,listentry)
+#define RESLIST_FIRST(head)		GG_SIMPLEQ_FIRST(head)
+#define RESLIST_NEXT(elm)		GG_SIMPLEQ_NEXT(elm,listentry)
+#define RESLIST_EMPTY(head)		GG_SIMPLEQ_EMPTY(head)
+#define RESLIST_INIT(head)		GG_SIMPLEQ_INIT(head)
+#define RESLIST_INSERT_HEAD(head,elm)	GG_SIMPLEQ_INSERT_HEAD(head,elm,listentry)
+#define RESLIST_INSERT_TAIL(head,elm)	GG_SIMPLEQ_INSERT_TAIL(head,elm,listentry)
+#define RESLIST_REMOVE(head,elm)	GG_SIMPLEQ_REMOVE(head,elm,ggiGA_resource,listentry)
+
+
+
 /* Some simple macros to reduce code size/improve legibility.  nuff said. */
 #define ggiGAFlagActive(res) \
 	res->res_state |= GA_STATE_NORESET | GA_STATE_NOCHANGE;

@@ -105,7 +105,7 @@ int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	}	/* if */
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));
-	GG_SIMPLEQ_NEXT(tmp, listentry) = NULL;
+	RESLIST_NEXT(tmp) = NULL;
 	tmp->priv = NULL;
 	tmp->props = NULL;
 
@@ -151,7 +151,7 @@ int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));
 
-	GG_SIMPLEQ_NEXT(tmp, listentry) = NULL;
+	RESLIST_NEXT(tmp) = NULL;
 	tmp->props = NULL;
 	tmp->priv  = NULL;
 
@@ -172,11 +172,11 @@ int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out)
 	}	/* if */
 
 	/* Save pointer to next handle */
-	next = GG_SIMPLEQ_NEXT(out, listentry);
+	next = RESLIST_NEXT(out);
 	memcpy(out, in, sizeof(struct ggiGA_resource));
 
 	/* Restore pointer to next handle */
-	GG_SIMPLEQ_NEXT(out, listentry) = next;
+	RESLIST_NEXT(out) = next;
 
 	if (in->priv != NULL) {
 		rc = ggiGACopyPriv(in, out);
@@ -213,14 +213,14 @@ int ggiGAModeCapSanity(const ggiGA_resource_handle handle)
 	}	/* if */
 
 	/* Do we have a cap? */
-	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(handle, listentry))) {
+	if (!ggiGAIsCap(RESLIST_NEXT(handle))) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
 
-	LIB_ASSERT(GG_SIMPLEQ_NEXT(handle, listentry)->priv != NULL,
-		"GG_SIMPLEQ_NEXT(handle, listentry)->priv == NULL");
-	if (GG_SIMPLEQ_NEXT(handle, listentry)->priv == NULL) {
+	LIB_ASSERT(RESLIST_NEXT(handle)->priv != NULL,
+		"RESLIST_NEXT(handley)->priv == NULL");
+	if (RESLIST_NEXT(handle)->priv == NULL) {
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
@@ -228,7 +228,7 @@ int ggiGAModeCapSanity(const ggiGA_resource_handle handle)
 		struct ggiGA_mode *res, *cap;
 
 		res = (struct ggiGA_mode *)(handle->priv);
-		cap = (struct ggiGA_mode *)(GG_SIMPLEQ_NEXT(handle, listentry)->priv);
+		cap = (struct ggiGA_mode *)(RESLIST_NEXT(handle)->priv);
 		GA_CAPCMP_ASSERT(mode.visible.x, >=);
 		GA_CAPCMP_ASSERT(mode.visible.y, >=);
 		GA_CAPCMP_ASSERT(mode.virt.x, >=);
@@ -264,12 +264,12 @@ int ggiGAMotorCapSanity(const ggiGA_resource_handle res)
 	/* More to check here?  Fields that cannot be GGI_AUTO? */
 
 	/* Now, do we have a cap? */
-	if (!ggiGAIsCap(GG_SIMPLEQ_NEXT(res, listentry))) {
+	if (!ggiGAIsCap(RESLIST_NEXT(res))) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
 
-	cap = GG_SIMPLEQ_NEXT(res, listentry);
+	cap = RESLIST_NEXT(res);
 	LIB_ASSERT (ggiGAIsMotor(cap), "cap resource must be a motor type");
 	if (!ggiGAIsMotor(cap)) return GALLOC_EUNAVAILABLE;
 	LIB_ASSERT (cap->props != NULL, "cap resource must have properties");
