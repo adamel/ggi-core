@@ -25,6 +25,7 @@ ggiGAFindLastMode
 ggiGAFindLastSeeabove
 ggiGAGetConfDir
 ggiGAGetCoordBase
+ggiGAGetFirst
 ggiGAGetGGIMode
 ggiGAGetNext
 ggiGAGetNextSkipCap

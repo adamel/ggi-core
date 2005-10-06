@@ -326,6 +326,10 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle);
 
+/* Return the pointer of the first member of the list
+ */
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list);
+
 /* As above, but skips the cap, if present
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle);

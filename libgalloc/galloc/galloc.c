@@ -632,6 +632,15 @@ ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle)
 	return GG_SIMPLEQ_NEXT(handle, listentry);
 }	/* ggiGAGetNext */
 
+/* Returns the pointer of the first member of the list
+ */
+ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list)
+{
+	if (list == NULL) return NULL;
+
+	return GG_SIMPLEQ_FIRST(list);
+}
+
 
 /* As above, but skips the cap, if present
  */
