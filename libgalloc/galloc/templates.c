@@ -331,7 +331,7 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 			  ((ggiGA_taghead_t)&res)->right2;
 		}	/* if */
 		GG_SIMPLEQ_NEXT(tmp_reqlist, listentry) = GG_SIMPLEQ_NEXT(&res, listentry);
-		tmp_reqlist->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(tmp_reqlist);
 
 		tmp_reqlist = GG_SIMPLEQ_NEXT(tmp_reqlist, listentry);
 	}	/* foreach */
@@ -379,7 +379,7 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 	}	/* if */
 
 	GG_SIMPLEQ_NEXT(req, listentry) = GG_SIMPLEQ_NEXT(&res, listentry);
-	req->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(req);
 }	/* reset_reqres */
 
 
@@ -893,7 +893,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	/* Done with the copy of the request */
 	migrate_state(vis, state, privstate, reqlist, reslist);
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 
 	/* Now we build the result: reslist contains the list
 	 * at the point that the most resources were successful.
@@ -974,7 +974,8 @@ int ggiGACheck_template (ggi_visual_t vis,
 		migrate_state(vis, state, privstate, reslist, result[0]);
 	}	/* if */
 
-	ggiGAEmptyList(&reslist);
+	ggiGADestroyList(&reslist);
+
 	return rc;
 }	/* ggiGACheck_template */
 
@@ -1020,7 +1021,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	}	/* if */
 
 	/* Don't need this anymore (but don't empty result in special case.) */
-	if (reqlist != request) ggiGAEmptyList(&reqlist);
+	if (reqlist != request) ggiGADestroyList(&reqlist);
 
 	/* Just returning here gives identical behavior to ggiGACheck,
 	 * except for handling of immutable resources.  No fuss, no muss.
@@ -1167,7 +1168,7 @@ setact:
 
 err0:
 	if (result == NULL) {
-		ggiGAEmptyList(&resultlist);
+		ggiGADestroyList(&resultlist);
 	}	/* if */
 
 	return rc;
