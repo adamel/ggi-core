@@ -1,6 +1,6 @@
-.TH "ggiGAEmptyList" 3 "2005-10-01" "libgalloc-current" GGI
+.TH "ggiGAEmptyList" 3 "2005-10-06" "libgalloc-current" GGI
 .SH NAME
-\fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Free LibGAlloc resource list structure
+\fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Empty LibGAlloc resource list structure
 .SH SYNOPSIS
 .nb
 .nf
@@ -12,8 +12,10 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list);
 .fi
 
 .SH DESCRIPTION
-\fBggiGAEmptyList\fR frees the request list linked list structures and all
-attached properties, modes, and private structure members.
+\fBggiGAEmptyList\fR empties the list linked list structures and all
+attached properties, modes, and private structure members but keeps
+the list header. Use \f(CWggiGADestroyList(3)\fR to also free the list header.
+
 \fBggiGAEmptyFailures\fR empties the rest of the list starting at the
 first failed resource.
 
@@ -25,7 +27,7 @@ Do worry: If you have gotten any handles, properties, modes,
 directbuffer structures, or private data structures from the destroyed
 resources, then they are now pointing at invalid memory addresses.  If
 you want to keep them, you must copy them before calling
-\fBggiGAEmptyList\fR.
+\fBggiGAEmptyList\fR or \f(CWggiGADestroyList(3)\fR.
 .SH RETURN VALUE
 Returns \fBGALLOC_OK\fR (== \fB0\fR) on success, or a non-zero error if passed
 an invalid list.
@@ -46,3 +48,5 @@ ggiEmptyList(list);
 list == NULL;
 .fi
 
+.SH SEE ALSO
+\f(CWggiGADestroyList(3)\fR, \f(CWggiGAGet(3)\fR

@@ -1,6 +1,6 @@
-.TH "ggiGACreateList" 3 "2005-10-01" "libgalloc-current" GGI
+.TH "ggiGACreateList" 3 "2005-10-06" "libgalloc-current" GGI
 .SH NAME
-\fBggiGACreateList\fR, \fBggiGADestroyList\fR : Create and destroy LibGAlloc resource list
+\fBggiGACreateList\fR, \fBggiGADestroyList\fR : Create and destroy LibGAlloc resource list structures
 .SH SYNOPSIS
 .nb
 .nf
@@ -16,6 +16,18 @@ int ggiGADestroyList(ggiGA_resource_list *list);
 
 \fBggiGADestroyList\fR destroys the resource list. It empties the list via 
 \f(CWggiGAEmptyList(3)\fR before destroying.
+
+Some functions create a new list internally when passed an NULL-list.
+It must be destroyed as shown below:
+
+.nb
+.nf
+ggiGA_resource_list list = NULL;
+ggiGAGet(vis, &list);
+/* use list */
+ggiGADestroyList(&list);
+.fi
+
 .SH RETURN VALUE
 \fBggiGACreateList\fR returns a pointer to the list, NULL on failure.
 
@@ -40,3 +52,6 @@ if (rc != GALLOC_OK) {
 }
 .fi
 
+.SH SEE ALSO
+\f(CWggiGAEmptyList(3)\fR, \f(CWggiGAGet(3)\fR, \f(CWggiGACheck(3)\fR,
+\f(CWggiGAAdd(3)\fR, \f(CWggiGAAddMode(3)\fR
