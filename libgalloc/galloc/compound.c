@@ -129,6 +129,7 @@ ggiGA_resource_handle ggiGAFindCompoundHead(const ggiGA_resource_list list,
 
 	comp = GG_SIMPLEQ_FIRST(list);
 	GG_SIMPLEQ_FOREACH(cur, list, listentry) {
+		if (cur == handle) break;
 		if (ggiGAIsCompoundHead(cur)) comp = cur;
 	}	/* foreach */
 
