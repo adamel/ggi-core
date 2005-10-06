@@ -714,7 +714,7 @@ code for a simple, overloadable signal handler is such::
      else signal(signum, lasthandler);
 
 
-This code looks circumlocuitous but each part is important for 
+This code looks circumlocutious but each part is important for 
 maintaining overloadability in a portable fashion.  The signal handler 
 should not reinstall itself unless it detects original UNIX signals 
 are in effect by detecting the automatically installed `SIG_DFL`, or else 
@@ -2005,8 +2005,8 @@ Synopsis
 Description
 -----------
 
-These macros define and operate on five types of data structures: singly-
-linked lists, simple queues, lists, tail queues, and circular queues.
+These macros define and operate on five types of data structures:
+singly-linked lists, simple queues, lists, tail queues, and circular queues.
 All five structures support the following functionality:
 
 1.   Insertion of a new entry at the head of the list.
@@ -2032,9 +2032,9 @@ However:
 3.   Each head entry requires two pointers rather than one.
 
 Simple queues are ideal for applications with large datasets and few or
-no removals, or for implementing a FIFO  queue.
+no removals, or for implementing a FIFO queue.
 
-All doubly linked types of data structures (lists, tail queues, and circle
+All doubly linked types of data structures (lists, tail queues, and circular
 queues) additionally allow:
 
 1.   Insertion of a new entry before any element in the list.
@@ -2058,7 +2058,7 @@ However:
 1.   All list insertions and removals, except insertion before
      another element, must specify the head of the list.
 2.   Each head entry requires two pointers rather than one.
-3.   Code size is about 15% greater and operations run about 20%
+3.   Code size is about 15% bigger and operations run about 20%
      slower than lists.
 
 Circular queues add the following functionality:
@@ -2072,7 +2072,7 @@ However:
      list.
 2.   Each head entry requires two pointers rather than one.
 3.   The termination condition for traversal is more complex.
-4.   Code size is about 40% greater and operations run about 45%
+4.   Code size is about 40% bigger and operations run about 45%
      slower than lists.
 
 In the macro definitions, :p:`TYPE` is the name of a user defined structure,
@@ -2092,7 +2092,8 @@ macro. This structure contains a single pointer to the first element on
 the list. The elements are singly linked for minimum space and pointer
 manipulation overhead at the expense of O(n) removal for arbitrary elements.
 New elements can be added to the list after an existing element
-or at the head of the list.  An `GG_SLIST_HEAD` structure is declared as follows::
+or at the head of the list.  An `GG_SLIST_HEAD` structure is declared as
+follows::
 
   GG_SLIST_HEAD(HEADNAME, TYPE) head;
 
@@ -2107,15 +2108,17 @@ head of the list can later be declared as::
 The macro `GG_SLIST_HEAD_INITIALIZER` evaluates to an initializer for the list
 head.
 
-The macro `GG_SLIST_EMPTY` evaluates to true if there are no elements in the list.
+The macro `GG_SLIST_EMPTY` evaluates to true if there are no elements in the
+list.
 
-The macro `GG_SLIST_ENTRY` declares a structure that connects the elements in the list.
+The macro `GG_SLIST_ENTRY` declares a structure that connects the elements in
+the list.
 
 The macro `GG_SLIST_FIRST` returns the first element in the list or NULL if
 the list is empty.
 
-The macro `GG_SLIST_FOREACH` traverses the list referenced by head in the forward
-direction, assigning each element in turn to var.
+The macro `GG_SLIST_FOREACH` traverses the list referenced by head in the
+forward direction, assigning each element in turn to var.
 
 The macro `GG_SLIST_INIT` initializes the list referenced by head.
 
@@ -2130,7 +2133,7 @@ The macro `GG_SLIST_NEXT` returns the next element in the list.
 The macro `GG_SLIST_REMOVE` removes the element elm from the list.
 
 The macro `GG_SLIST_REMOVE_HEAD` removes the first element from the head of
-the list.  For optimum efficiency, elements being removed from the head
+the list. For optimal efficiency, elements being removed from the head
 of the list should explicitly use this macro instead of the generic
 `GG_SLIST_REMOVE` macro.
 
@@ -2213,8 +2216,8 @@ the simple queue.
 The macro `GG_SIMPLEQ_INSERT_TAIL` inserts the new element elm at the end of
 the simple queue.
 
-The macro `GG_SIMPLEQ_INSERT_AFTER` inserts the new element elm after the ele-
-ment listelm.
+The macro `GG_SIMPLEQ_INSERT_AFTER` inserts the new element elm after the
+element listelm.
 
 The macro `GG_SIMPLEQ_REMOVE` removes elm from the simple queue.
 
@@ -2223,7 +2226,8 @@ the simple queue.  For optimum efficiency, elements being removed from
 the head of the queue should explicitly use this macro instead of the
 generic `GG_SIMPLQ_REMOVE` macro.
 
-The macro `GG_SIMPLEQ_EMPTY` return true if the simple queue head has no elements.
+The macro `GG_SIMPLEQ_EMPTY` return true if the simple queue head has no
+elements.
 
 The macro `GG_SIMPLEQ_FIRST` returns the first element of the simple queue
 head.
@@ -2393,7 +2397,8 @@ tail queue.
 
 The macro `GG_TAILQ_INSERT_AFTER` inserts the new element elm after the element listelm.
 
-The macro `GG_TAILQ_INSERT_BEFORE` inserts the new element elm before the element listelm.
+The macro `GG_TAILQ_INSERT_BEFORE` inserts the new element elm before the
+element listelm.
 
 The macro `GG_TAILQ_REMOVE` removes the element elm from the tail queue.
 
