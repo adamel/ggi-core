@@ -96,7 +96,8 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 
 	/* Delete the first element */
-	ggiGARemove(&r1, &GG_SIMPLEQ_FIRST(r1));
+	res1 = ggiGAGetFirst(r1);
+	ggiGARemove(&r1, &res1);
 	printf("Same list with first resource ggiGARemove()d:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);

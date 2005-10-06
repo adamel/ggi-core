@@ -110,21 +110,21 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			break;
 
 		case '1':	/* Tag the last resource "1" */
-			handle = GG_SIMPLEQ_FIRST(reqlist);
+			handle = ggiGAGetFirst(reqlist);
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
 			ggiGASetTag(handle, 1);
 			break;
 
 		case '2':	/* Tag the last resource "2" */
-			handle = GG_SIMPLEQ_FIRST(reqlist);
+			handle = ggiGAGetFirst(reqlist);
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
 			ggiGASetTag(handle, 2);
 			break;
 
 		case '^':	/* Make the last resource a seeabove */
-			handle = GG_SIMPLEQ_FIRST(reqlist);
+			handle = ggiGAGetFirst(reqlist);
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
 			ggiGAAddStateFlag(handle, GA_STATE_SEEABOVE);
@@ -153,7 +153,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 	printf("Getting...");
 	ggiGAGet(vis, &reqlist);
 
-	handle = GG_SIMPLEQ_FIRST(reqlist);
+	handle = ggiGAGetFirst(reqlist);
 	ptr = newlist;
 
 	while (handle != NULL) {
