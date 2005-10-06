@@ -1,4 +1,4 @@
-.TH "gg-queue" 3 "2005-09-28" "libgg-current" GGI
+.TH "gg-queue" 3 "2005-10-06" "libgg-current" GGI
 .SH NAME
 \fBgg-queue\fR, \fBGG_SLIST_HEAD\fR, \fBGG_SLIST_HEAD_INITIALIZER\fR, \fBGG_SLIST_ENTRY\fR, \fBGG_SLIST_INIT2\fR, \fBGG_SLIST_INSERT_AFTER\fR, \fBGG_SLIST_INSERT_HEAD\fR, \fBGG_SLIST_REMOVE_HEAD\fR, \fBGG_SLIST_REMOVE\fR, \fBGG_SLIST_FOREACH\fR, \fBGG_SLIST_EMPTY\fR, \fBGG_SLIST_FIRST\fR, \fBGG_SLIST_NEXT\fR, \fBGG_SIMPLEQ_HEAD\fR, \fBGG_SIMPLEQ_HEAD_INITIALIZER\fR, \fBGG_SIMPLEQ_ENTRY\fR, \fBGG_SIMPLEQ_INIT\fR, \fBGG_SIMPLEQ_INSERT_HEAD\fR, \fBGG_SIMPLEQ_INSERT_TAIL\fR, \fBGG_SIMPLEQ_INSERT_AFTER\fR, \fBGG_SIMPLEQ_REMOVE_HEAD\fR, \fBGG_SIMPLEQ_REMOVE\fR, \fBGG_SIMPLEQ_FOREACH\fR, \fBGG_SIMPLEQ_EMPTY\fR, \fBGG_SIMPLEQ_FIRST\fR, \fBGG_SIMPLEQ_NEXT\fR, \fBGG_LIST_HEAD\fR, \fBGG_LIST_HEAD_INITIALIZER\fR, \fBGG_LIST_ENTRY\fR, \fBGG_LIST_INIT\fR, \fBGG_LIST_INSERT_AFTER\fR, \fBGG_LIST_INSERT_BEFORE\fR, \fBGG_LIST_INSERT_HEAD\fR, \fBGG_LIST_REMOVE\fR, \fBGG_LIST_FOREACH\fR, \fBGG_LIST_EMPTY\fR, \fBGG_LIST_FIRST\fR, \fBGG_LIST_NEXT\fR, \fBGG_TAILQ_HEAD\fR, \fBGG_TAILQ_HEAD_INITIALIZER\fR, \fBGG_TAILQ_ENTRY\fR, \fBGG_TAILQ_INIT\fR, \fBGG_TAILQ_INSERT_HEAD\fR, \fBGG_TAILQ_INSERT_TAIL\fR, \fBGG_TAILQ_INSERT_AFTER\fR, \fBGG_TAILQ_INSERT_BEFORE\fR, \fBGG_TAILQ_REMOVE\fR, \fBGG_TAILQ_FOREACH\fR, \fBGG_TAILQ_FOREACH_REVERSE\fR, \fBGG_TAILQ_EMPTY\fR, \fBGG_TAILQ_FIRST\fR, \fBGG_TAILQ_NEXT\fR, \fBGG_TAILQ_LAST\fR, \fBGG_TAILQ_PREV\fR, \fBGG_CIRCLEQ_HEAD\fR, \fBGG_CIRCLEQ_HEAD_INITIALIZER\fR, \fBGG_CIRCLEQ_ENTRY\fR, \fBGG_CIRCLEQ_INIT\fR, \fBGG_CIRCLEQ_INSERT_AFTER\fR, \fBGG_CIRCLEQ_INSERT_BEFORE\fR, \fBGG_CIRCLEQ_INSERT_HEAD\fR, \fBGG_CIRCLEQ_INSERT_TAIL\fR, \fBGG_CIRCLEQ_REMOVE\fR, \fBGG_CIRCLEQ_FOREACH\fR, \fBGG_CIRCLEQ_FOREACH_REVERSE\fR, \fBGG_CIRCLEQ_EMPTY\fR, \fBGG_CIRCLEQ_FIRST\fR, \fBGG_CIRCLEQ_LAST\fR, \fBGG_CIRCLEQ_NEXT\fR, \fBGG_CIRCLEQ_PREV\fR : implementations of singly-linked lists, simple queues, lists, tail queues, and circular queues
 .SH SYNOPSIS
@@ -171,8 +171,8 @@ GG_CIRCLEQ_PREV(TYPE *elm, GG_CIRCLEQ_ENTRY NAME);
 .fi
 
 .SH DESCRIPTION
-These macros define and operate on five types of data structures: singly-
-linked lists, simple queues, lists, tail queues, and circular queues.
+These macros define and operate on five types of data structures:
+singly-linked lists, simple queues, lists, tail queues, and circular queues.
 All five structures support the following functionality:
 .IP 1 4
 Insertion of a new entry at the head of the list.
@@ -203,9 +203,9 @@ list.
 Each head entry requires two pointers rather than one.
 .PP
 Simple queues are ideal for applications with large datasets and few or
-no removals, or for implementing a FIFO  queue.
+no removals, or for implementing a FIFO queue.
 
-All doubly linked types of data structures (lists, tail queues, and circle
+All doubly linked types of data structures (lists, tail queues, and circular
 queues) additionally allow:
 .IP 1 4
 Insertion of a new entry before any element in the list.
@@ -233,7 +233,7 @@ another element, must specify the head of the list.
 .IP 2 4
 Each head entry requires two pointers rather than one.
 .IP 3 4
-Code size is about 15% greater and operations run about 20%
+Code size is about 15% bigger and operations run about 20%
 slower than lists.
 .PP
 Circular queues add the following functionality:
@@ -251,7 +251,7 @@ Each head entry requires two pointers rather than one.
 .IP 3 4
 The termination condition for traversal is more complex.
 .IP 4 4
-Code size is about 40% greater and operations run about 45%
+Code size is about 40% bigger and operations run about 45%
 slower than lists.
 .PP
 In the macro definitions, \fITYPE\fR is the name of a user defined structure,
@@ -267,7 +267,8 @@ macro. This structure contains a single pointer to the first element on
 the list. The elements are singly linked for minimum space and pointer
 manipulation overhead at the expense of O(n) removal for arbitrary elements.
 New elements can be added to the list after an existing element
-or at the head of the list.  An \fBGG_SLIST_HEAD\fR structure is declared as follows:
+or at the head of the list.  An \fBGG_SLIST_HEAD\fR structure is declared as
+follows:
 
 .nb
 .nf
@@ -288,15 +289,17 @@ struct HEADNAME *headp;
 The macro \fBGG_SLIST_HEAD_INITIALIZER\fR evaluates to an initializer for the list
 head.
 
-The macro \fBGG_SLIST_EMPTY\fR evaluates to true if there are no elements in the list.
+The macro \fBGG_SLIST_EMPTY\fR evaluates to true if there are no elements in the
+list.
 
-The macro \fBGG_SLIST_ENTRY\fR declares a structure that connects the elements in the list.
+The macro \fBGG_SLIST_ENTRY\fR declares a structure that connects the elements in
+the list.
 
 The macro \fBGG_SLIST_FIRST\fR returns the first element in the list or NULL if
 the list is empty.
 
-The macro \fBGG_SLIST_FOREACH\fR traverses the list referenced by head in the forward
-direction, assigning each element in turn to var.
+The macro \fBGG_SLIST_FOREACH\fR traverses the list referenced by head in the
+forward direction, assigning each element in turn to var.
 
 The macro \fBGG_SLIST_INIT\fR initializes the list referenced by head.
 
@@ -311,7 +314,7 @@ The macro \fBGG_SLIST_NEXT\fR returns the next element in the list.
 The macro \fBGG_SLIST_REMOVE\fR removes the element elm from the list.
 
 The macro \fBGG_SLIST_REMOVE_HEAD\fR removes the first element from the head of
-the list.  For optimum efficiency, elements being removed from the head
+the list. For optimal efficiency, elements being removed from the head
 of the list should explicitly use this macro instead of the generic
 \fBGG_SLIST_REMOVE\fR macro.
 .SH SINGLY-LINKED LIST EXAMPLE
@@ -397,8 +400,8 @@ the simple queue.
 The macro \fBGG_SIMPLEQ_INSERT_TAIL\fR inserts the new element elm at the end of
 the simple queue.
 
-The macro \fBGG_SIMPLEQ_INSERT_AFTER\fR inserts the new element elm after the ele-
-ment listelm.
+The macro \fBGG_SIMPLEQ_INSERT_AFTER\fR inserts the new element elm after the
+element listelm.
 
 The macro \fBGG_SIMPLEQ_REMOVE\fR removes elm from the simple queue.
 
@@ -407,7 +410,8 @@ the simple queue.  For optimum efficiency, elements being removed from
 the head of the queue should explicitly use this macro instead of the
 generic \fBGG_SIMPLQ_REMOVE\fR macro.
 
-The macro \fBGG_SIMPLEQ_EMPTY\fR return true if the simple queue head has no elements.
+The macro \fBGG_SIMPLEQ_EMPTY\fR return true if the simple queue head has no
+elements.
 
 The macro \fBGG_SIMPLEQ_FIRST\fR returns the first element of the simple queue
 head.
@@ -583,7 +587,8 @@ tail queue.
 
 The macro \fBGG_TAILQ_INSERT_AFTER\fR inserts the new element elm after the element listelm.
 
-The macro \fBGG_TAILQ_INSERT_BEFORE\fR inserts the new element elm before the element listelm.
+The macro \fBGG_TAILQ_INSERT_BEFORE\fR inserts the new element elm before the
+element listelm.
 
 The macro \fBGG_TAILQ_REMOVE\fR removes the element elm from the tail queue.
 
