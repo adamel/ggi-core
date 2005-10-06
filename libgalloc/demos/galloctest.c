@@ -33,6 +33,7 @@
 extern int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
 extern int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
 extern int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
+extern int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list, int copy);
 
 
 static int do_demo(ggi_visual_t vis)
@@ -64,7 +65,7 @@ static int do_demo(ggi_visual_t vis)
 
 	/* Make a 1-element list, using the "gray area" functions. */
 	res1 = ggiGACopyIntoResource(&p, NULL, (size_t)0);
-	GG_SIMPLEQ_INSERT_HEAD(r1, res1, listentry);
+	ggiGAAppend(res1, &r1, 0);
 	ggiGASetType(res1, GA_RT_BUFFER_SBUFFER);
 	printf("ggiGAanprintf of a one element list:\n");
 	fflush(stdout);
