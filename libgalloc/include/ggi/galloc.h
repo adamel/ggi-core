@@ -67,7 +67,7 @@ typedef struct ggiGA_resource *ggiGA_resource_handle;
 typedef struct ggiGA_resource *ggiGA_resource_taggroup;
 typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 #else
-struct ggiGA_resource { GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry; };
+struct ggiGA_resource { int dummy; };
 
 GG_SIMPLEQ_HEAD(ggiGA_resource_listhead, ggiGA_resource);
 typedef struct ggiGA_resource_listhead *ggiGA_resource_list;
