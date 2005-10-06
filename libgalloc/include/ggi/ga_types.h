@@ -177,7 +177,7 @@ enum ggiGA_resource_type {
 	/* CRT ray position auto-flip */
 	GA_RT_MISC_RAYTRIG_SET =0x00070002,
 
-	/* CRT ray position auto-pallette */
+	/* CRT ray position auto-palette */
 	GA_RT_MISC_RAYTRIG_PAL =0x00070003,
 
 	/* VGA Splitline */
@@ -207,7 +207,7 @@ enum ggiGA_resource_type {
 	/* Tag group head. */
 	GA_RT_RESLIST_TAGHEAD =	0x00090001,
 
-	/* Number of renderer subtypes.
+	/* Number of resource list subtypes.
            Be sure to adjust. */
 #define GA_RTRESLISTNUM        2
 
