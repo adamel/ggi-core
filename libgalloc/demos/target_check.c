@@ -148,7 +148,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 	printf("%s\n", (rc == GALLOC_OK) ? "passed" : "failed");
 	fflush(stdout);
 
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 
 	printf("Getting...");
 	ggiGAGet(vis, &reqlist);
@@ -177,7 +177,7 @@ static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 		handle = ggiGAGetNext(handle);
 	}	/* while */
 
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 	*ptr = '\0';
 	return rc;
 }	/* sweat2theoldies */
@@ -198,7 +198,7 @@ static int andstretch (ggi_visual_t vis, int torelease)
 		rel = rel->next;
 	}	/* while */
 	rc = ggiGARelease(vis, &reqlist, &rel);
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 #else
 	return 0;
 #endif
@@ -231,7 +231,7 @@ static int do_demo(ggi_visual_t vis)
 
 #define RELEASE	ggiGAGet(vis, &reslist);		\
 		ggiGAReleaseList(vis, &reslist, NULL);	\
-		ggiGAEmptyList(&reslist);
+		ggiGADestroyList(&reslist);
 
 	TRY("M");
 	RELEASE;

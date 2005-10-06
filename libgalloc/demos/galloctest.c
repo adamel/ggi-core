@@ -134,12 +134,22 @@ static int do_demo(ggi_visual_t vis)
 
 	/* Test EmptyList */
 	ggiGAEmptyList(&r1);
-	printf("Destroying the list; This should print an empty list:\n");
+	printf("Destroying the list (1); This should print an empty list:\n");
 	fflush(stdout);
 	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
+
+	/* Test DestroyList */
+	ggiGADestroyList(&r1);
+	printf("Destroying the list (2); This should print an empty header:\n");
+	fflush(stdout);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
+	printf("%s", pr);
+	fflush(stdout);
+	free(pr);
+
 
 	GG_SIMPLEQ_INIT(r2);
 	res1 = res2 = res3 = res4 = res5 = NULL;
@@ -163,7 +173,6 @@ static int do_demo(ggi_visual_t vis)
 	fflush(stdout);
 	free(pr);
 
-	ggiGAEmptyList(&r2);
 	ggiGADestroyList(&r2);
 
 	printf("galloctest: call ggiGACheck\n");
