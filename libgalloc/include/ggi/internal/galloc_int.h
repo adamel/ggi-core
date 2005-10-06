@@ -31,7 +31,7 @@
 
 #include <ggi/internal/internal.h>
 #include <ggi/internal/galloc_debug.h>	/* macro requires LIB_ASSERT */
-#include <ggi/mmutil.h>
+#include <ggi/mmutil.h>			/* storage requires rm_range_t */
 
 
 /* Functions for libgalloc internal use only!
