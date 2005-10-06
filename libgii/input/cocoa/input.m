@@ -27,8 +27,8 @@
 
 #include <stdlib.h>
 #include "config.h"
-#include <ggi/internal/gii_debug.h>
 #include <ggi/gii-module.h>
+#include <ggi/internal/gii_debug.h>
 #include <ggi/gii-keyboard.h>
 #include <ggi/gii-events.h>
 #include <ggi/errors.h>
