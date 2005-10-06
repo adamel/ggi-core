@@ -30,7 +30,6 @@
 
 
 #include <ggi/internal/internal.h>
-#include <ggi/mmutil.h>
 
 
 

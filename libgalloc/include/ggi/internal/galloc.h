@@ -30,7 +30,6 @@
 #define _GGI_INTERNAL_GALLOC_H
 
 #include <ggi/internal/internal.h>
-#include <ggi/internal/mmutil/rm.h>
 
 #define HAVE_STRUCT_GALLOC
 #include <ggi/galloc.h>
