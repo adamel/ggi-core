@@ -421,8 +421,8 @@ Example
        exit(-1);
   }
 
-Create and destroy LibGAlloc resource list
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Create and destroy LibGAlloc resource list structures
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGACreateList ggiGADestroyList
 
@@ -445,6 +445,18 @@ Description
 
 `ggiGADestroyList` destroys the resource list. It empties the list via 
 :man:`ggiGAEmptyList(3)` before destroying.
+
+
+Some functions create a new list internally when passed an NULL-list.
+It must be destroyed as shown below:
+
+::
+
+	ggiGA_resource_list list = NULL;
+	ggiGAGet(vis, &list);
+	/* use list */
+	ggiGADestroyList(&list);
+
 
 
 Return value
@@ -476,8 +488,15 @@ Example
 	}
 
 
-Free LibGAlloc resource list structure
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+See Also
+--------
+
+:man:`ggiGAEmptyList(3)`, :man:`ggiGAGet(3)`, :man:`ggiGACheck(3)`,
+:man:`ggiGAAdd(3)`, :man:`ggiGAAddMode(3)`
+
+
+Empty LibGAlloc resource list structure
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGAEmptyList ggiGAEmptyFailures
 
@@ -498,8 +517,10 @@ Description
 -----------
 
 
-`ggiGAEmptyList` frees the request list linked list structures and all
-attached properties, modes, and private structure members.
+`ggiGAEmptyList` empties the list linked list structures and all
+attached properties, modes, and private structure members but keeps
+the list header. Use :man:`ggiGADestroyList(3)` to also free the list header.
+
 `ggiGAEmptyFailures` empties the rest of the list starting at the
 first failed resource.
 
@@ -512,7 +533,7 @@ Do worry: If you have gotten any handles, properties, modes,
 directbuffer structures, or private data structures from the destroyed
 resources, then they are now pointing at invalid memory addresses.  If
 you want to keep them, you must copy them before calling
-`ggiGAEmptyList`.
+`ggiGAEmptyList` or :man:`ggiGADestroyList(3)`.
 
 
 Return value
@@ -527,7 +548,7 @@ Example
 
 ::
 
-        ggi_visual_t vis;
+	ggi_visual_t vis;
 	ggiGA_resource_list list;
 	ggiGA_resource_handle handle;
 	struct ggiGA_ResourceProperties *props, copy;
@@ -536,9 +557,15 @@ Example
 	handle = ggiGetHandle(list, oldrequesthandle);
 	props = ggiGetProperties(handle);
 	if (handle != NULL)
-  	   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
+	   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
 	ggiEmptyList(list);
 	list == NULL;
+
+See Also
+--------
+
+:man:`ggiGADestroyList(3)`, :man:`ggiGAGet(3)`
+
 
 
 
