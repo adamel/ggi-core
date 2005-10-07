@@ -61,7 +61,7 @@ ggiGA_resource_handle ggiGAPropsHandle(const ggiGA_resource_list list,
 
 	if (handle == NULL) return NULL;
 
-	if (ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD) return handle;
+	if (ggiGAIsTagHead(handle)) return handle;
 	if ((handle->props == NULL) && (handle->priv == NULL)) return handle;
 
 	RESLIST_FOREACH(current, list) {
