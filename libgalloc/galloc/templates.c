@@ -1161,6 +1161,11 @@ setact:
 		goto err0;
 	}	/* if */
 
+	if (result == NULL) {
+		/* also happens in normal case */
+		ggiGADestroyList(&resultlist);
+	}
+
 	return rc;
 
 err0:
