@@ -222,7 +222,7 @@ static int do_demo(ggi_visual_t vis)
 
 #define TRY(s)	printf("trying \"" s "\"...");		\
 		fflush(stdout);				\
-		ggstrlcpy(pr, s, (strlen(s) + 1));	\
+		ggstrlcpy(pr, s, 1024);			\
 		rc = sweat2theoldies(vis, pr);		\
 		printf("got %s (rc = %i)\n", pr, rc);	\
 		fflush(stdout);				\
@@ -245,6 +245,9 @@ static int do_demo(ggi_visual_t vis)
 	RELEASE;
 	TRY("MmT^T");
 	RELEASE;
+
+	free(pr);
+	pr = NULL;
 
 	for (;;) {
 		ggi_event ev;
