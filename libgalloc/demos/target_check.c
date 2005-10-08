@@ -192,13 +192,13 @@ static int andstretch (ggi_visual_t vis, int torelease)
 	int rc;
 
 	ggiGAGet(vis, &reslist);
-	rel = reslist;
-	while(torelease--) {
+	rel = ggiGAGetFirst(reslist);
+	while (torelease--) {
 		if (rel == NULL) return GALLOC_EFAILED;
-		rel = rel->next;
+		rel = ggiGAGetNext(rel);
 	}	/* while */
-	rc = ggiGARelease(vis, &reqlist, &rel);
-	ggiGADestroyList(&reqlist);
+	rc = ggiGARelease(vis, &reslist, &rel);
+	ggiGADestroyList(&reslist);
 #else
 	return 0;
 #endif
