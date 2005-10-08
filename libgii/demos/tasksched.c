@@ -24,7 +24,7 @@
 
 /* #define HAVE_NON_GG_SLEEP to let the program run a bit after exiting
  * LibGG, e.g. to verify the scheduler shutdown without leaving threads
- * running.  Of course that will only work if the related code works on 
+ * running.  Of course that will only work if the related code works on
  * your OS.
  */
 
@@ -47,7 +47,7 @@ static int str_task(struct gg_task *task)
 {
 	const char *str;
 	int n;
-	
+
 	n = task->ncalls + 1;
 	if (!n) n = 1;
 	str = (const char *)task->hook;
@@ -77,7 +77,7 @@ int main(void)
 		fprintf(stderr,
 			"Bad scheduler timebase retrieved (%i)\n", i);
 	if (i < 10000)
-		fprintf(stderr, 
+		fprintf(stderr,
 			"Test may not work well with short (%i) timebases\n",
 			i);
 
@@ -115,14 +115,14 @@ int main(void)
 	ggAddTask(&el);
 	ggAddTask(&space);
 	ggAddTask(&World);
-	
+
 	ggUSlumber(17000000);
 	fprintf(stderr, "Dots should follow, with no exclamation points.\n");
 
 	foobar.pticks = 100;
 	foobar.ncalls = 0;
 	foobar.hook = &"!";
-	foobar.cb = chr_task;	
+	foobar.cb = chr_task;
 
 	normal.pticks = 1;
 	normal.ncalls = 0;

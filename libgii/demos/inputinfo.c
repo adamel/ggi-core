@@ -45,7 +45,7 @@ static void show_devinfo(gii_cmd_event *ev)
 	}
 
 	printf("short='%s' long='%s'\n"
-		"    axes=%d buttons=%d generate=0x%06x\n", 
+		"    axes=%d buttons=%d generate=0x%06x\n",
 		DI->shortname, DI->longname,
 		DI->num_axes, DI->num_buttons, DI->can_generate);
 
