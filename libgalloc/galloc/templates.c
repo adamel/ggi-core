@@ -276,9 +276,7 @@ static inline void reset_haslist(ggi_visual_t vis,
 		slave->left   = res.left;
 		slave->right  = res.right;
 
-		if ((res.res_type & GA_RT_FULLTYPE_MASK)
-		    == GA_RT_RESLIST_TAGHEAD)
-		{
+		if (ggiGAIsTagHead(&res)) {
 			((ggiGA_taghead_t)slave)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
 			((ggiGA_taghead_t)slave)->right2 =
@@ -322,9 +320,7 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 		tmp_reqlist->left   = res.left;
 		tmp_reqlist->right  = res.right;
 
-		if ((res.res_type & GA_RT_FULLTYPE_MASK)
-		    == GA_RT_RESLIST_TAGHEAD)
-		{
+		if (ggiGAIsTagHead(&res)) {
 			((ggiGA_taghead_t)tmp_reqlist)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
 			((ggiGA_taghead_t)tmp_reqlist)->right2 =
@@ -372,7 +368,7 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 	req->left   = res.left;
 	req->right  = res.right;
 
-	if ((res.res_type & GA_RT_FULLTYPE_MASK) == GA_RT_RESLIST_TAGHEAD) {
+	if (ggiGAIsTagHead(&res)) {
 		((ggiGA_taghead_t)req)->left2 = ((ggiGA_taghead_t)&res)->left2;
 		((ggiGA_taghead_t)req)->right2 = 
 		  ((ggiGA_taghead_t)&res)->right2;
@@ -1153,7 +1149,8 @@ setact:
 		tmp->right  = NULL;
 		tmp->left   = NULL;
 		tmp->master = NULL;
-		if (ggiGA_FULLTYPE(tmp) == GA_RT_RESLIST_TAGHEAD) {
+
+		if (ggiGAIsTagHead(tmp)) {
 			((ggiGA_taghead_t)tmp)->left2 = NULL;
 			((ggiGA_taghead_t)tmp)->right2 = NULL;
 		}	/* if */
