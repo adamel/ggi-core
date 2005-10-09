@@ -5,6 +5,9 @@ man_MANS = \
            ggiGAExit.3 \
            ggiGAAttach.3 \
            ggiGADetach.3 \
+           ggiGAClearCarbProperties.3 \
+           ggiGAClearMotorProperties.3 \
+           ggiGAClearTankProperties.3 \
            ggiGAAdd.3 \
            ggiGAAddMode.3 \
            ggiGAAddSimpleMode.3 \
