@@ -125,14 +125,14 @@ int main(int argc, char **argv)
 	/* Create a new stem
 	 */
 	if((inp = ggNewStem()) == NULL) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+		fprintf(stderr, "%s: unable to create new stem, exiting.\n",
 			argv[0]);
 		goto do_exit;
 	}
 	/* Bless that stem with the LibGII API.
 	 */
 	if(ggAttachAPI(libgii, inp) < 0) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+		fprintf(stderr, "%s: unable to attach libgii, exiting.\n",
 			argv[0]);
 		goto do_del_stem;
 	}

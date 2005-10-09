@@ -1201,6 +1201,7 @@ _giiExit(struct gg_api* api)
 	_giiExitBuiltins();
 	
 	ggFreeConfig(_gii_confhandle);
+	_gii_confhandle = NULL;
 	
 	DPRINT_CORE("- done!\n");
 	

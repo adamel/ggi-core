@@ -156,50 +156,6 @@ static void testcase3(const char *desc)
 }
 
 
-static void testcase4(const char *desc)
-{
-	int err;
-	
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
-	if (dontrun) return;
-
-
-	err = giiClose(NULL, 0);
-	if (err != GGI_EARGINVAL) {
-		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_EARGINVAL, err);
-		return;
-	}
-
-	err = ggInitAPI(libgii);
-	if (err != GGI_OK) {
-		printfailure("giiInit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
-	}
-
-	err = giiClose(NULL, 0);
-	if (err != GGI_EARGINVAL) {
-		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_EARGINVAL, err);
-		return;
-	}
-
-	err = ggExitAPI(libgii);
-	if (err != GGI_OK) {
-		printfailure("giiExit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
-	}
-
-
-	printsuccess();
-	return;
-}
-
-
 
 int main(int argc, char * const argv[])
 {
@@ -210,8 +166,7 @@ int main(int argc, char * const argv[])
 	testcase1("Check that giiInit() behaves as documented.");
 	testcase2("Check that giiExit() behaves as documented.");
 	testcase3("Check giiOpen()/giiClose() to open/close a default input.");
-	testcase4("Check giiClose() works correct with an invalid argument.");
-
+	
 	printsummary();
 
 	return 0;
