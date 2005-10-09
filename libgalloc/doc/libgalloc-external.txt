@@ -2,7 +2,7 @@ LibGAlloc External API Functions
 ================================
 
 A few functions are missing here, namely `ggiGAReleaseVis`,
-`ggiGATruncateList`, `ggiGAClearMotorProperties`,
+`ggiGAClearMotorProperties`,
 `ggiGAClearCarbProperties`, `ggiGAClearTankProperties`,
 `ggiGAMotorGetTank`, `ggiGATankGetCarb` and `ggiGATagOnto`.  Moreover,
 ggiGAClearProperties seems to be removed.
@@ -498,7 +498,7 @@ See Also
 Empty LibGAlloc resource list structure
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggiGAEmptyList ggiGAEmptyFailures
+.. manpage:: 3 ggiGAEmptyList ggiGAEmptyFailures ggiGATruncateList
 
 
 Synopsis
@@ -512,6 +512,8 @@ Synopsis
 
   int ggiGAEmptyFailures(ggiGA_resource_list *list);
 
+  int ggiGATruncateList(ggiGA_resource_list list,
+			ggiGA_resource_handle *handle);
 
 Description
 -----------
@@ -523,6 +525,10 @@ the list header. Use :man:`ggiGADestroyList(3)` to also free the list header.
 
 `ggiGAEmptyFailures` empties the rest of the list starting at the
 first failed resource.
+
+`ggiGATruncateList` empties the list starting from :p:`handle`.
+If :p:`handle` is the first element in the list, the result is equal
+to `ggiGAEmptyList`. On success, :p:`handle` is always NULL.
 
 Do not worry: if you have used `ggiGASet` successfully on the list,
 then GAlloc is keeping an internal copy which you can get back with
