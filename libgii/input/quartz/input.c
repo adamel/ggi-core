@@ -35,7 +35,7 @@
 #include "quartz.h"
 
 
-static gii_cmddata_devinfo mouse_devinfo =
+static struct gii_cmddata_devinfo mouse_devinfo =
 {
 	"Quartz Mouse",				/* long name */
 	GII_VENDOR_GGI_PROJECT,
@@ -46,7 +46,7 @@ static gii_cmddata_devinfo mouse_devinfo =
 	0					/* num_axes     (only for valuators) */
 };
 
-static gii_cmddata_devinfo key_devinfo =
+static struct gii_cmddata_devinfo key_devinfo =
 {
 	"Quartz Keyboard",	/* long name */
 	GII_VENDOR_GGI_PROJECT,
