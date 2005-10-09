@@ -19,6 +19,7 @@ man_MANS = \
            ggiGADestroyList.3 \
            ggiGAEmptyList.3 \
            ggiGAEmptyFailures.3 \
+           ggiGATruncateList.3 \
            ggiGARelease.3 \
            ggiGAReleaseList.3 \
            ggiGAGetProperties.3 \

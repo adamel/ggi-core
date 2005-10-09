@@ -1,6 +1,6 @@
-.TH "ggiGAEmptyList" 3 "2005-10-06" "libgalloc-current" GGI
+.TH "ggiGAEmptyList" 3 "2005-10-09" "libgalloc-current" GGI
 .SH NAME
-\fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Empty LibGAlloc resource list structure
+\fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR, \fBggiGATruncateList\fR : Empty LibGAlloc resource list structure
 .SH SYNOPSIS
 .nb
 .nf
@@ -9,6 +9,9 @@
 int ggiGAEmptyList(ggiGA_resource_list *list);
 
 int ggiGAEmptyFailures(ggiGA_resource_list *list);
+
+int ggiGATruncateList(ggiGA_resource_list list,
+                      ggiGA_resource_handle *handle);
 .fi
 
 .SH DESCRIPTION
@@ -18,6 +21,10 @@ the list header. Use \f(CWggiGADestroyList(3)\fR to also free the list header.
 
 \fBggiGAEmptyFailures\fR empties the rest of the list starting at the
 first failed resource.
+
+\fBggiGATruncateList\fR empties the list starting from \fIhandle\fR.
+If \fIhandle\fR is the first element in the list, the result is equal
+to \fBggiGAEmptyList\fR. On success, \fIhandle\fR is always NULL.
 
 Do not worry: if you have used \fBggiGASet(3)\fR successfully on the list,
 then GAlloc is keeping an internal copy which you can get back with
