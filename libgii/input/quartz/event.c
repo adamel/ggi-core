@@ -474,7 +474,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
 				ev.pmove.wheel = wheel;
 
-				giiPopstEvent(src, &ev);
+				giiPostEvent(src, &ev);
 			} while (0);
 			break;
 
@@ -499,7 +499,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			GetEventParameter(event, kEventParamKeyModifiers, typeUInt32,
 					NULL, sizeof(macKeyModifiers), NULL, &macKeyModifiers);
 
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.any.size = sizeof(gii_key_event);
 			ev.any.origin = priv->origin[QZ_DEV_KEY];
 			ev.key.modifiers = priv->modifiers;
