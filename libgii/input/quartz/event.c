@@ -36,17 +36,17 @@
 #include "keysyms.h"
 
 
-int GII_quartz_seteventmask(gii_source *src, gii_event_mask evm)
+int GII_quartz_seteventmask(struct gii_source *src, gii_event_mask evm)
 {
 	return 0;
 }
 
-int GII_quartz_geteventmask(gii_source *src)
+int GII_quartz_geteventmask(struct gii_source *src)
 {
 	return 0;
 }
 
-gii_event_mask GII_quartz_eventpoll(gii_source *src, void *arg)
+gii_event_mask GII_quartz_eventpoll(struct gii_source *src)
 {
 	gii_event_mask mask = 0;
 
@@ -299,8 +299,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 	OSStatus result = noErr;
 	uint32_t eventClass = GetEventClass(event);
 	uint32_t eventKind = GetEventKind(event);
-	gii_input *inp = (gii_input *)userData;
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	struct gii_source *src = (struct gii_source *)userData;
+	quartz_priv *priv = QUARTZ_PRIV(src);
 
 	result = CallNextEventHandler(nextHandler, event);
 
@@ -368,8 +368,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 	OSStatus result = noErr;
 	uint32_t eventClass = GetEventClass(event);
 	uint32_t eventKind = GetEventKind(event);
-	gii_input *inp = (gii_input *)userData;
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	struct gii_source *src = (struct gii_source *)userData;
+	quartz_priv *priv = QUARTZ_PRIV(src);
 	gii_event ev;
 
 	result = CallNextEventHandler(nextHandler, event);
@@ -388,13 +388,13 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 				DPRINT("Pressed mouse button: %i\n", button);
 
-				_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+				giiEventBlank(&ev, sizeof(gii_pbutton_event));
 				ev.any.size = sizeof(gii_pbutton_event);
 				ev.any.type = evPtrButtonPress;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
 				ev.pbutton.button = button;
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 			} while (0);
 			break;
 
@@ -409,13 +409,13 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 				DPRINT("Released mouse button: %i\n", button);
 
-				_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+				giiEventBlank(&ev, sizeof(gii_pbutton_event));
 				ev.any.size = sizeof(gii_pbutton_event);
 				ev.any.type = evPtrButtonRelease;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
 				ev.pbutton.button = button;
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 			} while (0);
 			break;
 
@@ -434,14 +434,14 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Mouse position: %f,%f\n", mouse_pos.x, mouse_pos.y);
 				DPRINT("Mouse delta: %f,%f\n", mouse_delta.x, mouse_delta.y);
 
-				_giiEventBlank(&ev, sizeof(gii_pmove_event));
+				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
 				ev.any.type = evPtrRelative;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
 				ev.pmove.x = (int)mouse_delta.x;
 				ev.pmove.y = (int)mouse_delta.y;
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 			} while (0);
 			break;
 
@@ -468,13 +468,13 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 				DPRINT("Wheel moved: %i\n", wheel);
 
-				_giiEventBlank(&ev, sizeof(gii_pmove_event));
+				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
 				ev.any.type = evPtrRelative;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
 				ev.pmove.wheel = wheel;
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPopstEvent(src, &ev);
 			} while (0);
 			break;
 
@@ -511,7 +511,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.any.type = evKeyPress;
 				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 				break;
 
 			case kEventRawKeyUp:
@@ -520,7 +520,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.any.type = evKeyRelease;
 				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 				break;
 
 			case kEventRawKeyRepeat:
@@ -529,7 +529,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.any.type = evKeyRepeat;
 				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
 
-				_giiEvQueueAdd(inp, &ev);
+				giiPostEvent(src, &ev);
 				break;
 
 			case kEventRawKeyModifiersChanged:

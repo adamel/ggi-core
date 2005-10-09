@@ -53,18 +53,18 @@ typedef struct {
 
 
 int QuartzInit(quartz_priv *priv);
-int QuartzFinishLaunch(gii_source *src);
+int QuartzFinishLaunch(struct gii_source *src);
 int QuartzExit(quartz_priv *priv);
 
-int GII_quartz_seteventmask(gii_source *src, gii_event_mask evm);
-int GII_quartz_geteventmask(gii_source *src);
-gii_event_mask GII_quartz_eventpoll(gii_source *src, void *arg);
+int GII_quartz_seteventmask(struct gii_source *src, gii_event_mask evm);
+int GII_quartz_geteventmask(struct gii_source *src);
+gii_event_mask GII_quartz_eventpoll(struct gii_source *src, void *arg);
 
-int GII_quartz_getselectfdset(gii_source *src, fd_set *readfds);
+int GII_quartz_getselectfdset(struct gii_source *src, fd_set *readfds);
 
 gii_event_mask transEvent2Mask(const EventRef theEvent);
-int QuartzUninitEventHandler(gii_source *src);
-int QuartzInitEventHandler(gii_source *src);
+int QuartzUninitEventHandler(struct gii_source *src);
+int QuartzInitEventHandler(struct gii_source *src);
 
 OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 		EventRef event, void *userData);

@@ -58,20 +58,20 @@ static gii_cmddata_devinfo key_devinfo =
 };
 
 
-static int update_winparam(gii_input *inp)
+static int update_winparam(struct gii_source *src)
 {
-	QuartzUninitEventHandler(inp);
-	QuartzInitEventHandler(inp);
+	QuartzUninitEventHandler(src);
+	QuartzInitEventHandler(src);
 
 	return GGI_OK;
 }	/* update_winparam */
 
 
-static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
+static int GII_quartz_send_event(struct gii_source *src, gii_event *ev)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 
-	if ((ev->any.target & 0xffffff00) != inp->origin &&
+	if ((ev->any.target & 0xffffff00) != src->origin &&
 	    ev->any.target != GII_EV_TARGET_ALL)
 	{
 		/* not for us */
@@ -95,7 +95,7 @@ static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 			if (data.flags & GII_QZFLAG_UPDATE_WINDOW) {
 				priv->theWindow = data.theWindow;
 
-				err = update_winparam(inp);
+				err = update_winparam(src);
 			} else if (data.flags & GII_QZFLAG_UPDATE_RESIZEFUNC) {
 				priv->resizefunc = data.resizefunc;
 			}
@@ -111,9 +111,9 @@ static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 }	/* GII_quartz_send_event */
 
 
-static int GII_quartz_close(gii_input *inp)
+static int GII_quartz_close(struct gii_source *src)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 
 	QuartzExit(priv);
 	free(priv);
@@ -129,11 +129,11 @@ static const char *driver = "input-quartz";
 static const char *version = "0.1.0";
 
 
-EXPORTFUNC int GIIdl_quartz(gii_source *src, const char *target,
-				const char *args, void *argptr);
+EXPORTFUNC int GIIdl_quartz(struct gii_source *src, const char *target,
+			    const char *args, void *argptr);
 
-int GIIdl_quartz(gii_source *src, const char *target,
-		const char *args, void *argptr)
+int GIIdl_quartz(struct gii_source *src, const char *target,
+		 const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputquartz_arg *quartzarg = argptr;
@@ -190,7 +190,7 @@ int GIIdl_quartz(gii_source *src, const char *target,
 	/* Register a tic, as this used to be polled */
 	giiSetNerveReadFD(src, &priv->nerve, 50 /* msec, but ignored */);
 
-	if (GGI_OK != QuartzFinishLaunch(inp)) {
+	if (GGI_OK != QuartzFinishLaunch(src)) {
 		rc = GGI_ENODEVICE;
 		goto err2;
 	}
@@ -201,7 +201,7 @@ int GIIdl_quartz(gii_source *src, const char *target,
 
 err2:
 err1:
-	GII_quartz_close(inp);
+	GII_quartz_close(src);
 err0:
 	return rc;
 }	/* GIIdlinit */
