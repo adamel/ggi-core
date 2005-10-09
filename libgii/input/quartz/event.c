@@ -46,7 +46,7 @@ int GII_quartz_geteventmask(struct gii_source *src)
 	return 0;
 }
 
-gii_event_mask GII_quartz_eventpoll(struct gii_source *src)
+gii_event_mask GII_quartz_eventpoll(struct gii_source *src, void *arg)
 {
 	gii_event_mask mask = 0;
 
