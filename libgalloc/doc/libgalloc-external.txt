@@ -2,10 +2,7 @@ LibGAlloc External API Functions
 ================================
 
 A few functions are missing here, namely `ggiGAReleaseVis`,
-`ggiGAClearMotorProperties`,
-`ggiGAClearCarbProperties`, `ggiGAClearTankProperties`,
-`ggiGAMotorGetTank`, `ggiGATankGetCarb` and `ggiGATagOnto`.  Moreover,
-ggiGAClearProperties seems to be removed.
+`ggiGAMotorGetTank`, `ggiGATankGetCarb` and `ggiGATagOnto`.
 
 Extension management
 ~~~~~~~~~~~~~~~~~~~~
@@ -74,10 +71,60 @@ ggiGAInit/ggiGAAttach/ggiGADetach/ggiGAExit Example::
 	ggiExit();
 
 
+Initialize properties to common defaults
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiGAClearCarbProperties ggiGAClearMotorProperties ggiGAClearTankProperties
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/galloc.h>
+
+  int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop);
+
+  int ggiGAClearCarbProperties(struct ggiGA_resource_props *prop);
+
+  int ggiGAClearTankProperties(struct ggiGA_resource_props *prop);
+
+
+Description
+-----------
+
+These functions initialize the properties for common use of any
+`resource type` but specific to the resource variants `motor`,
+`carb` or `tank`.
+
+If there is a more special function to the resource type
+provided by an extension, then it is recommended to use them
+instead. They can initialize more structure fields to default
+values that makes sense that specific resource type, but common
+to any kind of that resource type.
+
+Example: :man:`libggibuf(7)` provides :man:`ggiBufClearMotorProperties(3)`,
+:man:`ggiBufClearCarbProperties(3)` and :man:`ggiBufClearTankProperties(3)`.
+They initialize the property structure additionaly with default values
+special to the resource type buffer and common for any buffer subtype.
+
+
+Return value
+------------
+
+They return GALLOC_OK on success or an :man:`gg-error(3)` code
+otherwise.
+
+See Also
+--------
+
+:man:`ggiGA_resource_type(3)`, :man:`ggiGA_motor_props(3)`,
+:man:`ggiGA_carb_props(3)`, :man:`ggiGA_tank_props(3)`
+
 
 Add a resource given properties to a LibGAlloc request list
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 
 .. manpage:: 3 ggiGAAdd ggiGAAddMode
 
