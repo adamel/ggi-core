@@ -719,11 +719,9 @@ int main(int ac, char** av)
 		}
 		if(!strcmp(av[i], "-dump")) {
 			dump = 1;
-			break;
 		}
 		if(!strcmp(av[i], "-exit")) {
 			quit = 1;
-			break;
 		}
 	}
 	
