@@ -658,8 +658,10 @@ which case they represent the active video mode and cannot be removed
 visual the handle belongs to (see :man:`ggiGAGetVisual(3)`).
 Then it the same as `ggiGARelease`.
 
-`ggiGAReleaseList` does the same as `ggiGARelease` for all the
-resources in reqlist.
+`ggiGAReleaseList` releases all the resources in :p:`list`
+starting from :p:`handle`. If :p:`handle` is NULL or the
+first resource in :p:`list`, then the whole list get released.
+Each resource gets released as `ggiGARelease` does.
 
 
 Care must be taken that the reqlist used has not been altered with any
