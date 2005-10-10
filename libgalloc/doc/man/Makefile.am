@@ -29,6 +29,12 @@ man_MANS = \
            ggiGAGetProperties.3 \
            ggiGAGetGGIMode.3 \
            ggiGAGetGGIDB.3 \
+           ggiGAIsListEmpty.3 \
+           ggiGAGetFirst.3 \
+           ggiGAGetNext.3 \
+           ggiGAGetNextSkipCap.3 \
+           ggiGAGetPrev.3 \
+           ggiGAGetPrevSkipCap.3 \
            ggiGAIsFailed.3 \
            ggiGAIsModified.3 \
            ggiGAIsMotor.3 \

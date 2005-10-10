@@ -65,18 +65,18 @@ All three functions return a pointer to the requested data, or
       modep->visible.x = GGI_AUTO;
       modep->visible.y = GGI_AUTO;
       if (!ggiGACheck(vis, request, &request)) goto done;
-      print("Check failed\en");
+      printf("Check failed\en");
       autopsy(request);
       goto fail;
 
 done:
       if (ggiGASet(vis, request, &result)) {
-            print("Unexpected failure to Set\en");
-            autopsy(result);
+              printf("Unexpected failure to Set\en");
+              autopsy(result);
       }
       /* [...] */
 fail:
-      ggiEmptyList(reqlist);
+      ggiDestroyList(reqlist);
       ggiGADetach(vis);
       ggiGAExit();
       ggiExit();
