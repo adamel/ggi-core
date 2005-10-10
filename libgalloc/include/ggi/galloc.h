@@ -322,24 +322,30 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 void *ggiGAGetPriv(ggiGA_resource_handle handle);
 
 
-/* Returns the pointer of the next member of the list
+
+/* True if list is empty
  */
-GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsListEmpty(ggiGA_resource_list list);
 
 /* Return the pointer of the first member of the list
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list);
 
-/* As above, but skips the cap, if present
+/* Returns the pointer of the next member of the list
+ */
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle);
+
+/* As ggiGAGetNext, but skips the cap, if present
  */
 GGIGAAPIFUNC ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle);
 
 /* As above, but returns the previous member (or last member if handle == NULL)
  */
 ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list,
-				 ggiGA_resource_handle handle);
+					ggiGA_resource_handle handle);
 ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 					ggiGA_resource_handle handle);
+
 
 /* Set/Get a tag number to the handle.
  */

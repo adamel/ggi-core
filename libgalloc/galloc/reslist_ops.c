@@ -76,6 +76,14 @@ ggiGA_resource_handle ggiGAPropsHandle(const ggiGA_resource_list list,
 }	/* ggiGAPropsHandle */
 
 
+int ggiGAIsListEmpty(ggiGA_resource_list list)
+{
+	if (list == NULL) return 0;
+
+	return RESLIST_EMPTY(list);
+}
+
+
 ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list, 
 				   ggiGA_resource_handle handle)
 {
