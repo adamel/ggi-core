@@ -38,7 +38,6 @@ ggiGAInit
 ggiGAIsCap
 ggiGAIsCarb
 ggiGAIsFailed
-ggiGAIsListEmpty
 ggiGAIsMotor
 ggiGAIsShareable
 ggiGAIsTagHead

@@ -325,7 +325,8 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
 
 /* True if list is empty
  */
-GGIGAAPIFUNC int ggiGAIsListEmpty(ggiGA_resource_list list);
+#define ggiGAIsListEmpty(list)	\
+		(ggiGAGetFirst(list) == NULL)
 
 /* Return the pointer of the first member of the list
  */
@@ -345,6 +346,7 @@ ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list,
 					ggiGA_resource_handle handle);
 ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 					ggiGA_resource_handle handle);
+
 
 
 /* Set/Get a tag number to the handle.
