@@ -1,7 +1,7 @@
 LibGAlloc External API Functions
 ================================
 
-A few functions are missing here, namely `ggiGAReleaseVis`,
+A few functions are missing here, namely
 `ggiGAMotorGetTank`, `ggiGATankGetCarb` and `ggiGATagOnto`.
 
 Extension management
@@ -625,7 +625,7 @@ See Also
 Release resources allocated by LibGAlloc
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggiGARelease ggiGAReleaseList
+.. manpage:: 3 ggiGARelease ggiGAReleaseVis ggiGAReleaseList
 
 Synopsis
 --------
@@ -635,6 +635,9 @@ Synopsis
   #include <ggi/galloc.h>
 
   int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
+		   ggiGA_resource_handle *handle);
+
+  int ggiGAReleaseVis(ggi_visual_t vis, ggiGA_resource_list *list,
 		   ggiGA_resource_handle *handle);
 
   int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
@@ -651,8 +654,12 @@ are simply removed, unless they are the last such in the list, in
 which case they represent the active video mode and cannot be removed
 (requests to do this are ignored.)
 
+`ggiGAReleaseVis` checks that the given :p:`vis` matches with the
+visual the handle belongs to (see :man:`ggiGAGetVisual(3)`).
+Then it the same as `ggiGARelease`.
 
-`ggiGAReleaseList` does the same for all the resources in reqlist.
+`ggiGAReleaseList` does the same as `ggiGARelease` for all the
+resources in reqlist.
 
 
 Care must be taken that the reqlist used has not been altered with any
