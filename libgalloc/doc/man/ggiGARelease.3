@@ -1,12 +1,15 @@
-.TH "ggiGARelease" 3 "2005-10-09" "libgalloc-current" GGI
+.TH "ggiGARelease" 3 "2005-10-10" "libgalloc-current" GGI
 .SH NAME
-\fBggiGARelease\fR, \fBggiGAReleaseList\fR : Release resources allocated by LibGAlloc
+\fBggiGARelease\fR, \fBggiGAReleaseVis\fR, \fBggiGAReleaseList\fR : Release resources allocated by LibGAlloc
 .SH SYNOPSIS
 .nb
 .nf
 #include <ggi/galloc.h>
 
 int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
+                 ggiGA_resource_handle *handle);
+
+int ggiGAReleaseVis(ggi_visual_t vis, ggiGA_resource_list *list,
                  ggiGA_resource_handle *handle);
 
 int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
@@ -21,7 +24,12 @@ are simply removed, unless they are the last such in the list, in
 which case they represent the active video mode and cannot be removed
 (requests to do this are ignored.)
 
-\fBggiGAReleaseList\fR does the same for all the resources in reqlist.
+\fBggiGAReleaseVis\fR checks that the given \fIvis\fR matches with the
+visual the handle belongs to (see \f(CWggiGAGetVisual(3)\fR).
+Then it the same as \fBggiGARelease\fR.
+
+\fBggiGAReleaseList\fR does the same as \fBggiGARelease\fR for all the
+resources in reqlist.
 
 Care must be taken that the reqlist used has not been altered with any
 \fBAdd\fR functions since it was used to set the mode, or that it is a

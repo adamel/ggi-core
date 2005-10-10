@@ -24,6 +24,7 @@ man_MANS = \
            ggiGAEmptyFailures.3 \
            ggiGATruncateList.3 \
            ggiGARelease.3 \
+           ggiGAReleaseVis.3 \
            ggiGAReleaseList.3 \
            ggiGAGetProperties.3 \
            ggiGAGetGGIMode.3 \
