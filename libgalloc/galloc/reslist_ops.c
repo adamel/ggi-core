@@ -76,50 +76,6 @@ ggiGA_resource_handle ggiGAPropsHandle(const ggiGA_resource_list list,
 }	/* ggiGAPropsHandle */
 
 
-ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list, 
-				   ggiGA_resource_handle handle)
-{
-	ggiGA_resource_handle tmp;
-
-	/* Note: If (handle == NULL) we want to return the last item. */
-
-	/* If handle is the first element in the list, we return NULL 
-	 * since there is nothing before it.  Note this also correctly
-	 * handles the case where handle == list == NULL.
-	 */
-	if (RESLIST_FIRST(list) == handle) return NULL;
-
-	RESLIST_FOREACH(tmp, list) {
-		if (tmp == handle) return tmp;
-	}	/* foreach */
-
-	return NULL;
-
-}	/* ggiGAGetPrev */
-
-
-ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list, 
-					   ggiGA_resource_handle handle)
-{
-	ggiGA_resource_handle tmp;
-
-	/* Note: If (handle == NULL) we want to return the last item. */
-
-	/* If handle is the first element in the list, we return NULL 
-	 * since there is nothing before it.  Note this also correctly
-	 * handles the case where handle == list == NULL.
-	 */
-	if (RESLIST_FIRST(list) == handle) return NULL;
-
-	for (tmp = RESLIST_FIRST(list); tmp; ) {
-		if (ggiGAGetNextSkipCap(tmp) == handle) return tmp;
-		tmp = ggiGAGetNextSkipCap(tmp);
-	}
-
-	return NULL;
-}	/* ggiGAGetPrevSkipCap */
-
-
 int ggiGAFreeDetachedHandle(const ggiGA_resource_list list, 
 			     ggiGA_resource_handle *handle) 
 {

@@ -623,37 +623,6 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle)
 }	/* ggiGAGetPriv */
 
 
-/* Returns the pointer of the next member of the list
- */
-ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle)
-{
-	if (handle == NULL) return NULL;
-
-	return RESLIST_NEXT(handle);
-}	/* ggiGAGetNext */
-
-/* Returns the pointer of the first member of the list
- */
-ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list)
-{
-	if (list == NULL) return NULL;
-
-	return RESLIST_FIRST(list);
-}
-
-
-/* As above, but skips the cap, if present
- */
-ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle)
-{
-	if (handle == NULL) return NULL;
-
-	handle = RESLIST_NEXT(handle);
-	if (ggiGAIsCap(handle)) handle = RESLIST_NEXT(handle);
-
-	return handle;
-}	/* ggiGAGetNextSkipCap */
-
 #if 0
 int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 {
