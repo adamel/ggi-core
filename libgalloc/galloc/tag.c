@@ -87,7 +87,7 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 			ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
-	unsigned int tag;
+	tag_t tag;
 	int rc;
 
 	LIB_ASSERT(handle != NULL, "handle == NULL");
@@ -143,7 +143,7 @@ int ggiGATagOnto(ggiGA_resource_list reslist,
 
 	if (tag == 0) {
 		tag = ggiGASetAutoTag(reslist, onto);
-		LIB_ASSERT(tag != 0, "tag id must be zero");
+		LIB_ASSERT(tag > 0, "tag id must be positive");
 		if (tag == 0) {
 			/* no more tag-numbers available */
 			rc = GALLOC_EFAILED;
