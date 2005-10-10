@@ -28,8 +28,10 @@ which case they represent the active video mode and cannot be removed
 visual the handle belongs to (see \f(CWggiGAGetVisual(3)\fR).
 Then it the same as \fBggiGARelease\fR.
 
-\fBggiGAReleaseList\fR does the same as \fBggiGARelease\fR for all the
-resources in reqlist.
+\fBggiGAReleaseList\fR releases all the resources in \fIlist\fR
+starting from \fIhandle\fR. If \fIhandle\fR is NULL or the
+first resource in \fIlist\fR, then the whole list get released.
+Each resource gets released as \fBggiGARelease\fR does.
 
 Care must be taken that the reqlist used has not been altered with any
 \fBAdd\fR functions since it was used to set the mode, or that it is a
