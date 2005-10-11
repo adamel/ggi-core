@@ -1,5 +1,7 @@
 _gallocDebug
 _gallocID
+_ga_cmp_factors
+_ga_cmp_qty
 ggiGAAdd
 ggiGAAddMutualCompound
 ggiGAAddSeeabove
@@ -42,6 +44,8 @@ ggiGAIsMotor
 ggiGAIsShareable
 ggiGAIsTagHead
 ggiGAIsTank
+ggiGAModeCapSanity
+ggiGAMotorCapSanity
 ggiGAMotorGetTank
 ggiGARelease
 ggiGAReleaseList
