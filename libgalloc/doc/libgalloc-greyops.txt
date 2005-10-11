@@ -11,4 +11,164 @@ lists, but they are not so obscure that others may not have occasion
 to use them, and can be used without `internal/galloc.h`.  See
 `ga_prop.h`.
 
-Not there yet.
+
+
+Navigate within a resource list
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiGAIsListEmpty ggiGAGetFirst ggiGAGetNext ggiGAGetNextSkipCap ggiGAGetPrev ggiGAGetPrevSkipCap
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/galloc.h>
+
+  #define ggiGAIsListEmpty(list) \
+		ggiGAGetFirst(list) == NULL
+
+  ggiGA_resource_handle ggiGAGetFirst(ggiGA_resource_list list);
+
+  ggiGA_resource_handle ggiGAGetNext(ggiGA_resource_handle handle);
+
+  ggiGA_resource_handle ggiGAGetNextSkipCap(ggiGA_resource_handle handle);
+
+  ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list,
+					ggiGA_resource_handle handle);
+  ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list,
+					ggiGA_resource_handle handle);
+
+
+Description
+-----------
+
+These functions allow you to navigate through the list.
+
+
+Return Values
+-------------
+
+`ggiGAGetFirst` returns the first resource in the list or NULL if list is empty.
+
+`ggiGAGetNext` returns the next resource in the list.
+
+`ggiGAGetNextSkipCap` is as `ggiGAGetNext`, but skips a cap resource if present
+
+`ggiGAGetPrev` returns the previous resource (or last one if :p:`handle` == NULL)
+
+`ggiGAGetPrevSkipCap` is as `ggiGAGetPrev`, but skips a cap resource if present
+
+
+Example
+-------
+
+::
+
+	ggiGA_resource_list request;
+	ggiGA_resource_handle tmp;
+	...
+
+	request = ggiGACreateList();
+	if (request == NULL) goto fail;
+
+	ggiGAAdd(&request, &props, GA_RT_SPRITE_SPRITE, &hnd);
+	ggiGAAddMode(vis, &request, &mode, &db, &modehnd);
+	...
+
+	/* forward traversal */
+	tmp = ggiGAGetFirst(request);
+	while (tmp != NULL) {
+		...
+		tmp = ggiGAGetNext(tmp);
+	}	/* while */
+
+	/* backward traversal */
+	tmp = ggiGAGetPrev(request, NULL);
+	while (tmp != NULL) {
+		...
+		tmp = ggiGAGetPrev(request, tmp);
+	}	/* while */
+
+	/* test for emptiness */
+	if (ggiGAIsListEmpty(request))
+		printf("nothing to do\n");
+
+	ggiDestroyList(&reqlist);
+
+
+
+Get or set the allocation state of a resource
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiGAGetType ggiGASetType ggiGAGetState ggiGASetState
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/galloc.h>
+
+  enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle);
+
+  enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle,
+					enum ggiGA_resource_type rt);
+
+  enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle);
+
+  enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle,
+					enum ggiGA_resource_state rs);
+
+  #define ggiGAAddStateFlag(handle, flag) \
+		ggiGASetState(handle, ggiGAGetState(handle) | (flag))
+
+  #define ggiGARemoveStateFlag(handle, flag) \
+		ggiGASetState(handle, ggiGAGetState(handle) & ~(flag))
+
+
+
+Description
+-----------
+
+`ggiGAGetType` and `ggiGASetType` allow setting/getting the resource's
+feature type.
+
+`ggiGAGetState` and `ggiGASetState` allow setting/getting the resource's
+negotiation state. Don't set this field unless you really know what you
+are doing.
+
+`ggiGAAddStateFlag` and `ggiGARemoveStateFlag` are convenient macros
+to add/remove flags.
+
+
+Return value
+------------
+
+`ggiGAGetType` and `ggiGASetType` return the feature type that was in
+the resource before the function was called.
+
+
+Example
+-------
+
+::
+
+	switch (ggiGAGetType(resource) & GA_RT_TYPE_MASK) {
+	case GA_RT_WINDOW:
+		/* We don't do windows. */
+		return;
+	default:
+		break;
+	}
+
+	switch (ggiGAGetType(resource)) {
+	case GA_RT_SPRITE_SPRITE:
+		/* [...] */
+	}
+
+
+	ggiGAAddStateFlag(resource, GA_STATE_FLAG);
+
