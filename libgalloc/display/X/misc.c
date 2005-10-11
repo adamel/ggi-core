@@ -78,7 +78,7 @@ int check_misc_tank(ggi_visual_t vis,
 {
 	int rc = GALLOC_EUNAVAILABLE;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
@@ -210,7 +210,7 @@ int set_misc_tank(ggi_visual_t vis,
 {
 	int rc = GALLOC_EFAILED;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
@@ -324,7 +324,7 @@ int release_misc_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {

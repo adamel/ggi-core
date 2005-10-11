@@ -91,7 +91,7 @@ int check_renderer_tank(ggi_visual_t vis,
 	storage_need = (handle->props->storage_need & GA_STORAGE_REQUEST_MASK);
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 	priv = LIBGGI_PRIVATE(vis);
 
 
@@ -181,7 +181,7 @@ int check_renderer_tank(ggi_visual_t vis,
 
 
 renderer_drawops_exit:
-		LIB_ASSERT(renderer != NULL);
+		LIB_ASSERT(renderer != NULL, "renderer == NULL");
 		handle->storage_ok = (GA_STORAGE_VIRT | GA_STORAGE_VRAM);
 		goto exit;
 
@@ -195,7 +195,7 @@ renderer_drawops_err:
 
 exit:
 	handle->props->storage_ok = handle->storage_ok;
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private data");
 	rc = GALLOC_OK;
 	return rc;
 
@@ -287,8 +287,8 @@ int set_renderer_tank(ggi_visual_t vis,
 
 	int rc = GALLOC_EUNAVAILABLE;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(handle->priv != NULL, "handle has no priv data");
 	priv = LIBGGI_PRIVATE(vis);
 
 	renderer = (struct GA_x_renderer *)handle->priv;
@@ -386,7 +386,7 @@ int release_renderer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	priv = LIBGGI_PRIVATE(handle->vis);
 	renderer = (struct GA_x_renderer *)handle->priv;

@@ -91,7 +91,7 @@ int check_sprite_tank(ggi_visual_t vis,
 	storage_need = (handle->props->storage_need & GA_STORAGE_REQUEST_MASK);
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 	priv = LIBGGI_PRIVATE(vis);
 
 
@@ -242,7 +242,7 @@ if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
 
 
 sprite_cursor_exit:
-		LIB_ASSERT(sprite != NULL);
+		LIB_ASSERT(sprite != NULL, "sprite == NULL");
 		handle->storage_ok = (GA_STORAGE_VIRT | GA_STORAGE_VRAM);
 		goto exit;
 
@@ -261,7 +261,7 @@ sprite_cursor_err:
 
 exit:
 	handle->props->storage_ok = handle->storage_ok;
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private data");
 	rc = GALLOC_OK;
 	return rc;
 
@@ -353,8 +353,8 @@ int set_sprite_tank(ggi_visual_t vis,
 
 	int rc = GALLOC_EUNAVAILABLE;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(handle->priv != NULL, "no private data");
 	priv = LIBGGI_PRIVATE(vis);
 
 	sprite = (struct GA_x_sprite *)handle->priv;
@@ -379,8 +379,8 @@ int set_sprite_tank(ggi_visual_t vis,
 		width = handle->props->size.area.x;
 		height = handle->props->size.area.y;
 
-		LIB_ASSERT(width != GGI_AUTO);
-		LIB_ASSERT(height != GGI_AUTO);
+		LIB_ASSERT(width != GGI_AUTO, "width == GGI_AUTO");
+		LIB_ASSERT(height != GGI_AUTO, "height == GGI_AUTO");
 
 		DPRINT_TARGET("%s:%s:%i: sprite-size (%i,%i,%i)\n",
 			DEBUG_INFO, width, height, priv->visual.depth);
@@ -537,7 +537,7 @@ int release_sprite_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	priv = LIBGGI_PRIVATE(handle->vis);
 	sprite = (struct GA_x_sprite *)handle->priv;

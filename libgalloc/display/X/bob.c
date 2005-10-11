@@ -508,7 +508,7 @@ int release_bob_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 	struct GA_x_bob *bob = NULL;
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (handle->priv == NULL) {
 		/* never allocated */

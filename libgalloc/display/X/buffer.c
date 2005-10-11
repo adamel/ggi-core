@@ -102,7 +102,7 @@ int check_buffer_tank(ggi_visual_t vis,
 	int rc = GALLOC_EFAILED;
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 	priv = LIBGGI_PRIVATE(vis);
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
@@ -111,7 +111,7 @@ int check_buffer_tank(ggi_visual_t vis,
 
 
 	if (handle->priv == NULL) {
-		LIB_ASSERT(sizeof(struct GA_x_buffer) > 0);
+		LIB_ASSERT(sizeof(struct GA_x_buffer) > 0, "bogus structure");
 		buffer = malloc(sizeof(struct GA_x_buffer));
 		if (!buffer) {
 			/* not enough memory available */
@@ -123,7 +123,7 @@ int check_buffer_tank(ggi_visual_t vis,
 		buffer = (struct GA_x_buffer *)handle->priv;
 	}	/* if */
 
-	LIB_ASSERT(buffer != NULL);
+	LIB_ASSERT(buffer != NULL, "couldn't allocate buffer");
 
 
 	/* Set coordbase */
@@ -201,9 +201,9 @@ int check_buffer_tank(ggi_visual_t vis,
 			width[0] = pixel.x; height[0] = pixel.y;
 		}	/* if */
 
-		LIB_ASSERT(width[0] >= 0);
-		LIB_ASSERT(height[0] >= 0);
-		LIB_ASSERT(depth[0] >= 0);
+		LIB_ASSERT(width[0] >= 0, "width < 0");
+		LIB_ASSERT(height[0] >= 0, "height < 0");
+		LIB_ASSERT(depth[0] >= 0, "depth < 0");
 
 		DPRINT_TARGET("%s:%s:%i: "
 			"handle->props->size.area.x (%i),\n"
@@ -225,16 +225,16 @@ int check_buffer_tank(ggi_visual_t vis,
 			goto buffer_err;
 		}	/* if */
 
-		LIB_ASSERT(width[0] >= 0);
-		LIB_ASSERT(height[0] >= 0);
-		LIB_ASSERT(depth[0] >= 0);
+		LIB_ASSERT(width[0] >= 0, "width < 0");
+		LIB_ASSERT(height[0] >= 0, "height < 0");
+		LIB_ASSERT(depth[0] >= 0, "depth < 0");
 
 		/* Check GGI_AUTO's */
 		GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
 
-		LIB_ASSERT(width[0] > 0);
-		LIB_ASSERT(height[0] > 0);
-		LIB_ASSERT(depth[0] > 0);
+		LIB_ASSERT(width[0] > 0, "width <= 0");
+		LIB_ASSERT(height[0] > 0, "height <= 0");
+		LIB_ASSERT(depth[0] > 0, "depth <= 0");
 
 
 
@@ -253,7 +253,8 @@ int check_buffer_tank(ggi_visual_t vis,
 		}	/* if */
 
 		LIB_ASSERT((width[0] * height[0] *
-			GT_ByPP(depth[0])) > 0);
+			GT_ByPP(depth[0])) > 0,
+			"width * height * depth == 0");
 
 
 
@@ -496,8 +497,8 @@ buffer_err:
 
 
 
-		LIB_ASSERT(linear_size[0] >= 0);
-		LIB_ASSERT(depth[0] >= 0);
+		LIB_ASSERT(linear_size[0] >= 0, "linear_size < 0");
+		LIB_ASSERT(depth[0] >= 0, "depth < 0");
 
 		DPRINT_TARGET("%s:%s:%i: "
 			"handle->props->size.area.x (%i),\n"
@@ -516,14 +517,14 @@ buffer_err:
 			goto swatch_buffer_err;
 		}	/* if */
 
-		LIB_ASSERT(linear_size[0] >= 0);
-		LIB_ASSERT(depth[0] >= 0);
+		LIB_ASSERT(linear_size[0] >= 0, "linear_size < 0");
+		LIB_ASSERT(depth[0] >= 0, "depth < 0");
 
 		/* Check GGI_AUTO's */
 		GA_CHECK_GGIAUTO_1D(handle, maxsize, maxdepth);
 
-		LIB_ASSERT(linear_size[0] > 0);
-		LIB_ASSERT(depth[0] > 0);
+		LIB_ASSERT(linear_size[0] > 0, "linear_size < 0");
+		LIB_ASSERT(depth[0] > 0, "depth < 0");
 
 
 
@@ -536,7 +537,8 @@ buffer_err:
 			handle->res_state |= GA_STATE_MODIFIED;
 		}	/* if */
 
-		LIB_ASSERT((linear_size[0] * GT_ByPP(depth[0])) > 0);
+		LIB_ASSERT((linear_size[0] * GT_ByPP(depth[0])) > 0,
+			linear_size * depth == 0);
 
 
 
@@ -720,14 +722,14 @@ swatch_buffer_err:
 
 exit:
 	handle->props->storage_ok = handle->storage_ok;
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no priv data");
 	rc = GALLOC_OK;
 	return rc;
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
 	ggiGAFlagFailed(handle);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no priv data");
 	return rc;
 }	/* check_buffer_tank */
 
@@ -815,7 +817,7 @@ int set_buffer_tank(ggi_visual_t vis,
 	int dbnum;
 	int storage_ok;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 	priv = LIBGGI_PRIVATE(vis);
 
 
@@ -846,7 +848,7 @@ int set_buffer_tank(ggi_visual_t vis,
 			}	/* if */
 
 			buffer->db = ggiDBGetBuffer(vis, dbnum);
-			LIB_ASSERT(buffer->db != NULL);
+			LIB_ASSERT(buffer->db != NULL, "got no buffer");
 
 #warning Should not we support all types of dbs?
 			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
@@ -860,7 +862,7 @@ int set_buffer_tank(ggi_visual_t vis,
 			}	/* if */
 
 			rc = ggiResourceAcquire(buffer->db->resource, actype);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "couldn't acquire buffer");
 			if (rc != GALLOC_OK) {
 				goto buffer_fail;
 			}	/* if */
@@ -956,7 +958,7 @@ buffer_fail:
 			}	/* if */
 
 			buffer->db = ggiDBGetBuffer(vis, dbnum);
-			LIB_ASSERT(buffer->db != NULL);
+			LIB_ASSERT(buffer->db != NULL, "couldn't get buffer");
 
 #warning Should not we support all types of dbs?
 			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
@@ -970,7 +972,7 @@ buffer_fail:
 			}	/* if */
 
 			rc = ggiResourceAcquire(buffer->db->resource, actype);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "couldn't acquire buffer");
 			if (rc != GALLOC_OK) {
 				goto swatch_buffer_fail;
 			}	/* if */
@@ -1145,7 +1147,7 @@ int release_buffer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 	int storage_ok;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 	priv = LIBGGI_PRIVATE(handle->vis);
 
 	buffer = (struct GA_x_buffer *)handle->priv;
@@ -1173,7 +1175,7 @@ int release_buffer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 			}	/* if */
 
 			rc = ggiResourceRelease(buffer->db->resource);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "couldn't acquire buffer");
 
 			buffer->db = NULL;
 			buffer->read = NULL;
@@ -1185,7 +1187,7 @@ int release_buffer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 
 		if (storage_ok & GA_STORAGE_VIRT) {
-			LIB_ASSERT(buffer->buf != NULL);
+			LIB_ASSERT(buffer->buf != NULL, "invalid buffer");
 
 			free(buffer->buf);
 
@@ -1200,7 +1202,7 @@ int release_buffer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 
 		if (storage_ok & GA_STORAGE_SECONDARY) {
-			LIB_ASSERT(buffer->buf != NULL);
+			LIB_ASSERT(buffer->buf != NULL, "invalid buffer");
 
 			rc = munmap(buffer->buf, buffer->buf_size);
 			if (rc < 0) {
@@ -1229,7 +1231,7 @@ buffer_fail:
 			}	/* if */
 
 			rc = ggiResourceRelease(buffer->db->resource);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "couldn't release resource");
 
 			buffer->db = NULL;
 			buffer->read = NULL;
@@ -1241,7 +1243,7 @@ buffer_fail:
 
 
 		if (storage_ok & GA_STORAGE_VIRT) {
-			LIB_ASSERT(buffer->buf != NULL);
+			LIB_ASSERT(buffer->buf != NULL, "invalid buffer");
 
 			free(buffer->buf);
 
@@ -1256,7 +1258,7 @@ buffer_fail:
 
 
 		if (storage_ok & GA_STORAGE_SECONDARY) {
-			LIB_ASSERT(buffer->buf != NULL);
+			LIB_ASSERT(buffer->buf != NULL, "invalid buffer");
 
 			rc = munmap(buffer->buf, buffer->buf_size);
 			if (rc < 0) {

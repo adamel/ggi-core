@@ -85,7 +85,7 @@ int check_window_tank(ggi_visual_t vis,
 	int res_state;
 	int storage_need;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
@@ -125,7 +125,7 @@ int check_window_tank(ggi_visual_t vis,
 			window = (struct GA_x_window *)handle->priv;
 		}	/* if */
 
-		LIB_ASSERT(window != NULL);
+		LIB_ASSERT(window != NULL, "window == NULL");
 
 		if (storage_need & GA_STORAGE_NOVIRT) {
 			rc = GALLOC_EFAILED;
@@ -258,7 +258,7 @@ if (rc != GGI_OK) {					\
 
 
 win_mm_exit:
-		LIB_ASSERT(window->vis == NULL);
+		LIB_ASSERT(window->vis == NULL, "window has invalid visual");
 		window->vis = subvis;
 		memcpy(&(window->mode), &mode, sizeof(ggi_mode));
 
@@ -273,14 +273,14 @@ win_mm_err:
 	}	/* switch */
 
 exit:
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private data");
 	rc = GALLOC_OK;
 	return rc;
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
 	ggiGAFlagFailed(handle);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private data");
 	return rc;
 }	/* check_window_tank */
 
@@ -362,7 +362,7 @@ int set_window_tank(ggi_visual_t vis,
 	struct GA_x_window *window;
 	int rc = GALLOC_EFAILED;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (handle->priv == NULL) {
 		/* not allocated before */
@@ -392,7 +392,7 @@ int set_window_tank(ggi_visual_t vis,
 		window = (struct GA_x_window *)handle->priv;
 
 		rc = ggiSetMode(window->vis, &(window->mode));
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "couldn't set a mode");
 
 		if (rc != GALLOC_OK) {
 			rc = GALLOC_EFAILED;
@@ -488,7 +488,7 @@ int release_window_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 	struct GA_x_window *window;
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (handle->priv == NULL) {
 		/* never allocated */

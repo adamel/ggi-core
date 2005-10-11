@@ -582,11 +582,14 @@ int x_galloc_check_cladbuf (ggi_visual_t vis,
 	ggi_mode *mode;
 
 	/* We probably don't even need these asserts, remove later. */
-	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME);
-	LIB_ASSERT(head->priv != NULL);
+	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME,
+		"must be frame resource");
+	LIB_ASSERT(head->priv != NULL,
+		"invalid priv data");
 
 	/* For now, we should not be getting any rechecks. */
-        LIB_ASSERT (command != GA_CB_RECHECK);
+        LIB_ASSERT(command != GA_CB_RECHECK,
+		invalid command);
 
 	/* Storage type checks were handled by precheck */
 

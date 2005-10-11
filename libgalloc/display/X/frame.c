@@ -92,11 +92,11 @@ int check_frame_tank(ggi_visual_t vis,
 	handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 
-	LIB_ASSERT(handle->priv != NULL);
-	LIB_ASSERT(handle->props == NULL);
+	LIB_ASSERT(handle->priv != NULL, "no private data");
+	LIB_ASSERT(handle->props == NULL, "invalid properties");
 	frame_p = (struct ggiGA_mode *)handle->priv;
 
-	LIB_ASSERT(frame_p != NULL);
+	LIB_ASSERT(frame_p != NULL, "frame invalid");
 
 	/* Is there a cap? */
 	if (!ggiGAIsCap(handle->next)) {
@@ -136,43 +136,53 @@ finish:
 	frame_p = (struct ggiGA_mode *)cap->priv;
 
 	LIB_ASSERT(frame.mode.visible.x <= frame_p->mode.visible.x ||
-		   frame_p->mode.visible.x == GGI_AUTO);
+		   frame_p->mode.visible.x == GGI_AUTO,
+		"mode.visible.x out of range");
 	LIB_ASSERT(frame.mode.visible.y <= frame_p->mode.visible.y ||
-		   frame_p->mode.visible.y == GGI_AUTO);
+		   frame_p->mode.visible.y == GGI_AUTO,
+		"mode.visible.y out of range");
 	LIB_ASSERT(frame.mode.virt.x <= frame_p->mode.virt.x ||
-		   frame_p->mode.virt.x == GGI_AUTO);
+		   frame_p->mode.virt.x == GGI_AUTO,
+		"mode.virt.x out of range");
 	LIB_ASSERT(frame.mode.virt.y <= frame_p->mode.virt.y ||
-		   frame_p->mode.virt.y == GGI_AUTO);
+		   frame_p->mode.virt.y == GGI_AUTO,
+		"mode.virt.y out of range");
 	LIB_ASSERT(GT_DEPTH(frame.mode.graphtype) <=
 		   GT_DEPTH(frame_p->mode.graphtype) ||
-		   frame_p->mode.graphtype == GT_AUTO);
+		   frame_p->mode.graphtype == GT_AUTO,
+		"graphtype out of range");
 
 	frame_p = (struct ggiGA_mode *)handle->priv;
 	LIB_ASSERT(frame.mode.visible.x >= frame_p->mode.visible.x ||
-		   frame_p->mode.visible.x == GGI_AUTO);
+		   frame_p->mode.visible.x == GGI_AUTO,
+		"mode.visible.x out of range");
 	LIB_ASSERT(frame.mode.visible.y >= frame_p->mode.visible.y ||
-		   frame_p->mode.visible.y == GGI_AUTO);
+		   frame_p->mode.visible.y == GGI_AUTO,
+		"mode.visible.y out of range");
 	LIB_ASSERT(frame.mode.virt.x >= frame_p->mode.virt.x ||
-		   frame_p->mode.virt.x == GGI_AUTO);
+		   frame_p->mode.virt.x == GGI_AUTO,
+		"mode.virt.x out of range");
 	LIB_ASSERT(frame.mode.virt.y >= frame_p->mode.virt.y ||
-		   frame_p->mode.virt.y == GGI_AUTO);
+		   frame_p->mode.virt.y == GGI_AUTO,
+		"mode.virt.y out of range");
 	LIB_ASSERT(GT_DEPTH(frame.mode.graphtype) >=
 		   GT_DEPTH(frame_p->mode.graphtype) ||
-		   frame_p->mode.graphtype == GT_AUTO);
+		   frame_p->mode.graphtype == GT_AUTO,
+		"graphtype out of range");
 
 	memcpy(handle->priv, &frame, sizeof(frame));
 	handle->res_state |= GA_STATE_MODIFIED;
 
 
 exit:
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "invalid private structure");
 	rc = GALLOC_OK;
 	return rc;
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
 	ggiGAFlagFailed(handle);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "invalid private structure");
 
 	return rc;
 }	/* check_frame_tank */

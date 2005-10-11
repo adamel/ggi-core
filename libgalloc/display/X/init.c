@@ -81,7 +81,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			return -1;
 		}	/* if */
 	}	/* for */
-	LIB_ASSERT(screen >= 0);
+	LIB_ASSERT(screen >= 0, "no screen found");
 
 	/*-* Initialize target-private data structure */
 
