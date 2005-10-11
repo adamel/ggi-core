@@ -90,7 +90,7 @@ int check_bob_tank(ggi_visual_t vis,
 	int maxwidth, maxheight, maxdepth;
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	priv = LIBGGI_PRIVATE(vis);
 
@@ -99,7 +99,7 @@ int check_bob_tank(ggi_visual_t vis,
 
 
 	if (handle->priv == NULL) {
-		LIB_ASSERT(sizeof(struct GA_x_bob) > 0);
+		LIB_ASSERT(sizeof(struct GA_x_bob) > 0, "bogus structure");
 		bob = calloc(1, sizeof(struct GA_x_bob));
 		if (!bob) {
 			rc = GGI_ENOMEM;
@@ -112,7 +112,7 @@ int check_bob_tank(ggi_visual_t vis,
 		bob = (struct GA_x_bob *)handle->priv;
 	}	/* if */
 
-	LIB_ASSERT(bob != NULL);
+	LIB_ASSERT(bob != NULL, "couldn't allocate bob");
 
 
 	if ( (storage_need & GA_STORAGE_NOVIRT) ||
@@ -139,11 +139,12 @@ int check_bob_tank(ggi_visual_t vis,
 		maxheight = ga_mode->mode.visible.y;
 		maxdepth = ga_mode->mode.graphtype;
 
-		LIB_ASSERT(maxwidth != GGI_AUTO);
-		LIB_ASSERT(maxheight != GGI_AUTO);
-		LIB_ASSERT(maxdepth != GGI_AUTO);
+		LIB_ASSERT(maxwidth != GGI_AUTO, "maxwidth == GGI_AUTO");
+		LIB_ASSERT(maxheight != GGI_AUTO, "maxheight == GGI_AUTO");
+		LIB_ASSERT(maxdepth != GT_AUTO, "maxdepth == GT_AUTO");
 
-		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
+		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0,
+			"maxwidth * maxheight * GT_ByPP(maxdepth) == 0");
 
 		DPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_ByPP(maxdepth));
@@ -189,12 +190,14 @@ int check_bob_tank(ggi_visual_t vis,
 			goto err0;
 		}	/* switch */
 
-		LIB_ASSERT(maxwidth != GGI_AUTO);
-		LIB_ASSERT(maxheight != GGI_AUTO);
-		LIB_ASSERT(maxdepth != GGI_AUTO);
+		LIB_ASSERT(maxwidth != GGI_AUTO, "maxwidth == GGI_AUTO");
+		LIB_ASSERT(maxheight != GGI_AUTO, "maxheight == GGI_AUTO");
+		LIB_ASSERT(maxdepth != GT_AUTO, "maxdepth == GT_AUTO");
 
-		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
-		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
+		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0,
+			"maxwidth * maxheight * GT_SIZE(maxdepth) == 0");
+		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0,
+			"maxwidth * maxheight * GT_ByPP(maxdepth)");
 
 		DPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
@@ -239,7 +242,8 @@ int check_bob_tank(ggi_visual_t vis,
 	}	/* if */
 
 	LIB_ASSERT((handle_width[0] * handle_height[0] *
-		GT_ByPP(handle_depth[0])) > 0);
+		GT_ByPP(handle_depth[0])) > 0,
+		"handle_width * handle_height * handle_depth == 0");
 
 
 
@@ -271,14 +275,14 @@ exit:
 	handle->storage_ok = GA_STORAGE_VIRT;
 	handle->storage_share |= GA_SHARE_SHAREABLE;
 	handle->props->storage_ok = handle->storage_ok;
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private structure");
 	rc = GALLOC_OK;
 	return rc;
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
 	ggiGAFlagFailed(handle);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL, "handle has no private structure");
 	return rc;
 }	/* check_bob_tank */
 
@@ -362,8 +366,8 @@ int set_bob_tank(ggi_visual_t vis,
 
 	int width, height, depth;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(handle->priv != NULL, "handle has no private data");
 
 
 	priv = LIBGGI_PRIVATE(vis);
@@ -376,14 +380,15 @@ int set_bob_tank(ggi_visual_t vis,
 	height = handle->props->size.area.y;
 	depth = GT_ByPP(handle->props->sub.tank.gt);
 
-	LIB_ASSERT((width * height * depth) > 0);
+	LIB_ASSERT((width * height * depth) > 0,
+		"width * height * depth == 0");
 
 	DPRINT_TARGET("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
 		DEBUG_INFO, width, height,
 		GT_SIZE(handle->props->sub.tank.gt), depth);
 
 	bob = (struct GA_x_bob *)handle->priv;
-	LIB_ASSERT(bob != NULL);
+	LIB_ASSERT(bob != NULL, "invalid bob");
 
 	bob->bobimage = calloc(1, width * height * depth);
 	if (!bob->bobimage) goto err0;
