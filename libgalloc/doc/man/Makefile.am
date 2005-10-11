@@ -29,18 +29,22 @@ man_MANS = \
            ggiGAGetProperties.3 \
            ggiGAGetGGIMode.3 \
            ggiGAGetGGIDB.3 \
-           ggiGAIsListEmpty.3 \
-           ggiGAGetFirst.3 \
-           ggiGAGetNext.3 \
-           ggiGAGetNextSkipCap.3 \
-           ggiGAGetPrev.3 \
-           ggiGAGetPrevSkipCap.3 \
            ggiGAIsFailed.3 \
            ggiGAIsModified.3 \
            ggiGAIsMotor.3 \
            ggiGAIsTank.3 \
            ggiGAIsCarb.3 \
            ggiGAGetVisual.3 \
+           ggiGAIsListEmpty.3 \
+           ggiGAGetFirst.3 \
+           ggiGAGetNext.3 \
+           ggiGAGetNextSkipCap.3 \
+           ggiGAGetPrev.3 \
+           ggiGAGetPrevSkipCap.3 \
+           ggiGAGetType.3 \
+           ggiGASetType.3 \
+           ggiGAGetState.3 \
+           ggiGASetState.3 \
            ggiGA_resource_list.3 \
            ggiGA_resource_handle.3 \
            ggiGA_resource_type.3 \

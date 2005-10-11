@@ -1,4 +1,4 @@
-.TH "ggiGAEmptyList" 3 "2005-10-10" "libgalloc-current" GGI
+.TH "ggiGAEmptyList" 3 "2005-10-11" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR, \fBggiGATruncateList\fR : Empty LibGAlloc resource list structure
 .SH SYNOPSIS
@@ -44,14 +44,16 @@ an invalid list.
 ggi_visual_t vis;
 ggiGA_resource_list list;
 ggiGA_resource_handle handle;
-struct ggiGA_ResourceProperties *props, copy;
+struct ggiGA_resource_props *props, copy;
 
 ggiGAGet(vis, &list);
-handle = ggiGetHandle(list, oldrequesthandle);
-props = ggiGetProperties(handle);
-if (handle != NULL)
-   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
-ggiEmptyList(list);
+handle = ggiGAHandle(list, oldrequesthandle);
+props = ggiGAGetProperties(handle);
+if (props != NULL)
+        memcpy(&copy, props, sizeof(struct ggiGA_resource_props));
+ggiGAEmptyList(list);
+ggiGAIsEmptyList(list) == NULL;
+ggiGADestroyList(list);
 list == NULL;
 .fi
 
