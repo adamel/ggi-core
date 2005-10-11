@@ -133,125 +133,9 @@ int GALLOC_X_CheckIfShareable(ggi_visual *vis,
 }	/* GALLOC_X_CheckIfShareable */
 
 
-/* Lots of the following should go into templates.c or other core files. */
 
-/* Used to look up index of a pointer in the list, for more
- * human readable view of the inter-resource relationships.  
- * If found, a string with the index of the resource in the
- * list is returned, else a string containing the pointer value
- * is returned. 
- */
-static int idx_str(char *buf, int size, ggiGA_resource_list list, 
-		   ggiGA_resource_handle cthis) {
-	int i;
-	ggiGA_resource_handle tmp;
-
-	if (ggiGAFind(list, cthis)) {
-		return snprintf(buf, size, "<%p>", (void *)cthis);
-	}	/* if */
-
-	i = 0;
-	RESLIST_FOREACH(tmp, list) {
-		i++;
-		if (tmp == cthis) break;
-	}
-	return snprintf(buf, size, "(%d)", i);
-}
-
-/* Generates a string for the common attributes of a resource, minus the 
- * inter-resource relationships.
- */
-static int common_str(char *buf, int size, ggiGA_resource_handle res,
-		      ggi_visual_t vis)
-{
-	enum ggiGA_resource_state s;
-
-	s = res->res_state;
-	return snprintf(buf, size, " %6s %s, %s "
-			"Usage: %i (Handle = %p)\n"
-			"     State:%s%s%s%s%s%s\n",
-			ggiGAIsMotor(res) ? "motor" : 
-			(ggiGAIsCarb(res) ? "carb" : "tank"),
-			GA_RTSTRING(vis, res->res_type),
-			GA_RTSUBSTRING(vis, res->res_type),
-			res->res_count,
-			(void *)res,
-			(s & GA_STATE_NORESET)	? " -resetable"	 : "",
-			(s & GA_STATE_NOCHANGE)	? " -negotiable" : "",
-			(s & GA_STATE_MODIFIED)	? " +modified"	 : "",
-			(s & GA_STATE_FAILED)	? " !failure"	 : "",
-			ggiGAIsShareable(res)	? " +shareable"	 : "",
-			(s & GA_STATE_CAP)	? " +cap"	 : "");
-}
-
-static int storage_str(char *buf, int size, enum ggiGA_storage_type st)
-{
-	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
-			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
-			(st & GA_STORAGE_SECONDARY)	? " +secondary"	: "",
-			(st & GA_STORAGE_TERTIARY)	? " +tertiary"	: "",
-			(st & GA_STORAGE_VIRT)		? " +virtual"	: "",
-			(st & GA_STORAGE_RAM)		? " +ram"	: "",
-			(st & GA_STORAGE_TRANSFER)	? " +transfer"	: "",
-			(st & GA_STORAGE_HOTPIPE)	? " +hotpipe"	: "",
-			(st & GA_STORAGE_DIRECT)	? " +direct"	: "",
-			(st & GA_STORAGE_ONBOARD)	? " +onboard"   : "",
-			((st & GA_STORAGE_WRITE) || 
-			 (!st == GA_STORAGE_DONTCARE))	? ""   : " -write",
-			(st & GA_STORAGE_READ) || 
-			 (!st == GA_STORAGE_DONTCARE)   ? ""	: " -read");
-}
-
-static int motor_str(char *buf, int size, struct ggiGA_resource_props *props)
-{
-	struct ggiGA_motor_props *m;
-	m = &(props->sub.motor);
-	return snprintf(buf, size, 
-			"     +Props:  Available ROPs: %i\n"
-			"              Positioning Dotgrid: "
-			"corner %i,%i (snap %i,%i), "
-			"size %i,%i (snap %i,%i)\n"
-			"              "
-			"Dot ratio X: Min %i/%i max %i/%i, "
-			"Dot ratio Y: Min %i/%i max %i/%i\n",
-			m->rops,
-			m->grid_start.x, m->grid_start.y,
-			m->pos_snap.x, m->pos_snap.y,
-			m->grid_size.x, m->grid_size.y,
-			m->size_snap.x, m->size_snap.y,
-			m->mul_min.x, m->div_max.x,
-			m->mul_max.x, m->div_min.x,
-			m->mul_min.y, m->div_max.y,
-			m->mul_max.y, m->div_min.y
-			);
-}
-
-static int carb_str(char *buf, int size, struct ggiGA_resource_props *props)
-{
-	struct ggiGA_carb_props *c;
-	c = &(props->sub.carb);
-	return snprintf(buf, size, 
-			"     +Props:  \n"
-			"     %i blocks",
-			c->numblock
-			);
-}
-
-static int tank_str(char *buf, int size, struct ggiGA_resource_props *props)
-{
-	struct ggiGA_tank_props *t;
-	t = &(props->sub.tank);
-	return snprintf(buf, size, 
-			"     +Props:  Graphtype %x"
-			" Advanced Buffer Format %p\n"
-			"              Buffer Read: %p Write: %p"
-			" Snap: 2D(%i,%i) or 1D(%i)\n",
-			t->gt, (void *)t->db, 
-			t->read, t->write, 
-			t->buf_snap.area.x, t->buf_snap.area.y, 
-			t->buf_snap.linear
-			);
-}
+/* function helpers for ggiGAanprintf() implementation */
+#include "../common/anprintf.inc"
 
 int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
 			  size_t size, const char *format, char **out)
@@ -259,32 +143,16 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 	ggiGA_resource_handle ptr;
 	char *result, *curr;
 	int count;
+	int xit;
 
 	/* Silence compiler warnings */
         vis = vis;
 	format = format;
 
-	if (size == 0) {
-		/* This is a silly request, but for consistency... */
-		*out = malloc((size_t)1);
-		**out = '\0';
-		return (0);
-	}	/* if */
 
-	if (request == NULL || RESLIST_EMPTY(request)) {
-		/* This resource list is empty. */
-		if (request == NULL) {
-			if (size > 17) size = 17;
-			result = calloc(size + 1, sizeof(char));
-			strncpy(result, "<No list header>\n", size);
-		} else {
-			if (size > 13) size = 13;
-			result = calloc(size + 1, sizeof(char));
-			strncpy(result, "<Empty List>\n", size);
-		}
-		*out = result;
-		return (size);
-	}	/* if */
+	xit = empty_str(request, &size, out);
+	if (xit) return size;
+
 
 	/* This is the lazy person's implementation. */
 	curr = result = calloc((size + 1), sizeof(char));
