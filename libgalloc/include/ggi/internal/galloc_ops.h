@@ -38,7 +38,7 @@
  */
 
 
-/* Convinient list macros
+/* Convenient list macros
  */
 #define RESLIST_FOREACH(n, head)	GG_SIMPLEQ_FOREACH(n,head,listentry)
 #define RESLIST_FIRST(head)		GG_SIMPLEQ_FIRST(head)
