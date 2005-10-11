@@ -122,10 +122,188 @@ detail later.
 
 
 
+The Resource States
+~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiGA_resource_state
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/ga_types.h>
+
+  enum ggiGA_resource_state;
+
+
+Description
+-----------
+
+The resource state is a variable that contains bitwise flags that
+represent the status of a resource during negotiation. Some of these flags
+are meant to be set only by the user, some of them are meant to be set
+only by LibGAlloc, and some of them are bi-directional.  You can find out
+which is which by masking with the values ``GA_STATE_REQUEST_MASK``
+and ``GA_STATE_RESPONSE_MASK``.
+
+
+The "failure" flag means the resource used too much space
+---------------------------------------------------------
+
+The ``RS_STATE_FAILED`` flag is set by LibGAlloc; it will also be
+cleared by LibGAlloc, so there is no need to worry what state it is in
+when you send a resource to LibGAlloc.  This flag indicates that this
+resource is the point in the list where LibGAlloc decided that the feature
+list did not fit.
+
+LibGAlloc sets the "modified" flag if it makes a suggestion
+-----------------------------------------------------------
+
+
+The ``RS_STATE_MODIFIED`` flag is only set by LibGAlloc.  When it has
+been set it means LibGAlloc has altered the valus of the sizes of the
+resource.  This can be one of two cases -- if the resource contained
+``GGI_AUTO`` sizes, then the ``GGI_AUTO``\ s have been replaced by
+the largest sizes that would fit.  The other case, which you can tell by
+the ``RS_STATE_FAILED`` flag returned by LibGAlloc, is that the
+resource failed.  In this case, the sizes have been replaced with the
+largest sizes that would succeed, whether or not they contained
+``GGI_AUTO``.
+
+
+The "nochange" flag tells LibGAlloc not to make suggestions
+-----------------------------------------------------------
+
+
+The ``RS_STATE_NOCHANGE`` flag is only set by the creator of a
+resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
+the resource is created.  This flag tells Galloc not to suggest values for
+the sizes of this resource if it fails during a ggiGACheck.  Normally, if 
+a resource fails, LibGAlloc will set ``RS_STATE_MODIFIED`` flag, 
+and replace the sizes in the object with smaller sizes that would succeed.  
+This is like the optional suggestion parameter passed back by ggiCheckmode.
+Note that this flag is only honored by `ggiGACheck`, and is ignored 
+by ggiGASet, so, the values in the reslist returned from ggiGASet may have 
+been altered regardless.
+
+
+The "see above" flags designates a referring resource
+-----------------------------------------------------
+
+The ``RS_STATE_SEEABOVE`` flag is only set by the creator of a
+resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
+the resource is created.  This flag designates the resource to be a
+"referer resource" as described above.  Many of the properties fields in
+this resource might be ignored in favor of the values in the first resource
+in the current compound resource, (exactly which values are overridden
+depends on the types of both resources.)
+
+
+The "cap" flags designates a resource cap
+-----------------------------------------
+
+The ``RS_STATE_CAP`` flag is only set by the creator of a resource.
+(In rare cases, this can be LibGAlloc.)  It is not altered after the
+resource is created.  This flag designates the resource to be a "resource
+cap" as described above.  The sizes in this resource must be greater than
+the values in the resource before it in the list, (``GGI_AUTO``
+should be considered infinity for this purpose.)  When budgeting space,
+LibGAlloc will make the resource use at least as much space as the
+resource before it, but no more than asked for by this resource.
+
+
+The "noreset" flags designates an in-service feature
+----------------------------------------------------
+
+The ``RS_STATE_NORESET`` flag is only set by the creator of a
+resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
+the resource is created.  This flag designates the resource to represent a
+feature that is currently being used, and cannot be reallocated.  Any
+feature anywhere in the request list which would force this resource to be
+reallocated or use of it to be interrupted in any way will fail.
+
+
+The "shared" flag designates a sharable resource
+------------------------------------------------
+
+The ``RS_STATE_SHARED`` flag is only set by LibGAlloc.  When it has
+been set it means the resource properties structure can be/is shared.
+Certain types of negotiations require a resource to appear multiple
+times in the request list; sharing the properties structure is done in
+these cases for efficiency and simplicity of internal code.
+
+The "tag" field defines advanced list structure
+-----------------------------------------------
+
+Resources are considered to be in a *tag* group if the bits masked by
+``GA_STATE_TAG_MASK`` are non-zero.  There are two types of tag
+groups, one which has tanks in it, the other which has motors and
+carbs; and they work a bit differently.
+
+
+Tag groups containing tanks are processed as follows: each time a tank
+resource of that tag group is encountered, it, and the resources
+attached to it, are negotiated as they normally would be, but it is
+assumed that they will be reusing the same storage areas that previous
+resources in the tag group used (if more space is needed for this
+resource than for any of the previous resources in the tag group, a
+larger area is requested).  The user is responsible at this point for
+not trying to use the resources simultaneously, and for initializing
+the storage areas after another resource has been using them.  Note
+that ``GA_RT_FRAME`` resources are implicitly in a tag group with any
+other ``GA_RT_FRAME`` resources.  Now, it is easy to see that the
+process of *upsizing* a resource which was described earlier is
+nothing more than requesting a second, bigger resource that shares the
+same storage area, and simply not using the smaller resource.
+
+
+In a tank tag group, compound resources interact with the tag group as
+follows: any resources marked as *seeabove* and in the same compound
+must exist simultaneously with each other and so they do not share
+storage area with each other even though they share the same tag; they
+only share storage with resources in other compound resources.  Any
+resources in the compound which are not marked as part of the tag
+group cause allocation of new storage areas, even if they exist in
+previous compounds in that tag group... so be sure to join your
+seeaboves into the tag group, as well.
+
+
+Note also that if you wish to upsize a resource and it's attached
+seeaboves, e.g. Z-Buffers, they must appear in both the original
+compound resource, and in the second *upsize* resource -- do not
+assume that because you have requested a Z-buffer above in the list
+that it is implicitly requested for other resources in the same tag
+group; it is not.
+
+
+Now, for tag groups containing motors and carbs, the handling is
+slightly different.  Generally these consist of one or more motors and
+a lot of carbs.  The carbs are attached to tank compound resources as
+seeabove, and this is how the tank-carb-motor pipeline is glued
+together.  If negotiation of a carb succeeds, it means that the tank
+it is attached to has a valid path (the carb) through which its data
+can be sent to any of the motors which are in the same tag group as
+the carb.
+
+See :man:`ggiGA_resource_type(3)` section "Advanced list structure with tags"
+for situations that are solved with tagheads.
+
+
+
+See Also
+--------
+
+:man:`ggiGAGetState(3)`
+
+
+
 Types of resources
 ~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGA_resource_type
+
 
 Synopsis
 --------
@@ -135,6 +313,7 @@ Synopsis
   #include <ggi/ga_types.h>
 
   enum ggiGA_resource_type
+
 
 Description
 -----------
@@ -364,183 +543,73 @@ detailed information, see the section on resource properties.
 
 
 
+Advanced list structures with tags
+----------------------------------
+
+Additionally to what has been said about the *tag* field in
+:man:`ggiGA_resource_state(3)`, it is possible to nest tag groups
+with so called *tag heads*.
+
+*tag heads* are virtual resources and don't exist within the
+normal resource list. They bind two tag groups together.
+
+For motor/carb tag groups, there are situations where you have
+a set of resources A nad a set of resources B, and you are only
+allowed to use resources that are either in A or in B, but you
+cannot allocate resources from both A and B at the same time.
+
+Tagheads are also used for tank tag groups to determine which
+resources are allowed to share the same storage space with which
+other resources, when you have a situation where A and B can share
+the same storage as C, but A cannot share storage with B::
+
+  +-------+
+  |   C   |
+  | +---+ |
+  | | A | |
+  | +---+ |
+  | | B | |
+  | +---+ |
+  +-------+
+
+But this is not OK::
+
+
+  +-----------+
+  |     C     |
+  | +-------+ |
+  | |   B   | |
+  | | +---+ | |
+  | | | A | | |
+  | | +---+ | |
+  | +-------+ |
+  +-----------+
+
+Then we represent the situation with a tank tag group where C and a
+tag head are in the first level, and from the taghead starts a lower
+level tag group that contains A and B.
+
+The tag group form a reduced grouping expression where the first level
+tag group and all odd numbered levels are conjuncts and the second level
+tag group and all even are disjuncts.  That is the above is::
+
+   C ^ (A v B)
+
+Where ^ means that the operands can coexist (or share, in the case of
+tanks) and v means, that the operands cannot coexist (or share, in
+the case of tanks).
+
+
+
+
+
+
+
+
 See Also
 --------
 
 :man:`ggiGAGetType(3)`
-
-
-
-The Resource States
-~~~~~~~~~~~~~~~~~~~
-
-.. manpage:: 3 ggiGA_resource_state
-
-Synopsis
---------
-
-::
-
-  #include <ggi/ga_types.h>
-
-  enum ggiGA_resource_state;
-
-
-Description
------------
-
-The resource state is a variable that contains bitwise flags that
-represent the status of a resource during negotiation. Some of these flags
-are meant to be set only by the user, some of them are meant to be set
-only by LibGAlloc, and some of them are bi-directional.  You can find out
-which is which by masking with the values ``GA_STATE_REQUEST_MASK``
-and ``GA_STATE_RESPONSE_MASK``.
-
-
-The "failure" flag means the resource used too much space
----------------------------------------------------------
-
-The ``RS_STATE_FAILED`` flag is set by LibGAlloc; it will also be
-cleared by LibGAlloc, so there is no need to worry what state it is in
-when you send a resource to LibGAlloc.  This flag indicates that this
-resource is the point in the list where LibGAlloc decided that the feature
-list did not fit.
-
-LibGAlloc sets the "modified" flag if it makes a suggestion
------------------------------------------------------------
-
-
-The ``RS_STATE_MODIFIED`` flag is only set by LibGAlloc.  When it has
-been set it means LibGAlloc has altered the valus of the sizes of the
-resource.  This can be one of two cases -- if the resource contained
-``GGI_AUTO`` sizes, then the ``GGI_AUTO``\ s have been replaced by
-the largest sizes that would fit.  The other case, which you can tell by
-the ``RS_STATE_FAILED`` flag returned by LibGAlloc, is that the
-resource failed.  In this case, the sizes have been replaced with the
-largest sizes that would succeed, whether or not they contained
-``GGI_AUTO``.
-
-
-The "nochange" flag tells LibGAlloc not to make suggestions
------------------------------------------------------------
-
-
-The ``RS_STATE_NOCHANGE`` flag is only set by the creator of a
-resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
-the resource is created.  This flag tells Galloc not to suggest values for
-the sizes of this resource if it fails during a ggiGACheck.  Normally, if 
-a resource fails, LibGAlloc will set ``RS_STATE_MODIFIED`` flag, 
-and replace the sizes in the object with smaller sizes that would succeed.  
-This is like the optional suggestion parameter passed back by ggiCheckmode.
-Note that this flag is only honored by `ggiGACheck`, and is ignored 
-by ggiGASet, so, the values in the reslist returned from ggiGASet may have 
-been altered regardless.
-
-
-The "see above" flags designates a referring resource
------------------------------------------------------
-
-The ``RS_STATE_SEEABOVE`` flag is only set by the creator of a
-resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
-the resource is created.  This flag designates the resource to be a
-"referer resource" as described above.  Many of the properties fields in
-this resource might be ignored in favor of the values in the first resource
-in the current compound resource, (exactly which values are overridden
-depends on the types of both resources.)
-
-
-The "cap" flags designates a resource cap
------------------------------------------
-
-The ``RS_STATE_CAP`` flag is only set by the creator of a resource.
-(In rare cases, this can be LibGAlloc.)  It is not altered after the
-resource is created.  This flag designates the resource to be a "resource
-cap" as described above.  The sizes in this resource must be greater than
-the values in the resource before it in the list, (``GGI_AUTO``
-should be considered infinity for this purpose.)  When budgeting space,
-LibGAlloc will make the resource use at least as much space as the
-resource before it, but no more than asked for by this resource.
-
-
-The "noreset" flags designates an in-service feature
-----------------------------------------------------
-
-The ``RS_STATE_NORESET`` flag is only set by the creator of a
-resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
-the resource is created.  This flag designates the resource to represent a
-feature that is currently being used, and cannot be reallocated.  Any
-feature anywhere in the request list which would force this resource to be
-reallocated or use of it to be interrupted in any way will fail.
-
-
-The "shared" flag designates a sharable resource
-------------------------------------------------
-
-The ``RS_STATE_SHARED`` flag is only set by LibGAlloc.  When it has
-been set it means the resource properties structure can be/is shared.
-Certain types of negotiations require a resource to appear multiple
-times in the request list; sharing the properties structure is done in
-these cases for efficiency and simplicity of internal code.
-
-The "tag" field defines advanced list structure
------------------------------------------------
-
-Resources are considered to be in a *tag* group if the bits masked by
-``GA_STATE_TAG_MASK`` are non-zero.  There are two types of tag
-groups, one which has tanks in it, the other which has motors and
-carbs; and they work a bit differently.
-
-
-Tag groups containing tanks are processed as follows: each time a tank
-resource of that tag group is encountered, it, and the resources
-attached to it, are negotiated as they normally would be, but it is
-assumed that they will be reusing the same storage areas that previous
-resources in the tag group used (if more space is needed for this
-resource than for any of the previous resources in the tag group, a
-larger area is requested).  The user is responsible at this point for
-not trying to use the resources simultaneously, and for initializing
-the storage areas after another resource has been using them.  Note
-that ``GA_RT_FRAME`` resources are implicitly in a tag group with any
-other ``GA_RT_FRAME`` resources.  Now, it is easy to see that the
-process of *upsizing* a resource which was described earlier is
-nothing more than requesting a second, bigger resource that shares the
-same storage area, and simply not using the smaller resource.
-
-
-In a tank tag group, compound resources interact with the tag group as
-follows: any resources marked as *seeabove* and in the same compound
-must exist simultaneously with each other and so they do not share
-storage area with each other even though they share the same tag; they
-only share storage with resources in other compound resources.  Any
-resources in the compound which are not marked as part of the tag
-group cause allocation of new storage areas, even if they exist in
-previous compounds in that tag group... so be sure to join your
-seeaboves into the tag group, as well.
-
-
-Note also that if you wish to upsize a resource and it's attached
-seeaboves, e.g. Z-Buffers, they must appear in both the original
-compound resource, and in the second *upsize* resource -- do not
-assume that because you have requested a Z-buffer above in the list
-that it is implicitly requested for other resources in the same tag
-group; it is not.
-
-
-Now, for tag groups containing motors and carbs, the handling is
-slightly different.  Generally these consist of one or more motors and
-a lot of carbs.  The carbs are attached to tank compound resources as
-seeabove, and this is how the tank-carb-motor pipeline is glued
-together.  If negotiation of a carb succeeds, it means that the tank
-it is attached to has a valid path (the carb) through which its data
-can be sent to any of the motors which are in the same tag group as
-the carb.
-
-
-
-See Also
---------
-
-:man:`ggiGAGetState(3)`
 
 
 
