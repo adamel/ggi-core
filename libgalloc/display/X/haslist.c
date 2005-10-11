@@ -88,88 +88,88 @@ int x_galloc_check_ptrmotor (ggi_visual_t vis,
  * to make bits in the mouse pointer transparent.
  */
 static struct ggiGA_resource_props ptr_carb_props = {
-  qty: 1,
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP_RO,
-  sub: {
-    carb: {
-      can: {
-	rop:	LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE,
-	math:   LL_MATH_ALPHA_OVER | LL_MATH_CMP_GT,
-	adj:    0
+  .qty = 1,
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP_RO,
+  .sub = {
+    .carb = {
+      .can = {
+	.rop =	LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE,
+	.math = LL_MATH_ALPHA_OVER | LL_MATH_CMP_GT,
+	.adj =  0
       },
-      must: {
-	rop:    LL_ROP_SOURCE,
-	math:   0,
-	adj:    0
+      .must = {
+	.rop =  LL_ROP_SOURCE,
+	.math = 0,
+	.adj =  0
       }
     }
   }
 };
 
 static struct ggiGA_resource ptr_carb_res = {
-  res_type:	GA_RT_SPRITE_POINTER | GA_RT_CARB,
-  res_state:	GA_STATE_SEEABOVE | 2,
-  next: NULL,
-  props: &ptr_carb_props,
+  .res_type =	GA_RT_SPRITE_POINTER | GA_RT_CARB,
+  .res_state =	GA_STATE_SEEABOVE | 2,
+  .next = NULL,
+  .props = &ptr_carb_props,
 };
 
 /* This resource represents the transparancy mask data for
  * the mouse cursor pointer.
  */
 static struct ggiGA_resource_props ptr_abuf_cap_props = {
-  qty: 0,
-  size: { area: {1,1} },
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP_RO,
+  .qty = 0,
+  .size = { area: {1,1} },
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP_RO,
 };
 
 static struct ggiGA_resource ptr_abuf_cap = {
-  res_type: GA_RT_BUFFER_ABUFFER,
-  res_state: GA_STATE_CAP | GA_STATE_SEEABOVE,
-  next: &ptr_carb_res,
-  props: &ptr_abuf_cap_props,
+  .res_type = GA_RT_BUFFER_ABUFFER,
+  .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE,
+  .next = &ptr_carb_res,
+  .props = &ptr_abuf_cap_props,
 };
 
 static struct ggiGA_resource_props ptr_abuf_props = {
-  qty: 0,
-  size: { area: {1,1} },
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP_RO,
+  .qty = 0,
+  .size = { area: {1,1} },
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP_RO,
 };
 
 static struct ggiGA_resource ptr_abuf_res = {
-  res_type: GA_RT_BUFFER_ABUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &ptr_abuf_cap,
-  props: &ptr_abuf_props,
+  .res_type = GA_RT_BUFFER_ABUFFER,
+  .res_state = GA_STATE_SEEABOVE,
+  .next = &ptr_abuf_cap,
+  .props = &ptr_abuf_props,
 };
 
 /* This resource represents the pixel data for the mouse cursor pointer.
  */
 static struct ggiGA_resource_props ptr_buf_cap_props = {
-  qty: 1,
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP_RO,
+  .qty = 1,
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP_RO,
 };
 
 static struct ggiGA_resource ptr_buf_cap = {
-  res_type: GA_RT_SPRITE_POINTER,
-  res_state: GA_STATE_CAP | GA_STATE_SEEABOVE,
-  next: &ptr_abuf_res,
-  props: &ptr_buf_cap_props,
+  .res_type = GA_RT_SPRITE_POINTER,
+  .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE,
+  .next = &ptr_abuf_res,
+  .props = &ptr_buf_cap_props,
 };
 
 static struct ggiGA_resource_props ptr_buf_props = {
-  qty: 1,
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP_RO,
+  .qty = 1,
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP_RO,
 };
 
 static struct ggiGA_resource ptr_buf_res = {
-  res_type: GA_RT_SPRITE_POINTER,
-  next: &ptr_buf_cap,
-  props: &ptr_buf_props,
+  .res_type = GA_RT_SPRITE_POINTER,
+  .next = &ptr_buf_cap,
+  .props = &ptr_buf_props,
 };
 
 /* This resource represents a) the palette functionalities 
@@ -178,87 +178,87 @@ static struct ggiGA_resource ptr_buf_res = {
  * in drawing operations by the main framebuffer.
  */
 static struct ggiGA_resource_props drawcarb_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
-  sub: {
-    carb: {
-      can: {
-	rop:	LL_ROP_ALPHA_AUX | LL_ROP_Z,
-	math:   0xffffffff,  /* All math functions supported. */
-	adj:    0
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP,
+  .sub = {
+    carb = {
+      can = {
+	.rop =	LL_ROP_ALPHA_AUX | LL_ROP_Z,
+	.math =   0xffffffff,  /* All math functions supported. */
+	.adj =    0
       },
-      must: {
-	rop:    LL_ROP_AUX,  /* side-buffers only */
-	math:   0,           /* No math is mandatory. */
-	adj:    0
+      .must = {
+	.rop =    LL_ROP_AUX,  /* side-buffers only */
+	.math =   0,           /* No math is mandatory. */
+	.adj =    0
       }
     }
   }
 };
 
 static struct ggiGA_resource drawcarb_res = {
-  res_type:	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
-  res_state:	GA_STATE_SEEABOVE | 1,
-  next: &ptr_buf_res,
-  props: &drawcarb_props,
+  .res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
+  .res_state =	GA_STATE_SEEABOVE | 1,
+  .next = &ptr_buf_res,
+  .props = &drawcarb_props,
 };
 
 /* This resource represents a software Z buffer, e.g. that which
  * would be used by LibBuf's stub renderer.
  */
 static struct ggiGA_resource_props zbuf_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP,
 };
 
 static struct ggiGA_resource zbuf_res = {
-  res_type: GA_RT_BUFFER_ZBUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &drawcarb_res,
-  props: &zbuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &x_galloc_check_cladbuf
+  .res_type = GA_RT_BUFFER_ZBUFFER,
+  .res_state = GA_STATE_SEEABOVE,
+  .next = &drawcarb_res,
+  .props = &zbuf_props,
+  .cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
+  .cb1 = &x_galloc_check_cladbuf
 };
 
 /* This resource represents a software Alpha buffer, e.g. that which
  * would be used by LibBuf's stub renderer.
  */
 static struct ggiGA_resource_props alphabuf_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  .storage_ok =   GA_STORAGE_SWAP,
+  .storage_need = GA_STORAGE_SWAP,
 };
 
 static struct ggiGA_resource alphabuf_res = {
-  res_type: GA_RT_BUFFER_ABUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &zbuf_res,
-  props: &alphabuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &x_galloc_check_cladbuf
+  .res_type = GA_RT_BUFFER_ABUFFER,
+  .res_state = GA_STATE_SEEABOVE,
+  .next = &zbuf_res,
+  .props = &alphabuf_props,
+  .cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
+  .cb1 = &x_galloc_check_cladbuf
 };
 
 /* This resource represents the data in the main framebuffer.
  */
 static struct ggiGA_mode frame_priv = {
-  mode: {
-    frames:	GGI_AUTO,
-    visible:	{ GGI_AUTO, GGI_AUTO },
-    virt:	{ GGI_AUTO, GGI_AUTO },
-    size:	{ GGI_AUTO, GGI_AUTO },
-    graphtype:	GT_AUTO,
-    dpp:	{ GGI_AUTO, GGI_AUTO },
+  .mode = {
+    .frames =	GGI_AUTO,
+    .visible =	{ GGI_AUTO, GGI_AUTO },
+    .virt =	{ GGI_AUTO, GGI_AUTO },
+    .size =	{ GGI_AUTO, GGI_AUTO },
+    .graphtype =	GT_AUTO,
+    .dpp =	{ GGI_AUTO, GGI_AUTO },
   },
 };
 
 static struct ggiGA_resource frame_res = {
-  res_type: GA_RT_FRAME,
-  priv: &frame_priv,
-  priv_size: sizeof(struct ggiGA_mode),
-  next: &alphabuf_res,
-  cbflags1: GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
-  cb1: x_galloc_check_mode,
-  cbflags2: GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
-  cb2: x_galloc_set_mode
+  .res_type = GA_RT_FRAME,
+  .priv = &frame_priv,
+  .priv_size = sizeof(struct ggiGA_mode),
+  .next = &alphabuf_res,
+  .cbflags1 = GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
+  .cb1 = x_galloc_check_mode,
+  .cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
+  .cb2 = x_galloc_set_mode
 };
 
 
@@ -266,69 +266,69 @@ static struct ggiGA_resource frame_res = {
  * to place a mouse pointer cursor on the screen.
  */
 static struct ggiGA_resource_props ptr_motor_cap_props = {
-  qty: 1,	/* X supports only one mouse pointer cursor. */
-  flags: GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP,
-  sub: {
-    motor: {	/* No scaling/pixeldoubling supported. */
-      mul_min: {1, 1},
-      mul_max: {1, 1},
-      div_min: {1, 1},
-      div_max: {1, 1},
-      rops: LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE
+  .qty = 1,	/* X supports only one mouse pointer cursor. */
+  .flags = GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP,
+  .sub = {
+    .motor = {	/* No scaling/pixeldoubling supported. */
+      .mul_min = {1, 1},
+      .mul_max = {1, 1},
+      .div_min = {1, 1},
+      .div_max = {1, 1},
+      .rops = LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE
     }
   },
 };
 
 static struct ggiGA_resource ptr_motor_cap = {
-  res_type: GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
-  res_state: GA_STATE_CAP | GA_STATE_SEEABOVE | 2,
-  next: &frame_res,
-  props: &ptr_motor_cap_props
+  .res_type = GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
+  .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE | 2,
+  .next = &frame_res,
+  .props = &ptr_motor_cap_props
 };
 
 static struct ggiGA_resource_props ptr_motor_props = {
-  qty: 1,	/* X supports only one mouse pointer cursor. */
-  flags: GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP,
-  size: { area: {1,1} },
-  sub: {
-    motor: {	/* No scaling/pixeldoubling supported. */
-      mul_min: {1, 1},
-      mul_max: {1, 1},
-      div_min: {1, 1},
-      div_max: {1, 1},
-      rops: LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE
+  .qty = 1,	/* X supports only one mouse pointer cursor. */
+  .flags = GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP,
+  .size = { .area = {1,1} },
+  .sub = {
+    .motor = {	/* No scaling/pixeldoubling supported. */
+      .mul_min = {1, 1},
+      .mul_max = {1, 1},
+      .div_min = {1, 1},
+      .div_max = {1, 1},
+      .rops = LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE
     }
   },
 };
 
 static struct ggiGA_resource ptr_motor_res = {
-  res_type: GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
-  res_state: 2,		/* Tag group 2 */
-  cbflags1: GA_CB_PRECHECK,
-  cb1: x_galloc_check_ptrmotor,
-  next: &ptr_motor_cap,
-  props: &ptr_motor_props
+  .res_type = GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
+  .res_state = 2,		/* Tag group 2 */
+  .cbflags1 = GA_CB_PRECHECK,
+  .cb1 = x_galloc_check_ptrmotor,
+  .next = &ptr_motor_cap,
+  .props = &ptr_motor_props
 };
 
 /* This resource represents the ability of LibGGI to draw primitives
  * on the main framebuffer.
  */
 static struct ggiGA_resource_props drawops_motor_props = {
-  sub: {
-    motor: {	/* No scaling/pixeldoubling supported. */
-      mul_min: {1, 1},
-      mul_max: {1, 1},
-      div_min: {1, 1},
-      div_max: {1, 1},
+  .sub = {
+    .motor = {	/* No scaling/pixeldoubling supported. */
+      .mul_min = {1, 1},
+      .mul_max = {1, 1},
+      .div_min = {1, 1},
+      .div_max = {1, 1},
     }
   },
 };
 
 static struct ggiGA_resource drawops_motor_res = {
-  res_type: GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
-  res_state: 1,		/* Tag group 1 */
-  next: &ptr_motor_res,
-  props: &drawops_motor_props
+  .res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
+  .res_state = 1,		/* Tag group 1 */
+  .next = &ptr_motor_res,
+  .props = &drawops_motor_props
 };
 
 ggiGA_resource_list ga_x_haslist = &drawops_motor_res;
