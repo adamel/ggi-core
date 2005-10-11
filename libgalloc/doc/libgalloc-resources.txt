@@ -364,6 +364,13 @@ detailed information, see the section on resource properties.
 
 
 
+See Also
+--------
+
+:man:`ggiGAGetType(3)`
+
+
+
 The Resource States
 ~~~~~~~~~~~~~~~~~~~
 
