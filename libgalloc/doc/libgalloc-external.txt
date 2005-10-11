@@ -604,15 +604,18 @@ Example
 	ggi_visual_t vis;
 	ggiGA_resource_list list;
 	ggiGA_resource_handle handle;
-	struct ggiGA_ResourceProperties *props, copy;
+	struct ggiGA_resource_props *props, copy;
 
 	ggiGAGet(vis, &list);
-	handle = ggiGetHandle(list, oldrequesthandle);
-	props = ggiGetProperties(handle);
-	if (handle != NULL)
-	   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
-	ggiEmptyList(list);
+	handle = ggiGAHandle(list, oldrequesthandle);
+	props = ggiGAGetProperties(handle);
+	if (props != NULL)
+		memcpy(&copy, props, sizeof(struct ggiGA_resource_props));
+	ggiGAEmptyList(list);
+	ggiGAIsEmptyList(list) == NULL;
+	ggiGADestroyList(list);
 	list == NULL;
+
 
 See Also
 --------
