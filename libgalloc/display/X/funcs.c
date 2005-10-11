@@ -63,13 +63,12 @@ int GALLOC_X_Check(ggi_visual_t vis, ggiGA_resource_list request,
 
 	memset(&privstate, 0, sizeof(struct galloc_x_state));
 	state.haslist = NULL;
-	state.mode = request;
-	while (state.mode) {
+
+	RESLIST_FOREACH(state.mode, request) {
 		if (state.mode->res_type == GA_RT_FRAME &&
 		   (state.mode->res_state & (GA_STATE_CAP | GA_STATE_NORESET))
 		    == GA_STATE_NORESET)
 			break;
-		state.mode = state.mode->next;
 	}
 	if (state.mode) {
 		memcpy(&privstate.minmode, state.mode->priv, sizeof(ggi_mode));
@@ -79,7 +78,7 @@ int GALLOC_X_Check(ggi_visual_t vis, ggiGA_resource_list request,
 	ggiCheckMode(vis, &privstate.maxmode);
 
 	rc = ggiGACheck_template(vis, request, result, &state, &privstate);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_X_Check */
 
@@ -93,13 +92,11 @@ int GALLOC_X_Set(ggi_visual_t vis, ggiGA_resource_list request,
 
 	memset(&privstate, 0, sizeof(struct galloc_x_state));
 	state.haslist = NULL;
-	state.mode = request;
-	while (state.mode) {
+	RESLIST_FOREACH(state.mode, request) {
 		if (state.mode->res_type == GA_RT_FRAME &&
 		   (state.mode->res_state & (GA_STATE_CAP | GA_STATE_NORESET))
 		    == GA_STATE_NORESET)
 			break;
-		state.mode = state.mode->next;
 	}
 	if (state.mode) {
 		memcpy(&privstate.minmode, state.mode->priv, sizeof(ggi_mode));
@@ -110,7 +107,7 @@ int GALLOC_X_Set(ggi_visual_t vis, ggiGA_resource_list request,
 	ggiCheckMode(vis, &privstate.maxmode);
 
 	rc = ggiGASet_template(vis, request, result, &state, NULL);
-	ggiGAEmptyList(&(state.haslist));
+	ggiGADestroyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_X_Set */
 
@@ -145,14 +142,19 @@ int GALLOC_X_CheckIfShareable(ggi_visual *vis,
  * is returned. 
  */
 static int idx_str(char *buf, int size, ggiGA_resource_list list, 
-		   ggiGA_resource_handle this) {
+		   ggiGA_resource_handle cthis) {
 	int i;
-	if (ggiGAFind(list, this)) {
-		return snprintf(buf, size, "<%p>", this);
+	ggiGA_resource_handle tmp;
+
+	if (ggiGAFind(list, cthis)) {
+		return snprintf(buf, size, "<%p>", (void *)cthis);
 	}	/* if */
-	for (i = 0; 
-	     (list != NULL) && (list != this); 
-	     i++, list = list->next);
+
+	i = 0;
+	RESLIST_FOREACH(tmp, list) {
+		i++;
+		if (tmp == cthis) break;
+	}
 	return snprintf(buf, size, "(%d)", i);
 }
 
@@ -160,7 +162,8 @@ static int idx_str(char *buf, int size, ggiGA_resource_list list,
  * inter-resource relationships.
  */
 static int common_str(char *buf, int size, ggiGA_resource_handle res,
-		      ggi_visual_t vis) {
+		      ggi_visual_t vis)
+{
 	enum ggiGA_resource_state s;
 
 	s = res->res_state;
@@ -172,7 +175,7 @@ static int common_str(char *buf, int size, ggiGA_resource_handle res,
 			GA_RTSTRING(vis, res->res_type),
 			GA_RTSUBSTRING(vis, res->res_type),
 			res->res_count,
-			res,
+			(void *)res,
 			(s & GA_STATE_NORESET)	? " -resetable"	 : "",
 			(s & GA_STATE_NOCHANGE)	? " -negotiable" : "",
 			(s & GA_STATE_MODIFIED)	? " +modified"	 : "",
@@ -181,7 +184,8 @@ static int common_str(char *buf, int size, ggiGA_resource_handle res,
 			(s & GA_STATE_CAP)	? " +cap"	 : "");
 }
 
-static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
+static int storage_str(char *buf, int size, enum ggiGA_storage_type st)
+{
 	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
 			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
 			(st & GA_STORAGE_SECONDARY)	? " +secondary"	: "",
@@ -198,7 +202,8 @@ static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
 			 (!st == GA_STORAGE_DONTCARE)   ? ""	: " -read");
 }
 
-static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {
+static int motor_str(char *buf, int size, struct ggiGA_resource_props *props)
+{
 	struct ggiGA_motor_props *m;
 	m = &(props->sub.motor);
 	return snprintf(buf, size, 
@@ -221,7 +226,8 @@ static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {
 			);
 }
 
-static int carb_str(char *buf, int size, struct ggiGA_resource_props *props) {
+static int carb_str(char *buf, int size, struct ggiGA_resource_props *props)
+{
 	struct ggiGA_carb_props *c;
 	c = &(props->sub.carb);
 	return snprintf(buf, size, 
@@ -231,7 +237,8 @@ static int carb_str(char *buf, int size, struct ggiGA_resource_props *props) {
 			);
 }
 
-static int tank_str(char *buf, int size, struct ggiGA_resource_props *props) {
+static int tank_str(char *buf, int size, struct ggiGA_resource_props *props)
+{
 	struct ggiGA_tank_props *t;
 	t = &(props->sub.tank);
 	return snprintf(buf, size, 
@@ -239,7 +246,7 @@ static int tank_str(char *buf, int size, struct ggiGA_resource_props *props) {
 			" Advanced Buffer Format %p\n"
 			"              Buffer Read: %p Write: %p"
 			" Snap: 2D(%i,%i) or 1D(%i)\n",
-			t->gt, t->db, 
+			t->gt, (void *)t->db, 
 			t->read, t->write, 
 			t->buf_snap.area.x, t->buf_snap.area.y, 
 			t->buf_snap.linear
@@ -247,7 +254,7 @@ static int tank_str(char *buf, int size, struct ggiGA_resource_props *props) {
 }
 
 int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
-			  size_t size, char *format, char **out)
+			  size_t size, const char *format, char **out)
 {
 	ggiGA_resource_handle ptr;
 	char *result, *curr;
@@ -259,24 +266,31 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 	if (size == 0) {
 		/* This is a silly request, but for consistency... */
-		*out = malloc(1);
+		*out = malloc((size_t)1);
 		**out = '\0';
 		return (0);
 	}	/* if */
 
-	if (request == NULL) { /* This resource list is empty. */
-		if (size > 13) size = 13;
-		result = calloc(size + 1, 1);
-		strncpy(result, "<Empty List>\n", size);
+	if (request == NULL || RESLIST_EMPTY(request)) {
+		/* This resource list is empty. */
+		if (request == NULL) {
+			if (size > 17) size = 17;
+			result = calloc(size + 1, sizeof(char));
+			strncpy(result, "<No list header>\n", size);
+		} else {
+			if (size > 13) size = 13;
+			result = calloc(size + 1, sizeof(char));
+			strncpy(result, "<Empty List>\n", size);
+		}
 		*out = result;
 		return (size);
 	}	/* if */
 
 	/* This is the lazy person's implementation. */
 	curr = result = calloc((size + 1), sizeof(char));
-	ptr = request;
 	count = 0;
-	while(ptr != NULL) {
+
+	RESLIST_FOREACH(ptr, request) {
 		int tsize;
 
 #define POST_SNPRINTF \
@@ -300,7 +314,7 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 		if (ptr->master != NULL) {
 			tsize = snprintf(curr, size, " master: %p",
-					 ptr->master);
+					 (void *)ptr->master);
 			POST_SNPRINTF;
 		}
 		if (ptr->left != NULL) {
@@ -356,8 +370,8 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		}	/* if */
 		if (ptr->priv != NULL)	{
 			tsize = snprintf(curr, size, 
-					 "     +Private (size %i)\n", 
-					 ptr->priv_size);
+					 "     +Private (size %lu)\n", 
+					 (unsigned long int)ptr->priv_size);
 			POST_SNPRINTF;
 		}
 		if ((ptr->res_type == GA_RT_FRAME) &&
@@ -379,8 +393,7 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 			}	/* if */
 			else break;
 		}	/* if */
-		ptr = ptr->next;
-	}	/* while */
+	}	/* foreach */
 
 	*out = result;
 	return (strlen(result));
@@ -395,7 +408,8 @@ int GALLOC_X__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 	/* Silence compiler warnings */
 	vis = vis;
 
-	LIB_ASSERT(out != NULL); /* People who call this should know better. */
+	/* People who call this should know better. */
+	LIB_ASSERT(out != NULL, "out == NULL");
 
 	if (out[0] == NULL) {
 		/* Create new resource and make GGI_AUTO */

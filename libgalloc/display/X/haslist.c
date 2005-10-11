@@ -32,7 +32,10 @@
 
 #include "xgalloc.h"
 
-int x_galloc_check_ptrmotor (ggi_visual_t vis,
+#include <string.h>
+
+
+static int x_galloc_check_ptrmotor (ggi_visual_t vis,
 			     ggiGA_resource_list reslist,
 			     enum ggiGA_callback_command command,
 			     ggiGA_resource_handle res,
@@ -40,7 +43,8 @@ int x_galloc_check_ptrmotor (ggi_visual_t vis,
 			     ggiGA_taghead_t taghead,
 			     ggiGA_resource_handle has,
 			     struct ggiGA_template_state *state,
-			     void *privstate) {
+			     void *privstate)
+{
 	ggi_x_priv *xpriv;
 	ggiGA_resource_handle rcap = NULL;
         ggiGA_resource_handle hcap = NULL;
@@ -54,13 +58,13 @@ int x_galloc_check_ptrmotor (ggi_visual_t vis,
 		return GALLOC_EFAILED;
 
 	rcap = res;
-	hcap = has->next;
+	hcap = RESLIST_NEXT(has);
         hp = has->props; hmp = &(hp->sub.motor);
 	hcp = hcap->props; hcmp = &(hcp->sub.motor);
 
         rp = rcp = res->props; rmp = rcmp = &(rp->sub.motor);
-        if (ggiGAIsCap(res->next)) {
-                rcap = res->next;
+        if (ggiGAIsCap(RESLIST_NEXT(res))) {
+                rcap = RESLIST_NEXT(res);
                 rcp = rcap->props; rcmp = &(rcp->sub.motor);
         }
 
@@ -71,7 +75,9 @@ int x_galloc_check_ptrmotor (ggi_visual_t vis,
 	      (GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP)) !=
 	     (GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP)) &&
 	    (rc = GALLOC_EFAILED))
+	{
 		rp->flags |= GA_FLAG_AUTOTRACK | GA_FLAG_ALWAYS_ON_TOP;
+	}
 
 	/* We only have one "active" slot. */
 	if (_ga_cmp_qty(rp, rcp, hp, hcp, rc)) rc = GALLOC_EFAILED;
@@ -109,8 +115,7 @@ static struct ggiGA_resource_props ptr_carb_props = {
 
 static struct ggiGA_resource ptr_carb_res = {
   .res_type =	GA_RT_SPRITE_POINTER | GA_RT_CARB,
-  .res_state =	GA_STATE_SEEABOVE | 2,
-  .next = NULL,
+  .res_state =	GA_STATE_SEEABOVE | 2,	/* Tag group 2 */
   .props = &ptr_carb_props,
 };
 
@@ -119,7 +124,7 @@ static struct ggiGA_resource ptr_carb_res = {
  */
 static struct ggiGA_resource_props ptr_abuf_cap_props = {
   .qty = 0,
-  .size = { area: {1,1} },
+  .size = { .area = {1,1} },
   .storage_ok =   GA_STORAGE_SWAP,
   .storage_need = GA_STORAGE_SWAP_RO,
 };
@@ -127,13 +132,12 @@ static struct ggiGA_resource_props ptr_abuf_cap_props = {
 static struct ggiGA_resource ptr_abuf_cap = {
   .res_type = GA_RT_BUFFER_ABUFFER,
   .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE,
-  .next = &ptr_carb_res,
   .props = &ptr_abuf_cap_props,
 };
 
 static struct ggiGA_resource_props ptr_abuf_props = {
   .qty = 0,
-  .size = { area: {1,1} },
+  .size = { .area = {1,1} },
   .storage_ok =   GA_STORAGE_SWAP,
   .storage_need = GA_STORAGE_SWAP_RO,
 };
@@ -141,7 +145,6 @@ static struct ggiGA_resource_props ptr_abuf_props = {
 static struct ggiGA_resource ptr_abuf_res = {
   .res_type = GA_RT_BUFFER_ABUFFER,
   .res_state = GA_STATE_SEEABOVE,
-  .next = &ptr_abuf_cap,
   .props = &ptr_abuf_props,
 };
 
@@ -156,7 +159,6 @@ static struct ggiGA_resource_props ptr_buf_cap_props = {
 static struct ggiGA_resource ptr_buf_cap = {
   .res_type = GA_RT_SPRITE_POINTER,
   .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE,
-  .next = &ptr_abuf_res,
   .props = &ptr_buf_cap_props,
 };
 
@@ -168,7 +170,6 @@ static struct ggiGA_resource_props ptr_buf_props = {
 
 static struct ggiGA_resource ptr_buf_res = {
   .res_type = GA_RT_SPRITE_POINTER,
-  .next = &ptr_buf_cap,
   .props = &ptr_buf_props,
 };
 
@@ -181,8 +182,8 @@ static struct ggiGA_resource_props drawcarb_props = {
   .storage_ok =   GA_STORAGE_SWAP,
   .storage_need = GA_STORAGE_SWAP,
   .sub = {
-    carb = {
-      can = {
+    .carb = {
+      .can = {
 	.rop =	LL_ROP_ALPHA_AUX | LL_ROP_Z,
 	.math =   0xffffffff,  /* All math functions supported. */
 	.adj =    0
@@ -199,7 +200,6 @@ static struct ggiGA_resource_props drawcarb_props = {
 static struct ggiGA_resource drawcarb_res = {
   .res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
   .res_state =	GA_STATE_SEEABOVE | 1,
-  .next = &ptr_buf_res,
   .props = &drawcarb_props,
 };
 
@@ -214,7 +214,6 @@ static struct ggiGA_resource_props zbuf_props = {
 static struct ggiGA_resource zbuf_res = {
   .res_type = GA_RT_BUFFER_ZBUFFER,
   .res_state = GA_STATE_SEEABOVE,
-  .next = &drawcarb_res,
   .props = &zbuf_props,
   .cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
   .cb1 = &x_galloc_check_cladbuf
@@ -231,7 +230,6 @@ static struct ggiGA_resource_props alphabuf_props = {
 static struct ggiGA_resource alphabuf_res = {
   .res_type = GA_RT_BUFFER_ABUFFER,
   .res_state = GA_STATE_SEEABOVE,
-  .next = &zbuf_res,
   .props = &alphabuf_props,
   .cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
   .cb1 = &x_galloc_check_cladbuf
@@ -254,7 +252,6 @@ static struct ggiGA_resource frame_res = {
   .res_type = GA_RT_FRAME,
   .priv = &frame_priv,
   .priv_size = sizeof(struct ggiGA_mode),
-  .next = &alphabuf_res,
   .cbflags1 = GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
   .cb1 = x_galloc_check_mode,
   .cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
@@ -276,13 +273,12 @@ static struct ggiGA_resource_props ptr_motor_cap_props = {
       .div_max = {1, 1},
       .rops = LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE
     }
-  },
+  }
 };
 
 static struct ggiGA_resource ptr_motor_cap = {
   .res_type = GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
   .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE | 2,
-  .next = &frame_res,
   .props = &ptr_motor_cap_props
 };
 
@@ -306,7 +302,6 @@ static struct ggiGA_resource ptr_motor_res = {
   .res_state = 2,		/* Tag group 2 */
   .cbflags1 = GA_CB_PRECHECK,
   .cb1 = x_galloc_check_ptrmotor,
-  .next = &ptr_motor_cap,
   .props = &ptr_motor_props
 };
 
@@ -327,7 +322,6 @@ static struct ggiGA_resource_props drawops_motor_props = {
 static struct ggiGA_resource drawops_motor_res = {
   .res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
   .res_state = 1,		/* Tag group 1 */
-  .next = &ptr_motor_res,
   .props = &drawops_motor_props
 };
 
@@ -337,13 +331,28 @@ static struct ggiGA_resource_listhead ga_x_haslist;
 
 int InitHaslist(gallocpriv *priv)
 {
-	ggiGA_resource_list list = &drawops_motor_res;
+	ggiGA_resource_list list = &ga_x_haslist;
 
 	RESLIST_INIT(list);
+
+	RESLIST_INSERT_HEAD(list, &drawops_motor_res);
+	RESLIST_INSERT_TAIL(list, &ptr_motor_res);
+	RESLIST_INSERT_TAIL(list, &ptr_motor_cap);
+	RESLIST_INSERT_TAIL(list, &frame_res);
+	RESLIST_INSERT_TAIL(list, &alphabuf_res);
+	RESLIST_INSERT_TAIL(list, &zbuf_res);
+	RESLIST_INSERT_TAIL(list, &drawcarb_res);
+	RESLIST_INSERT_TAIL(list, &ptr_buf_res);
+	RESLIST_INSERT_TAIL(list, &ptr_buf_cap);
+	RESLIST_INSERT_TAIL(list, &ptr_abuf_res);
+	RESLIST_INSERT_TAIL(list, &ptr_abuf_cap);
+	RESLIST_INSERT_TAIL(list, &ptr_carb_res);
 
 
 	/* Apply initial values */
 	priv->haslist = list;
+
+	return 0;
 }
 
 
@@ -364,7 +373,7 @@ int x_galloc_check_mode (ggi_visual_t vis,
 
 	rc = GALLOC_OK;
 	cap = NULL;
-	if (ggiGAIsCap(res->next)) cap = res->next;
+	if (ggiGAIsCap(RESLIST_NEXT(res))) cap = RESLIST_NEXT(res);
 
 	fprintf(stderr, "x_galloc_check_mode called\n");
 
@@ -448,9 +457,9 @@ int x_galloc_check_mode (ggi_visual_t vis,
 	/* check and recheck are the same for us. */
 
 	/* If we have a cap, try it first */
-	if (!ggiGAIsCap(res->next)) goto nocap;
+	if (!ggiGAIsCap(RESLIST_NEXT(res))) goto nocap;
 
-	memcpy(&mode, ggiGAGetGGIMode(res->next), sizeof(ggi_mode));
+	memcpy(&mode, ggiGAGetGGIMode(RESLIST_NEXT(res)), sizeof(ggi_mode));
 	rc = ggiCheckMode(vis, &mode);
 
         /* Now we try again, using the adjusted values that came 
@@ -489,9 +498,9 @@ int x_galloc_check_mode (ggi_visual_t vis,
 	if (rc == GALLOC_OK) {
 		res->res_state |= GA_STATE_MODIFIED;
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-		if (!ggiGAIsCap(res->next)) return rc;
-		res->next->res_state |= GA_STATE_MODIFIED;
-		memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
+		if (!ggiGAIsCap(RESLIST_NEXT(res))) return rc;
+		RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+		memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 		return rc;
 	}
 	
@@ -529,8 +538,8 @@ int x_galloc_check_mode (ggi_visual_t vis,
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
 
-		if (!ggiGAIsCap(res->next)) goto done;
-		maxmode = ggiGAGetGGIMode(res->next);
+		if (!ggiGAIsCap(RESLIST_NEXT(res))) goto done;
+		maxmode = ggiGAGetGGIMode(RESLIST_NEXT(res));
 		rc |= (maxmode->visible.x < mode.visible.x);
 		rc |= (maxmode->visible.y < mode.visible.y);
 		rc |= (maxmode->virt.x < mode.virt.x);
@@ -545,9 +554,9 @@ int x_galloc_check_mode (ggi_visual_t vis,
  done:	  
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-	if (!ggiGAIsCap(res->next)) return rc;
-	res->next->res_state |= GA_STATE_MODIFIED;
-	memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
+	if (!ggiGAIsCap(RESLIST_NEXT(res))) return rc;
+	RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+	memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 	return rc;
 	
  uncheck:
@@ -567,7 +576,8 @@ int x_galloc_set_mode (ggi_visual_t vis,
 			   ggiGA_taghead_t taghead,
 			   ggiGA_resource_handle has,
 			   struct ggiGA_template_state *state,
-			   void *privstate) {
+			   void *privstate)
+{
 	fprintf(stderr, "x_galloc_set_mode called\n");
 	fprintf(stderr, "res_state = %x\n", res->res_state);
 	if (!(res->res_state & GA_STATE_NORESET))
@@ -588,9 +598,9 @@ int x_galloc_check_cladbuf (ggi_visual_t vis,
 				ggiGA_taghead_t taghead,
 				ggiGA_resource_handle has,
 				struct ggiGA_template_state *state,
-				void *privstate) {
+				void *privstate)
+{
 
-        int rc;
         struct ggiGA_resource_props *res_p;
 	ggi_mode *mode;
 
@@ -601,8 +611,8 @@ int x_galloc_check_cladbuf (ggi_visual_t vis,
 		"invalid priv data");
 
 	/* For now, we should not be getting any rechecks. */
-        LIB_ASSERT(command != GA_CB_RECHECK,
-		invalid command);
+	LIB_ASSERT(command != GA_CB_RECHECK,
+		"invalid command");
 
 	/* Storage type checks were handled by precheck */
 

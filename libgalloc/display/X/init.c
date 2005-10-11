@@ -101,8 +101,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	 * it in the motor and tank caps.   The rest of the resources
 	 * are trained to look at the motor cap for maximum size.
 	 */
-	hand = priv->haslist;
-	while (hand) {
+	RESLIST_FOREACH(hand, priv->haslist) {
 		if (ggiGAGetType(hand) == GA_RT_SPRITE_POINTER 
 		    && !ggiGAIsCarb(hand) && ggiGAIsCap(hand)){
 			unsigned int w, h;
@@ -111,9 +110,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 					 65535, 65535, &w, &h);
 			hand->props->size.area.x = w;
 			hand->props->size.area.y = h;
-		}
-		hand = hand->next;
-	}
+		}	/* if */
+	}	/* foreach */
 
 	priv->rtstrings = rtstrings;
 	priv->rtsubstrings = malloc(GA_RTNUM * sizeof(char **));
