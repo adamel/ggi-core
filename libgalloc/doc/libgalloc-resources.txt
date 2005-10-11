@@ -530,6 +530,11 @@ the carb.
 
 
 
+See Also
+--------
+
+:man:`ggiGAGetState(3)`
+
 
 
 LibGAlloc resource properties
