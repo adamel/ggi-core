@@ -189,7 +189,7 @@ ggiGAAdd/ggiGAAddMode Example::
 
         ggi_visual_t vis;
 	ggiGA_resource_list request, result;
-	ggiGA_ResourceProperties props;
+	ggiGA_resource_props props;
 	ggi_mode mode;
 	ggiGA_resource_handle res;
         ggiInit();
@@ -688,7 +688,7 @@ Example
 
         ggi_visual_t vis;
 	ggiGA_resource_list request, result;
-	ggiGA_ResourceProperties props;
+	ggiGA_resource_props props;
 	ggi_mode mode;
 	ggiGA_resource_handle req, res;
         ggiInit();
@@ -782,7 +782,7 @@ Example
 
 	ggi_visual_t vis;
 	ggiGA_resource_list request, result;
-	ggiGA_ResourceProperties props, *propsp;
+	ggiGA_resource_props props, *propsp;
 	ggi_mode mode, *modep;
 	ggi_directbuffer db, *dbp;
 	ggiGA_resource_handle hnd, modehnd;
