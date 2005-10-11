@@ -95,7 +95,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->_mode = GALLOC_X__Mode;
 
 
-	InitHaslist(priv);
+	x_galloc_InitHaslist(priv);
 
 	/* Find the maximum size of the mouse cursor and put
 	 * it in the motor and tank caps.   The rest of the resources

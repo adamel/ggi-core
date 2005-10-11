@@ -329,7 +329,7 @@ static struct ggiGA_resource drawops_motor_res = {
 static struct ggiGA_resource_listhead ga_x_haslist;
 
 
-int InitHaslist(gallocpriv *priv)
+int x_galloc_InitHaslist(gallocpriv *priv)
 {
 	ggiGA_resource_list list = &ga_x_haslist;
 

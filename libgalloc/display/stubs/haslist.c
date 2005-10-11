@@ -129,7 +129,7 @@ static struct ggiGA_resource drawops_motor_res = {
 static struct ggiGA_resource_listhead stubs_haslist;
 
 
-int InitHaslist(gallocpriv *priv)
+int stubs_galloc_InitHaslist(gallocpriv *priv)
 {
 	ggiGA_resource_list list = &stubs_haslist;
 

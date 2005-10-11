@@ -55,7 +55,7 @@ GACheck			GALLOC_Stubs_Check;
 GA_Mode			GALLOC_Stubs__Mode;
 
 
-int InitHaslist(gallocpriv *priv);
+int stubs_galloc_InitHaslist(gallocpriv *priv);
 
 
 ggiGA_reslist_callback stubs_galloc_check_mode;

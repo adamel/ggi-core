@@ -51,7 +51,7 @@ GAanprintf		GALLOC_X_anprintf;
 GACheck			GALLOC_X_Check;
 GA_Mode			GALLOC_X__Mode;
 
-int InitHaslist(gallocpriv *priv);
+int x_galloc_InitHaslist(gallocpriv *priv);
 
 ggiGA_reslist_callback x_galloc_check_mode;
 ggiGA_reslist_callback x_galloc_check_cladbuf;
