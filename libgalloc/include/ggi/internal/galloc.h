@@ -285,16 +285,18 @@ typedef struct gallocpriv {
 __BEGIN_DECLS
 
 /* Functions in rescmp.c are useful for building custom target callbacks */
-int _ga_cmp_storage(struct ggiGA_resource_props *res,
-		    struct ggiGA_resource_props *rescap,
-		    struct ggiGA_resource_props *has,
-		    struct ggiGA_resource_props *hascap,
-		    int rc);
-int _ga_cmp_qty(struct ggiGA_resource_props *res,
-		struct ggiGA_resource_props *rescap,
-		struct ggiGA_resource_props *has,
-		struct ggiGA_resource_props *hascap,
-		int rc);
+
+typedef int (_ga_cmp_func)(struct ggiGA_resource_props *res,
+			struct ggiGA_resource_props *rescap,
+			struct ggiGA_resource_props *has,
+			struct ggiGA_resource_props *hascap,
+			int rc);
+
+_ga_cmp_func	_ga_cmp_storage;
+_ga_cmp_func	_ga_cmp_qty;
+_ga_cmp_func	_ga_cmp_factors;
+
+
 
 __END_DECLS
 
