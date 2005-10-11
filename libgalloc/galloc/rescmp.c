@@ -56,9 +56,7 @@ static void _ga_factor_euclid(unsigned long *n, unsigned long *p)
 
 	return;
 }	/* _ga_factor_euclid */
-#endif
 
-#if 0	/* Defined, but unused */
 
 /* Find a ratio of one resource's coordbase to another.
  * This does not include subunits, as that's motor specific.
@@ -207,6 +205,25 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 }	/* _ga_cmp_qty */
 
 
+
+int _ga_cmp_factors(struct ggiGA_resource_props *res,
+		struct ggiGA_resource_props *rescap,
+		struct ggiGA_resource_props *has,
+		struct ggiGA_resource_props *hascap,
+		int rc)
+{
+#ifdef DEBUG
+	fprintf(stderr, "fixme: %s:%s:%i: not yet implemented!\n",
+		DEBUG_INFO);
+#endif
+
+	return rc;
+}	/* _ga_cmp_factors */
+
+
+
+
+
 #if 0	/* Defined, but unused */
 /* Motors only. */
 static int ga_cmp_scaling(ggiGA_resource_handle *res,
@@ -243,11 +260,14 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 	enum ggiGA_storage_type storage_mask_res, storage_mask_has;
 	enum ggiGA_storage_type storage_mask;
 
-	LIB_ASSERT(has->storage_ok == hascap->storage_ok, "assertion \"has->storage_ok == hascap->storage_ok\" failed");
-	LIB_ASSERT(has->storage_need == hascap->storage_need, "assertion \"has->storage_need == hascap->storage_need\" failed");
+	LIB_ASSERT(has->storage_ok == hascap->storage_ok,
+			"assertion \"has->storage_ok == hascap->storage_ok\" failed");
+	LIB_ASSERT(has->storage_need == hascap->storage_need,
+			"assertion \"has->storage_need == hascap->storage_need\" failed");
 
 	if (res->storage_ok != rescap->storage_ok || 
-	    res->storage_need != rescap->storage_need) {
+	    res->storage_need != rescap->storage_need)
+	{
 		fprintf(stderr,  "LibGAlloc: Behavior when cap storage "
 			"!= resource storage is undefined. \n");
 	}	/* if */
@@ -267,7 +287,8 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 	storage_mask_res = ~(res->storage_ok ^ res->storage_need);
 	storage_mask = storage_mask_res & storage_mask_has;
 	if ((storage_mask & has->storage_ok) !=
-	    (storage_mask & res->storage_ok)) {
+	    (storage_mask & res->storage_ok))
+	{
 		if (rc == 1) {
 			res->storage_ok   = has->storage_ok;
 			res->storage_need = has->storage_need;
@@ -280,5 +301,6 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		res->storage_ok   |= storage_mask & has->storage_ok;
 		res->storage_need |= storage_mask & has->storage_ok;
 	}	/* if-else */
+
 	return rc;
 }	/* _ga_cmp_storage */
