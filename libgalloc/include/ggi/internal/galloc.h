@@ -102,6 +102,9 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     struct ggiGA_template_state *state,
 				     void *privstate);
 
+__BEGIN_DECLS
+
+
 /* Prototypes for functions available in templates.c:
  */
 
@@ -124,6 +127,10 @@ GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_uncheck;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_set;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_unset;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
+
+
+__END_DECLS
+
 
 /* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these
  * structures directly.  Any other access to these structures must be
