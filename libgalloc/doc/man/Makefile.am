@@ -47,8 +47,8 @@ man_MANS = \
            ggiGASetState.3 \
            ggiGA_resource_list.3 \
            ggiGA_resource_handle.3 \
-           ggiGA_resource_type.3 \
            ggiGA_resource_state.3 \
+           ggiGA_resource_type.3 \
            ggiGA_resource_props.3 \
            ggiGA_storage_type.3 \
            ggiGA_mode.3 \

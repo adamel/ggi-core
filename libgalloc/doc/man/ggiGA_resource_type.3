@@ -183,5 +183,66 @@ a carb resource is needed.
 Motor, tank, and carb resources all use the resource properties
 structure differently, and are called \fIresource variants\fR.  For more
 detailed information, see the section on resource properties.
+.SH ADVANCED LIST STRUCTURES WITH TAGS
+Additionally to what has been said about the \fItag\fR field in
+\f(CWggiGA_resource_state(3)\fR, it is possible to nest tag groups
+with so called \fItag heads\fR.
+
+\fItag heads\fR are virtual resources and don't exist within the
+normal resource list. They bind two tag groups together.
+
+For motor/carb tag groups, there are situations where you have
+a set of resources A nad a set of resources B, and you are only
+allowed to use resources that are either in A or in B, but you
+cannot allocate resources from both A and B at the same time.
+
+Tagheads are also used for tank tag groups to determine which
+resources are allowed to share the same storage space with which
+other resources, when you have a situation where A and B can share
+the same storage as C, but A cannot share storage with B:
+
+.nb
+.nf
++-------+
+|   C   |
+| +---+ |
+| | A | |
+| +---+ |
+| | B | |
+| +---+ |
++-------+
+.fi
+
+But this is not OK:
+
+.nb
+.nf
++-----------+
+|     C     |
+| +-------+ |
+| |   B   | |
+| | +---+ | |
+| | | A | | |
+| | +---+ | |
+| +-------+ |
++-----------+
+.fi
+
+Then we represent the situation with a tank tag group where C and a
+tag head are in the first level, and from the taghead starts a lower
+level tag group that contains A and B.
+
+The tag group form a reduced grouping expression where the first level
+tag group and all odd numbered levels are conjuncts and the second level
+tag group and all even are disjuncts.  That is the above is:
+
+.nb
+.nf
+C ^ (A v B)
+.fi
+
+Where ^ means that the operands can coexist (or share, in the case of
+tanks) and v means, that the operands cannot coexist (or share, in
+the case of tanks).
 .SH SEE ALSO
 \f(CWggiGAGetType(3)\fR
