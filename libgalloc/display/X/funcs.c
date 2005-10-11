@@ -389,8 +389,8 @@ int GALLOC_X_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 int GALLOC_X__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 {
-	GALLOCDPRINT("Function GALLOC_X__Mode (%p, %p) called.\n", 
-		     vis, out);
+	DPRINT("Function GALLOC_X__Mode (%p, %p) called.\n", 
+		vis, out);
 
 	/* Silence compiler warnings */
 	vis = vis;

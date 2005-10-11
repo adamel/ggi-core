@@ -56,7 +56,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	int i, screen;
 	ggiGA_resource_handle hand;
 
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
 			  " called for X_GAlloc sublib\n",
 			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
 

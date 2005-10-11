@@ -425,7 +425,7 @@ int x_galloc_check_mode (ggi_visual_t vis,
 		}
 		printf(" %s\n", rc ? "failed" : "passed");
 
-		if (rc) GALLOCDPRINT("Failed mode precheck\n");
+		if (rc) DPRINT("Failed mode precheck\n");
 		if (rc) return rc;
 		goto newstate;
 	}
