@@ -485,6 +485,7 @@ include/ggi/display/Makefile
 mmutil/Makefile
 galloc/Makefile
 display/Makefile
+display/common/Makefile
 display/stubs/Makefile
 display/X/Makefile
 display/fbdev/Makefile
