@@ -1,9 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   LibGAlloc: extension internals
+   LibGalloc: Useful stuff for high wizards
 
-   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2002 Christoph Egger   [Christoph_Egger@t-online.de]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,8 +30,6 @@
 
 
 #include <ggi/internal/internal.h>
-
-
 
 /* "black-ops" section.  People who use these functions drive cars with
  * tinted windows and duct-tape lethal weapons to their thigh.
@@ -193,12 +191,6 @@ GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastMode(
 ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
 
-
-
-
-
-
-
 /* Black ops - section: Utils for compound resource manipulation
  */
 
@@ -257,58 +249,23 @@ if (r->x op y) {		\
 	r->x = y;               \
 	rc = GALLOC_EFAILED;	\
 }
-
-#define GA_AUTOLIMIT(r, x, op, y)	\
-if (r->x == GGI_AUTO) {			\
-	r->x = y;			\
-} else GA_LIMIT(r, x, op, y)
-
-
-
-
-
-
-#define GA_CHECK_GGIAUTO_1D(handle, maxsize, maxdepth)			\
-									\
-if (handle->props->size.linear == GGI_AUTO) {				\
-	handle->props->size.linear = maxsize;				\
-}	/* if */							\
-if (handle->props->sub.tank.gt == GT_AUTO) {				\
-	handle->props->sub.tank.gt = maxdepth;				\
-}	/* if */
-
-
-#define GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth)	\
-									\
-if (handle->props->size.area.x == GGI_AUTO) {				\
-	handle->props->size.area.x = maxwidth;				\
-}	/* if */							\
-if (handle->props->size.area.y == GGI_AUTO) {				\
-	handle->props->size.area.y = maxheight;				\
-}	/* if */							\
-if (handle->props->sub.tank.gt == GT_AUTO) {				\
-	handle->props->sub.tank.gt = maxdepth;				\
-}	/* if */
-
-
-
-#define GA_CHECK_CAPAUTO_1D(cap, maxsize, maxdepth)			\
-									\
-{									\
-int cap_size = cap->props->size.linear;					\
-int cap_depth = cap->props->sub.tank.gt;				\
-									\
-if ((cap_size == GGI_AUTO) || (cap_size > maxsize)) {			\
-	cap_size = maxsize;						\
-}	/* if */							\
-if ((cap_depth == GGI_AUTO) || (cap_depth >  maxdepth)) {		\
-	cap_depth = maxdepth;						\
-}	/* if */							\
-									\
-maxsize = cap_size;							\
-maxdepth = cap_depth;							\
+/* Same comparing member _m in identical structures referenced by _a and _b. */
+#define GA_LIMIT_M(_a, _op, _b, _m)	\
+if (_a->_m _op _b->_m) {		\
+	_a->_m = _b->_m;               	\
+	rc = GALLOC_EFAILED;		\
 }
 
+/* If _a is GGI_AUTO or _a _op _b, set _a to _b.
+ * Set rc if _a was not GGI_AUTO.  rc must be defined. 
+ */
+#define GA_AUTOLIMIT(_a, _op, _b)				\
+if ((_a == GGI_AUTO) || ((_a _op _b) && (rc = GALLOC_EFAILED))) \
+	_a = _b;
+/* Same comparing member _m in identical structures referenced by _a and _b. */
+#define GA_AUTOLIMIT_M(_a, _op, _b, _m)				\
+if ((_a->_m == GGI_AUTO) || ((_a->_m _op _b->_m) && (rc = GALLOC_EFAILED))) \
+	_a->_m = _b->_m;
 
 
 #define GA_CHECK_CAPAUTO_2D(cap, maxwidth, maxheight, maxdepth)		\
