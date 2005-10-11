@@ -34,7 +34,7 @@ dnl - Targets
 
 dnl Common usable Targets
 build_stubs_target="yes"
-build_x_target="no"
+build_x_target="auto"
 build_kgi_targets="auto"
 dnl build_libkgi_target="auto"
 build_libkgi_target="no"
