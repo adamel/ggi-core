@@ -371,7 +371,7 @@ int kgi_Radeon_galloc_check_hwz (ggi_visual_t vis,
 
 		tmprange = pstate->vram->range + idx;
 		allocres = tmprange->attribute.owner;
-		if (ggiGA_TAG(allocres) != ggiGA_TAG(res)) continue;
+		if (!ggiGACompareTag(allocres, res)) continue;
 		/* Currently no sharing with strided resources. */
 		LIB_ASSERT(tmprange->attribute.height == 1);
 		if (tmprange->attribute.width > hwzrange.attribute.width)
@@ -388,7 +388,7 @@ int kgi_Radeon_galloc_check_hwz (ggi_visual_t vis,
 
 		tmprange = pstate->vram->range + idx;
 		allocres = tmprange->attribute.owner;
-		if (ggiGA_TAG(allocres) == ggiGA_TAG(res)) continue;
+		if (ggiGACompareTag(allocres, res)) continue;
 		rm_list_add(rlist, tmprange);
 	}
 	rm_list_add(rlist, &hwzrange);
