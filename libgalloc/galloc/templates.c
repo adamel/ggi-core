@@ -94,8 +94,8 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				break;
 			}	/* if */
 
-			if ((variant_cur == variant_grep) &&
-			    ggiGA_TAG(cur) == ggiGA_TAG(grep))
+			if ((variant_cur == variant_grep)
+			  && (ggiGACompareTag(cur, grep)))
 			{
 				ggiGATagGroupAdd(cur, grep);
 #if 0
