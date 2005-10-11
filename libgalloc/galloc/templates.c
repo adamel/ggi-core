@@ -180,7 +180,9 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				LIB_ASSERT(ggiGAIsTagHead(grep->right), "must be a tag head");
 				LIB_ASSERT(th->left2 == grep, "no match");
 				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur), "tag ids do not match");
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur), "tags do not match");
+
+				/* XXX: Shouldn't this assertion be inverted? */
+				LIB_ASSERT(!ggiGACompareTag(grep, cur), "tags match");
 
 				found = 1;
 				break;
@@ -196,8 +198,9 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		/* Now look for a matching motor ring */
 		found = 0;
 		RESLIST_FOREACH(grep, list) {
-			if (ggiGAIsMotor(grep) && 
-			    (ggiGA_TAG(grep) == ggiGA_TAG(cur))) {
+			if (ggiGAIsMotor(grep)
+			  && (ggiGACompareTag(grep, cur)))
+			{
 				found = 1;
 				break;
 			}	/* if */
@@ -212,10 +215,12 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGAIsTagHead(grep->right), "must be a tag head");
+				LIB_ASSERT(ggiGAIsTagHead(grep->right), "must be a tag head");
 				LIB_ASSERT(th->left2 == grep, "no match");
 				LIB_ASSERT(th->tag2 == ggiGA_TAG(last), "tag ids do not match");
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last), "tags do not match");
+
+				/* XXX: Shouldn't this assertion be inverted? */
+				LIB_ASSERT(!ggiGACompareTag(grep, last), "tags match");
 
 				found = 1;
 				break;
@@ -452,7 +457,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	req_tmp = req;
 	do {
 		/* Skip past the tag group head of the ring. */
-		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
@@ -467,7 +472,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		if (req_tmp->master == has_tmp) break;
 
 		/* Skip past the tag group head of the ring. */
-		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
+		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
@@ -491,7 +496,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		if (req_tmp == req) return GALLOC_OK; /* ring is 2-way */
 
 		/* Skip past the tag group head of the ring. */
-		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
@@ -506,7 +511,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		if (!ggiGAIsFailed(req_tmp)) break;
 
 		/* Skip past the tag group head of the ring. */
-		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
@@ -529,7 +534,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		if (req_tmp->master == has_tmp) break; 
 
 		/* Simply traverse through the tag group heads of the ring. */
-		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
+		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
