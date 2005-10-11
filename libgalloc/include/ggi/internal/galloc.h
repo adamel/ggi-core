@@ -274,6 +274,9 @@ typedef struct gallocpriv {
  */
 #include <ggi/internal/galloc_ops.h>
 
+
+__BEGIN_DECLS
+
 /* Functions in rescmp.c are useful for building custom target callbacks */
 int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		    struct ggiGA_resource_props *rescap,
@@ -285,6 +288,8 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 		struct ggiGA_resource_props *has,
 		struct ggiGA_resource_props *hascap,
 		int rc);
+
+__END_DECLS
 
 /* Default strings for ggiGAanprintf */
 
@@ -382,6 +387,8 @@ struct ggiGA_shareable_types {
 
 #if 0
 
+__BEGIN_DECLS
+
 /* Search for a matching resource that can share with the given one.
  * ret_handle is NULL on failure.
  * If return value is > 0, then we have to allocate
@@ -405,6 +412,8 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
  */
 int ggiGAUndoShare(ggiGA_resource_list list,
 		   ggiGA_resource_handle handle);
+
+__END_DECLS
 
 #endif
 
