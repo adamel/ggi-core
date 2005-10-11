@@ -94,14 +94,14 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->check = GALLOC_X_Check;
 	priv->_mode = GALLOC_X__Mode;
 
-        /*-* Apply initial values */
-	priv->haslist = ga_x_haslist;
+
+	InitHaslist(priv);
 
 	/* Find the maximum size of the mouse cursor and put
 	 * it in the motor and tank caps.   The rest of the resources
 	 * are trained to look at the motor cap for maximum size.
 	 */
-	hand = ga_x_haslist;
+	hand = priv->haslist;
 	while (hand) {
 		if (ggiGAGetType(hand) == GA_RT_SPRITE_POINTER 
 		    && !ggiGAIsCarb(hand) && ggiGAIsCap(hand)){

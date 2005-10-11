@@ -331,7 +331,20 @@ static struct ggiGA_resource drawops_motor_res = {
   .props = &drawops_motor_props
 };
 
-ggiGA_resource_list ga_x_haslist = &drawops_motor_res;
+
+static struct ggiGA_resource_listhead ga_x_haslist;
+
+
+int InitHaslist(gallocpriv *priv)
+{
+	ggiGA_resource_list list = &drawops_motor_res;
+
+	RESLIST_INIT(list);
+
+
+	/* Apply initial values */
+	priv->haslist = list;
+}
 
 
 /******************************** callbacks *********************************/
