@@ -2,7 +2,7 @@ if BUILTIN_DISPLAY
   builtins_libs += $(top_builddir)/display/stubs/libstubs_galloc.la
 endif
 if BUILTIN_DISPLAY_X
-  builtins_libs += $(top_builddir)/display/X/libXgalloc.la
+  builtins_libs += $(top_builddir)/display/X/libX_galloc.la
 endif
 if BUILTIN_DISPLAY_KGI
   builtins_libs += $(top_builddir)/display/kgi/Radeon/libkgi_Radeon_galloc.la
