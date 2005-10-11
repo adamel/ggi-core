@@ -489,7 +489,7 @@ resource of that tag group is encountered, it, and the resources
 attached to it, are negotiated as they normally would be, but it is
 assumed that they will be reusing the same storage areas that previous
 resources in the tag group used (if more space is needed for this
-resource than for any of the previous resources inthe tag group, a
+resource than for any of the previous resources in the tag group, a
 larger area is requested).  The user is responsible at this point for
 not trying to use the resources simultaneously, and for initializing
 the storage areas after another resource has been using them.  Note
@@ -501,7 +501,7 @@ same storage area, and simply not using the smaller resource.
 
 
 In a tank tag group, compound resources interact with the tag group as
-follows: any resources marked as *seeabovea* and in the same compound
+follows: any resources marked as *seeabove* and in the same compound
 must exist simultaneously with each other and so they do not share
 storage area with each other even though they share the same tag; they
 only share storage with resources in other compound resources.  Any
@@ -522,7 +522,7 @@ group; it is not.
 Now, for tag groups containing motors and carbs, the handling is
 slightly different.  Generally these consist of one or more motors and
 a lot of carbs.  The carbs are attached to tank compound resources as
-seeabove, and this is how the tank-carb-motor pipleine is glued
+seeabove, and this is how the tank-carb-motor pipeline is glued
 together.  If negotiation of a carb succeeds, it means that the tank
 it is attached to has a valid path (the carb) through which its data
 can be sent to any of the motors which are in the same tag group as
