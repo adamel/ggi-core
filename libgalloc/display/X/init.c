@@ -36,17 +36,17 @@
 
 #include "xgalloc.h"
 
-static char *rtstrings[GA_RTNUM] = {GA_RTSTRINGS};
-static char *rtunsetstrings[1] = { "no subtype" };
-static char *rtframestrings[GA_RTFRAMENUM]	= {GA_RTFRAMESTRINGS};
-static char *rtbufferstrings[GA_RTBUFFERNUM]	= {GA_RTBUFFERSTRINGS};
-static char *rtbobstrings[GA_RTBOBNUM]		= {GA_RTBOBSTRINGS};
-static char *rtspritestrings[GA_RTSPRITENUM]	= {GA_RTSPRITESTRINGS};
-static char *rtvideostrings[GA_RTVIDEONUM]	= {GA_RTVIDEOSTRINGS};
-static char *rtwindowstrings[GA_RTWINDOWNUM]	= {GA_RTWINDOWSTRINGS};
-static char *rtmiscstrings[GA_RTMISCNUM]	= {GA_RTMISCSTRINGS};
-static char *rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
-static char *rtresliststrings[GA_RTRESLISTNUM]	= {GA_RTRESLISTSTRINGS};
+static const char *rtstrings[GA_RTNUM]			= {GA_RTSTRINGS};
+static const char *rtunsetstrings[1]			= { "no subtype" };
+static const char *rtframestrings[GA_RTFRAMENUM]	= {GA_RTFRAMESTRINGS};
+static const char *rtbufferstrings[GA_RTBUFFERNUM]	= {GA_RTBUFFERSTRINGS};
+static const char *rtbobstrings[GA_RTBOBNUM]		= {GA_RTBOBSTRINGS};
+static const char *rtspritestrings[GA_RTSPRITENUM]	= {GA_RTSPRITESTRINGS};
+static const char *rtvideostrings[GA_RTVIDEONUM]	= {GA_RTVIDEOSTRINGS};
+static const char *rtwindowstrings[GA_RTWINDOWNUM]	= {GA_RTWINDOWSTRINGS};
+static const char *rtmiscstrings[GA_RTMISCNUM]		= {GA_RTMISCSTRINGS};
+static const char *rtrendererstrings[GA_RTRENDERERNUM]	= {GA_RTRENDERERSTRINGS};
+static const char *rtresliststrings[GA_RTRESLISTNUM]	= {GA_RTRESLISTSTRINGS};
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32_t *dlret)
@@ -88,11 +88,11 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/*-* Hook in target functions */
 
 	priv->set = GALLOC_X_Set;
-//	priv->release = GALLOC_X_Release;
-//	priv->checkifshareable = GALLOC_X_CheckIfShareable;
-//	priv->anprintf = GALLOC_X_anprintf;
+	priv->release = GALLOC_X_Release;
+	priv->checkifshareable = GALLOC_X_CheckIfShareable;
+	priv->anprintf = GALLOC_X_anprintf;
 	priv->check = GALLOC_X_Check;
-//	priv->_mode = GALLOC_X__Mode;
+	priv->_mode = GALLOC_X__Mode;
 
         /*-* Apply initial values */
 	priv->haslist = ga_x_haslist;
@@ -105,7 +105,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	while (hand) {
 		if (ggiGAGetType(hand) == GA_RT_SPRITE_POINTER 
 		    && !ggiGAIsCarb(hand) && ggiGAIsCap(hand)){
-			int w, h;
+			unsigned int w, h;
 			XQueryBestCursor(xpriv->disp, 
 					 RootWindow(xpriv->disp, screen),
 					 65535, 65535, &w, &h);
@@ -128,17 +128,19 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->rtsubstrings[8] = rtrendererstrings;
 	priv->rtsubstrings[9] = rtresliststrings;
 
-//	priv->default_callbacks[0] = ga_x_match;
-//	priv->default_callbacks[1] = ga_x_precheck;
-//	priv->default_callbacks[2] = ga_x_check;
-//	priv->default_callbacks[3] = ga_x_check;
-//	priv->default_callbacks[4] = ga_x_uncheck;
-//	priv->default_callbacks[5] = ga_x_check;
-//	priv->default_callbacks[6] = ga_x_set;
-//	priv->default_callbacks[7] = ga_x_unset;
-//	priv->default_callbacks[8] = ga_x_release;
+#if 0
+	priv->default_callbacks[0] = ga_x_match;
+	priv->default_callbacks[1] = ga_x_precheck;
+	priv->default_callbacks[2] = ga_x_check;
+	priv->default_callbacks[3] = ga_x_check;
+	priv->default_callbacks[4] = ga_x_uncheck;
+	priv->default_callbacks[5] = ga_x_check;
+	priv->default_callbacks[6] = ga_x_set;
+	priv->default_callbacks[7] = ga_x_unset;
+	priv->default_callbacks[8] = ga_x_release;
+#endif
 	
-	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
+	*dlret = GGI_DL_EXTENSION;
 	return 0;
 }	/* GGIopen */
 
@@ -148,8 +150,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	DPRINT_LIBS("GGIclose(%p, %p) called for X_galloc sublib\n",
 	       vis, dlh);
 
-	/*-* Free target-private structure */
 
+	/*-* Free target-private structure */
 
 
 	return 0;
