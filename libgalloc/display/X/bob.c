@@ -230,15 +230,15 @@ int check_bob_tank(ggi_visual_t vis,
 
 	if (handle_width[0] > maxwidth) {
 		handle_width[0] = maxwidth;
-		handle->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(handle);
 	}	/* if */
 	if (handle_height[0] > maxheight) {
 		handle_height[0] = maxheight;
-		handle->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(handle);
 	}	/* if */
 	if (handle_depth[0] > maxdepth) {
 		handle_depth[0] = maxdepth;
-		handle->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(handle);
 	}	/* if */
 
 	LIB_ASSERT((handle_width[0] * handle_height[0] *

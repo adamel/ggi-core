@@ -218,15 +218,15 @@ int check_window_tank(ggi_visual_t vis,
 
 		if (mode.virt.x > maxmode.virt.x) {
 			mode.virt.x = maxmode.virt.x;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 		if (mode.virt.y > maxmode.virt.y) {
 			mode.virt.y = maxmode.virt.y;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 		if (mode.graphtype > maxmode.graphtype) {
 			mode.graphtype = maxmode.graphtype;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 
 

@@ -241,15 +241,15 @@ int check_buffer_tank(ggi_visual_t vis,
 
 		if (width[0] > maxwidth) {
 			width[0] = maxwidth;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 		if (height[0] > maxheight) {
 			height[0] = maxheight;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 		if (depth[0] > maxdepth) {
 			depth[0] = maxdepth;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 
 		LIB_ASSERT((width[0] * height[0] *
@@ -530,11 +530,11 @@ buffer_err:
 
 		if (linear_size[0] > maxsize) {
 			linear_size[0] = maxsize;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 		if (depth[0] != maxdepth) {
 			depth[0] = maxdepth;
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 		}	/* if */
 
 		LIB_ASSERT((linear_size[0] * GT_ByPP(depth[0])) > 0,

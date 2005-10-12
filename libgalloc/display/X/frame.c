@@ -103,7 +103,7 @@ int check_frame_tank(ggi_visual_t vis,
 		rc = ggiCheckMode(vis, &(frame_p->mode));
 
 		if (rc != GGI_OK) {
-			handle->res_state |= GA_STATE_MODIFIED;
+			ggiGAFlagModified(handle);
 			rc = GALLOC_OK;
 		}	/* if */
 
@@ -171,7 +171,7 @@ finish:
 		"graphtype out of range");
 
 	memcpy(handle->priv, &frame, sizeof(frame));
-	handle->res_state |= GA_STATE_MODIFIED;
+	ggiGAFlagModified(handle);
 
 
 exit:

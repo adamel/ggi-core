@@ -496,10 +496,10 @@ int x_galloc_check_mode (ggi_visual_t vis,
         rc = ggiCheckMode(vis, &mode);
 
 	if (rc == GALLOC_OK) {
-		res->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(res);
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 		if (!ggiGAIsCap(RESLIST_NEXT(res))) return rc;
-		RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(RESLIST_NEXT(res));
 		memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 		return rc;
 	}
@@ -555,7 +555,7 @@ int x_galloc_check_mode (ggi_visual_t vis,
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 	if (!ggiGAIsCap(RESLIST_NEXT(res))) return rc;
-	RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+	ggiGAFlagModified(RESLIST_NEXT(res));
 	memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 	return rc;
 	
@@ -621,9 +621,9 @@ int x_galloc_check_cladbuf (ggi_visual_t vis,
 		goto fail;
 	}
 
-        res_p = res->props;
+	res_p = res->props;
 
-        mode = ggiGAGetGGIMode(head);
+	mode = ggiGAGetGGIMode(head);
 
 	if ((res_p->size.area.x != GGI_AUTO) &&
 	    (res_p->size.area.x != mode->virt.x)) goto fail;
