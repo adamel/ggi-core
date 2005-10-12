@@ -78,6 +78,18 @@ typedef s_int64_t int64_t;
   the 'user flags'
  */
 typedef enum {
+
+	/* This enum identifier has no meaning to this lib.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identifier themself must be representable in an
+	 * signed int. So we set this meaningless identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
 	/* ISO C limits enum value to range int */
 	RANGE_REQUEST_MASK    = 0x0000ffff,
 	RANGE_ANSWER_MASK     = 0x7fff0000,

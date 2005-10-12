@@ -47,6 +47,17 @@ typedef unsigned int tag_t;
 */
 enum ggiGA_resource_type {
 
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identfier themself must be representable in an
+	 * signed int. So we set this meaningliess identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
 	/* defined by extension */
 	GA_RT_SUBTYPE_MASK =	0x0000ffff,
 	GA_RT_TYPE_MASK =	0x00ff0000,
@@ -230,6 +241,17 @@ enum ggiGA_resource_type {
  */
 enum ggiGA_storage_type {
 
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identfier themself must be representable in an
+	 * signed int. So we set this meaningliess identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
 	/* Special values */
 	GA_STORAGE_DONTCARE	= 0x00000000,
 
@@ -264,6 +286,17 @@ enum ggiGA_storage_type {
 
 /* Flag value registry */
 enum ggiGA_flags {
+
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identfier themself must be representable in an
+	 * signed int. So we set this meaningliess identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
 
   /* Common flags */
 
@@ -347,6 +380,18 @@ enum ggiGA_flags {
  */
 
 enum ggiGA_storage_share {
+
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identfier themself must be representable in an
+	 * signed int. So we set this meaningliess identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
 	GA_SHARE_REQUEST_MASK	= 0x0000000F,
 	/* ISO C limits enum to int */
 #define GA_SHARE_RESPONSE_MASK	  0xFFFFFFFF
@@ -380,6 +425,18 @@ enum ggiGA_storage_share {
 
 /* Behavior control information between Galloc/higher level. */
 enum ggiGA_resource_state {
+
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identfier themself must be representable in an
+	 * signed int. So we set this meaningliess identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
 
 	/* Bits that are used to talk to Galloc */
 	GA_STATE_REQUEST_MASK =		0x00003300,

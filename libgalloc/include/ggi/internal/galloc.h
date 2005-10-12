@@ -68,6 +68,18 @@ GGIGAAPIFUNC int ggiGARelease_template(ggi_visual_t vis,
  * in templates.c for an understanding of the control flow.
  */
 enum ggiGA_callback_command {
+
+	/* This enum identifier has no meaning.
+	 * The C99 standard says, the sizeof(enum) is compiler-defined,
+	 * but must be large enough to represent all values in an enum.
+	 * The enum identifier themself must be representable in an
+	 * signed int. So we set this meaningless identifier to a value
+	 * that forces the compiler to always choose signed int to
+	 * get rid of the risk of breaking the API when adding new members
+	 * or change some values in the future.
+	 */
+	MAX_VALUE = 0x7fffffff,
+
   GA_CB_MATCH =		0x00000001, /* Call when doing rough match */
   GA_CB_PRECHECK =	0x00000002, /* Call before checking storage */
   GA_CB_CHECK =		0x00000004, /* Call to check storage */
