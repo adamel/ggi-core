@@ -278,7 +278,7 @@ static struct ggiGA_resource_props ptr_motor_cap_props = {
 
 static struct ggiGA_resource ptr_motor_cap = {
   .res_type = GA_RT_SPRITE_POINTER | GA_RT_MOTOR,
-  .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE | 2,
+  .res_state = GA_STATE_CAP | GA_STATE_SEEABOVE | 2,	/* Tag group 2 */
   .props = &ptr_motor_cap_props
 };
 
