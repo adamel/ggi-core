@@ -77,52 +77,41 @@ typedef s_int64_t int64_t;
   when adding in a range list. The user should only use
   the 'user flags'
  */
-typedef enum {
+typedef uint32_t rangeFlags;
 
-	/* This enum identifier has no meaning to this lib.
-	 * The C99 standard says, the sizeof(enum) is compiler-defined,
-	 * but must be large enough to represent all values in an enum.
-	 * The enum identifier themself must be representable in an
-	 * signed int. So we set this meaningless identifier to a value
-	 * that forces the compiler to always choose signed int to
-	 * get rid of the risk of breaking the API when adding new members
-	 * or change some values in the future.
-	 */
-	MAX_VALUE = 0x7fffffff,
 
-	/* ISO C limits enum value to range int */
-	RANGE_REQUEST_MASK    = 0x0000ffff,
-	RANGE_ANSWER_MASK     = 0x7fff0000,
+#define RANGE_REQUEST_MASK	0x0000ffff
+#define RANGE_ANSWER_MASK	0xffff0000
 
-	/* user flags, may be OR'd */
+/* user flags, may be OR'd */
 
-	   /* misc */
+	/* misc */
 
-	RANGE_RELOCATABLE     = 0x00000001, /* set if the range can be
-					   moved around*/
+#define RANGE_RELOCATABLE	0x00000001 /* set if the range can be
+						moved around */
 
-	   /* constraint */
+	/* constraint */
 
-	RANGE_CONSTRAINT_MASK = 0x0000ff00,
+#define RANGE_CONSTRAINT_MASK	0x0000ff00
 
-	RANGE_START_MIN       = 0x00000100,
-	RANGE_START_MAX       = 0x00000200,
-	RANGE_START_ALIGN     = 0x00000400,
+#define RANGE_START_MIN		0x00000100
+#define RANGE_START_MAX		0x00000200
+#define RANGE_START_ALIGN	0x00000400
 
-	RANGE_STRIDE_ALIGN    = 0x00001000,
-	RANGE_STRIDE_FIXED    = 0x00002000, /* the stride can't be changed */
+#define RANGE_STRIDE_ALIGN	0x00001000
+#define RANGE_STRIDE_FIXED	0x00002000 /* the stride can't be changed */
 
-	/* range manager response */
+/* range manager response */
 
-	RANGE_OK_MASK         = 0x000f0000,
-	RANGE_ALLOCATED       = 0x00010000, /* For newly allocated ranges.           */
-	RANGE_RELOCATED       = 0x00020000, /* Existing range has been moved around. */
+#define RANGE_OK_MASK		0x000f0000
+#define RANGE_ALLOCATED		0x00010000 /* For newly allocated ranges.           */
+#define RANGE_RELOCATED		0x00020000 /* Existing range has been moved around. */
 
-	RANGE_KO_MASK         = 0x00f00000,
-	RANGE_INVALID         = 0x00100000, /* e.g. start_max < start_min            */
-	RANGE_NO_FIT          = 0x00200000, /* Couldn't find a space.                */
+#define RANGE_KO_MASK		0x00f00000
+#define RANGE_INVALID		0x00100000 /* e.g. start_max < start_min            */
+#define RANGE_NO_FIT		0x00200000 /* Couldn't find a space.                */
 
-} rangeFlags;
+/* rangeFlags */
 
 typedef struct rm_range_attribute {
 

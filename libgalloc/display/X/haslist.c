@@ -100,8 +100,8 @@ static struct ggiGA_resource_props ptr_carb_props = {
   .sub = {
     .carb = {
       .can = {
-	.rop =	LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE,
-	.math = LL_MATH_ALPHA_OVER | LL_MATH_CMP_GT,
+	.rop =	(LL_ROP_SOURCE | LL_ROP_ALPHA_SOURCE),
+	.math = (LL_MATH_ALPHA_OVER | LL_MATH_CMP_GT),
 	.adj =  0
       },
       .must = {
@@ -114,8 +114,8 @@ static struct ggiGA_resource_props ptr_carb_props = {
 };
 
 static struct ggiGA_resource ptr_carb_res = {
-  .res_type =	GA_RT_SPRITE_POINTER | GA_RT_CARB,
-  .res_state =	GA_STATE_SEEABOVE | 2,	/* Tag group 2 */
+  .res_type =	(GA_RT_SPRITE_POINTER | GA_RT_CARB),
+  .res_state =	(GA_STATE_SEEABOVE | 2),	/* Tag group 2 */
   .props = &ptr_carb_props,
 };
 

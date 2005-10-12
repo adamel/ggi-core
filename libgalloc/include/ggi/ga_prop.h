@@ -95,11 +95,11 @@ struct ggiGA_carb_props {
 
 struct ggiGA_resource_props {
 
-	enum ggiGA_storage_type storage_need;
-	enum ggiGA_storage_type storage_ok;
+	ggiGA_storage_type storage_need;
+	ggiGA_storage_type storage_ok;
 
 	/* bits to control sharing by the user */
-	enum ggiGA_storage_share storage_share;
+	ggiGA_storage_share storage_share;
 
 	/* Meaning of qty and flags vary depending on type of resource.
 	   For the latter, see GA_FLAGS* defs in ga_types.h */

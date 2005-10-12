@@ -197,7 +197,7 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
 GGIGAAPIFUNC int ggiGAAddSeeabove(ggiGA_resource_list *reqlist,
                      struct ggiGA_resource_props *props,
-                     enum ggiGA_resource_type rt,
+                     ggiGA_resource_type rt,
                      ggiGA_resource_handle *handle);
 
 int ggiGAIsCompoundHead(const ggiGA_resource_handle handle);

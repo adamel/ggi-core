@@ -257,8 +257,8 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		    struct ggiGA_resource_props *hascap,
 		    int rc)
 {
-	enum ggiGA_storage_type storage_mask_res, storage_mask_has;
-	enum ggiGA_storage_type storage_mask;
+	ggiGA_storage_type storage_mask_res, storage_mask_has;
+	ggiGA_storage_type storage_mask;
 
 	LIB_ASSERT(has->storage_ok == hascap->storage_ok,
 			"assertion \"has->storage_ok == hascap->storage_ok\" failed");

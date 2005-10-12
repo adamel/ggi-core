@@ -69,16 +69,8 @@ GGIGAAPIFUNC int ggiGARelease_template(ggi_visual_t vis,
  */
 enum ggiGA_callback_command {
 
-	/* This enum identifier has no meaning.
-	 * The C99 standard says, the sizeof(enum) is compiler-defined,
-	 * but must be large enough to represent all values in an enum.
-	 * The enum identifier themself must be representable in an
-	 * signed int. So we set this meaningless identifier to a value
-	 * that forces the compiler to always choose signed int to
-	 * get rid of the risk of breaking the API when adding new members
-	 * or change some values in the future.
-	 */
-	MAX_VALUE = 0x7fffffff,
+  /* This enum is only internally used and thus can't break
+   * the API */
 
   GA_CB_MATCH =		0x00000001, /* Call when doing rough match */
   GA_CB_PRECHECK =	0x00000002, /* Call before checking storage */
@@ -150,8 +142,8 @@ __END_DECLS
  */
 #define GA_RESOURCE_COMMON_MEMBERS \
 	int dummy;	/* prevents user from overriding internal states */ \
-	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
-	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
+	ggiGA_resource_type res_type;		/* See ggiGAGetType */      \
+	ggiGA_resource_state res_state;		/* See ggiGAGetState */     \
 	/* The following are used internally to contain parsed structure. */\
 	ggiGA_resource_handle master;					    \
 	ggiGA_resource_taghandle left, right; 				    \
@@ -170,10 +162,10 @@ struct ggiGA_resource {
 	GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry;
 
 	/* Storage type actually allocated. */
-	enum ggiGA_storage_type storage_ok;
+	ggiGA_storage_type storage_ok;
 
 	/* Flags describing the sharing of the storage with other resources */
-	enum ggiGA_storage_share storage_share;
+	ggiGA_storage_share storage_share;
 
 	/* The visual this resource contains to */
 	ggi_visual_t vis;
@@ -396,10 +388,10 @@ struct ggiGA_sharemap {
 
 struct ggiGA_shareable_types {
 	/* the type can shared with... */
-	enum ggiGA_resource_type type1;
+	ggiGA_resource_type type1;
 
 	/* ... this type */
-	enum ggiGA_resource_type type2;
+	ggiGA_resource_type type2;
 
 	/* 1D- or 2D-resource */
 	int dimension1, dimension2;

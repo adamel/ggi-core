@@ -57,7 +57,7 @@ static int idx_str(char *buf, int size, ggiGA_resource_list list,
 static int common_str(char *buf, int size, ggiGA_resource_handle res,
 		      ggi_visual_t vis)
 {
-	enum ggiGA_resource_state s;
+	ggiGA_resource_state s;
 
 	s = res->res_state;
 	return snprintf(buf, size, " %6s %s, %s "
@@ -77,7 +77,7 @@ static int common_str(char *buf, int size, ggiGA_resource_handle res,
 			(s & GA_STATE_CAP)	? " +cap"	 : "");
 }
 
-static int storage_str(char *buf, int size, enum ggiGA_storage_type st)
+static int storage_str(char *buf, int size, ggiGA_storage_type st)
 {
 	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
 			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
@@ -166,7 +166,7 @@ static inline int empty_str(ggiGA_resource_list list,
 			result = calloc(*size + 1, sizeof(char));
 			strncpy(result, "<No list header>\n", *size);
 		} else {
-			if (size > 13) *size = 13;
+			if (*size > 13) *size = 13;
 			result = calloc(*size + 1, sizeof(char));
 			strncpy(result, "<Empty List>\n", *size);
 		}

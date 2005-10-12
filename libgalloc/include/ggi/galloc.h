@@ -157,7 +157,7 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list);
 /* See manual page ggiGAAdd(3) */
 GGIGAAPIFUNC int ggiGAAdd(ggiGA_resource_list *reqlist,
 	struct ggiGA_resource_props *props,
-	enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
+	ggiGA_resource_type t, ggiGA_resource_handle *handle);
 
 int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		 ggi_mode *mode, ggi_directbuffer *db,
@@ -399,18 +399,18 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size);
 #endif
 
 /* See manual page ggiGAGetType(3) */
-GGIGAAPIFUNC enum ggiGA_resource_type ggiGAGetType(
+GGIGAAPIFUNC ggiGA_resource_type ggiGAGetType(
 	ggiGA_resource_handle handle);
-GGIGAAPIFUNC enum ggiGA_resource_type ggiGASetType(
+GGIGAAPIFUNC ggiGA_resource_type ggiGASetType(
 	ggiGA_resource_handle handle,
-	enum ggiGA_resource_type rt);
+	ggiGA_resource_type rt);
 
 /* See manual page ggiGAGetState(3) */
-GGIGAAPIFUNC enum ggiGA_resource_state ggiGAGetState(
+GGIGAAPIFUNC ggiGA_resource_state ggiGAGetState(
 	ggiGA_resource_handle handle);
-GGIGAAPIFUNC enum ggiGA_resource_state ggiGASetState(
+GGIGAAPIFUNC ggiGA_resource_state ggiGASetState(
 	ggiGA_resource_handle handle,
-	enum ggiGA_resource_state rs);
+	ggiGA_resource_state rs);
 
 #define ggiGAAddStateFlag(handle, flag)	\
 	ggiGASetState(handle, ggiGAGetState(handle) | (flag))
@@ -420,10 +420,10 @@ GGIGAAPIFUNC enum ggiGA_resource_state ggiGASetState(
 GGIGAAPIFUNC unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle);
 
 
-enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
-enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
-enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
-						enum ggiGA_storage_share ss);
+ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
+ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
+ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
+						ggiGA_storage_share ss);
 
 #define ggiGAAddShareFlag(handle, flag)		\
 	ggiGASetStorageShareState(handle,	\

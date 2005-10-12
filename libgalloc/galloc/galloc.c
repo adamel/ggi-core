@@ -37,7 +37,7 @@
 
 int ggiGAAdd(ggiGA_resource_list *reqlist, 
 	     struct ggiGA_resource_props *props, 
-	     enum ggiGA_resource_type rt, ggiGA_resource_handle *handle)
+	     ggiGA_resource_type rt, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result;
@@ -649,16 +649,16 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 }	/* ggiGASetPriv */
 #endif
 
-enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
+ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
 {
 	return (handle->res_type & GA_RT_FULLTYPE_MASK);
 }	/* ggiGAGetType */
 
 
-enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle, 
-				   enum ggiGA_resource_type rt)
+ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle, 
+				   ggiGA_resource_type rt)
 {
-	enum ggiGA_resource_type tmp;
+	ggiGA_resource_type tmp;
 
 	tmp = handle->res_type;
 	handle->res_type &= ~GA_RT_FULLTYPE_MASK;
@@ -667,7 +667,7 @@ enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle,
 }	/* ggiGASetType */
 
 
-enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
+ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
 {
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
@@ -675,10 +675,10 @@ enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle)
 }	/* ggiGAGetState */
 
 
-enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle, 
-				enum ggiGA_resource_state rs)
+ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle, 
+				ggiGA_resource_state rs)
 {
-	enum ggiGA_resource_state tmp;
+	ggiGA_resource_state tmp;
 
 	tmp = (handle->res_state & GA_STATE_RESPONSE_MASK);
 	rs &= GA_STATE_REQUEST_MASK;
@@ -695,22 +695,22 @@ unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle)
 }	/* ggiGAGetCoordBase */
 
 
-enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
+ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 {
 	return (handle->storage_ok);
 }	/* ggiGAGetStorage */
 
 
-enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle)
+ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle)
 {
 	return (handle->storage_share & GA_SHARE_RESPONSE_MASK);
 }	/* ggiGAGetStorageShareState */
 
 
-enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
-						enum ggiGA_storage_share ss)
+ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
+						ggiGA_storage_share ss)
 {
-	enum ggiGA_storage_share tmp;
+	ggiGA_storage_share tmp;
 
 	tmp = (handle->storage_share & GA_SHARE_RESPONSE_MASK);
 	ss &= GA_SHARE_REQUEST_MASK;
