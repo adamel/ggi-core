@@ -421,7 +421,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
     } /* switch */
     
     if (rc != GALLOC_OK) {
-      current->res_state |= GA_STATE_FAILED;
+      ggiGAFlagFailed(current);
       rc_stat = rc;
       goto skip;
     }
@@ -473,7 +473,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
 
     /* Did basic availability check fail? */
     if (rc != GALLOC_OK) {
-      current->res_state |= GA_STATE_FAILED;
+      ggiGAFlagFailed(current);
       rc_stat = rc;
       goto skip;
     }
@@ -511,7 +511,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
     
     /* Did basic availability check fail? */
     if (rc != GALLOC_OK) {
-      current->res_state |= GA_STATE_FAILED;
+      ggiGAFlagFailed(current);
       rc_stat = rc;
       goto skip;
     }
