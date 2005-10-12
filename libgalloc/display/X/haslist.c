@@ -552,7 +552,7 @@ int x_galloc_check_mode (ggi_visual_t vis,
 	}
 
  done:	  
-	res->res_state |= GA_STATE_MODIFIED;
+	ggiGAFlagModified(res);
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 	if (!ggiGAIsCap(RESLIST_NEXT(res))) return rc;
 	ggiGAFlagModified(RESLIST_NEXT(res));

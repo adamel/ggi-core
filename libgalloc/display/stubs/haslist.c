@@ -222,7 +222,7 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		ggiGAFlagModified(res);
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 		if (!ggiGAIsCap(RESLIST_NEXT(res))) return 0;
-		RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(RESLIST_NEXT(res));
 		memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 		return 0;
 	}	/* if */
@@ -266,10 +266,10 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	}	/* if */
 
  done:
-	res->res_state |= GA_STATE_MODIFIED;
+	ggiGAFlagModified(res);
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 	if (!ggiGAIsCap(RESLIST_NEXT(res))) return (rc ? 0 : 2);
-	RESLIST_NEXT(res)->res_state |= GA_STATE_MODIFIED;
+	ggiGAFlagModified(RESLIST_NEXT(res));
 	memcpy(ggiGAGetGGIMode(RESLIST_NEXT(res)), &mode, sizeof(ggi_mode));
 	return (rc ? 0 : 2);
 	
