@@ -1,4 +1,5 @@
 giiAddDevice
+giiAddSource
 giiClose
 giiCutNerve
 giiDelDevice
@@ -8,6 +9,7 @@ giiEventRead
 giiEventSend
 giiEventsQueued
 giiGetEventMask
+giiGetConfDir
 giiOpen
 giiPostEvent
 giiQueryDeviceInfo
