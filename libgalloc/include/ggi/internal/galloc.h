@@ -147,6 +147,8 @@ __END_DECLS
 	/* The following are used internally to contain parsed structure. */\
 	ggiGA_resource_handle master;					    \
 	ggiGA_resource_taghandle left, right; 				    \
+	/* next resource in list -- see typedef in ggi/galloc.h */	    \
+	GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry;			    \
 	/* These are used to provide target-specific hooks */		    \
 	enum ggiGA_callback_command cbflags1;				    \
 	ggiGA_reslist_callback *cb1;					    \
@@ -157,9 +159,6 @@ __END_DECLS
 struct ggiGA_resource {
 	/* As above. */
 	GA_RESOURCE_COMMON_MEMBERS;
-
-	/* next resource in list -- see typedef in ggi/galloc.h */
-	GG_SIMPLEQ_ENTRY(ggiGA_resource) listentry;
 
 	/* Storage type actually allocated. */
 	ggiGA_storage_type storage_ok;
