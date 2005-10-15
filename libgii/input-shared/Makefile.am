@@ -7,7 +7,7 @@ EXTRA_LTLIBRARIES = null.la file.la ipaq_touchscreen.la zaurus.la \
 	kii.la cocoa.la quartz.la
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
-libgii = ${top_builddir}/gii/libgii.la
+libgii = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
 null_la_LIBADD = ${top_builddir}/input/null/libnull.la ${libgii}
 null_la_SOURCES =
