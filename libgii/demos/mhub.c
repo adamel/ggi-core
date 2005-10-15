@@ -544,7 +544,7 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 		
-	if ((giiOpen(inp, NULL, NULL)) == NULL) {
+	if ((giiOpen(inp, NULL, NULL)) < 0) {
 		fprintf(stderr, "%s: unable to open default GII input\n",
 			progname);
 		exit(1);
