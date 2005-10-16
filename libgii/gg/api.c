@@ -402,7 +402,7 @@ ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 {
 	struct gg_publisher * obs;
 	
-	DPRINT_API("ggGetPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
+	DPRINT_API("ggGetAPIPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
 	
 	if (api == NULL) {
 		if (stem)
@@ -410,26 +410,38 @@ ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 			case GG_PUBLISHER_API_CHANGE:
 				return &stem->_api_change;
 			default:
-				DPRINT("! unknown generic stem publisher %i\n", code);
+				DPRINT_API("! unknown generic stem publisher %i\n", code);
 				return NULL;
 			}
 		
 		switch(code) {
 			/* generic publisher goes there */
 		default:
-			DPRINT("! unknown generic publisher %i\n", code);
+			DPRINT_API("! unknown generic publisher %i\n", code);
 		}
 		return NULL;
 	}
 	
 	if (api->ops.get_publisher == NULL) {
-		DPRINT("! api \"%s\" has no known publishers.\n", api->name);
+		DPRINT_API("! api \"%s\" has no known publishers.\n", api->name);
 		return NULL;
 	}
 	
 	if((obs = api->ops.get_publisher(api, stem, code)) == NULL) {
-		DPRINT("! no publisher with code %i on api \"%s\".\n",
+		DPRINT_API("! no publisher with code %i on api \"%s\".\n",
 		       code, api->name);
 	}
 	return obs;
+}
+
+const char *
+ggGetAPIEnv(struct gg_api * api, const char *var)
+{
+	DPRINT_API("ggGetAPIEnv(api=%p, var=\"%s\")\n", api, var);
+	
+	if (api->ops.getenv == NULL) {
+		DPRINT_API("! api \"%s\" .\n", api->name);
+		return NULL;
+	}
+	return api->ops.getenv(api, var);
 }

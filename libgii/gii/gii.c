@@ -75,12 +75,14 @@ static int  _giiAttach(struct gg_api *, struct gg_stem *);
 static void _giiDetach(struct gg_api *, struct gg_stem *);
 static void _giiDumpInput(struct gg_api *, struct gg_stem *);
 static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
+static const char * _giiGetEnv(struct gg_api *, const char *);
 
 static struct gg_api _libgii = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
 	GG_API_OPS(_giiInit,_giiExit,
 		   _giiAttach,_giiDetach,
+		   _giiGetEnv,
 		   _giiGetPublisher,
 		   _giiDumpInput)
 	);
@@ -765,13 +767,6 @@ giiAddSource(struct gii_source *src, const char * input, void *argptr)
 ******************************************************************************
 */
 
-const char *
-giiGetConfDir(void)
-{
-	/* XXX is this for real?? */
-	return GIICONFDIR + GIITAGLEN;
-}
-
 static int
 _giiAddSource(struct gii_input *inp,
 	      gg_scope scope,
@@ -1124,6 +1119,7 @@ static int
 _giiInit(struct gg_api* api)
 {
 	char *str;
+	const char * confdir;
 	int l;
 
 	str = getenv("GII_DEBUGSYNC");
@@ -1149,7 +1145,7 @@ _giiInit(struct gg_api* api)
 	str = malloc(l);
 	if (str) {
 		ggstrlcpy(str, getenv("HOME"), l);
-		ggstrlcat(str, "/.gii/", l);
+		ggstrlcat(str, "/.ggi/", l);
 		ggstrlcat(str, GIICONFFILE, l);
 		l = ggLoadConfig(str, &_gii_confhandle);
 		free(str);
@@ -1157,10 +1153,11 @@ _giiInit(struct gg_api* api)
 			goto have_config;
 	}
 	/* try default location */
-	l = strlen(giiGetConfDir()) + 1 + strlen(GIICONFFILE) + 1;
+	confdir = ggGetAPIEnv(libgii, "CONFDIR");
+	l = strlen(confdir) + 1 + strlen(GIICONFFILE) + 1;
 	str = malloc(l);
 	if (str) {
-		ggstrlcpy(str, giiGetConfDir(), l);
+		ggstrlcpy(str, confdir, l);
 		ggstrlcat(str, "/", l);
 		ggstrlcat(str, GIICONFFILE, l);
 		l = ggLoadConfig(str, &_gii_confhandle);
@@ -1278,4 +1275,13 @@ _giiGetPublisher(struct gg_api * api, struct gg_stem * stem, int code) {
 	default:
 		return NULL;
 	}
+}
+
+static const char *
+_giiGetEnv(struct gg_api * api, const char *var)
+{
+	if (!strcmp(var, "CONFDIR")) {
+		return GIICONFDIR + GIITAGLEN;
+	}
+	return NULL;
 }

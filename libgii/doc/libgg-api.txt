@@ -28,6 +28,8 @@ Synopsis
   struct gg_publisher *
 	 ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
 
+  const char * ggGetAPIEnv(struct gg_api *, const char *);
+
 
 Overview
 --------
@@ -102,6 +104,11 @@ idea is that if you know the publisher you want to observe, then you
 must know what messages it sends.  See later for a list of publisher
 defiend by LibGG.
 
+`ggGetAPIEnv` is used to retreive specific configuration values for
+the library, independently of the underlying configuration scheme.
+For example, values can be hardcoded and possibly overriden by
+environment variables, or stored in the Windows registry.
+
 
 Return value
 ------------
@@ -151,6 +158,9 @@ error code:
 
 `ggGetAPIPublisher` returns a pointer to the requested publisher or
 ``NULL`` if not found.
+
+`ggGetAPIEnv` returns the value for the chosen key as a **constant**
+string or ``NULL`` if the value is not defined.
 
 
 Standard publishers

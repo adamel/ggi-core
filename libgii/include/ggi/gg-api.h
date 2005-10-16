@@ -136,6 +136,7 @@ typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
+typedef const char* (ggfunc_api_op_getenv)(struct gg_api *, const char *);
 typedef struct gg_publisher* (ggfunc_api_op_get_publisher)(struct gg_api *,
 							     struct gg_stem *,
 							     int);
@@ -188,6 +189,11 @@ struct gg_api_ops {
 	ggfunc_api_op_detach  *detach;
 	
 	/*
+	**  Function to retreive api-specific environnement variables.
+	*/
+	ggfunc_api_op_getenv  *getenv;
+
+	/*
 	**  Function to retreive api-specific publishers.
 	*/
 	ggfunc_api_op_get_publisher *get_publisher;
@@ -198,7 +204,7 @@ struct gg_api_ops {
 	ggfunc_api_op_dump *dump;
 };
 
-#define GG_API_OPS(in, ex, at, de, pub, dump)  { in, ex, at, de, pub, dump }
+#define GG_API_OPS(in, ex, at, de, env, pub, dump)  { in, ex, at, de, env, pub, dump }
 
 /*
 **  Describe a software version.
@@ -272,17 +278,17 @@ struct gg_api {
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
-#define GG_API_INITIALIZER(name, version, ops) { \
-	0,                                       \
-	name,                                    \
-	version,                                 \
-	ops,                                     \
-	0,                                       \
-	0,                                       \
-	0,                                       \
-	NULL,                                    \
-	NULL,                                    \
-	{ NULL, NULL }                           \
+#define GG_API_INITIALIZER(name, version, ops) {         \
+	0,                                               \
+	name,                                            \
+	version,                                         \
+	ops,                                             \
+	0,                                               \
+	0,                                               \
+	0,                                               \
+	NULL,                                            \
+	NULL,                                            \
+	{ NULL, NULL }                                   \
 }
 
 /*
@@ -319,7 +325,7 @@ struct gg_realm {
 
 /*
 ************************************************************************
-**  Functions
+**  API management functions
 ************************************************************************
 */
 
@@ -378,6 +384,13 @@ int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 struct gg_publisher *
 ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
 
+/*
+************************************************************************
+**  Misc API functions
+************************************************************************
+*/
+
+const char * ggGetAPIEnv(struct gg_api *, const char *);
 
 /*
 **  Print the current stem state for debugging purpose.  This will

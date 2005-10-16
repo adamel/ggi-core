@@ -9,7 +9,6 @@ giiEventRead
 giiEventSend
 giiEventsQueued
 giiGetEventMask
-giiGetConfDir
 giiOpen
 giiPostEvent
 giiQueryDeviceInfo

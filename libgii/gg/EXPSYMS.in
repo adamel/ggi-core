@@ -18,6 +18,7 @@ ggExitAPI
 ggFreeConfig
 ggFromScope
 ggGetAPIByName
+ggGetAPIEnv
 ggGetAPIPublisher
 ggGetFileOpt
 ggGetScope

@@ -184,7 +184,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 		}
 	}
 
-	dirname = giiGetConfDir();
+	dirname = ggGetAPIEnv(libgii, "CONFDIR");
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
 
 		snprintf(fname, 2048, "%s%s", dirname, appendstr);
