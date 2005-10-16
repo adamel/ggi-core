@@ -476,7 +476,7 @@ static void show_common(gii_event *ev)
 		sec--;
 	}
 
-	printf("    size=0x%02x origin=0x%08x "
+	printf("                 size=0x%02x origin=0x%08x "
 	       "time=%d.%06d err=%d\n", ev->any.size, ev->any.origin,
 	       sec, usec, ev->any.error);
 }
@@ -530,8 +530,8 @@ static void show_devinfo(gii_cmd_event *ev)
 		return;
 	}
 
-	printf("deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
-	       "    buttons=%d valuators=%d generate=0x%06x\n", 
+	printf("             deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
+	       "                 buttons=%d valuators=%d generate=0x%06x\n", 
 	       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
 	       DI->num_buttons, DI->num_valuators,
 	       DI->can_generate);
@@ -646,28 +646,28 @@ static void show_command(gii_cmd_event *ev)
 }
 
 static const char * names[] = {
-	"Nothing",
-	"Command",
-	"Information",
-	"Expose",
-	"-- empty --",
-	"KeyPress",
-	"KeyRelease",
-	"KeyRepeat",
-	"PtrRelative",
-	"PtrAbsolute",
-	"PtrButtonPress",
+	"Nothing         ",
+	"Command         ",
+	"Information     ",
+	"Expose          ",
+	"-- empty --     ",
+	"KeyPress        ",
+	"KeyRelease      ",
+	"KeyRepeat       ",
+	"PtrRelative     ",
+	"PtrAbsolute     ",
+	"PtrButtonPress  ",
 	"PtrButtonRelease",
-	"ValRelative",
-	"ValAbsolute"
+	"ValRelative     ",
+	"ValAbsolute     "
 };
 
 static void show_event(gii_event *ev)
 {
 	if (ev->any.type <= evValAbsolute)
-		printf("%s : ",names[ev->any.type]);
+		printf("%s ",names[ev->any.type]);
 	else
-		printf("%s : ",names[ev->any.type]);
+		printf("Wrong type %i ",ev->any.type);
 	switch(ev->any.type) {
 	case evCommand:
 	case evInformation:

@@ -102,16 +102,17 @@ static gii_event_mask GII_send_key(struct gii_source *src, uint32_t sym)
 static int GII_stdin_poll(struct gii_source *src)
 {
 	unsigned char	buf[6];
+	ssize_t         nread;
 	
-	DPRINT_EVENTS("input-stdin: poll(%p);\n",src);
+	DPRINT("input-stdin: poll(%p);\n",src);
 	
-	read(STDIN_FD, buf, 1);
-	
-	/* XXX To handle ansi escape, define a return code that ask
-	 * libgii to poll again in a very short time.
-	 */
-	GII_send_key(src, (uint32_t) buf[0]);
-	
+	while((nread = read(STDIN_FD, buf, 1))) {
+		/* XXX To handle ansi escape, define a return code that ask
+		 * libgii to poll again in a very short time.
+		 */
+		DPRINT("**input-stdin read (%i) : %i\n", nread, (int)(buf[0]));
+		GII_send_key(src, (uint32_t) buf[0]);
+	}
 	return GGI_OK;
 }
 

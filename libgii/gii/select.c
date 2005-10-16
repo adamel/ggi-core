@@ -489,7 +489,7 @@ poll_candidates:
 	 */
 	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
 	skip:
-		if (src->ops.poll) {
+		if (src->ops.poll == NULL) {
 			DPRINT_REACTOR("! source %p has no poll function.\n",src);
 			GG_LIST_REMOVE(src, impl.le1);
 			SOURCE_FOREACH_REACTION(src, rea)
