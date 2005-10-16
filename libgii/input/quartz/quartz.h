@@ -58,7 +58,7 @@ int QuartzExit(quartz_priv *priv);
 
 int GII_quartz_seteventmask(struct gii_source *src, gii_event_mask evm);
 int GII_quartz_geteventmask(struct gii_source *src);
-gii_event_mask GII_quartz_eventpoll(struct gii_source *src, void *arg);
+int GII_quartz_eventpoll(struct gii_source *src);
 
 int GII_quartz_getselectfdset(struct gii_source *src, fd_set *readfds);
 

@@ -675,7 +675,7 @@ static gii_event_mask GII_cocoa_handle_ptr(struct gii_source *src,
 
 
 
-static int GII_cocoa_poll(struct gii_source *src, void *arg)
+static int GII_cocoa_poll(struct gii_source *src)
 {
 	cocoa_priv *priv;
 	NSEvent *ev;
@@ -777,7 +777,7 @@ static int GII_cocoa_poll(struct gii_source *src, void *arg)
 }	/* GII_cocoa_poll */
 
 
-static int GII_cocoa_close(struct gii_source *src)
+static void GII_cocoa_close(struct gii_source *src)
 {
 	cocoa_priv *priv = COCOA_PRIV(src);
 
@@ -786,7 +786,7 @@ static int GII_cocoa_close(struct gii_source *src)
 
 	DPRINT_MISC("cocoa: exit OK.\n");
 
-	return 0;
+	return;
 }	/* GII_cocoa_close */
 
 

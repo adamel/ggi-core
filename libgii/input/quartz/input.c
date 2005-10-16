@@ -111,7 +111,7 @@ static int GII_quartz_send_event(struct gii_source *src, gii_event *ev)
 }	/* GII_quartz_send_event */
 
 
-static int GII_quartz_close(struct gii_source *src)
+static void GII_quartz_close(struct gii_source *src)
 {
 	quartz_priv *priv = QUARTZ_PRIV(src);
 
@@ -120,7 +120,7 @@ static int GII_quartz_close(struct gii_source *src)
 
 	DPRINT_LIBS("exit ok.\n");
 
-	return 0;
+	return;
 }	/* GII_quartz_close */
 
 
