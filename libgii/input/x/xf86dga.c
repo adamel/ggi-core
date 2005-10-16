@@ -32,7 +32,7 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/xf86dga.h>
 #include "../x/xev.h"
@@ -51,14 +51,15 @@ typedef struct {
 	char	 key_vector[32];
 	int 	event_base;
 	int	error_base;
+	uint32_t nerve;
 } xdga_priv;
 
 #define XDGA_PRIV(inp)	((xdga_priv*)((inp)->priv))
 
-static inline void prepare_key_event( gii_input *inp, gii_event *giiev, 
-				      int keycode, XDGAEvent *dgaev)
+static inline void prepare_key_event(struct gii_source *src, gii_event *giiev, 
+				     int keycode, XDGAEvent *dgaev)
 {
-	xdga_priv  *priv = XDGA_PRIV(inp);
+	xdga_priv  *priv = XDGA_PRIV(src);
 	XComposeStatus compose_status;
 	XKeyEvent xkeyev;
 	KeySym xsym;
@@ -84,9 +85,9 @@ static inline void prepare_key_event( gii_input *inp, gii_event *giiev,
 #define TestFlag( packed, index ) \
 	(priv->key_vector[keycode/8] & (1<<(keycode&7))) 
 
-static gii_event_mask GII_xdga_eventpoll(gii_input *inp, void *arg)
+static int GII_xdga_eventpoll(struct gii_source *src)
 {
-	xdga_priv  *priv = XDGA_PRIV(inp);
+	xdga_priv  *priv = XDGA_PRIV(src);
 	XEvent xev;
 	XDGAEvent *dgaev = (XDGAEvent *)&xev;
 	gii_event giiev;
@@ -104,12 +105,12 @@ static gii_event_mask GII_xdga_eventpoll(gii_input *inp, void *arg)
 		XNextEvent(priv->disp, &xev);
 		keycode = dgaev->xkey.keycode;
 
-		_giiEventBlank( &giiev, sizeof(gii_event) );
+		giiEventBlank( &giiev, sizeof(gii_event) );
 
 		switch(dgaev->type - dga_event_base ) {
 
 		case KeyPress:
-			prepare_key_event(inp, &giiev, keycode, dgaev);
+			prepare_key_event(src, &giiev, keycode, dgaev);
 			if( TestFlag( priv->key_vector, keycode) ) {
 				giiev.any.type = evKeyRepeat;
 				rc |= emKeyRepeat;
@@ -119,143 +120,82 @@ static gii_event_mask GII_xdga_eventpoll(gii_input *inp, void *arg)
 			}
 			/*DPRINT("press(%c)\n", giiev.key.sym);*/
 			SetFlag(priv->key_vector, keycode);
-			_giiEvQueueAdd(inp, &giiev );
+			giiPostEvent(src, &giiev );
 			break;
 
 		case KeyRelease:
-			prepare_key_event(inp, &giiev, keycode, dgaev);
+			prepare_key_event(src, &giiev, keycode, dgaev);
 			giiev.any.type = evKeyRelease;
 			rc |= emKeyRelease;
 			/* DPRINT("release(%c)\n", giiev.key.sym);*/
 			ClearFlag(priv->key_vector, keycode);
-			_giiEvQueueAdd(inp, &giiev);
+			giiPostEvent(src, &giiev);
 			break;
 		}
 
 	}
 
-	return rc;
+	return GGI_OK;
 }
 
 
-static int GII_xdga_close(gii_input *inp)
+static void GII_xdga_close(struct gii_source *src)
 {
-	xdga_priv  *priv = XDGA_PRIV(inp);
-	
-	free(priv);
-	
-	DPRINT_MISC("GII_xdga_close(%p) called\n", inp);
+	xdga_priv  *priv = XDGA_PRIV(src);
 
-	return 0;
+	DPRINT_MISC("GII_xdga_close(%p) called\n", src);	
+
+	free(priv);
 }
 
 #if 0
-static gii_cmddata_getdevinfo mouse_devinfo =
+static struct gii_cmddata_devinfo mouse_devinfo =
 {
-	"XFree86-DGA Mouse",/* long device name */
-	"dgams",	/* shorthand */
+	"XFree86-DGA Mouse",	/* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
-	0,		/* num_buttons	(filled in runtime) */
-	0		/* num_axes 	(only for valuators) */
+	1,
+	0,0
 };
 #endif
 
-static gii_cmddata_getdevinfo key_devinfo =
+static struct gii_cmddata_devinfo key_devinfo =
 {
-	"XFree86-DGA Keyboard",/* long device name */
-	"dgakb",	/* shorthand */
-	emKey,		/* can_generate */
-	0,		/* num_buttons	(filled in runtime) */
-	0		/* num_axes 	(only for valuators) */
+	"XFree86-DGA Keyboard",   /* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emKey,
+	1,
+	0,0
 };
 
-/* dev 0 is keyboard, dev 1 is mouse */
-static void send_devinfo(gii_input *inp, int dev)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-	xdga_priv  *priv = XDGA_PRIV(inp);
+static const char* driver  = "input-xf86dga";
+static const char* version = "0.1.0";
 
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = priv->origin[dev];
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	switch (dev) {
-		/*
-	case XDGA_DEV_MOUSE:
-		*dinfo = mouse_devinfo;
-		break;
-		*/
-	case XDGA_DEV_KEY:
-		*dinfo = key_devinfo;
-		break;
-	default:
-		return;
-	}
-
-	_giiEvQueueAdd(inp, &ev);
-}
+EXPORTFUNC int GIIdl_xf86dga(struct gii_source *src,
+			     const char * target,
+			     const char *args,
+			     void *argptr);
 
 
-static int GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	xdga_priv  *priv = XDGA_PRIV(inp);
-
-	if ((ev->any.target & 0xffffff00) != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL)
-	{
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-
-		if (ev->any.target == GII_EV_TARGET_ALL) {
-			send_devinfo(inp, XDGA_DEV_KEY);
-			/*
-			send_devinfo(inp, XDGA_DEV_MOUSE);
-			*/
-
-			return 0;
-		} else if(ev->any.target==priv->origin[XDGA_DEV_KEY]) {
-			send_devinfo(inp, XDGA_DEV_KEY);
-			return 0;
-		/*
-		} else if(ev->any.target==priv->origin[XDGA_DEV_MOUSE]) {
-			send_devinfo(inp, XDGA_DEV_MOUSE);
-			return 0;
-		*/
-		} else
-			return GGI_EEVNOTARGET;
-
-	}
-
-	return GGI_EEVUNKNOWN;
-}
-
-
-EXPORTFUNC int GIIdl_xf86dga(gii_input *inp, const char *args, void *argptr);
-
-int GIIdl_xf86dga(gii_input *inp, const char *args, void *argptr)
+int GIIdl_xf86dga(struct gii_source *src,
+		  const char * target,
+		  const char *args,
+		  void *argptr)
 {
 	gii_inputxf86dga_arg *xdgaarg = argptr;
 	xdga_priv  *priv;
 	int minkey, maxkey;
-
-	DPRINT_MISC("GIIdlinit(%p) called for input-dga\n", inp);
-
-
+	
+	DPRINT_LIBS("GIIdl_xf86dga(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
 	/* TODO: use XOpenDisplay to get a display if one wasnt
 	 * provided? */
 	if (xdgaarg == NULL || xdgaarg->disp == NULL) {
@@ -272,46 +212,35 @@ int GIIdl_xf86dga(gii_input *inp, const char *args, void *argptr)
 
 	memset(priv->key_vector,0,sizeof(priv->key_vector));
 
-	inp->priv = priv;
+	src->priv = priv;
 
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_xdga_eventpoll;
-	inp->GIIclose = GII_xdga_close;
-
+	src->ops.poll = GII_xdga_eventpoll;
+	src->ops.close = GII_xdga_close;
+	
 	if (0 == (priv->origin[XDGA_DEV_KEY] =
-		_giiRegisterDevice(inp,&key_devinfo,NULL)))
+		  giiAddDevice(src,&key_devinfo,NULL)))
 	{
-		GII_xdga_close(inp);
+		GII_xdga_close(src);
 		return GGI_ENOMEM;
 	}
-
+	
 	/*
 	if (0 == (priv->origin[XDGA_DEV_MOUSE] =
-		_giiRegisterDevice(inp,&mouse_devinfo,NULL)))
+		giiAddDevice(src,&mouse_devinfo,NULL)))
 	{
-		GII_xdga_close(inp);
+		GII_xdga_close(src);
 		return GGI_ENOMEM;
 	}
 	*/
-
-
-	inp->targetcan = emKey; /* | emPointer; */
-	inp->curreventmask = emKey; /* | emPointer;*/
-
-	inp->maxfd = ConnectionNumber(priv->disp) + 1;
-	FD_SET(ConnectionNumber(priv->disp), &inp->fdset);
-
+	
+	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
+	
 	/*
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	*/
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
-
-	send_devinfo(inp, XDGA_DEV_KEY);
-	/*
-	send_devinfo(inp, XDGA_DEV_MOUSE);
-	*/
-
+	
 	XDGAQueryExtension( priv->disp, &priv->event_base, &priv->error_base);
 
 	XSync( priv->disp, True );
