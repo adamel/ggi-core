@@ -60,7 +60,7 @@ GII_save_handler(struct gii_source *src, gii_event *event)
 }
 
 
-static int
+static void
 GII_save_close(struct gii_source *src)
 {
 	save_priv *priv = src->priv;
@@ -83,7 +83,7 @@ GII_save_close(struct gii_source *src)
 
 	DPRINT_LIBS("GII_save_close done\n");
 
-	return 0;
+	return;
 }
 
 
