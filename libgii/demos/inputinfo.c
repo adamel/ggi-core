@@ -674,24 +674,24 @@ static void show_event(gii_event *ev)
 		show_command(&ev->cmd);
 		break;
 	case evExpose:
-		show_expose(ev);
+		show_expose((gii_expose_event *)ev);
 		break;
 	case evKeyPress:
 	case evKeyRelease:
 	case evKeyRepeat:
-		show_key(ev);
+		show_key((gii_key_event *)ev);
 		break;
 	case evPtrRelative:
 	case evPtrAbsolute:
-		show_pmove(ev);
+		show_pmove((gii_pmove_event *)ev);
 		break;
 	case evPtrButtonPress:
 	case evPtrButtonRelease:
-		show_pbutton(ev);
+		show_pbutton((gii_pbutton_event *)ev);
 		break;
 	case evValRelative:
 	case evValAbsolute:
-		show_valuator(ev);
+		show_valuator((gii_val_event *)ev);
 		break;
 	default:
 		printf("show_event: input type: %u\n",
@@ -704,7 +704,7 @@ static void show_event(gii_event *ev)
 
 int main(int ac, char** av)
 {
-	int i, n, rc, dump, quit;
+	int i, n, dump, quit;
 	gii_event ev;
 	
 	dump = 0;
