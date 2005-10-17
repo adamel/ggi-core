@@ -112,7 +112,7 @@ GII_tcp_handler(struct gii_source *src, gii_event *event)
 }
 
 
-static int
+static void
 GII_tcp_close(struct gii_source *src)
 {
 	gii_tcp_priv *priv = src->priv;
@@ -126,7 +126,7 @@ GII_tcp_close(struct gii_source *src)
 
 	DPRINT_LIBS("GII_tcp_close done\n");
 
-	return 0;
+	return;
 }
 
 
