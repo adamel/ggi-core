@@ -11,7 +11,7 @@
 **  listen API
 */
 struct listen_data {
-	char * preferred;
+	const char * preferred;
 };
 
 /*
@@ -68,7 +68,8 @@ static void listenMusic(struct gg_stem *stem, const char * music) {
 /*
 **  Part of the public listen API.
 */
-static void changeTaste(struct gg_stem *stem, char * new) {
+static void changeTaste(struct gg_stem *stem, const char *new)
+{
 	printf("I don't like %s anymore... I prefer %s from now.\n",
 	       LISTEN_DATA(stem)->preferred,
 	       new);
@@ -76,7 +77,12 @@ static void changeTaste(struct gg_stem *stem, char * new) {
 }
 
 
-static int _apiChange(void *arg, int flag, struct gg_api_change * change) {
+static int _apiChange(void *arg, int flag, void *data)
+{
+	struct gg_api_change *change;
+
+	change = (struct gg_api_change *)data;
+
 	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
 	       change->api->name,
 	       (void *)change->stem,
