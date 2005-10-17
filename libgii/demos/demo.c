@@ -107,7 +107,7 @@ int main(int argc, char **argv)
 	 * main() function. Most of them are pretty meaningless loop-counters
 	 * and helper-variables.
 	 */
-	int x, res;
+	int x;
 	struct timeval tval;
 
 	gii_input       inp;
