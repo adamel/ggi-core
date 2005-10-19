@@ -324,19 +324,19 @@ static void libvga_to_options(char *str, char *options)
 	while (sscanf(str, " %s%n", buf, &len) == 1) {
 		
 		if (strcasecmp(buf, "SetRTS") == 0) {
-			strcat(options, "r1");
+			ggstrlcat(options, "r1", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "ClearRTS") == 0) {
-			strcat(options, "r0");
+			ggstrlcat(options, "r0", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "LeaveRTS") == 0) {
 			/* nothing to do */
 		} else
 		if (strcasecmp(buf, "SetDTR") == 0) {
-			strcat(options, "d1");
+			ggstrlcat(options, "d1", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "ClearDTR") == 0) {
-			strcat(options, "d0");
+			ggstrlcat(options, "d0", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "LeaveDTR") == 0) {
 			/* nothing to do */
@@ -407,14 +407,14 @@ static int get_from_XF86Config(const char *filename,
 				ggstrlcpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 			} else if (0==strncasecmp(lineptr,"BaudRate",8)) {
 				lineptr+=6;
-				strcat(options, "b");
+				ggstrlcat(options, "b", MAX_OPTLEN);
 				ggstrlcat(options,get_value_from_XF86Config(lineptr),10);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearRTS",8)) {
-				strcat(options, "r0");
+				ggstrlcat(options, "r0", MAX_OPTLEN);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearDTR",8)) {
-				strcat(options, "d0");
+				ggstrlcat(options, "d0", MAX_OPTLEN);
 				OptionCount++;
 			} 
 			if (OptionCount>3) {
@@ -445,7 +445,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 
 	/* supply defaults for missing bits */
 	if (*_devname == '\0') {
-		strcpy(_devname, "/dev/mouse");
+		ggstrlcpy(_devname, "/dev/mouse", MAX_OPTLEN);
 	}
 
 	if (*protname == '\0' || strcmp(protname, "auto") == 0) {
@@ -463,7 +463,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 
 			dirname = ggGetUserDir();
 			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				sprintf(fname, "%s%s", dirname, appendstr);
+				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, _devname)
 				    == 0) {
 					return;
@@ -472,7 +472,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 
 			dirname = ggGetAPIEnv(libgii, "CONFDIR");
 			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				sprintf(fname, "%s%s", dirname, appendstr);
+				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, _devname)
 				    == 0) {
 					return;
@@ -481,7 +481,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 		} while (0);
 
 		if (strncmp(_devname, "/dev/gpm", 8) == 0) {
-			strcpy(protname, "msc");
+			ggstrlcpy(protname, "msc", MAX_OPTLEN);
 			return;
 		}
 #ifdef HAVE_LINUX_DEVICE_CHECK
@@ -493,10 +493,10 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 			    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
 				switch (MINOR(m_stat.st_rdev)) {
 				case 1:
-					strcpy(protname, "ps2");
+					ggstrlcpy(protname, "ps2", MAX_OPTLEN);
 					return;
 				default:
-					strcpy(protname, "bm");
+					ggstrlcpy(protname, "bm", MAX_OPTLEN);
 					return;
 				}
 			}
@@ -511,7 +511,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 			if (len > 0 && len < 1024) {
 				buf[len] = '\0';
 				if (strstr(buf, "gpm") != NULL) {
-					strcpy(protname, "msc");
+					ggstrlcpy(protname, "msc", MAX_OPTLEN);
 					return;
 				}
 			}

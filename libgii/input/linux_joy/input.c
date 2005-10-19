@@ -143,7 +143,7 @@ static int GII_joystick_init(gii_input *inp, const char *filename)
 	}
 
 	if (ioctl(fd, JSIOCGNAME(sizeof(name)), name) < 0) {
-		strcpy(name, "Unknown");
+		ggstrlcpy(name, "Unknown", sizeof(name));
 	}
 
 	DPRINT("Linux_joy: Joystick driver name `%s'.\n", name);

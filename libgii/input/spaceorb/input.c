@@ -62,7 +62,7 @@
 #define ABS(n)	((n) < 0 ? -(n) : (n))
 #endif
 
-
+#define MAX_OPTLEN      255
 #define MAX_PACKET_BUF  256
 #define MAX_GREETING	100
 
@@ -436,13 +436,13 @@ parse_spaceorb_specifier(const char *spec, char *_devname, char *options)
 	*_devname = *options = 0;
 
 	if (spec) {
-		parse_field(options, 255,
-			    parse_field(_devname, 255, spec));
+		parse_field(options, MAX_OPTLEN,
+			    parse_field(_devname, MAX_OPTLEN, spec));
 	}
 	
 	/* supply defaults for missing bits */
 	if (*_devname == 0) {
-		strcpy(_devname, "/dev/spaceorb");
+		ggstrlcpy(_devname, "/dev/spaceorb", MAX_OPTLEN);
 	}
 }
 
@@ -488,8 +488,8 @@ static inline int
 GII_spaceorb_init(struct gii_source *src, const char *typname)
 {
 	SpaceOrbHook *orb;
-	char _devname[256];
-	char options[256];
+	char _devname[MAX_OPTLEN+1];
+	char options[MAX_OPTLEN+1];
 	int dtr=-1, rts=-1, baud=-1;
 	int ret;
 
