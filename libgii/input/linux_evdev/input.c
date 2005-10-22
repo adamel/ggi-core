@@ -39,12 +39,12 @@
 
 #define SKIPWHITE(str)	while (isspace((uint8_t)*(str))) (str)++
 
-static char *events[EV_MAX + 1] =
+static const char *events[EV_MAX + 1] =
     { "Reset", "Key", "Relative", "Absolute", NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, "LED", "Sound", NULL, "Repeat"
 };
-static char *keys[KEY_MAX + 1] =
+static const char *keys[KEY_MAX + 1] =
     { "Reserved", "Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
 	"Minus", "Equal", "Backspace",
 	"Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P",
@@ -121,24 +121,24 @@ static char *keys[KEY_MAX + 1] =
 };
 
 #if 0	/* defined but not used */
-static char *absval[5] = { "Value", "Min  ", "Max  ", "Fuzz ", "Flat " };
+static const char *absval[5] = { "Value", "Min  ", "Max  ", "Fuzz ", "Flat " };
 #endif
-static char *relatives[REL_MAX + 1] =
+static const char *relatives[REL_MAX + 1] =
     { "X", "Y", "Z", NULL, NULL, NULL, "HWheel", "Dial", "Wheel" };
-static char *absolutes[ABS_MAX + 1] =
+static const char *absolutes[ABS_MAX + 1] =
     { "X", "Y", "Z", "Rx", "Ry", "Rz", "Throttle", "Rudder", 
       "Wheel", "Gas", "Brake", NULL, NULL, NULL, NULL, NULL,
       "Hat0X", "Hat0Y", "Hat1X", "Hat1Y", "Hat2X", "Hat2Y", "Hat3X", "Hat 3Y",
       "Pressure", "Distance", "XTilt", "YTilt"
 };
-static char *leds[LED_MAX + 1] =
+static const char *leds[LED_MAX + 1] =
     { "NumLock", "CapsLock", "ScrollLock", "Compose", "Kana", "Sleep",
 	"Suspend", "Mute"
 };
-static char *repeats[REP_MAX + 1] = { "Delay", "Period" };
-static char *sounds[SND_MAX + 1] = { "Bell", "Click" };
+static const char *repeats[REP_MAX + 1] = { "Delay", "Period" };
+static const char *sounds[SND_MAX + 1] = { "Bell", "Click" };
 
-static char **names[EV_MAX + 1] =
+static const char **names[EV_MAX + 1] =
 	{ events, keys, relatives, absolutes, NULL, NULL, NULL, NULL, 
 	  NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 
 	  NULL, leds, sounds, repeats
@@ -306,6 +306,9 @@ static int GIIclose(struct gii_input *inp)
 	return 0;
 }
 
+
+EXPORTFUNC int GIIdl_linux_evdev(gii_input * inp,
+				const char *args, void *argptr);
 
 int GIIdl_linux_evdev(gii_input * inp, const char *args, void *argptr)
 {
