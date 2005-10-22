@@ -596,7 +596,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 		break;
 	}
 
-//	_giiEvQueueAdd(inp, &ev);
+//	giiPostEvent(src, &ev);
 	return result;
 }	/* DefaultApplicationEventHandler */
 

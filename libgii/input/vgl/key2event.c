@@ -431,7 +431,7 @@ GII_vgl_key2event(struct gii_input *inp, int keycode)
 			((priv->kbd_state & SLKDOWN) ? GII_MOD_SCROLL : 0) |
 			((priv->kbd_state & CLKDOWN) ? GII_MOD_CAPS : 0));
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 	
 	return ret;
 }

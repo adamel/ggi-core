@@ -114,7 +114,7 @@ int touchscreen_sendvalinfo(gii_input *inp, int val)
   
   *VI = ts_valinfo[val];
   
-  return _giiEvQueueAdd(inp, &ev);
+  return giiPostEvent(inp, &ev);
 }
 
 
@@ -138,7 +138,7 @@ int touchscreen_senddevinfo(gii_input * inp)
   dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
   *dinfo = *(TOUCHSCREEN_PRIV(inp)->dev_info);
   
-  return _giiEvQueueAdd(inp, &ev);
+  return giiPostEvent(inp, &ev);
 }
 
 
@@ -343,7 +343,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.val.value[0] = x;
       ev.val.value[1] = y;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
       sent |= emValAbsolute;
     }
 
@@ -365,7 +365,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.pmove.z      = 0;
       ev.pmove.wheel  = 0;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
       sent |= emPtrAbsolute;
     }
   
@@ -396,7 +396,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.pmove.origin = inp->origin;
       ev.pbutton.button = 1;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
     }
 
   return sent;

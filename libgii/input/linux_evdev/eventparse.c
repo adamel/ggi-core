@@ -253,7 +253,7 @@ dispatch_event(struct gii_source *src, struct input_event *event)
 
 	ret = dispatcher(src, event, &ev);
 
-	if (ret) _giiEvQueueAdd(src, &ev);
+	if (ret) giiPostEvent(src, &ev);
 
 	return ret;
 }

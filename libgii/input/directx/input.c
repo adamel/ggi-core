@@ -136,7 +136,7 @@ send_synthetic_key(gii_input *inp, uint32_t sym)
 	ev.key.type      = evKeyPress;
 	ev.key.sym       = sym;
 	ev.key.label     = GIIK_VOID;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
@@ -146,7 +146,7 @@ send_synthetic_key(gii_input *inp, uint32_t sym)
 	ev.key.type      = evKeyRelease;
 	ev.key.sym       = sym;
 	ev.key.label     = GIIK_VOID;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	return emKeyPress | emKeyRelease;
 }
@@ -339,7 +339,7 @@ GII_send_key(gii_input *inp, uint32_t scan, uint8_t press)
 	}
 
 	if(ret)
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 
 	return ret;
 }
@@ -369,7 +369,7 @@ GII_send_ptr(gii_input *inp, int relative,
 			ev.pmove.wheel = data;
 		if((type == DIMOFS_X) && (type2 == DIMOFS_Y))
 			ev.pmove.y = data2;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return relative ? emPtrRelative : emPtrAbsolute;
 
 	case DIMOFS_BUTTON0:	/* Key Press/Release */
@@ -387,7 +387,7 @@ GII_send_ptr(gii_input *inp, int relative,
 		ev.any.type = data ? evPtrButtonPress : evPtrButtonRelease;
 		ev.any.origin = priv->originptr;
 		ev.pbutton.button = GII_PBUTTON_(1 + type - DIMOFS_BUTTON0);
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return data ? emPtrButtonPress : emPtrButtonRelease;
 	}			/* End switch */
 
@@ -409,7 +409,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 		ev.key.button = 1 + type - DIJOFS_BUTTON(0);
 		ev.key.sym = GIIK_VOID;
 		ev.key.label = GIIK_VOID;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return data ? emKeyPress : emKeyRelease;
 	}
 
@@ -430,7 +430,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 			ev.key.button = 1 + povbtn;
 			ev.key.sym = GIIK_VOID;
 			ev.key.label = GIIK_VOID;
-			_giiEvQueueAdd(inp, &ev);
+			giiPostEvent(inp, &ev);
 			return emKeyRelease;
 		}
 		_giiEventBlank(&ev, sizeof(gii_val_event));
@@ -440,7 +440,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 		ev.val.first = povaxis;
 		ev.val.count = 1;
 		ev.val.value[0] = data;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		if (!dev->btn[povbtn]) {
 			/* First POV direction */
 			dev->btn[povbtn] = 128;
@@ -452,7 +452,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 			ev.key.button = 1 + povbtn;
 			ev.key.sym = GIIK_VOID;
 			ev.key.label = GIIK_VOID;
-			_giiEvQueueAdd(inp, &ev);
+			giiPostEvent(inp, &ev);
 			return emValAbsolute | emKeyPress;
 		}
 		return emValAbsolute;
@@ -465,7 +465,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 	ev.val.first = type;
 	ev.val.count = 1;
 	ev.val.value[0] = data;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 	return emValAbsolute;
 }
 
@@ -769,7 +769,7 @@ send_devinfo(gii_input *inp, uint32_t origin, gii_cmddata_getdevinfo *devinfo)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = *devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 static int
@@ -810,7 +810,7 @@ send_valinfo(gii_input *inp, uint32_t origin, gii_di_priv_dev *dev, uint32_t val
 
 	*vinfo = obj->valinfo;
 
-	return _giiEvQueueAdd(inp, &ev);
+	return giiPostEvent(inp, &ev);
 }
 
 

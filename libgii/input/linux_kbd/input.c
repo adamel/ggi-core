@@ -276,7 +276,7 @@ GII_keyboard_flush_keys(struct gii_source *src)
 			ev.key.button, ev.key.modifiers, ev.key.sym,
 			ev.key.label);
 
-		_giiEvQueueAdd(src, &ev);
+		giiPostEvent(src, &ev);
 
 		rc |= emKeyRelease;
 	}
@@ -542,7 +542,7 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 	ev.any.size   = sizeof(gii_key_event);
 	ev.any.origin = src->origin;
 
-	_giiEvQueueAdd(src, &ev);
+	giiPostEvent(src, &ev);
 
 	return (1 << ev.any.type);
 }

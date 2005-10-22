@@ -184,7 +184,7 @@ static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
                 ge->key.label = ge->key.sym = GIIK_VOID;
         }
 	
-	_giiEvQueueAdd(inp, ge);
+	giiPostEvent(inp, ge);
 	
 	return (1 << ge->any.type);
 }
@@ -221,7 +221,7 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 		ge->pmove.x = ke->pmove.x;
 		ge->pmove.y = ke->pmove.y;
 		
-		_giiEvQueueAdd(inp, ge);
+		giiPostEvent(inp, ge);
 	}
 	else {
 		int i;
@@ -246,7 +246,7 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 			if (ke->pbutton.button & mask) {
 			
 				ge->pbutton.button = i;
-				_giiEvQueueAdd(inp, ge);
+				giiPostEvent(inp, ge);
 			}
 			mask <<= 1;
 		}
@@ -320,7 +320,7 @@ static void send_devinfo(gii_input *inp)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 	
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 static int GII_kii_send_event(gii_input *inp, gii_event *ev)

@@ -76,7 +76,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
     dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
     *dinfo = touchscreen_devinfo;
     
-    _giiEvQueueAdd(inp, &ev);
+    giiPostEvent(inp, &ev);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -109,7 +109,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 
 	DPRINT_EVENTS("ipaq_touchscreen: Generated pmove event (%d,%d)!\n",
 		      ev.pmove.x, ev.pmove.y);
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	tshook->sent |= emPtrAbsolute;
     }
@@ -137,7 +137,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 	ev.pmove.origin = inp->origin;
 	ev.pbutton.button = 1;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
     }
 }
 

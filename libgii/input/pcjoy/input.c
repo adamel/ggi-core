@@ -119,7 +119,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 			ev.key.modifiers=0;
 			ev.key.sym=ev.key.label=GIIK_VOID;
 			ev.key.button=x;
-			_giiEvQueueAdd(inp,&ev);
+			giiPostEvent(inp,&ev);
 		}
 	for(x=0;x<4;x++)
 		if (joy->last.axis[x]!=joy->curr.axis[x])
@@ -141,7 +141,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 				ev.val.changed++;
 			}
 #endif
-			_giiEvQueueAdd(inp,&ev);
+			giiPostEvent(inp,&ev);
 		}
 
 	joy->last=joy->curr;

@@ -251,7 +251,7 @@ GII_joystick_handle_data(struct gii_source *src)
 			ev.val.value[i] = priv->axes[i];
 		}
 
-		_giiEvQueueAdd(src, &ev);
+		giiPostEvent(src, &ev);
 
 		result |= emValAbsolute;
 		break;
@@ -278,7 +278,7 @@ GII_joystick_handle_data(struct gii_source *src)
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
 
-		_giiEvQueueAdd(src, &ev);
+		giiPostEvent(src, &ev);
 
 		result |= (1 << ev.any.type);
 		break;

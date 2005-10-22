@@ -86,7 +86,7 @@ static void send_devinfo(gii_input *inp)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 

@@ -271,7 +271,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 			ev.key.button, ev.key.modifiers, ev.key.sym, 
 			ev.key.label);
 		
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 
 		rc |= emKeyRelease;
 	}
@@ -511,7 +511,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 	ev.any.size   = sizeof(gii_key_event);
 	ev.any.origin = inp->origin;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	return (1 << ev.any.type);
 }
@@ -603,7 +603,7 @@ static void send_devinfo(gii_input *inp)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 

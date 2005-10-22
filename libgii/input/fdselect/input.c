@@ -77,7 +77,7 @@ static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
 	ev.any.origin=inp->origin;
 	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
 	/* fixme - be more precise ! */
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	return evInformation;
 }
@@ -120,7 +120,7 @@ static void send_devinfo(gii_input *inp)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 
