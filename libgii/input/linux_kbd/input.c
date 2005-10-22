@@ -28,7 +28,8 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii.h>
+#include <ggi/gii-module.h>
+#include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -253,7 +254,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 		if (! (inp->curreventmask & emKeyRelease)) continue;
 
 		/* Send a key-release event */
-		_giiEventBlank(&ev, sizeof(gii_key_event));
+		giiEventBlank(&ev, sizeof(gii_key_event));
 
 		ev.any.type   = evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
@@ -373,7 +374,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 	int symval, labelval;
 	gii_event_mask mask;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	if (code & 0x80) {
 		code &= 0x7f;
@@ -618,7 +619,7 @@ static void send_devinfo(gii_input *inp)
 
 	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
-	_giiEventBlank(&ev, size);
+	giiEventBlank(&ev, size);
 
 	ev.any.size   = size;
 	ev.any.type   = evCommand;
