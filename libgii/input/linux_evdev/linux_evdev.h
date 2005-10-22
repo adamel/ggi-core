@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <linux/input.h>
@@ -38,15 +38,18 @@
 #define test_bit(bit, array)    ((array[LONG(bit)] >> OFF(bit)) & 1)
 
 typedef struct {
+	uint32_t origin;
+	uint32_t nerve;
+
 	int fd;
 	int eof;
 	unsigned long bit[EV_MAX][NBITS(KEY_MAX)];
-	gii_cmddata_getdevinfo devinfo;
-	gii_cmddata_getvalinfo valinfo[KEY_MAX];
+	struct gii_cmddata_devinfo devinfo;
+	struct gii_cmddata_valinfo valinfo[KEY_MAX];
 } gii_levdev_priv;
 
 #define LEVDEV_PRIV(inp)  ((gii_levdev_priv *) inp->priv)
 
-gii_event_mask GII_levdev_poll(struct gii_input *inp, void *arg);
+int GII_levdev_poll(struct gii_source *src);
 
-uint32_t GII_levdev_key2label(struct gii_input *inp, unsigned short key);
+uint32_t GII_levdev_key2label(struct gii_source *src, unsigned short key);
