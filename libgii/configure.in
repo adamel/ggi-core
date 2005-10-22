@@ -256,7 +256,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	asm/sharp_ts.h						\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
-	linux/h3600_ts.h 					\
+	linux/h3600_ts.h					\
 	termios.h windows.h shlobj.h				\
 	c_asm.h							\
 	ApplicationServices/ApplicationServices.h		\
@@ -659,7 +659,7 @@ if test "x$ac_cv_header_linux_joystick_h" != "xyes"; then
 	build_linux_joy_input="no"
 fi
 
-if test "x$ac_cv_header_linux_evdev_input_h" != "xyes"; then
+if test "x$ac_cv_header_linux_input_h" != "xyes"; then
 	build_linux_evdev_input="no"
 fi
 
