@@ -383,7 +383,7 @@ GII_vgl_key2event(struct gii_input *inp, int keycode)
 	gii_event ev;
 	int ret, up, action;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	if ((up = keycode & KBD_KEY_RELEASED)) {
 		ev.any.type = evKeyRelease;

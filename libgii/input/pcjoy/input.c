@@ -108,7 +108,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 	for(x=0;x<4;x++)
 		if ((joy->last.button&(1<<x))!=(joy->curr.button&(1<<x)))
 		{
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.key.size=sizeof(gii_key_event);
 			ev.key.type=(joy->curr.button&(1<<x)) ?
 				evKeyPress : evKeyRelease;
@@ -124,7 +124,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 	for(x=0;x<4;x++)
 		if (joy->last.axis[x]!=joy->curr.axis[x])
 		{
-			_giiEventBlank(&ev, sizeof(gii_val_event));
+			giiEventBlank(&ev, sizeof(gii_val_event));
 			ev.size=sizeof(gii_val_event);
 			DPRINT_MISC("input-pcjoy: read VAL\n");
 			ev.val.type=evValAbsolute;

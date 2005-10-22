@@ -76,7 +76,7 @@ static void send_devinfo(gii_input *inp)
 
 	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
-	_giiEventBlank(&ev, size);
+	giiEventBlank(&ev, size);
 	
 	ev.any.size   = size;
 	ev.any.type   = evCommand;

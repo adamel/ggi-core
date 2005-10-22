@@ -66,7 +66,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
 
     DPRINT_MISC("ipaq_touchscreen sending devinfo\n");
     
-    _giiEventBlank(&ev, size);
+    giiEventBlank(&ev, size);
     
     ev.any.size   = size;
     ev.any.type   = evCommand;
@@ -96,7 +96,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
     }
 
     if (inp->curreventmask & emPtrAbsolute && new_event.pressure) {
-	_giiEventBlank(&ev, sizeof(gii_pmove_event));
+	giiEventBlank(&ev, sizeof(gii_pmove_event));
 	
 	ev.pmove.size   = sizeof(gii_pmove_event);
 	ev.pmove.type   = evPtrAbsolute;
@@ -115,7 +115,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
     }
 
     if (inp->curreventmask & (emPtrButtonPress | emPtrButtonRelease)) {
-	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+	giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	if (inp->curreventmask & emPtrButtonPress &&
 	    new_event.pressure && !tshook->is_pressed) {
 	    /* touches surface */

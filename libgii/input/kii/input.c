@@ -129,7 +129,7 @@ static gii_cmddata_getdevinfo devinfo =
 static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
 	const kii_event_t *ke)
 {
-	_giiEventBlank(ge, sizeof(gii_key_event));
+	giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
 	ge->any.origin = inp->origin;
 	
@@ -201,7 +201,7 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 	if (ke->any.type < KII_EV_PTR_BUTTON_PRESS) {
 
 		/* pointer move event */
-    		_giiEventBlank(ge, sizeof(gii_pmove_event));
+    		giiEventBlank(ge, sizeof(gii_pmove_event));
 		
 		switch (ke->any.type) {
 		
@@ -227,7 +227,7 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 		int i;
 		kii_u_t mask = 1;
 
-    		_giiEventBlank(ge, sizeof(gii_pbutton_event));
+    		giiEventBlank(ge, sizeof(gii_pbutton_event));
 		switch (ke->any.type) {
 		
 		case KII_EV_PTR_BUTTON_PRESS:
@@ -310,7 +310,7 @@ static void send_devinfo(gii_input *inp)
 	
 	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 	
-	_giiEventBlank(&ev, size);
+	giiEventBlank(&ev, size);
 	
 	ev.any.size = size;
 	ev.any.type = evCommand;
