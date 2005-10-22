@@ -28,8 +28,6 @@
 
 #include "config.h"
 #include "linux_evdev.h"
-#include <ggi/gg.h>
-#include <ggi/internal/gii.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -39,12 +37,12 @@
 
 #define SKIPWHITE(str)	while (isspace((uint8_t)*(str))) (str)++
 
-static char *events[EV_MAX + 1] =
+static const char *events[EV_MAX + 1] =
     { "Reset", "Key", "Relative", "Absolute", NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, "LED", "Sound", NULL, "Repeat"
 };
-static char *keys[KEY_MAX + 1] =
+static const char *keys[KEY_MAX + 1] =
     { "Reserved", "Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
 	"Minus", "Equal", "Backspace",
 	"Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P",
@@ -121,35 +119,35 @@ static char *keys[KEY_MAX + 1] =
 };
 
 #if 0	/* defined but not used */
-static char *absval[5] = { "Value", "Min  ", "Max  ", "Fuzz ", "Flat " };
+static const char *absval[5] = { "Value", "Min  ", "Max  ", "Fuzz ", "Flat " };
 #endif
-static char *relatives[REL_MAX + 1] =
+static const char *relatives[REL_MAX + 1] =
     { "X", "Y", "Z", NULL, NULL, NULL, "HWheel", "Dial", "Wheel" };
-static char *absolutes[ABS_MAX + 1] =
+static const char *absolutes[ABS_MAX + 1] =
     { "X", "Y", "Z", "Rx", "Ry", "Rz", "Throttle", "Rudder", 
       "Wheel", "Gas", "Brake", NULL, NULL, NULL, NULL, NULL,
       "Hat0X", "Hat0Y", "Hat1X", "Hat1Y", "Hat2X", "Hat2Y", "Hat3X", "Hat 3Y",
       "Pressure", "Distance", "XTilt", "YTilt"
 };
-static char *leds[LED_MAX + 1] =
+static const char *leds[LED_MAX + 1] =
     { "NumLock", "CapsLock", "ScrollLock", "Compose", "Kana", "Sleep",
 	"Suspend", "Mute"
 };
-static char *repeats[REP_MAX + 1] = { "Delay", "Period" };
-static char *sounds[SND_MAX + 1] = { "Bell", "Click" };
+static const char *repeats[REP_MAX + 1] = { "Delay", "Period" };
+static const char *sounds[SND_MAX + 1] = { "Bell", "Click" };
 
-static char **names[EV_MAX + 1] =
+static const char **names[EV_MAX + 1] =
 	{ events, keys, relatives, absolutes, NULL, NULL, NULL, NULL, 
 	  NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 
 	  NULL, leds, sounds, repeats
 	};
 
-static void init_devinfo(gii_input * inp)
+static void init_devinfo(struct gii_source *src)
 {
 	unsigned int i, n = 0;
 	int _abs[5];
 
-	gii_levdev_priv *priv = inp->priv;
+	gii_levdev_priv *priv = src->priv;
 
 	memset(&(priv->devinfo), 0, sizeof(priv->devinfo));
 	ioctl(priv->fd, EVIOCGNAME(sizeof(priv->devinfo.longname)),
@@ -215,99 +213,29 @@ static void init_devinfo(gii_input * inp)
 	}
 }
 
-static void send_devinfo(gii_input * inp)
+
+static void GIIclose(struct gii_source *src)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size =
-	    sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getdevinfo);
-
-	gii_levdev_priv *priv = inp->priv;
-
-	_giiEventBlank(&ev, size);
-
-	ev.any.size = size;
-	ev.any.type = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = priv->devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-static void send_valinfo(gii_input * inp, uint32_t n)
-{
-	gii_event ev;
-	gii_cmddata_getvalinfo *vinfo;
-	size_t size =
-	    sizeof(gii_cmd_nodata_event) + sizeof(gii_cmddata_getvalinfo);
-	gii_levdev_priv *priv = inp->priv;
-
-	_giiEventBlank(&ev, size);
-
-	ev.any.size = size;
-	ev.any.type = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code = GII_CMDCODE_GETVALINFO;
-
-	vinfo = (gii_cmddata_getvalinfo *) ev.cmd.data;
-	*vinfo = priv->valinfo[n];
-	_giiEvQueueAdd(inp, &ev);
-}
-
-
-static int GIIsendevent(gii_input * inp, gii_event * ev)
-{
-	gii_levdev_priv *priv = inp->priv;
-
-	if (ev->any.target != inp->origin
-	    && ev->any.target != GII_EV_TARGET_ALL)
-		return GGI_EEVNOTARGET;	/* not for us */
-
-	if (ev->any.type != evCommand)
-		return GGI_EEVUNKNOWN;
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
-		gii_cmddata_getvalinfo *vi =
-		    (gii_cmddata_getvalinfo *) ev->cmd.data;
-		if (vi->number == GII_VAL_QUERY_ALL) {
-			if (test_bit(3, priv->bit[0])) {
-				uint32_t i;
-				for (i = 0; i < KEY_MAX; i++)
-					if (test_bit(i, priv->bit[3]))
-						send_valinfo(inp, i);
-			}
-			return 0;
-		}
-
-		send_valinfo(inp, vi->number);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
-
-static int GIIclose(struct gii_input *inp)
-{
-	gii_levdev_priv *priv = inp->priv;
+	gii_levdev_priv *priv = src->priv;
 
 	if (priv->fd)
 		close(priv->fd);
 	free(priv);
 
-	return 0;
+	return;
 }
 
 
-int GIIdl_linux_evdev(gii_input * inp, const char *args, void *argptr)
+
+EXPORTFUNC int GIIdl_linux_evdev(struct gii_source *src,
+				const char *target,
+				const char *args,
+				void *argptr);
+
+int GIIdl_linux_evdev(struct gii_source *src,
+			const char *target,
+			const char *args,
+			void *argptr)
 {
 	const char *devname = "/dev/input/event0";
 	gii_levdev_priv *priv;
@@ -328,30 +256,23 @@ int GIIdl_linux_evdev(gii_input * inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if (_giiRegisterDevice(inp, &priv->devinfo, &priv->valinfo[0]) == 0) {
+	priv->origin = giiAddDevice(src, &priv->devinfo, &priv->valinfo[0]);
+	if (priv->origin == 0) {
 		free(priv);
 		close(fd);
 		return GGI_ENOMEM;
 	}
 
 
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_levdev_poll;
-	inp->GIIclose = GIIclose;
-
-	inp->targetcan = emAll;
-	inp->curreventmask = emAll;
-
-	inp->maxfd = fd + 1;
-	FD_SET(fd, &inp->fdset);
+	src->ops.poll = GII_levdev_poll;
+	src->ops.close = GIIclose;
 
 	priv->fd = fd;
 	priv->eof = 0;
 
-	inp->priv = priv;
+	src->priv = priv;
 
-	init_devinfo(inp);
-	send_devinfo(inp);
+	init_devinfo(src);
 
 	DPRINT_LIBS("Linux evdev up.\n");
 
