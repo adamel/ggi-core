@@ -27,12 +27,12 @@
 
 #include "config.h"
 #include "linux_evdev.h"
-
+#include <ggi/gii-keyboard.h>
 
 
 
 uint32_t
-GII_levdev_key2label(struct gii_input *inp, unsigned short key)
+GII_levdev_key2label(struct gii_source *src, unsigned short key)
 {
 	uint32_t label = GIIK_NIL;
 
