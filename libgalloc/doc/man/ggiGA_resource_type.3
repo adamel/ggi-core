@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_type" 3 "2005-10-11" "libgalloc-current" GGI
+.TH "ggiGA_resource_type" 3 "2005-10-24" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_type\fR : Types of resources
 .SH SYNOPSIS
@@ -186,17 +186,19 @@ detailed information, see the section on resource properties.
 .SH ADVANCED LIST STRUCTURES WITH TAGS
 Additionally to what has been said about the \fItag\fR field in
 \f(CWggiGA_resource_state(3)\fR, it is possible to nest tag groups
-with so called \fItag heads\fR.
+with the so called \fItag heads\fR.
 
-\fItag heads\fR are virtual resources and don't exist within the
-normal resource list. They bind two tag groups together.
+\fITag heads\fR are virtual resources and only exist in libgalloc's
+target's static resource list (AKA feature description list).
+They are therefore only relevant for libgalloc target developers.
+Tag heads bind two tag groups together in a form of ring list.
 
 For motor/carb tag groups, there are situations where you have
 a set of resources A nad a set of resources B, and you are only
 allowed to use resources that are either in A or in B, but you
 cannot allocate resources from both A and B at the same time.
 
-Tagheads are also used for tank tag groups to determine which
+Tag heads are also used for tank tag groups to determine which
 resources are allowed to share the same storage space with which
 other resources, when you have a situation where A and B can share
 the same storage as C, but A cannot share storage with B:
