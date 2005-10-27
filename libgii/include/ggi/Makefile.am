@@ -1,9 +1,10 @@
 SUBDIRS = internal input
 
-giiincludedir = ${includedir}/ggi
-giiinclude_HEADERS = errors.h gg.h system.h events.h keyboard.h gii.h \
-	gii-unix.h gg-defs.h gii-defs.h gg-queue.h gg-tree.h
+giiincludedir = $(includedir)/ggi
+giiinclude_HEADERS = errors.h events.h \
+	gg.h gg-defs.h gg-queue.h gg-tree.h \
+	gii.h gii-defs.h gii-unix.h \
+	keyboard.h system.h
 
 DISTCLEANFILES = Makefile system.h
 MAINTAINERCLEANFILES = Makefile.in
-
