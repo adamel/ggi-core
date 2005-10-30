@@ -267,7 +267,7 @@ static int ggi_xdga_validate_mode(ggi_visual * vis, int num,
 	ggi_x_priv *priv;
 	XDGAMode *dgamodes;
 	ggi_checkmode_t *cm;
-	int i;
+	intptr_t i;
 	int err;
 	int no_modes = 1;	/* true we haven't found a mode */
 
