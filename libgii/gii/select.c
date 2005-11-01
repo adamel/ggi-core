@@ -169,7 +169,7 @@ new_reaction(struct gii_source *src, int type, uint32_t *nrv)
 	rea->nerve  = nrv;
 	rea->source = src;
 	
-	/* Normal reaction*/
+	/* Normal reactions have a nerve. */
 	if(rea->nerve)
 		*rea->nerve = 0;
 	if(src)
@@ -313,7 +313,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		
 		DPRINT_REACTOR("- timer exhausted at %i.%06i for source %s.\n",rea->_.timer.at.tv_sec, rea->_.timer.at.tv_usec, rea->source);
 		timers++;
-		*rea->nerve++;
+		(*rea->nerve)++;
 		
 		if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
 			DPRINT("- adding source %p to poll list\n", (void*)rea->source);
@@ -459,7 +459,7 @@ select_fds:
 			   ((rea->_.fd.mode & GII_NERVE_FD_WRITE) &&
 			    FD_ISSET(rea->_.fd.fd, &wfds))) {
 				DPRINT_REACTOR("- seen fd %i for source %p.\n",rea->_.fd.fd, (void*)rea->source);
-				*rea->nerve++;
+				(*rea->nerve)++;
 				if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
 					DPRINT("- adding source %p to poll list\n", (void*)rea->source);
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);

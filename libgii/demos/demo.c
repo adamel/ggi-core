@@ -256,6 +256,9 @@ int main(int argc, char **argv)
 		test_gii_poll(inp,&tval);
 	}
 
+	printf("Terminating normally.\n");
+	
+
 do_close:
 	giiClose(inp,  GII_EV_TARGET_ALL);
 do_detach:
