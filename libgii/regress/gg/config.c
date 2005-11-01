@@ -108,7 +108,7 @@ static void testcase3(const char *desc)
 	};
 
 	const char *expected_symbol[] = {
-		"",
+		NULL,
 		"Xsymbol",
 		NULL
 	};
@@ -133,7 +133,15 @@ static void testcase3(const char *desc)
 				err = 1;
 				break;
 			}
-			if (strcmp(match.symbol, expected_symbol[n]) != 0) {
+			if (match.symbol == NULL) {
+				if (match.symbol != expected_symbol[n]) {
+					printfailure("expected symbol value: '%s'\n"
+						"actual symbol value: '%s'\n",
+						expected_symbol[n], match.symbol);
+					err = 1;
+					break;
+				}
+			} else if (strcmp(match.symbol, expected_symbol[n]) != 0) {
 				printfailure("expected symbol value: '%s'\n"
 					"actual symbol value: '%s'\n",
 					expected_symbol[n], match.symbol);
