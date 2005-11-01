@@ -79,21 +79,21 @@ send_but(int press, int button)
 
 	return 0;
 }
-	
+
 
 int
 main(int argc, char *argv[])
 {
 	unsigned char buf[4];
 	int button;
-	
+
 	progname = argv[0];
 
-	if ((disp = XOpenDisplay(NULL)) == NULL) { 
+	if ((disp = XOpenDisplay(NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to open display", progname);
 		exit (1);
 	}
-	
+
 	while (fread(buf, 1, 2, stdin) == 2) {
 		int press = 0;
 		if ((buf[0] & (1<<7))) {
@@ -131,6 +131,6 @@ main(int argc, char *argv[])
 		}
 		XFlush(disp);
 	}
-	
+
 	return 0;
 }
