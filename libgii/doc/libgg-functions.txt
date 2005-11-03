@@ -1324,12 +1324,12 @@ given to the handler contains the same pointer value as was given to
 `ggAddTask`.  The :p:`ncalls` member will be updated to contain the 
 number of calls, including the current call, which remain before the 
 task is automatically deleted (or zero if the task will never be 
-automatically deleted.)  Thus it is safe to call `ggAddTask` again 
+automatically deleted).  Thus it is safe to call `ggAddTask` again 
 to reuse the task control structure once the handler has returned 
 with :p:`ncalls` equal to 1.  The :p:`lasttick` member will contain 
 the number of the LibGG scheduler tick being executed, which should 
 increase monotonically unless a problem occurs as noted below, 
-wrapping around modulus the value GG_SCHED_TICK_WRAP.
+wrapping around modulus the value `GG_SCHED_TICK_WRAP`.
 
 
 `ggAddTask` and `ggDelTask` may not be called from within a task 
