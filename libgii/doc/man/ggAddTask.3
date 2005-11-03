@@ -1,4 +1,4 @@
-.TH "ggAddTask" 3 "2005-10-06" "libgg-current" GGI
+.TH "ggAddTask" 3 "2005-11-03" "libgg-current" GGI
 .SH NAME
 \fBggAddTask\fR, \fBggDelTask\fR, \fBggTimeBase\fR, \fBGG_SCHED_TICKS2USECS\fR, \fBGG_SCHED_USECS2TICKS\fR : LibGG simple task scheduler routines
 .SH SYNOPSIS
@@ -102,12 +102,12 @@ given to the handler contains the same pointer value as was given to
 \fBggAddTask\fR.  The \fIncalls\fR member will be updated to contain the 
 number of calls, including the current call, which remain before the 
 task is automatically deleted (or zero if the task will never be 
-automatically deleted.)  Thus it is safe to call \fBggAddTask\fR again 
+automatically deleted).  Thus it is safe to call \fBggAddTask\fR again 
 to reuse the task control structure once the handler has returned 
 with \fIncalls\fR equal to 1.  The \fIlasttick\fR member will contain 
 the number of the LibGG scheduler tick being executed, which should 
 increase monotonically unless a problem occurs as noted below, 
-wrapping around modulus the value GG_SCHED_TICK_WRAP.
+wrapping around modulus the value \fBGG_SCHED_TICK_WRAP\fR.
 
 \fBggAddTask\fR and \fBggDelTask\fR may not be called from within a task 
 handler, however, the task handler is free to alter the \fIpticks\fR 
