@@ -821,7 +821,7 @@ GGI_CHECK_TARGET(input-vgl, build_vgl_input,
 
 
 GGI_CHECK_TARGET(input-directx, build_directx_input,
-		INPUTSUBDIRS, INPUTMODULES, directx, directx.la,
+		INPUTSUBDIRS, INPUTMODULES, directx, dxinput.la,
 		BUILTIN_INPUT_DIRECTX)
 
 
