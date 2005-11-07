@@ -813,7 +813,7 @@ else
     INPUTMODULES="$INPUTMODULES zaurus.la"
   fi
   if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_ZAURUS, 1, [Support for builtin input-zaurus])
+    AC_DEFINE(BUILTIN_INPUT_ZAURUS_TS, 1, [Support for builtin input-zaurus])
   fi
   AC_MSG_RESULT(yes)
 fi
