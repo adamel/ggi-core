@@ -750,441 +750,125 @@ else
 fi
 
 
-AC_MSG_CHECKING(if we should build null inputlib)
-if test "x$build_null_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS null"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES null.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_NULL, 1, [Support for builtin input-null])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_NULL,
-	       test "$enable_static" = "yes" -a \
-			"x$build_null_input" != "xno")
+GGI_CHECK_TARGET(input-null, build_null_input,
+		INPUTSUBDIRS, INPUTMODULES, null, null.la,
+		BUILTIN_INPUT_NULL)
 
 
-AC_MSG_CHECKING(if we should build file inputlib)
-if test "x$build_file_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS file"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES file.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_FILE, 1, [Support for builtin input-file])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_FILE,
-	       test "$enable_static" = "yes" -a \
-			"x$build_file_input" != "xno")
+GGI_CHECK_TARGET(input-file, build_file_input,
+		INPUTSUBDIRS, INPUTMODULES, file, file.la,
+		BUILTIN_INPUT_FILE)
 
 
-AC_MSG_CHECKING(if we should build ipaq_touchscreen inputlib)
-if test "x$build_ipaq_ts_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS ipaq_touchscreen"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES ipaq_touchscreen.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_IPAQ_TS, 1, [Support for builtin input-ipaq-ts])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_IPAQ_TS,
-	       test "$enable_static" = "yes" -a \
-			"x$build_ipaq_ts_input" != "xno")
+GGI_CHECK_TARGET(input-ipaq-ts, build_ipaq_ts_input,
+		INPUTSUBDIRS, INPUTMODULES, ipaq_touchscreen, ipaq_touchscreen.la,
+		BUILTIN_INPUT_IPAQ_TS)
 
 
-AC_MSG_CHECKING(if we should build zaurus_touchscreen inputlib)
-if test "x$build_zaurus_ts_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS touchscreen"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES zaurus.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_ZAURUS_TS, 1, [Support for builtin input-zaurus])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_ZAURUS_TS,
-	       test "$enable_static" = "yes" -a \
-			"x$build_zaurus_ts_input" != "xno")
+GGI_CHECK_TARGET(input-zaurus, build_zaurus_ts_input,
+		INPUTSUBDIRS, INPUTMODULES, touchscreen, zaurus.la,
+		BUILTIN_INPUT_ZAURUS_TS)
 
 
-AC_MSG_CHECKING(if we should build tcp inputlib)
-if test "x$build_tcp_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS tcp"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES tcp.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_TCP, 1, [Support for builtin input-tcp])
-  fi
-  TCPCONV="libtcpconv.la"
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_TCP,
-	       test "$enable_static" = "yes" -a \
-			"x$build_tcp_input" != "xno")
+GGI_CHECK_TARGET(input-tcp, build_tcp_input,
+		INPUTSUBDIRS, INPUTMODULES, tcp, tcp.la,
+		BUILTIN_INPUT_TCP)
 
 
-AC_MSG_CHECKING(if we should build stdio inputlib)
-if test "x$build_stdin_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS stdin"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES stdin.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_STDIN, 1, [Support for builtin input-stdin])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_STDIN,
-	       test "$enable_static" = "yes" -a \
-			"x$build_stdin_input" != "xno")
+GGI_CHECK_TARGET(input-stdin, build_stdin_input,
+		INPUTSUBDIRS, INPUTMODULES, stdin, stdin.la,
+		BUILTIN_INPUT_STDIN)
 
 
-AC_MSG_CHECKING(if we should build x inputlib)
-if test "x$build_x_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS x"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES x.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_X, 1, [Support for builtin input-x])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_X,
-	       test "$enable_static" = "yes" -a \
-			"x$build_x_input" != "xno")
+GGI_CHECK_TARGET(input-x, build_x_input,
+		INPUTSUBDIRS, INPUTMODULES, x, x.la,
+		BUILTIN_INPUT_X)
 
 
-AC_MSG_CHECKING(if we should build mouse inputlib)
-if test "x$build_mouse_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS mouse"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES mouse.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_MOUSE, 1, [Support for builtin input-mouse])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_MOUSE,
-	       test "$enable_static" = "yes" -a \
-			"x$build_mouse_input" != "xno")
+GGI_CHECK_TARGET(input-mouse, build_mouse_input,
+		INPUTSUBDIRS, INPUTMODULES, mouse, mouse.la,
+		BUILTIN_INPUT_MOUSE)
 
 
-AC_MSG_CHECKING(if we should build linux-mouse inputlib)
-if test "x$build_linux_mouse_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES linux_mouse.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_LINUX_MOUSE, 1, [Support for builtin input-linux-mouse])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_LINUX_MOUSE,
-	       test "$enable_static" = "yes" -a \
-			"x$build_linux_mouse_input" != "xno")
+GGI_CHECK_TARGET(input-linux-mouse, build_linux_mouse_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_mouse, linux_mouse.la,
+		BUILTIN_INPUT_LINUX_MOUSE)
 
 
-AC_MSG_CHECKING(if we should build linux-kbd inputlib)
-if test "x$build_linux_kbd_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES linux_kbd.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_LINUX_KBD, 1, [Support for builtin input-linux-kbd])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_LINUX_KBD,
-	       test "$enable_static" = "yes" -a \
-			"x$build_linux_kbd_input" != "xno")
+GGI_CHECK_TARGET(input-linux-kbd, build_linux_kbd_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_kbd, linux_kbd.la,
+		BUILTIN_INPUT_LINUX_KBD)
 
 
-AC_MSG_CHECKING(if we should build linux-joy inputlib)
-if test "x$build_linux_joy_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES linux_joy.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_LINUX_JOY, 1, [Support for builtin input-linux-joy])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_LINUX_JOY,
-	       test "$enable_static" = "yes" -a \
-			"x$build_linux_joy_input" != "xno")
+GGI_CHECK_TARGET(input-linux-joy, build_linux_joy_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_joy, linux_joy.la,
+		BUILTIN_INPUT_LINUX_JOY)
 
 
-AC_MSG_CHECKING(if we should build linux-evdev inputlib)
-if test "x$build_linux_evdev_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_evdev"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES linux_evdev.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_LINUX_EVDEV, 1, [Support for builtin input-linux-evdev])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_LINUX_EVDEV,
-	       test "$enable_static" = "yes" -a \
-			"x$build_linux_evdev_input" != "xno")
+GGI_CHECK_TARGET(input-linux-evdev, build_linux_evdev_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_evdev, linux_evdev.la,
+		BUILTIN_INPUT_LINUX_EVDEV)
 
 
-AC_MSG_CHECKING(if we should build spaceorb inputlib)
-if test "x$build_spaceorb_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES spaceorb.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_SPACEORB, 1, [Support for builtin input-spaceorb])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_SPACEORB,
-	       test "$enable_static" = "yes" -a \
-			"x$build_spaceorb_input" != "xno")
+GGI_CHECK_TARGET(input-spaceorb, build_spaceorb_input,
+		INPUTSUBDIRS, INPUTMODULES, spaceorb, spaceorb.la,
+		BUILTIN_INPUT_SPACEORB)
 
 
-AC_MSG_CHECKING(if we should build vgl inputlib)
-if test "x$build_vgl_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS vgl"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES vgl.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_VGL, 1, [Support for builtin input-vgl])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_VGL,
-	       test "$enable_static" = "yes" -a \
-			"x$build_vgl_input" != "xno")
+GGI_CHECK_TARGET(input-vgl, build_vgl_input,
+		INPUTSUBDIRS, INPUTMODULES, vgl, vgl.la,
+		BUILTIN_INPUT_VGL)
 
 
-AC_MSG_CHECKING(if we should build directx inputlib)
-if test "x$build_directx_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS directx"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES dxinput.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_DIRECTX, 1, [Support for builtin input-directx])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_DIRECTX,
-	       test "$enable_static" = "yes" -a \
-			"x$build_directx_input" != "xno")
+GGI_CHECK_TARGET(input-directx, build_directx_input,
+		INPUTSUBDIRS, INPUTMODULES, directx, directx.la,
+		BUILTIN_INPUT_DIRECTX)
 
 
-AC_MSG_CHECKING(if we should build pcjoy inputlib)
-if test "x$build_pcjoy_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES pcjoy.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_PCJOY, 1, [Support for builtin input-pcjoy])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_PCJOY,
-	       test "$enable_static" = "yes" -a \
-			"x$build_pcjoy_input" != "xno")
+GGI_CHECK_TARGET(input-pcjoy, build_pcjoy_input,
+		INPUTSUBDIRS, INPUTMODULES, pcjoy, pcjoy.la,
+		BUILTIN_INPUT_PCJOY)
 
 
-AC_MSG_CHECKING(if we should build lk201 inputlib)
-if test "x$build_lk201_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS lk201"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES lk201.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_LK201, 1, [Support for builtin input-lk201])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_LK201,
-	       test "$enable_static" = "yes" -a \
-			"x$build_lk201_input" != "xno")
+GGI_CHECK_TARGET(input-lk201, build_lk201_input,
+		INPUTSUBDIRS, INPUTMODULES, lk201, lk201.la,
+		BUILTIN_INPUT_LK201)
 
 
-AC_MSG_CHECKING(if we should build kii inputlib)
-if test "x$build_kii_input" = "xno" ; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS kii"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES kii.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_KII, 1, [Support for builtin input-kii])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_KII,
-	       test "$enable_static" = "yes" -a \
-			"x$build_kii_input" != "xno")
+GGI_CHECK_TARGET(input-kii, build_kii_input,
+		INPUTSUBDIRS, INPUTMODULES, kii, kii.la,
+		BUILTIN_INPUT_KII)
 
 
-AC_MSG_CHECKING(if we should build cocoa inputlib)
-if test "x$build_cocoa_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS cocoa"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES cocoa.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_COCOA, 1, [Support for builtin input-cocoa])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_COCOA,
-	       test "$enable_static" = "yes" -a \
-			"x$build_cocoa_input" != "xno")
+GGI_CHECK_TARGET(input-cocoa, build_cocoa_input,
+		INPUTSUBDIRS, INPUTMODULES, cocoa, cocoa.la,
+		BUILTIN_INPUT_COCOA)
 
-
-AC_MSG_CHECKING(if we should build quartz inputlib)
-if test "x$build_quartz_input" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  INPUTSUBDIRS="$INPUTSUBDIRS quartz"
-  if test "$enable_shared" = "yes"; then
-    INPUTMODULES="$INPUTMODULES quartz.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_INPUT_QUARTZ, 1, [Support for builtin input-quartz])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_INPUT_QUARTZ,
-	       test "$enable_static" = "yes" -a \
-			"x$build_quartz_input" != "xno")
+GGI_CHECK_TARGET(input-quartz, build_quartz_input,
+		INPUTSUBDIRS, INPUTMODULES, quartz, quartz.la,
+		BUILTIN_INPUT_QUARTZ)
 
 
 dnl ========================================================================
 dnl Check for filterlibs
 
-AC_MSG_CHECKING(if we should build mouse emulation filterlib)
-if test "x$build_mouse_filter" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  FILTERSUBDIRS="$FILTERSUBDIRS mouse"
-  if test "$enable_shared" = "yes"; then
-    FILTERMODULES="$FILTERMODULES mouse.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_FILTER_MOUSE, 1, [Support for builtin filter-mouse])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_FILTER_MOUSE,
-	       test "$enable_static" = "yes" -a \
-			"x$build_mouse_filter" != "xno")
+
+GGI_CHECK_TARGET(filter-mouse, build_mouse_filter,
+		FILTERSUBDIRS, FILTERMODULES, mouse, mouse.la,
+		BUILTIN_FILTER_MOUSE)
 
 
-AC_MSG_CHECKING(if we should build key translation filterlib)
-if test "x$build_keytrans_filter" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  FILTERSUBDIRS="$FILTERSUBDIRS keytrans"
-  if test "$enable_shared" = "yes"; then
-    FILTERMODULES="$FILTERMODULES keytrans.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_FILTER_KEYTRANS, 1, [Support for builtin filter-keytrans])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_FILTER_KEYTRANS,
-	       test "$enable_static" = "yes" -a \
-			"x$build_keytrans_filter" != "xno")
+GGI_CHECK_TARGET(filter-keytrans, build_keytrans_filter,
+		FILTERSUBDIRS, FILTERMODULES, keytrans, keytrans.la,
+		BUILTIN_FILTER_KEYTRANS)
 
+GGI_CHECK_TARGET(filter-save, build_save_filter,
+		FILTERSUBDIRS, FILTERMODULES, save, save.la,
+		BUILTIN_FILTER_SAVE)
 
-AC_MSG_CHECKING(if we should build save filterlib)
-if test "x$build_save_filter" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  FILTERSUBDIRS="$FILTERSUBDIRS save"
-  if test "$enable_shared" = "yes"; then
-    FILTERMODULES="$FILTERMODULES save.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [Support for builtin filter-save])
-  fi
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_FILTER_SAVE,
-	       test "$enable_static" = "yes" -a \
-			"x$build_save_filter" != "xno")
-
-
-AC_MSG_CHECKING(if we should build tcp filterlib)
-if test "x$build_tcp_filter" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  FILTERSUBDIRS="$FILTERSUBDIRS tcp"
-  if test "$enable_shared" = "yes"; then
-    FILTERMODULES="$FILTERMODULES tcp.la"
-  fi
-  if test "$enable_static" = "yes"; then
-    AC_DEFINE(BUILTIN_FILTER_TCP, 1, [Support for builtin filter-tcp])
-  fi
-  TCPCONV="libtcpconv.la"
-  AC_MSG_RESULT(yes)
-fi
-AM_CONDITIONAL(BUILTIN_FILTER_TCP,
-	       test "$enable_static" = "yes" -a \
-			"x$build_tcp_filter" != "xno")
+GGI_CHECK_TARGET(filter-tcp, build_tcp_filter,
+		FILTERSUBDIRS, FILTERMODULES, tcp, tcp.la,
+		BUILTIN_FILTER_TCP)
 
 
 dnl ===============================================================================
