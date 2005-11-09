@@ -772,7 +772,7 @@ GGI_CHECK_TARGET(input-zaurus, build_zaurus_ts_input,
 
 GGI_CHECK_TARGET(input-tcp, build_tcp_input,
 		INPUTSUBDIRS, INPUTMODULES, tcp, tcp.la,
-		BUILTIN_INPUT_TCP)
+		BUILTIN_INPUT_TCP, [], [TCPCONV="libtcpconv.la"])
 
 
 GGI_CHECK_TARGET(input-stdin, build_stdin_input,
@@ -868,7 +868,7 @@ GGI_CHECK_TARGET(filter-save, build_save_filter,
 
 GGI_CHECK_TARGET(filter-tcp, build_tcp_filter,
 		FILTERSUBDIRS, FILTERMODULES, tcp, tcp.la,
-		BUILTIN_FILTER_TCP)
+		BUILTIN_FILTER_TCP, [], [TCPCONV="libtcpconv.la"])
 
 
 dnl ===============================================================================
