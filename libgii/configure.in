@@ -750,9 +750,14 @@ else
 fi
 
 
-GGI_CHECK_TARGET(input-null, build_null_input,
-		INPUTSUBDIRS, INPUTMODULES, null, null.la,
-		BUILTIN_INPUT_NULL)
+GGI_CHECK_TARGET(input-cocoa, build_cocoa_input,
+		INPUTSUBDIRS, INPUTMODULES, cocoa, cocoa.la,
+		BUILTIN_INPUT_COCOA)
+
+
+GGI_CHECK_TARGET(input-directx, build_directx_input,
+		INPUTSUBDIRS, INPUTMODULES, directx, dxinput.la,
+		BUILTIN_INPUT_DIRECTX)
 
 
 GGI_CHECK_TARGET(input-file, build_file_input,
@@ -765,44 +770,9 @@ GGI_CHECK_TARGET(input-ipaq-ts, build_ipaq_ts_input,
 		BUILTIN_INPUT_IPAQ_TS)
 
 
-GGI_CHECK_TARGET(input-zaurus, build_zaurus_ts_input,
-		INPUTSUBDIRS, INPUTMODULES, touchscreen, zaurus.la,
-		BUILTIN_INPUT_ZAURUS_TS)
-
-
-GGI_CHECK_TARGET(input-tcp, build_tcp_input,
-		INPUTSUBDIRS, INPUTMODULES, tcp, tcp.la,
-		BUILTIN_INPUT_TCP, [], [TCPCONV="libtcpconv.la"])
-
-
-GGI_CHECK_TARGET(input-stdin, build_stdin_input,
-		INPUTSUBDIRS, INPUTMODULES, stdin, stdin.la,
-		BUILTIN_INPUT_STDIN)
-
-
-GGI_CHECK_TARGET(input-x, build_x_input,
-		INPUTSUBDIRS, INPUTMODULES, x, x.la,
-		BUILTIN_INPUT_X)
-
-
-GGI_CHECK_TARGET(input-mouse, build_mouse_input,
-		INPUTSUBDIRS, INPUTMODULES, mouse, mouse.la,
-		BUILTIN_INPUT_MOUSE)
-
-
-GGI_CHECK_TARGET(input-linux-mouse, build_linux_mouse_input,
-		INPUTSUBDIRS, INPUTMODULES, linux_mouse, linux_mouse.la,
-		BUILTIN_INPUT_LINUX_MOUSE)
-
-
-GGI_CHECK_TARGET(input-linux-kbd, build_linux_kbd_input,
-		INPUTSUBDIRS, INPUTMODULES, linux_kbd, linux_kbd.la,
-		BUILTIN_INPUT_LINUX_KBD)
-
-
-GGI_CHECK_TARGET(input-linux-joy, build_linux_joy_input,
-		INPUTSUBDIRS, INPUTMODULES, linux_joy, linux_joy.la,
-		BUILTIN_INPUT_LINUX_JOY)
+GGI_CHECK_TARGET(input-kii, build_kii_input,
+		INPUTSUBDIRS, INPUTMODULES, kii, kii.la,
+		BUILTIN_INPUT_KII)
 
 
 GGI_CHECK_TARGET(input-linux-evdev, build_linux_evdev_input,
@@ -810,24 +780,19 @@ GGI_CHECK_TARGET(input-linux-evdev, build_linux_evdev_input,
 		BUILTIN_INPUT_LINUX_EVDEV)
 
 
-GGI_CHECK_TARGET(input-spaceorb, build_spaceorb_input,
-		INPUTSUBDIRS, INPUTMODULES, spaceorb, spaceorb.la,
-		BUILTIN_INPUT_SPACEORB)
+GGI_CHECK_TARGET(input-linux-joy, build_linux_joy_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_joy, linux_joy.la,
+		BUILTIN_INPUT_LINUX_JOY)
 
 
-GGI_CHECK_TARGET(input-vgl, build_vgl_input,
-		INPUTSUBDIRS, INPUTMODULES, vgl, vgl.la,
-		BUILTIN_INPUT_VGL)
+GGI_CHECK_TARGET(input-linux-kbd, build_linux_kbd_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_kbd, linux_kbd.la,
+		BUILTIN_INPUT_LINUX_KBD)
 
 
-GGI_CHECK_TARGET(input-directx, build_directx_input,
-		INPUTSUBDIRS, INPUTMODULES, directx, dxinput.la,
-		BUILTIN_INPUT_DIRECTX)
-
-
-GGI_CHECK_TARGET(input-pcjoy, build_pcjoy_input,
-		INPUTSUBDIRS, INPUTMODULES, pcjoy, pcjoy.la,
-		BUILTIN_INPUT_PCJOY)
+GGI_CHECK_TARGET(input-linux-mouse, build_linux_mouse_input,
+		INPUTSUBDIRS, INPUTMODULES, linux_mouse, linux_mouse.la,
+		BUILTIN_INPUT_LINUX_MOUSE)
 
 
 GGI_CHECK_TARGET(input-lk201, build_lk201_input,
@@ -835,18 +800,55 @@ GGI_CHECK_TARGET(input-lk201, build_lk201_input,
 		BUILTIN_INPUT_LK201)
 
 
-GGI_CHECK_TARGET(input-kii, build_kii_input,
-		INPUTSUBDIRS, INPUTMODULES, kii, kii.la,
-		BUILTIN_INPUT_KII)
+GGI_CHECK_TARGET(input-mouse, build_mouse_input,
+		INPUTSUBDIRS, INPUTMODULES, mouse, mouse.la,
+		BUILTIN_INPUT_MOUSE)
 
 
-GGI_CHECK_TARGET(input-cocoa, build_cocoa_input,
-		INPUTSUBDIRS, INPUTMODULES, cocoa, cocoa.la,
-		BUILTIN_INPUT_COCOA)
+GGI_CHECK_TARGET(input-null, build_null_input,
+		INPUTSUBDIRS, INPUTMODULES, null, null.la,
+		BUILTIN_INPUT_NULL)
+
+
+GGI_CHECK_TARGET(input-pcjoy, build_pcjoy_input,
+		INPUTSUBDIRS, INPUTMODULES, pcjoy, pcjoy.la,
+		BUILTIN_INPUT_PCJOY)
+
 
 GGI_CHECK_TARGET(input-quartz, build_quartz_input,
 		INPUTSUBDIRS, INPUTMODULES, quartz, quartz.la,
 		BUILTIN_INPUT_QUARTZ)
+
+
+GGI_CHECK_TARGET(input-spaceorb, build_spaceorb_input,
+		INPUTSUBDIRS, INPUTMODULES, spaceorb, spaceorb.la,
+		BUILTIN_INPUT_SPACEORB)
+
+
+GGI_CHECK_TARGET(input-stdin, build_stdin_input,
+		INPUTSUBDIRS, INPUTMODULES, stdin, stdin.la,
+		BUILTIN_INPUT_STDIN)
+
+
+GGI_CHECK_TARGET(input-tcp, build_tcp_input,
+		INPUTSUBDIRS, INPUTMODULES, tcp, tcp.la,
+		BUILTIN_INPUT_TCP, [], [TCPCONV="libtcpconv.la"])
+
+
+GGI_CHECK_TARGET(input-vgl, build_vgl_input,
+		INPUTSUBDIRS, INPUTMODULES, vgl, vgl.la,
+		BUILTIN_INPUT_VGL)
+
+
+GGI_CHECK_TARGET(input-x, build_x_input,
+		INPUTSUBDIRS, INPUTMODULES, x, x.la,
+		BUILTIN_INPUT_X)
+
+
+GGI_CHECK_TARGET(input-zaurus, build_zaurus_ts_input,
+		INPUTSUBDIRS, INPUTMODULES, touchscreen, zaurus.la,
+		BUILTIN_INPUT_ZAURUS_TS)
+
 
 
 dnl ========================================================================
