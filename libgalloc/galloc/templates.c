@@ -82,15 +82,6 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			    (ggiGAInTagGroup(cur, ((ggiGA_taghead_t)grep)->tag2)))
 			{
 				ggiGAAddTagHead(cur, grep);
-#if 0
-				ggiGA_taghead_t th;
-
-				th = (ggiGA_taghead_t)grep;
-				cur->left = grep;
-				cur->right = th->right2;
-				th->right2->left = cur;
-				th->right2 = cur;
-#endif
 				break;
 			}	/* if */
 
@@ -98,12 +89,6 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			  && (ggiGACompareTag(cur, grep)))
 			{
 				ggiGATagGroupAdd(cur, grep);
-#if 0
-				cur->left = grep;
-				cur->right = grep->right;
-				grep->right->left = cur;
-				grep->right = cur;
-#endif
 				break;
 			}	/* if */
 		nextgrep1:
@@ -132,12 +117,6 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				    ggiGAInTagGroup(grep, th->tag2))
 				{
 					ggiGAAddTagHead(grep, cur);
-#if 0
-					th->left2 = grep;
-					th->right2 = grep->right;
-					grep->right->left = cur;
-					grep->right = cur;
-#endif
 					break;
 				}	/* if */
 			nextgrep2:
