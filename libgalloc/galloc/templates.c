@@ -102,7 +102,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		if (ggiGAIsTagHead(cur)) {
 			ggiGA_taghead_t th;
 
-			th = (ggiGA_taghead_t)cur;
+			th = ggiGAGetTagHead(cur);
 			if (!th->tag2) break;
 
 			grep = RESLIST_FIRST(list);
@@ -261,10 +261,12 @@ static inline void reset_haslist(ggi_visual_t vis,
 		slave->right  = res.right;
 
 		if (ggiGAIsTagHead(&res)) {
-			((ggiGA_taghead_t)slave)->left2 =
-			  ((ggiGA_taghead_t)&res)->left2;
-			((ggiGA_taghead_t)slave)->right2 =
-			  ((ggiGA_taghead_t)&res)->right2;
+			ggiGA_taghead_t th_slave, th_res;
+			th_slave = ggiGAGetTagHead(slave);
+			th_res = ggiGAGetTagHead(&res);
+
+			th_slave->left2 = th_res->left2;
+			th_slave->right2 = th_res->right2;
 		}	/* if */
 		RESLIST_NEXT(slave) = RESLIST_NEXT(&res);
 
@@ -305,10 +307,12 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 		tmp_reqlist->right  = res.right;
 
 		if (ggiGAIsTagHead(&res)) {
-			((ggiGA_taghead_t)tmp_reqlist)->left2 =
-			  ((ggiGA_taghead_t)&res)->left2;
-			((ggiGA_taghead_t)tmp_reqlist)->right2 =
-			  ((ggiGA_taghead_t)&res)->right2;
+			ggiGA_taghead_t th_reqlist, th_res;
+			th_reqlist = ggiGAGetTagHead(tmp_reqlist);
+			th_res = ggiGAGetTagHead(&res);
+
+			th_reqlist->left2 = th_res->left2;
+			th_reqlist->right2 = th_res->right2;
 		}	/* if */
 		RESLIST_NEXT(tmp_reqlist) = RESLIST_NEXT(&res);
 		ggiGAFlagFailed(tmp_reqlist);
@@ -353,9 +357,12 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 	req->right  = res.right;
 
 	if (ggiGAIsTagHead(&res)) {
-		((ggiGA_taghead_t)req)->left2 = ((ggiGA_taghead_t)&res)->left2;
-		((ggiGA_taghead_t)req)->right2 = 
-		  ((ggiGA_taghead_t)&res)->right2;
+		ggiGA_taghead_t th_req, th_res;
+		th_req = ggiGAGetTagHead(req);
+		th_res = ggiGAGetTagHead(&res);
+
+		th_req->left2 = th_res->left2;
+		th_req->right2 = th_res->right2;
 	}	/* if */
 
 	RESLIST_NEXT(req) = RESLIST_NEXT(&res);
@@ -438,7 +445,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			req_tmp = ggiGAHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -453,7 +460,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
-			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
+			has_tmp = ggiGAHeadGetRight(has_tmp);
 			continue;
 		}	/* if */
 		has_tmp = has_tmp->right;
@@ -477,7 +484,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			req_tmp = ggiGAHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -492,7 +499,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			req_tmp = ggiGAHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -515,7 +522,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Simply traverse through the tag group heads of the ring. */
 		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
-			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
+			has_tmp = ggiGAHeadGetRight(has_tmp);
 			continue;
 		}	/* if */
 		has_tmp = has_tmp->right;
@@ -913,8 +920,11 @@ int ggiGACheck_template (ggi_visual_t vis,
 		 */
 		if (tmp2->master) tmp2->master = tmp2->master->master;
 		if (ggiGAIsTagHead(tmp2)) {
-			((ggiGA_taghead_t)tmp2)->left2 = NULL;
-			((ggiGA_taghead_t)tmp2)->right2 = NULL;
+			ggiGA_taghead_t th_tmp2;
+			th_tmp2 = ggiGAGetTagHead(tmp2);
+
+			th_tmp2->left2 = NULL;
+			th_tmp2->right2 = NULL;
 		}	/* if */
 		if (tmp2->res_state & GA_STATE_NOCHANGE) goto nochange;
 		if (props) memcpy(tmp2->props, tmp1->props, 
@@ -1135,8 +1145,11 @@ setact:
 		tmp->master = NULL;
 
 		if (ggiGAIsTagHead(tmp)) {
-			((ggiGA_taghead_t)tmp)->left2 = NULL;
-			((ggiGA_taghead_t)tmp)->right2 = NULL;
+			ggiGA_taghead_t th_tmp;
+			th_tmp = ggiGAGetTagHead(tmp);
+
+			th_tmp->left2 = NULL;
+			th_tmp->right2 = NULL;
 		}	/* if */
 	}	/* foreach */
 

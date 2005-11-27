@@ -63,6 +63,7 @@ int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag)
 
 int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 {
+	ggiGA_taghead_t th;
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	/* initialize tag group by making
@@ -72,8 +73,8 @@ int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 
 	/* Also initialize second link in Tag Group Heads */
 	if (ggiGAIsTagHead(handle)) {
-		((ggiGA_taghead_t)handle)->left2 = 
-			((ggiGA_taghead_t)handle)->right2 = handle;
+		th = ggiGAGetTagHead(handle);
+		th->left2 = th->right2 = handle;
 	}	/* if */
 
 	return GALLOC_OK;
@@ -138,7 +139,7 @@ int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 /* Use this to add Tagheads
  */
 int ggiGAAddTagHead(ggiGA_resource_taggroup list,
-			ggiGA_resource_taghandle taghead)
+			ggiGA_resource_taghandle taghead_handle)
 {
 	int variant_list;
 	int variant_taghead;
@@ -146,19 +147,18 @@ int ggiGAAddTagHead(ggiGA_resource_taggroup list,
 
 	variant_list = ggiGAIsMotor(list) ?
 			1 : (ggiGAIsCarb(list) ? 2 : 0);
-	variant_taghead = ggiGAIsMotor(taghead) ?
-			1 : (ggiGAIsCarb(taghead) ? 2 : 0);
+	variant_taghead = ggiGAIsMotor(taghead_handle) ?
+			1 : (ggiGAIsCarb(taghead_handle) ? 2 : 0);
 
-	LIB_ASSERT(ggiGAIsTagHead(taghead), "resource must be a tag head");
+	th = ggiGAGetTagHead(taghead_handle);
 	if (variant_list != variant_taghead) return GALLOC_EFAILED;
 
-	th = (ggiGA_taghead_t)taghead;
 	if (!ggiGAInTagGroup(list, th->tag2)) return GALLOC_EFAILED;
 
 	th->left2 = list;
 	th->right2 = list->right;
-	list->right->left = taghead;
-	list->right = taghead;
+	list->right->left = taghead_handle;
+	list->right = taghead_handle;
 
 	return GALLOC_OK;
 }	/* ggiGAAddTagHead */
@@ -167,18 +167,16 @@ int ggiGAAddTagHead(ggiGA_resource_taggroup list,
 /* Use this to remove Tagheads
  */
 int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
-			ggiGA_resource_taghandle taghead)
+			ggiGA_resource_taghandle taghead_handle)
 {
 	ggiGA_taghead_t th;
 
-	LIB_ASSERT(ggiGAIsTagHead(taghead), "resource must be a tag head");
-
-	th = (ggiGA_taghead_t)taghead;
+	th = ggiGAGetTagHead(taghead_handle);
 
 	list->right = th->right2;
 	list->right->left = th->left2;
 
-	th->left2 = th->right2 = taghead;
+	th->left2 = th->right2 = taghead_handle;
 
 	return GALLOC_OK;
 }	/* ggiGARemoveTagHead */
@@ -205,7 +203,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 	tmp2 = RESLIST_FIRST(list);
 	while (tmp2 != cthis) {
 		if (ggiGAIsTagHead(tmp2)) {
-			taghead = (ggiGA_taghead_t)tmp2;
+			taghead = ggiGAGetTagHead(tmp2);
 			if (ggiGAInTagGroup(cthis, taghead->tag2)) {
 				return taghead;
 			}	/* if */
@@ -227,7 +225,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list)
 	idx = ggiGAGetRight(list);
 	while (idx != list) {
 		if (ggiGAIsTagHead(idx)) {
-			return (ggiGA_taghead_t)idx;
+			return ggiGAGetTagHead(idx);
 		}
 
 		idx = ggiGAGetRight(idx);
