@@ -107,6 +107,13 @@ int ggiGAHasNestedTagGroup(ggiGA_resource_taggroup list);
 
 
 
+static inline
+ggiGA_taghead_t ggiGAGetTagHead(ggiGA_resource_taghandle handle)
+{
+	LIB_ASSERT(ggiGAIsTagHead(handle), "handle must be a taghead");
+	return ((ggiGA_taghead_t)handle);
+}	/* ggiGAGetTagHead */
+
 
 static inline
 ggiGA_resource_taghandle ggiGAGetLeft(ggiGA_resource_taghandle handle)
