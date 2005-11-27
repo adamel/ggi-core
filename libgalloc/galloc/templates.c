@@ -79,7 +79,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			 */
 			if ((variant_cur == variant_grep) &&
 			    (ggiGAIsTagHead(grep)) &&
-			    (ggiGAInTagGroup(cur, ((ggiGA_taghead_t)grep)->tag2)))
+			    (ggiGAInTagGroup(cur, ggiGAGetTagTail(grep))))
 			{
 				ggiGAAddTagHead(cur, grep);
 				break;
