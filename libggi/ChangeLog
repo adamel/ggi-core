@@ -1,3 +1,131 @@
+2005-11-28 18:22  cegger
+
+	* configure.in: welcome to libggi release candidate 2.2
+
+2005-11-22 09:35  cegger
+
+	* m4/ltversion.m4: pull up revisions 1.41 - 1.52 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-22 09:33  cegger
+
+	* m4/ltversion.m4: revert bogus pullup. Need to redo it correctly
+	  then.
+
+2005-11-20 20:16  cegger
+
+	* m4/ltversion.m4: pull up revisions 1.41 - 1.1.52 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:16  cegger
+
+	* m4/ltsugar.m4: pull up revisions 1.5 - 1.7 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:15  cegger
+
+	* m4/ltoptions.m4: pull up revisions 1.8 - 1.10 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:15  cegger
+
+	* m4/libtool.m4: pull up revisions 1.52 - 1.60 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:14  cegger
+
+	* ltmain.sh: pull up revisions 1.55 - 1.66 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-10-30 09:20  cegger
+
+	* autogen.sh: pull up revisions 1.12 - 1.13 (requested by cegger):
+
+	  fix syntax error on solaris
+
+2005-10-30 09:16  cegger
+
+	* display/X/helper/dga/dga.c: pull up revisions 1.21 - 1.22
+	  (requested by cegger):
+
+	  _GGI_generic_checkmode_finish() expects intptr_t, not int. Fixes
+	  warning on 64bit platforms
+
+2005-10-08 13:26  cegger
+
+	* display/X/visual.c: back out previous. This is not the right fix
+
+2005-10-08 12:57  cegger
+
+	* display/X/visual.c: pull up revisions 1.50 - 1.51 (requested by
+	  cegger):
+
+	  fix memory leak found with valgrind
+
+2005-10-08 12:17  cegger
+
+	* display/X/fillscreen.c: pull up revisions 1.9 - 1.10 (requested
+	  by cegger):
+
+	  fix memory leak found with valgrind
+
+2005-09-21 21:13  cegger
+
+	* doc/man/: cube3d.1, display-aa.7, display-auto.7,
+	  display-directx.7, display-fbdev.7, display-file.7,
+	  display-glide.7, display-mansync.7, display-memory.7,
+	  display-monotext.7, display-multi.7, display-palemu.7,
+	  display-quartz.7, display-sub.7, display-svgalib.7,
+	  display-tele.7, display-terminfo.7, display-tile.7,
+	  display-trueemu.7, display-vcsa.7, display-vgl.7, display-x.7,
+	  ggi-demo.1, ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3,
+	  ggiDBGetNumBuffers.3, ggiDrawBox.3, ggiDrawHLine.3,
+	  ggiDrawLine.3, ggiDrawPixel.3, ggiDrawVLine.3, ggiEventSend.3,
+	  ggiFillscreen.3, ggiFlush.3, ggiGetGamma.3, ggiGetInput.3,
+	  ggiGetPixelFormat.3, ggiGetc.3, ggiInit.3, ggiJoinInputs.3,
+	  ggiMapColor.3, ggiOpen.3, ggiPanic.3, ggiParseMode.3, ggiPutc.3,
+	  ggiResourceAcquire.3, ggiSetColorfulPalette.3,
+	  ggiSetDisplayFrame.3, ggiSetFlags.3, ggiSetGCClipping.3,
+	  ggiSetGCForeground.3, ggiSetMode.3, ggiSetOrigin.3,
+	  ggiSetPalette.3, ggiSetTextMode.3, ggi_color.3, ggi_colormap.3,
+	  ggi_directbuffer.3, ggi_mode.3, ggi_pixelformat.3,
+	  ggidev-add_3.3, ggidev-assign_3.3, ggidev-eq_3.3, ggidev-inc_3.3,
+	  ggidev-invert_3.3, ggidev-sign_3.3, ggidev-triple-int.7,
+	  ggiteleserver.1, libggi.7, monitest.1: regen.
+
+2005-09-21 14:40  cegger
+
+	* m4/gii_paths.m4: pull up revisions 1.2 - 1.3 (requested by
+	  aldot):
+
+	  fix 'make distcheck' when gii is not in default location
+
+2005-09-21 14:40  cegger
+
+	* configure.in: welcome to libggi 2.2.0 release candidate 2
+
+2005-09-21 12:44  cegger
+
+	* configure.in: welcome to 2.2.0 release candidate 1
+
+2005-09-21 12:01  cegger
+
+	* TODO: zap this file
+
+2005-09-21 08:14  cegger
+
+	* ChangeLog: update for libggi 2.2.0
+
 2005-09-21 08:06  cegger
 
 	* configure.in, display/Makefile.am, display/wsfb/.cvsignore,
