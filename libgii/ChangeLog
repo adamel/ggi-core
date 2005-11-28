@@ -1,3 +1,110 @@
+2005-11-28 18:16  cegger
+
+	* configure.in: welcome to libgii 1.0.0 release candidate 2
+
+2005-11-20 20:07  cegger
+
+	* m4/ltversion.m4: pull up revisions 1.41 - 1.52 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:06  cegger
+
+	* m4/ltsugar.m4: pull up revisions 1.5 - 1.7 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:06  cegger
+
+	* m4/ltoptions.m4: pull up revisions 1.8 - 1.10 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:05  cegger
+
+	* m4/libtool.m4: pull up revisions 1.54 - 1.62 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:05  cegger
+
+	* ltmain.sh: pull up revisions 1.67 - 1.78 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-07 11:34  cegger
+
+	* configure.in: pull up revisions 1.181 - 1.182 (requested by
+	  cegger):
+
+	  bugfix: Now input-zaurus is really available as builtin
+
+2005-10-30 09:21  cegger
+
+	* autogen.sh: pull up revisions 1.14 - 1.15 (requested by cegger):
+
+	  fix syntax error on solaris
+
+2005-10-22 17:42  cegger
+
+	* configure.in: pull up revisions 1.180 - 1.181 (requested by
+	  cegger):
+
+	  bugfix: check the right variable whether to enable/disable
+	  input-linux-evdev. W/o this fix, it is always disabled
+
+2005-10-22 15:49  cegger
+
+	* input/linux_evdev/input.c: pull up revisions 1.20 - 1.21
+	  (requested by cegger):
+
+	  add missing prototype for entry symbol. constify string arrays.
+	  Fixes a bunch of gcc warnings
+
+2005-10-13 08:27  cegger
+
+	* m4/mutexes.m4: pull up revisions 1.13 - 1.14 (requested by
+	  cegger):
+
+	  patch from NetBSD's pkgsrc:
+
+	  Reorder thread library detection. On FreeBSD 4 and DragonFly 1.2
+	  gcc links against -lc_r only when -pthread is used, otherwise
+	  both -lc_r and -lc gets linked in.
+
+2005-09-21 21:16  cegger
+
+	* doc/man/: filter-key.7, filter-mouse.7, filter-save.7,
+	  filter-tcp.7, gg-error.3, gg-queue.3, gg-tree.3, gg-types.3,
+	  ggAddObserver.3, ggAddTask.3, ggCurTime.3, ggGetScope.3,
+	  ggGetSwarType.3, ggGetUserDir.3, ggInit.3, ggLoadConfig.3,
+	  ggLockCreate.3, ggParseOptions.3, ggRegisterCleanup.3,
+	  ggstrlcpy.3, giiEventPoll.3, giiEventSend.3, giiInit.3,
+	  giiMTInit.3, giiOpen.3, giiPanic.3, giiQueryDeviceInfo.3,
+	  giiQueryValInfo.3, giiSetEventMask.3, gii_cmd_event.3,
+	  gii_cmddata_getdevinfo.3, gii_cmddata_getvalinfo.3, gii_event.3,
+	  gii_expose_event.3, gii_key_event.3, gii_pbutton_event.3,
+	  gii_pmove_event.3, gii_val_event.3, input-directx.7,
+	  input-file.7, input-linux-evdev.7, input-linux-kbd.7,
+	  input-linux-mouse.7, input-lk201.7, input-mouse.7,
+	  input-quartz.7, input-tcp.7, input-x.7, libgg.7, libgii.7,
+	  libgii.conf.5, mhub.1, xsendbut.1: regen.
+
+2005-09-21 12:43  cegger
+
+	* configure.in: welcome to 1.0.0 release candidate 1
+
+2005-09-21 11:55  cegger
+
+	* TODO: zap TODO file
+
+2005-09-21 08:21  cegger
+
+	* ChangeLog: update for libgii 1.0.0
+
 2005-09-20 21:09  cegger
 
 	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: sync with libtool cvs
