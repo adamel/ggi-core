@@ -64,7 +64,10 @@ int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag)
 int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
+	ggiGA_resource_taghandle cap;
+
 	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(!ggiGAIsCap(handle), "handle may not be a cap");
 
 	/* initialize tag group by making
 	 * a 1 member ring list.
@@ -75,6 +78,12 @@ int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 	if (ggiGAIsTagHead(handle)) {
 		th = ggiGAGetTagHead(handle);
 		th->left2 = th->right2 = handle;
+	}	/* if */
+
+	/* Caps get pointed to their owners */
+	cap = RESLIST_NEXT(handle);
+	if (ggiGAIsCap(cap)) {
+		cap->left = cap->right = handle;
 	}	/* if */
 
 	return GALLOC_OK;
