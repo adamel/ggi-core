@@ -72,21 +72,20 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			variant_grep = ggiGAIsMotor(grep) ? 1 : 
 					(ggiGAIsCarb(grep) ? 2 : 0);
 
+			if (variant_cur != variant_grep) goto nextgrep1;
+
 			/* Tag group heads link into the doubly linked list
 			 * via their second set of pointers if their second
 			 * tag matches.
 			 */
-			if ((variant_cur == variant_grep) &&
-			    (ggiGAIsTagHead(grep)) &&
+			if ((ggiGAIsTagHead(grep)) &&
 			    (ggiGAInTagGroup(cur, ggiGAGetTagTail(grep))))
 			{
 				ggiGATagGroupAddHead(cur, grep);
 				break;
 			}	/* if */
 
-			if ((variant_cur == variant_grep)
-			  && (ggiGACompareTag(cur, grep)))
-			{
+			if (ggiGACompareTag(cur, grep)) {
 				ggiGATagGroupAdd(cur, grep);
 				break;
 			}	/* if */
@@ -106,11 +105,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 
 			if (ggiGAIsCap(grep)) goto nextgrep2;
 			variant_grep = ggiGAIsMotor(grep) ? 1 : 
-				(ggiGAIsCarb(grep) ? 2 : 0);
+					(ggiGAIsCarb(grep) ? 2 : 0);
 
-			if ((variant_cur == variant_grep) &&
-			    ggiGAInTagGroup(grep, ggiGAGetTagTail(cur)))
-			{
+			if (variant_cur != variant_grep) goto nextgrep2;
+
+			if (ggiGAInTagGroup(grep, ggiGAGetTagTail(cur))) {
 				ggiGATagGroupAddHead(grep, cur);
 				break;
 			}	/* if */
