@@ -100,10 +100,8 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		 */
 		if (!ggiGAIsTagHead(cur)) goto nextres1;
 
-		if (!ggiGAGetTagTail(cur)) break;
-
 		grep = RESLIST_FIRST(list);
-		while (grep && (grep != cur)) {
+		while ((grep != NULL) && (grep != cur)) {
 			int variant_grep;
 
 			if (ggiGAIsCap(grep)) goto nextgrep2;

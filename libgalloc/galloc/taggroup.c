@@ -38,10 +38,19 @@
 /* Returns zero, if no taghead */
 int ggiGAIsTagHead(ggiGA_resource_taghandle handle)
 {
+	int rc;
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
-	return ((ggiGA_FULLTYPE(handle)
+	rc = ((ggiGA_FULLTYPE(handle)
 		== GA_RT_RESLIST_TAGHEAD) ? 1 : 0);
+
+	/* Attention: Don't use ggiGAGetTagTail() here, because
+	 *	ggiGAGetTagTail() calls ggiGAIsTagHead() within an LIB_ASSERT!!
+	 */
+	LIB_ASSERT( (!rc) || (rc && (((ggiGA_taghead_t)(handle))->tag2 > 0)),
+		"malicious taghead: It must have a tag it is the head of");
+
+	return rc;
 }	/* ggiGAIsTagHead */
 
 
