@@ -48,14 +48,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 	RESLIST_FOREACH(cur, list) {
 		int variant_cur;
 
+		if (ggiGAIsCap(cur)) goto nextres1;
+
 		/* Initialize resource by making it a 1-member list */
 		ggiGATagGroupInit(cur);
 
-		/* Caps get pointed to their owners. */
-		if (ggiGAIsCap(cur)) {
-			cur->left = cur->right = last;
-			goto nextres1;
-		}	/* if */
 		variant_cur = 
 			ggiGAIsMotor(cur) ? 1 : (ggiGAIsCarb(cur) ? 2 : 0);
 
