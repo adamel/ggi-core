@@ -147,7 +147,7 @@ int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 
 /* Use this to add Tagheads
  */
-int ggiGAAddTagHead(ggiGA_resource_taggroup list,
+int ggiGATagGroupAddHead(ggiGA_resource_taggroup list,
 			ggiGA_resource_taghandle taghead_handle)
 {
 	int variant_list;
@@ -170,12 +170,12 @@ int ggiGAAddTagHead(ggiGA_resource_taggroup list,
 	list->right = taghead_handle;
 
 	return GALLOC_OK;
-}	/* ggiGAAddTagHead */
+}	/* ggiGATagGroupAddHead */
 
 
 /* Use this to remove Tagheads
  */
-int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
+int ggiGATagGroupRemoveHead(ggiGA_resource_taggroup list,
 			ggiGA_resource_taghandle taghead_handle)
 {
 	ggiGA_taghead_t th;
@@ -188,7 +188,7 @@ int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
 	th->left2 = th->right2 = taghead_handle;
 
 	return GALLOC_OK;
-}	/* ggiGARemoveTagHead */
+}	/* ggiGATagGroupRemoveHead */
 
 
 

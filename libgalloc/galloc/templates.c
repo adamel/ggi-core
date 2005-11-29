@@ -50,7 +50,9 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 
 		if (ggiGAIsCap(cur)) goto nextres1;
 
-		/* Initialize resource by making it a 1-member list */
+		/* Initialize resource by making it a 1-member list.
+		 * Also points an eventual following cap to its owner.
+		 */
 		ggiGATagGroupInit(cur);
 
 		variant_cur = 
@@ -78,7 +80,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			    (ggiGAIsTagHead(grep)) &&
 			    (ggiGAInTagGroup(cur, ggiGAGetTagTail(grep))))
 			{
-				ggiGAAddTagHead(cur, grep);
+				ggiGATagGroupAddHead(cur, grep);
 				break;
 			}	/* if */
 
@@ -111,7 +113,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			if ((variant_cur == variant_grep) &&
 			    ggiGAInTagGroup(grep, ggiGAGetTagTail(cur)))
 			{
-				ggiGAAddTagHead(grep, cur);
+				ggiGATagGroupAddHead(grep, cur);
 				break;
 			}	/* if */
 		nextgrep2:

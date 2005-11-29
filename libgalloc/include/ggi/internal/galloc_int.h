@@ -92,10 +92,10 @@ int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource);
 
-int ggiGAAddTagHead(ggiGA_resource_taggroup list,
+int ggiGATagGroupAddHead(ggiGA_resource_taggroup list,
 			ggiGA_resource_taghandle taghead);
 
-int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
+int ggiGATagGroupRemoveHead(ggiGA_resource_taggroup list,
 			ggiGA_resource_taghandle taghead);
 
 ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
