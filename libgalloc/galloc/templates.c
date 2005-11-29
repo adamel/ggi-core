@@ -96,30 +96,27 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		/* More or less repeat of the above code using the
 		 * second link in the tag head as the starting point.
 		 */
-		if (ggiGAIsTagHead(cur)) {
-			ggiGA_taghead_t th;
+		if (!ggiGAIsTagHead(cur)) goto nextres1;
 
-			th = ggiGAGetTagHead(cur);
-			if (!th->tag2) break;
+		if (!ggiGAGetTagTail(cur)) break;
 
-			grep = RESLIST_FIRST(list);
-			while (grep && (grep != cur)) {
-				int variant_grep;
+		grep = RESLIST_FIRST(list);
+		while (grep && (grep != cur)) {
+			int variant_grep;
 
-				if (ggiGAIsCap(grep)) goto nextgrep2;
-				variant_grep = ggiGAIsMotor(grep) ? 1 : 
-					(ggiGAIsCarb(grep) ? 2 : 0);
+			if (ggiGAIsCap(grep)) goto nextgrep2;
+			variant_grep = ggiGAIsMotor(grep) ? 1 : 
+				(ggiGAIsCarb(grep) ? 2 : 0);
 
-				if ((variant_cur == variant_grep) &&
-				    ggiGAInTagGroup(grep, th->tag2))
-				{
-					ggiGAAddTagHead(grep, cur);
-					break;
-				}	/* if */
-			nextgrep2:
-				grep = RESLIST_NEXT(grep);
-			}	/* while */
-		}	/* if */
+			if ((variant_cur == variant_grep) &&
+			    ggiGAInTagGroup(grep, ggiGAGetTagTail(cur)))
+			{
+				ggiGAAddTagHead(grep, cur);
+				break;
+			}	/* if */
+		nextgrep2:
+			grep = RESLIST_NEXT(grep);
+		}	/* while */
 	nextres1:
 		last = cur;
 	}	/* foreach */
