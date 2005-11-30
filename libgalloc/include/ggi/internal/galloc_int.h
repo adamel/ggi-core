@@ -106,6 +106,9 @@ ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list);
 int ggiGAHasNestedTagGroup(ggiGA_resource_taggroup list);
 
 
+#define ggiGAGetResourceVariant(handle)	\
+	ggiGAIsMotor(handle) ? 1 : (ggiGAIsCarb(handle) ? 2 : 0)
+
 
 static inline
 ggiGA_taghead_t ggiGATagGetHead(ggiGA_resource_taghandle handle)

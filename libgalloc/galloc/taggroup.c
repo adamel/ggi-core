@@ -163,10 +163,8 @@ int ggiGATagGroupAddHead(ggiGA_resource_taggroup list,
 	int variant_taghead;
 	ggiGA_taghead_t th;
 
-	variant_list = ggiGAIsMotor(list) ?
-			1 : (ggiGAIsCarb(list) ? 2 : 0);
-	variant_taghead = ggiGAIsMotor(taghead_handle) ?
-			1 : (ggiGAIsCarb(taghead_handle) ? 2 : 0);
+	variant_list = ggiGAGetResourceVariant(list);
+	variant_taghead = ggiGAGetResourceVariant(taghead_handle);
 
 	th = ggiGATagGetHead(taghead_handle);
 	if (variant_list != variant_taghead) return GALLOC_EFAILED;

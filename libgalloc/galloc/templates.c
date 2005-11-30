@@ -55,8 +55,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		 */
 		ggiGATagGroupInit(cur);
 
-		variant_cur = 
-			ggiGAIsMotor(cur) ? 1 : (ggiGAIsCarb(cur) ? 2 : 0);
+		variant_cur = ggiGAGetResourceVariant(cur);
 
 		/* Pass # 1: Make double linked lists,
 		 * one per variant, per tag, e.g. all motors
@@ -69,8 +68,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			int variant_grep;
 
 			if (ggiGAIsCap(grep)) goto nextgrep1;
-			variant_grep = ggiGAIsMotor(grep) ? 1 : 
-					(ggiGAIsCarb(grep) ? 2 : 0);
+			variant_grep = ggiGAGetResourceVariant(grep);
 
 			if (variant_cur != variant_grep) goto nextgrep1;
 
@@ -104,8 +102,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			int variant_grep;
 
 			if (ggiGAIsCap(grep)) goto nextgrep2;
-			variant_grep = ggiGAIsMotor(grep) ? 1 : 
-					(ggiGAIsCarb(grep) ? 2 : 0);
+			variant_grep = ggiGAGetResourceVariant(grep);
 
 			if (variant_cur != variant_grep) goto nextgrep2;
 
