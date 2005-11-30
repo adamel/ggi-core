@@ -108,63 +108,63 @@ int ggiGAHasNestedTagGroup(ggiGA_resource_taggroup list);
 
 
 static inline
-ggiGA_taghead_t ggiGAGetTagHead(ggiGA_resource_taghandle handle)
+ggiGA_taghead_t ggiGATagGetHead(ggiGA_resource_taghandle handle)
 {
 	LIB_ASSERT(ggiGAIsTagHead(handle), "handle must be a taghead");
 	return ((ggiGA_taghead_t)handle);
-}	/* ggiGAGetTagHead */
+}	/* ggiGATagGetHead */
 
 
 static inline
-ggiGA_resource_taghandle ggiGAGetLeft(ggiGA_resource_taghandle handle)
+ggiGA_resource_taghandle ggiGATagGetLeft(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(handle->left != NULL, "A ring list has NEVER an empty member");
 	return handle->left;
-}	/* ggiGAGetLeft */
+}	/* ggiGATagGetLeft */
 
 
 static inline
-ggiGA_resource_taghandle ggiGAGetRight(ggiGA_resource_taghandle handle)
+ggiGA_resource_taghandle ggiGATagGetRight(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(handle->right != NULL, "A ring list has NEVER an empty member");
 	return handle->right;
-}	/* ggiGAGetRight */
+}	/* ggiGATagGetRight */
 
 
 static inline
-ggiGA_resource_taghandle ggiGAHeadGetLeft(ggiGA_resource_taghandle handle)
+ggiGA_resource_taghandle ggiGATagHeadGetLeft(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
 
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (!ggiGAIsTagHead(handle)) return NULL;
-	th = ggiGAGetTagHead(handle);
+	th = ggiGATagGetHead(handle);
 
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(th->left2 != NULL, "A ring list has NEVER an empty member");
 
 	return th->left2;
-}	/* ggiGAHeadGetLeft */
+}	/* ggiGATagHeadGetLeft */
 
 
 static inline
-ggiGA_resource_taghandle ggiGAHeadGetRight(ggiGA_resource_taghandle handle)
+ggiGA_resource_taghandle ggiGATagHeadGetRight(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
 
 	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (!ggiGAIsTagHead(handle)) return NULL;
-	th = ggiGAGetTagHead(handle);
+	th = ggiGATagGetHead(handle);
 
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(th->right2 != NULL, "A ring list has NEVER an empty member");
 
 	return th->right2;
-}	/* ggiGAHeadGetRight */
+}	/* ggiGATagHeadGetRight */
 
 
 

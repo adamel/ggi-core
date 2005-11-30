@@ -85,7 +85,7 @@ int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 
 	/* Also initialize second link in Tag Group Heads */
 	if (ggiGAIsTagHead(handle)) {
-		th = ggiGAGetTagHead(handle);
+		th = ggiGATagGetHead(handle);
 		th->left2 = th->right2 = handle;
 	}	/* if */
 
@@ -168,7 +168,7 @@ int ggiGATagGroupAddHead(ggiGA_resource_taggroup list,
 	variant_taghead = ggiGAIsMotor(taghead_handle) ?
 			1 : (ggiGAIsCarb(taghead_handle) ? 2 : 0);
 
-	th = ggiGAGetTagHead(taghead_handle);
+	th = ggiGATagGetHead(taghead_handle);
 	if (variant_list != variant_taghead) return GALLOC_EFAILED;
 
 	if (!ggiGAInTagGroup(list, th->tag2)) return GALLOC_EFAILED;
@@ -189,7 +189,7 @@ int ggiGATagGroupRemoveHead(ggiGA_resource_taggroup list,
 {
 	ggiGA_taghead_t th;
 
-	th = ggiGAGetTagHead(taghead_handle);
+	th = ggiGATagGetHead(taghead_handle);
 
 	list->right = th->right2;
 	list->right->left = th->left2;
@@ -221,7 +221,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 	tmp2 = RESLIST_FIRST(list);
 	while (tmp2 != cthis) {
 		if (ggiGAIsTagHead(tmp2)) {
-			taghead = ggiGAGetTagHead(tmp2);
+			taghead = ggiGATagGetHead(tmp2);
 			if (ggiGAInTagGroup(cthis, taghead->tag2)) {
 				return taghead;
 			}	/* if */
@@ -240,13 +240,13 @@ ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list)
 
 	LIB_ASSERT(list != NULL, "list == NULL");
 
-	idx = ggiGAGetRight(list);
+	idx = ggiGATagGetRight(list);
 	while (idx != list) {
 		if (ggiGAIsTagHead(idx)) {
-			return ggiGAGetTagHead(idx);
+			return ggiGATagGetHead(idx);
 		}
 
-		idx = ggiGAGetRight(idx);
+		idx = ggiGATagGetRight(idx);
 	}	/* while */
 
 	return NULL;

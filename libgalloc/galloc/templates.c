@@ -255,8 +255,8 @@ static inline void reset_haslist(ggi_visual_t vis,
 
 		if (ggiGAIsTagHead(&res)) {
 			ggiGA_taghead_t th_slave, th_res;
-			th_slave = ggiGAGetTagHead(slave);
-			th_res = ggiGAGetTagHead(&res);
+			th_slave = ggiGATagGetHead(slave);
+			th_res = ggiGATagGetHead(&res);
 
 			th_slave->left2 = th_res->left2;
 			th_slave->right2 = th_res->right2;
@@ -301,8 +301,8 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 
 		if (ggiGAIsTagHead(&res)) {
 			ggiGA_taghead_t th_reqlist, th_res;
-			th_reqlist = ggiGAGetTagHead(tmp_reqlist);
-			th_res = ggiGAGetTagHead(&res);
+			th_reqlist = ggiGATagGetHead(tmp_reqlist);
+			th_res = ggiGATagGetHead(&res);
 
 			th_reqlist->left2 = th_res->left2;
 			th_reqlist->right2 = th_res->right2;
@@ -351,8 +351,8 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 
 	if (ggiGAIsTagHead(&res)) {
 		ggiGA_taghead_t th_req, th_res;
-		th_req = ggiGAGetTagHead(req);
-		th_res = ggiGAGetTagHead(&res);
+		th_req = ggiGATagGetHead(req);
+		th_res = ggiGATagGetHead(&res);
 
 		th_req->left2 = th_res->left2;
 		th_req->right2 = th_res->right2;
@@ -438,7 +438,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ggiGAHeadGetRight(req_tmp);
+			req_tmp = ggiGATagHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -453,7 +453,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
-			has_tmp = ggiGAHeadGetRight(has_tmp);
+			has_tmp = ggiGATagHeadGetRight(has_tmp);
 			continue;
 		}	/* if */
 		has_tmp = has_tmp->right;
@@ -477,7 +477,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ggiGAHeadGetRight(req_tmp);
+			req_tmp = ggiGATagHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -492,7 +492,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Skip past the tag group head of the ring. */
 		if (!ggiGACompareTag(req_tmp, req)) {
 			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
-			req_tmp = ggiGAHeadGetRight(req_tmp);
+			req_tmp = ggiGATagHeadGetRight(req_tmp);
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
@@ -515,7 +515,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		/* Simply traverse through the tag group heads of the ring. */
 		if (!ggiGACompareTag(has_tmp, has)) {
 			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
-			has_tmp = ggiGAHeadGetRight(has_tmp);
+			has_tmp = ggiGATagHeadGetRight(has_tmp);
 			continue;
 		}	/* if */
 		has_tmp = has_tmp->right;
@@ -914,7 +914,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 		if (tmp2->master) tmp2->master = tmp2->master->master;
 		if (ggiGAIsTagHead(tmp2)) {
 			ggiGA_taghead_t th_tmp2;
-			th_tmp2 = ggiGAGetTagHead(tmp2);
+			th_tmp2 = ggiGATagGetHead(tmp2);
 
 			th_tmp2->left2 = NULL;
 			th_tmp2->right2 = NULL;
@@ -1139,7 +1139,7 @@ setact:
 
 		if (ggiGAIsTagHead(tmp)) {
 			ggiGA_taghead_t th_tmp;
-			th_tmp = ggiGAGetTagHead(tmp);
+			th_tmp = ggiGATagGetHead(tmp);
 
 			th_tmp->left2 = NULL;
 			th_tmp->right2 = NULL;
@@ -1215,8 +1215,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	 * member of their subordinate tag group.
 	 */
 	if (ggiGAIsTagHead(res)) {
-		if (ggiGAHeadGetLeft(res) != res || 
-		    ggiGAHeadGetRight(res) != res) return GGI_EBUSY;
+		if (ggiGATagHeadGetLeft(res) != res || 
+		    ggiGATagHeadGetRight(res) != res) return GGI_EBUSY;
 	}	/* if */
 
 	/* Other than the above, there are no hard and fast rules, so
