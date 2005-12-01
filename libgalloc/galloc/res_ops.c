@@ -30,6 +30,8 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
+#include <ggi/internal/galloc_int.h>
+
 #include <string.h>
 
 /* Docs for functions listed here are in the ggi/internal/galloc.h or
@@ -43,6 +45,8 @@ int ggiGACopyProps(ggiGA_resource_handle from_handle,
 	LIB_ASSERT(from_handle != NULL, "from_handle == NULL");
 	LIB_ASSERT(to_handle != NULL, "to_handle == NULL");
 	LIB_ASSERT(from_handle->props != NULL, "from_handle has no properties to copy");
+	LIB_ASSERT(!ggiGAIsTagHead(from_handle), "from_handle may not be a tag head");
+	LIB_ASSERT(!ggiGAIsTagHead(to_handle), "to_handle may not be a tag head");
 
 	if (from_handle->props == NULL) return GGI_EARGINVAL;
 
@@ -63,6 +67,8 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 	LIB_ASSERT(from_handle != NULL, "from_handle == NULL");
 	LIB_ASSERT(to_handle != NULL, "to_handle == NULL");
 	LIB_ASSERT(from_handle->priv != NULL, "from_handle has no properties to copy");
+	LIB_ASSERT(!ggiGAIsTagHead(from_handle), "from_handle may not be a tag head");
+	LIB_ASSERT(!ggiGAIsTagHead(to_handle), "to_handle may not be a tag head");
 
 	if (from_handle->priv == NULL) return GGI_EARGINVAL;
 
@@ -90,6 +96,8 @@ int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle tmp = NULL;
+
+	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
 
 	if (out == NULL) return GGI_EARGINVAL;
 
@@ -139,6 +147,8 @@ int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out
 {
 	ggiGA_resource_handle tmp = NULL;
 
+	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
+
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
@@ -163,6 +173,8 @@ int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle next = NULL;
+
+	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
 
 	if (out == NULL) return GALLOC_EFAILED;
 
