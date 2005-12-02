@@ -142,7 +142,9 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	 */
 	current = handle[0];
 	while (current != NULL) {
-		if (ggiGAPropsHandle(list, current) == current) {
+		if ((!ggiGAIsTagHead(current))
+		  && (ggiGAPropsHandle(list, current) == current))
+		{
 			if (current->props) free(current->props);
 			if (current->priv) free(current->priv);
 		}	/* if */
@@ -208,6 +210,9 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result = NULL;
+
+	/* tagheads are never mutual resources */
+	LIB_ASSERT(!ggiGAIsTagHead(handle[0]), "handle may not be a taghead");
 
 	if (ggiGAFind(list, handle[0]) != GALLOC_OK) {
 		return GGI_EARGINVAL;
