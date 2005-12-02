@@ -403,8 +403,6 @@ int ggiGACopyList(const ggiGA_resource_list in, ggiGA_resource_list *out)
 
 
 	LIB_ASSERT(in != NULL, "invalid 'in' listheader");
-	LIB_ASSERT(*in->sqh_last == NULL,
-		"bogus header: last pointer doesn't show to last next element");
 
 	if (out == NULL) return GGI_EARGINVAL;
 
@@ -439,57 +437,32 @@ int ggiGACopyList(const ggiGA_resource_list in, ggiGA_resource_list *out)
 
 			RESLIST_INSERT_HEAD(out[0], tail);
 			LIB_ASSERT(tail != NULL, "tail == NULL");
-
-			LIB_ASSERT(*in->sqh_last == NULL,
-				"bogus header: last pointer doesn't show to last next element");
 			continue;
 		}
-
-		LIB_ASSERT(*in->sqh_last == NULL,
-			"bogus header: last pointer doesn't show to last next element");
 
 		/* Detect mutual properties and duplicate them appropriately */
 		tmp1 = ggiGAPropsHandle(in, res);
 		LIB_ASSERT(tmp1 != NULL, "There are no mutual properties");
 
-		LIB_ASSERT(*in->sqh_last == NULL,
-			"bogus header: last pointer doesn't show to last next element");
 		if (tmp1 != res) {
 			ggiGA_resource_handle tmp2;
 
-			LIB_ASSERT(*in->sqh_last == NULL,
-				"bogus header: last pointer doesn't show to last next element");
-
 			tmp2 = ggiGAHandle(out[0], in, tmp1);
 			LIB_ASSERT(tmp2 != NULL, "Cound not find handle of property");
-			LIB_ASSERT(*in->sqh_last == NULL,
-				"bogus header: last pointer doesn't show to last next element");
-
 
 			rc = ggiGACloneNoProps(res, &tail);
 			if (rc != GALLOC_OK) goto err2;
 			tail->props = tmp2->props;
 			tail->priv =  tmp2->priv;
 
-			LIB_ASSERT(*in->sqh_last == NULL,
-				"bogus header: last pointer doesn't show to last next element");
-
 		} else {
 			rc = ggiGAClone(res, &tail);
 			if (rc != GALLOC_OK) goto err2;
 
-			LIB_ASSERT(*in->sqh_last == NULL,
-				"bogus header: last pointer doesn't show to last next element");
 		}	/* if */
 
 		RESLIST_INSERT_TAIL(out[0], tail);
-
-		LIB_ASSERT(*in->sqh_last == NULL,
-			"bogus header: last pointer doesn't show to last next element");
 	}	/* foreach */
-
-	LIB_ASSERT(*in->sqh_last == NULL,
-		"the copied list has been modified");
 
  exit:
 	return GALLOC_OK;
