@@ -30,6 +30,8 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
+#include <ggi/internal/galloc_int.h>	/* for ggiGAIsTagHead */
+
 
 int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
 		     struct ggiGA_resource_props *props, 
@@ -180,6 +182,9 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 	int rc;
 
 	if (handle == NULL) return GALLOC_EFAILED;
+
+	/* tagheads are never mutual resources */
+	LIB_ASSERT(!ggiGAIsTagHead(handle[0]), "handle may not be a taghead");
 
 	rc = ggiGAFind(list, handle[0]);
 	if (rc != GALLOC_OK) return rc;
