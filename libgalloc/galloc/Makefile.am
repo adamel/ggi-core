@@ -11,7 +11,7 @@ lib_LTLIBRARIES = libggigalloc.la
 
 libggigalloc_la_SOURCES = builtins.c init.c compound.c coordbase.c galloc.c rescmp.c \
 		reslist_nav.c reslist_ops.c res_ops.c storage.c stubs.c \
-		tag.c taggroup.c templates.c
+		tag.c taggroup.c taghead.c templates.c
 
 libggigalloc_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
