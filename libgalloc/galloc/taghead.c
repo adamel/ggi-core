@@ -90,3 +90,47 @@ int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out
 	tmp->right2 = NULL;
 	return GALLOC_OK;
 }
+
+
+int ggiGATagHeadCopy(ggiGA_resource_taghandle in, ggiGA_resource_taghandle out)
+{
+	size_t size;
+	int rc = GALLOC_OK;
+	ggiGA_resource_handle next = NULL;
+	ggiGA_resource_taghandle left = NULL, right = NULL;
+	ggiGA_resource_taghandle left2 = NULL, right2 = NULL;
+	ggiGA_taghead_t th_in, th_out;
+
+	LIB_ASSERT(ggiGAIsTagHead(in), "in must be a taghead");
+
+	if (out == NULL) return GALLOC_EFAILED;
+
+	if (in == out) {
+		/* Copying a resource back into itself is a noop. */
+		return GALLOC_OK;
+	}	/* if */
+
+	LIB_ASSERT(ggiGAIsTagHead(out), "out must be a taghead");
+
+	th_in = ggiGATagGetHead(in);
+	th_out = ggiGATagGetHead(out);
+
+	/* Save list pointers */
+	next = RESLIST_NEXT(th_out);
+	left = th_out->left;
+	right = th_out->right;
+	left2 = th_out->left2;
+	right2 = th_out->right2;
+
+	ggiGATagHeadGetSize(size);
+	memcpy(th_out, th_in, size);
+
+	/* Restore list pointers */
+	RESLIST_NEXT(th_out) = next;
+	th_out->left = left;
+	th_out->right = right;
+	th_out->left2 = left2;
+	th_out->right2 = right2;
+
+	return GALLOC_OK;
+}

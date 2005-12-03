@@ -97,14 +97,16 @@ int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle tmp = NULL;
 
-	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
-
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
 		/* don't copy yourself */
 		return GALLOC_OK;
 	}	/* if */
+
+	if (ggiGAIsTagHead(in)) {
+		return ggiGATagHeadClone(in, out);
+	}
 
 	out[0] = tmp = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	if (!tmp) {
@@ -147,14 +149,16 @@ int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out
 {
 	ggiGA_resource_handle tmp = NULL;
 
-	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
-
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
 		/* Copying a resource into itself is a noop. */
 		return GALLOC_OK;
 	}	/* if */
+
+	if (ggiGAIsTagHead(in)) {
+		return ggiGATagHeadClone(in, out);
+	}
 
 	out[0] = tmp = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	if (!tmp) return GGI_ENOMEM;
@@ -174,14 +178,16 @@ int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out)
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle next = NULL;
 
-	LIB_ASSERT(!ggiGAIsTagHead(in), "in may not be a taghead");
-
 	if (out == NULL) return GALLOC_EFAILED;
 
 	if (in == out) {
 		/* Copying a resource back into itself is a noop. */
 		return GALLOC_OK;
 	}	/* if */
+
+	if (ggiGAIsTagHead(in)) {
+		return ggiGATagHeadCopy(in, out);
+	}
 
 	/* Save pointer to next handle */
 	next = RESLIST_NEXT(out);

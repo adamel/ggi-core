@@ -177,6 +177,7 @@ int ggiGADestroyTagHead(ggiGA_taghead_t taghead);
 
 int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out);
 
+int ggiGATagHeadCopy(ggiGA_resource_taghandle in, ggiGA_resource_taghandle out);
 
 
 /* storage.c
