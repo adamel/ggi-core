@@ -61,21 +61,32 @@ int ggiGADestroyTagHead(ggiGA_taghead_t taghead)
 }
 
 
-ggiGA_taghead_t ggiGATagHeadClone(ggiGA_taghead_t taghead)
+int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out)
 {
 	size_t size;
-	ggiGA_taghead_t th;
+	ggiGA_taghead_t tmp = NULL;
 
-	th = ggiGACreateTagHead();
-	if (th == NULL) return NULL;
+	LIB_ASSERT(ggiGAIsTagHead(in), "in must be a taghead");
+
+	if (out == NULL) return GGI_EARGINVAL;
+
+	if (in == out[0]) {
+		/* don't copy yourself */
+		return GALLOC_OK;
+	}
+
+	tmp = ggiGACreateTagHead();
+	if (tmp == NULL) return GGI_ENOMEM;
+
+	out[0] = (ggiGA_resource_taghandle)tmp;
 
 	ggiGATagHeadGetSize(size);
-	memcpy(th, taghead, size);
+	memcpy(tmp, in, size);
 
-	th->left = NULL;
-	th->right = NULL;
+	tmp->left = NULL;
+	tmp->right = NULL;
 
-	th->left2 = NULL;
-	th->right2 = NULL;
-	return th;
+	tmp->left2 = NULL;
+	tmp->right2 = NULL;
+	return GALLOC_OK;
 }
