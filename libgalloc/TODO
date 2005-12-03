@@ -16,6 +16,7 @@ Due : ?
 * support for static linking
 * switch to use C99 inttypes
 * switch intern resource list to use GG_SIMPLEQ_* (gg-queue(3))
+* Make all basic list operators treat tagheads specially/correctly
 - switch intern tag group to use GG_CIRCLEQ_* (gg-queue(3))
 - Eliminate any list processing functions now not used under new templates
 - Rethink the API families and code organization (regular,grey-ops,black-ops),
@@ -29,7 +30,6 @@ Due : ?
 Generic things to do
 ------------------------------------------
 
-- Make all basic list operators treat tagheads specially/correctly
 - further test the 2d range manager and improve the algorithms.
 - finish batchop in libmmutil.
 - merge the storage handlers, implement storage sharing
