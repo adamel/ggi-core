@@ -105,6 +105,8 @@ int ggiGAClone(const ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	}	/* if */
 
 	if (ggiGAIsTagHead(in)) {
+		DPRINT_CORE("calling ggiGATagHeadClone(%p, %p)\n",
+			(void *)in, (void *)out);
 		return ggiGATagHeadClone(in, out);
 	}
 
@@ -157,6 +159,8 @@ int ggiGACloneNoProps(const ggiGA_resource_handle in, ggiGA_resource_handle *out
 	}	/* if */
 
 	if (ggiGAIsTagHead(in)) {
+		DPRINT_CORE("calling ggiGATagHeadClone(%p, %p)\n",
+			(void *)in, (void *)out);
 		return ggiGATagHeadClone(in, out);
 	}
 
@@ -186,6 +190,8 @@ int ggiGACopy(const ggiGA_resource_handle in, ggiGA_resource_handle out)
 	}	/* if */
 
 	if (ggiGAIsTagHead(in)) {
+		DPRINT_CORE("calling ggiGATagHeadCopy(%p, %p)\n",
+			(void *)in, (void *)out);
 		return ggiGATagHeadCopy(in, out);
 	}
 
