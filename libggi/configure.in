@@ -860,9 +860,11 @@ if test "x$build_terminfo_target" != "xno"; then
     AC_CHECK_LIB($curseslib, set_term,
 	terminfolibs="-l$curseslib",
 	build_terminfo_target=no)
-  fi
-  AC_CHECK_LIB($curseslib, mvwaddchnstr,
+    AC_CHECK_LIB($curseslib, mvwaddchnstr,
 	foo=bar, build_terminfo_target=no)
+  else
+    build_terminfo_target=no
+  fi
 fi
 
 if test "x$build_vcsa_target" != "xno"; then
