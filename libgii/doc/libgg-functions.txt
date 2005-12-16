@@ -2507,11 +2507,13 @@ elements.
 The macro `GG_CIRCLEQ_FIRST` returns the first element of the circular queue
 head.
 
-The macro `GG_CICRLEQ_FOREACH` traverses the circle queue referenced by head
+The macro `GG_CIRCLEQ_FOREACH` traverses the circle queue referenced by head
 in the forward direction, assigning each element in turn to var.
+Each element is assigned exactly once.
 
-The macro `GG_CICRLEQ_FOREACH_REVERSE` traverses the circle queue referenced
+The macro `GG_CIRCLEQ_FOREACH_REVERSE` traverses the circle queue referenced
 by head in the reverse direction, assigning each element in turn to var.
+Each element is assigned exactly once.
 
 The macro `GG_CIRCLEQ_LAST` returns the last element of the circular queue
 head.
