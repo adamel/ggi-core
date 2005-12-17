@@ -9,7 +9,7 @@ AC_INIT([libggi],[2.3.0],[http://www.ggi-project.org/contact.html])
 AC_CONFIG_SRCDIR([include/ggi/ggi.h])
 AC_CONFIG_MACRO_DIR(m4)
 
-AM_INIT_AUTOMAKE([libggi],[2.3.0],[-])
+AM_INIT_AUTOMAKE([1.9 foreign])
 
 AM_MAINTAINER_MODE
 
