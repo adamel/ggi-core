@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include mmutil display galloc display-shared demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
