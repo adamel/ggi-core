@@ -1,6 +1,3 @@
-# multiple AUTOMAKE_OPTIONS lines only confuses automake 1.6
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include gg input filter gii input-shared filter-shared regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
