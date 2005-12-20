@@ -387,7 +387,9 @@ static int _doLoadFromString(char *string,
 int ggLoadConfig(const char *filename, gg_config * confptr)
 {
 	struct _gg_config *res;
-	
+	char **array;
+	char *string;
+
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
 	
 	res = (struct _gg_config *) (*confptr);
@@ -406,7 +408,13 @@ int ggLoadConfig(const char *filename, gg_config * confptr)
 		res->entries = NULL;
 		*confptr = res;
 	}
-	
+
+	if (sscanf(filename, "array@%p", &array) == 1)
+		return _doLoadFromArray(array, &(res->entries), "", 0);
+
+	if (sscanf(filename, "string@%p", &string) == 1)
+		return _doLoadFromString(string, &(res->entries), "", 0);
+
 	return _doLoadFromFile(filename, &(res->entries), "", 0);
 }
 
