@@ -142,7 +142,7 @@ int giiInit(void)
 	}
 	free(conffile);
 	
-	str = getenv("GGI_DEBUGSYNC");
+	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL) {
 		_giiDebug |= DEBUG_SYNC;
 	}
