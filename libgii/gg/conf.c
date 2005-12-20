@@ -115,12 +115,12 @@ static int parse_file_init(struct _line_parser *iter, const char * filename) {
 
 
 static int parse_array_next(struct _line_parser * iter) {
-	char **line_of_array;
+	char **array;
 
-	line_of_array = (char **)&iter->_state;
-	if (*line_of_array != NULL) {
-		ggstrlcpy(iter->line, *line_of_array, sizeof(iter->line));
-		(*line_of_array)++;
+	array = (char **)iter->_state;
+	if (*array != NULL) {
+		ggstrlcpy(iter->line, *array, sizeof(iter->line));
+		iter->_state = array + 1;
 		iter->lineno++;
 		return ITER_YIELD;
 	}
@@ -132,7 +132,7 @@ static void parse_array_done(struct _line_parser *iter) {
 }
 
 static int parse_array_init(struct _line_parser *iter, char ** array) {
-	iter->_state = array[0];
+	iter->_state = array;
 	iter->lineno = 0;
 	GG_ITER_PREPARE(iter, parse_array_next, parse_array_done);
 	return GGI_OK;
