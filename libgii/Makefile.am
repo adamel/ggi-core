@@ -1,7 +1,7 @@
 SUBDIRS = include gg input filter gii input-shared filter-shared regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
-giiconfdata_DATA = libgii.conf
+giiconfdata_DATA = ${gii_conffile}
 
 DISTCLEANFILES = libgii.conf config.lt
 

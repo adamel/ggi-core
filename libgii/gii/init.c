@@ -56,8 +56,12 @@ void                 *_gii_event_lock	= NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
+#ifdef HAVE_CONFFILE
 static char           giiconfstub[512] = GIICONFDIR;
 static char          *giiconfdir = giiconfstub + GIITAGLEN;
+#else
+extern char const    *_giibuiltinconf[];
+#endif
 
 void _giiInitBuiltins(void);
 void _giiExitBuiltins(void);
@@ -68,12 +72,16 @@ void _giiExitBuiltins(void);
 
 const char *giiGetConfDir(void)
 {
+#ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
 #endif
 	return giiconfdir;
+#else /* HAVE_CONFFILE */
+	return NULL;
+#endif /* HAVE_CONFFILE */
 }
 
 
@@ -126,6 +134,7 @@ int giiInit(void)
 		goto out_destroy_safe;
 	}
 
+#ifdef HAVE_CONFFILE
 	conffile = malloc(strlen(giiGetConfDir()) + 1
 			  + strlen(GIICONFFILE) +1);
 	if (conffile == NULL) {
@@ -141,6 +150,17 @@ int giiInit(void)
 		goto out_destroy_global;
 	}
 	free(conffile);
+#else
+	{
+		char arrayconf[40];
+		snprintf(arrayconf, 40, "array@%p", _giibuiltinconf);
+		if(ggLoadConfig(arrayconf, &_giiconfhandle)) {
+			fprintf(stderr, "LibGII: fatal error - "
+					"could not load builtin config\n");
+			goto out_destroy_global;
+		}
+	}
+#endif /* HAVE_CONFFILE */
 	
 	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL) {
