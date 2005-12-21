@@ -1,6 +1,6 @@
 EXTRA_PROGRAMS =
 man_MANS =
-noinst_PROGRAMS = evtimestamp init
+noinst_PROGRAMS = evtimestamp init static
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
         -I${top_builddir} ${extra_includes} ${X_CFLAGS}
@@ -12,3 +12,6 @@ MAINTAINERCLEANFILES = Makefile.in
 LIBGII = ${top_builddir}/gii/libgii.la
 
 LDADD = ${LIBGII} ${GGDLLIBS}
+
+static_LDFLAGS = -static
+static_SOURCES = init.c
