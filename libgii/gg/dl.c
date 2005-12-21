@@ -48,7 +48,15 @@
 **  available/needed. Define this here for now, build will fail in
 **  plat.h anyway.
 */
+/*
+** Don't allow loading of dynamic modules when linking statically.
+** I.e. require builtin modules in that case. Solves problem where
+** the app is linked agains the static lib, but dynamic modules are
+** linked against the dynamic lib.
+*/
+#ifdef PIC
 #define GG_SCOPE_USE_DYNOBJ
+#endif
 
 #define	GG_SCOPE_CUSTOM 0
 #define	GG_SCOPE_DYNOBJ 1
