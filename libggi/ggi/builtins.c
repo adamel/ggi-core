@@ -340,3 +340,10 @@ void _ggiExitBuiltins(void)
 {
 	ggDelScope(_builtins);
 }
+
+#ifndef HAVE_CONFFILE
+const char const *_ggibuiltinconf[] = {
+#include "builtins.inc"
+       NULL
+};
+#endif /* HAVE_CONFFILE */
