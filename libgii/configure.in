@@ -1181,9 +1181,6 @@ esac
 
 if test "$use_conffile" != no; then
   AC_DEFINE(HAVE_CONFFILE, 1, [Define to 1 to read config from GIICONFDIR/GIICONFFILE])
-else
-  mkdir -p gii
-  $SED -n -e '/\..*/d;/@DLLEXT@/d;s/\(.*\)/\"\1\",/;p' < $srcdir/libgii.conf.in > gii/builtins.inc
 fi
 
 AC_SUBST(ggi_subdir)

@@ -17,5 +17,12 @@ libgii_la_LDFLAGS = $(extra_libraries) $(builtins_flags) \
 
 EXTRA_DIST = EXPSYMS
 
+MOSTLYCLEANFILES = builtins.inc
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in
+
+builtins.c: builtins.inc
+
+builtins.inc: $(top_srcdir)/libgii.conf.in
+	$SED -n -e '/\..*/d;/@DLLEXT\@/d;s/\(.*\)/\"\1\",/;p' \
+	>$@ <$(top_srcdir)/libgii.conf.in
