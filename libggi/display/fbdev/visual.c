@@ -687,7 +687,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		const char *inputstr = "input-linux-kbd";
 
 		if (vtnum != -1) {
-			sprintf(strbuf, "linux-kbd:/dev/tty%d", vtnum);
+			snprintf(strbuf, 64, "linux-kbd:/dev/tty%d", vtnum);
 			inputstr = strbuf;
 		}
 
