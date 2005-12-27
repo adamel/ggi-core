@@ -542,6 +542,9 @@ int _giiSafeAdd(struct gii_input *inp, gii_event *ev)
 	sigfillset(&blockset);
 	sigprocmask(SIG_BLOCK, &blockset, &oldset);
 #endif
+	LIB_ASSERT(inp != NULL, "invalid input handler\n");
+	LIB_ASSERT(ev != NULL, "invalid event handler\n");
+
 	ggLock(_gii_safe_lock);
 
 	if (inp->safequeue == NULL && 
