@@ -515,7 +515,9 @@ static int parse_imps2(gii_input *inp, uint8_t *buf, int len)
 		return 1;
 	}
 
-	buttons = buf[0] & 0x07;
+	buttons = (buf[0] & 0x07)
+		| ((buf[0] & 0x40) >> 3)  /* button 4 */
+		| ((buf[0] & 0x80) >> 3); /* button 5 */
 	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
 	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
 	wheel = (int8_t)buf[3];
