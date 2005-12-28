@@ -695,7 +695,7 @@ gii_event_mask GII_mouse_poll(gii_input *inp, void *arg)
 	/* read the mouse data */
 	read_len = MAX_PACKET_BUF - mpriv->packet_len - 1;
 
-	/* ASSERT(read_len >= 1) */
+	LIB_ASSERT(read_len >= 1, "packet buffer full");
 	read_len = read(mpriv->fd, mpriv->packet_buf + mpriv->packet_len, 
 			(unsigned)read_len);
 
