@@ -54,7 +54,7 @@ Options
       protocol)
 
     - ``imps2``, ``IMPS/2`` : PS/2 IntelliMouse and compatible (not
-      USB, see lnxusb for that.)
+      USB, see lnxusb for that). Supports up to five buttons.
 
     - ``mmanps2``, ``MouseManPlusPS/2`` : PS/2 Logitech MouseMan+ and
       compatible.
