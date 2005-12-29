@@ -137,7 +137,7 @@ int _ggiProbeDL(ggi_visual *vis, const void *conffilehandle,
 	GG_ITER_DONE(&match);
 	
 	if(err) {
-		DPRINT_LIBS("LibGGI: could not prob lib for sublib: %s\n",
+		DPRINT_LIBS("LibGGI: could not probe lib for sublib: %s\n",
 			    api);
 		return err;
 	}
