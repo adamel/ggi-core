@@ -445,7 +445,7 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 		return _doLoadFromString(string, res, "", 0);
 
 	ret = _doLoadFromFile(filename, res, "", 0);
-	_dumpConfig(res);
+	/* _dumpConfig(res); */
 	return ret;
 }
 
