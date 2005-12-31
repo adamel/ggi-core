@@ -790,6 +790,7 @@ int ggOpenTarget(const char *targetspec, gg_config conf, const char *symbol,
 					target.target,
 					target.options,
 					tgtargptr)) == GGI_OK) {
+				count += 1;
 				break;
 			}
 			DPRINT("! provided init callback failed with errcode %i.\n", ret);
