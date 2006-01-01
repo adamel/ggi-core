@@ -149,3 +149,13 @@ pm2_loadrop(volatile uint8_t *mmioaddr, int rop)
 	pm2_out32(mmioaddr, rop << 1 | UNIT_ENABLE, PM2R_LOGICAL_OP_MODE);
 }
 
+
+static inline void
+pm2_move32(uint32_t *dest,
+	const uint32_t *src,
+	unsigned int size)
+{
+	while (size--) {
+		*dest++ = *src++;
+	}
+}
