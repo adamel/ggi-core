@@ -51,17 +51,11 @@
 #define GG_ENTRY_MODULE  0
 #define GG_ENTRY_ALIAS   1
 
-struct _gg_entry {
-	int type;
-	struct _gg_entry *next;
-};
-
 /*
 **  A module entry maps a pattern, matching canonical names to a
 **  location (scope) and symbol within that location.
 */
 struct _gg_entry_module {
-	struct _gg_entry entry;
 	char *pattern;
 	char *location;
 	char *symbol;
@@ -71,13 +65,22 @@ struct _gg_entry_module {
 **  list of (canonical name, options) tuples.
 */
 struct _gg_entry_alias {
-	struct _gg_entry entry;
 	char *name;
 	char *value;
 };
 
+struct _gg_entry {
+	int type;
+	GG_SLIST_ENTRY(_gg_entry) entries;
+	union {
+		struct _gg_entry_module module;
+		struct _gg_entry_alias  alias;
+	} _;
+};
+
 struct _gg_config {
-	struct _gg_entry *entries;
+	GG_SLIST_HEAD(_entry, _gg_entry) entries;
+	struct _gg_entry * last;
 };
 
 struct _line_parser {
@@ -115,12 +118,12 @@ static int parse_file_init(struct _line_parser *iter, const char * filename) {
 
 
 static int parse_array_next(struct _line_parser * iter) {
-	char **line_of_array;
+	char **array;
 
-	line_of_array = (char **)&iter->_state;
-	if (*line_of_array != NULL) {
-		ggstrlcpy(iter->line, *line_of_array, sizeof(iter->line));
-		(*line_of_array)++;
+	array = (char **)iter->_state;
+	if (*array != NULL) {
+		ggstrlcpy(iter->line, *array, sizeof(iter->line));
+		iter->_state = array + 1;
 		iter->lineno++;
 		return ITER_YIELD;
 	}
@@ -132,9 +135,41 @@ static void parse_array_done(struct _line_parser *iter) {
 }
 
 static int parse_array_init(struct _line_parser *iter, char ** array) {
-	iter->_state = array[0];
+	iter->_state = array;
 	iter->lineno = 0;
 	GG_ITER_PREPARE(iter, parse_array_next, parse_array_done);
+	return GGI_OK;
+}
+
+static int parse_string_next(struct _line_parser * iter) {
+	char *s = iter->_state;
+	size_t l;
+	while(*s) {
+		if (*s == '\n' || *s == '\r') {
+			l = s - ((char*)iter->_state);
+			if(*s == '\r') s++;
+			if(*s == '\n') s++;
+			if(l >= sizeof(iter->line))
+				continue; /* line too long */
+			memcpy(iter->line, (char*)iter->_state, l);
+			iter->line[l] = '\0';
+			iter->_state = (void*)s;
+			iter->lineno++;
+			return ITER_YIELD;
+		}
+		s++;
+	}
+	return ITER_DONE;
+}
+
+static void parse_string_done(struct _line_parser *iter) {
+	return;
+}
+
+static int parse_string_init(struct _line_parser *iter, char * buffer) {
+	iter->_state = (void*)buffer;
+	iter->lineno = 0;
+	GG_ITER_PREPARE(iter, parse_string_next, parse_string_done);
 	return GGI_OK;
 }
 
@@ -166,30 +201,30 @@ static int strsplit(char *s, char **r, int n)
 #define FREE(p) if (p != NULL) free(p)
 
 static int _doLoadFromFile(const char *filename,
-			   struct _gg_entry **latest, const char *oroot, int depth);
+			   struct _gg_config *cfg, const char *oroot, int depth);
 
 #define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
 static int _doLoad(struct _line_parser *lines, const char *filename,
-		   struct _gg_entry **latest, const char *oroot, int depth)
+		   struct _gg_config *cfg, const char *oroot, int depth)
 {
 	char root[2048], *w[NWORDS], *c;
 	int n, l;
 	
-	struct _gg_entry_module *module;
-	struct _gg_entry_alias *alias;
-	
+	struct _gg_entry *entry;
+		
 	DPRINT("- adding config from \"%s\"\n", filename);
 	
 	ggstrlcpy(root, oroot, sizeof(root));
 	
 	GG_ITER_FOREACH(lines) {
+		entry = NULL;
+		
 		n = strsplit(lines->line, w, NWORDS);
 		/* count non-comments */
 		l = 0;
 		while (l < n && w[l][0] != '#')
 			l++;
-		
 		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
@@ -209,7 +244,7 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 
 			if (!strcmp(w[0], ".include")) {
 				if (depth < MAX_INCLUDE_DEPTH)
-					_doLoadFromFile(w[1], latest, root, depth + 1);
+					_doLoadFromFile(w[1], cfg, root, depth + 1);
 				else {
 					DPRINT("! %s:%i: include recursion too deep.\n",
 					       filename, lines->lineno);
@@ -218,74 +253,77 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			}
 			
 			/* assume it is a target definition */
-			if ((module = calloc(1, sizeof(*module))) == NULL)
+			if ((entry = calloc(1, sizeof(*entry))) == NULL)
 				goto module0;
 
-			if ((module->pattern = strdup(w[0])) == NULL)
+			if ((entry->_.module.pattern = strdup(w[0])) == NULL)
 				goto module1;
-			module->symbol = NULL;
+			entry->_.module.symbol = NULL;
 			if ((c = strchr(w[1], ':')) != NULL) {
 				*c = 0;
-				if ((module->symbol =
+				if ((entry->_.module.symbol =
 				     strdup(c + 1)) == NULL)
 					goto module1;
 			}
 			if (w[1][0] == '/' || w[1][0] == '@') {
 				/* absolute file path or builtin scope */
-				if ((module->location =
+				if ((entry->_.module.location =
 				     strdup(w[1])) == NULL)
 					goto module1;
 			} else {
 				/* relative path */
 				n = strlen(root) + strlen(w[1]) + 1;
-				if ((module->location = malloc(n)) == NULL)
+				if ((entry->_.module.location = malloc(n)) == NULL)
 					goto module1;
-				ggstrlcpy(module->location, root, n);
-				ggstrlcat(module->location, w[1], n);
+				ggstrlcpy(entry->_.module.location, root, n);
+				ggstrlcat(entry->_.module.location, w[1], n);
 			}
 			DPRINT("- new module: \"%s@%s:%s\"\n",
-			       module->pattern, module->location,
-			       module->symbol);
-			module->entry.type = GG_ENTRY_MODULE;
-			module->entry.next = NULL;
-			*latest = (struct _gg_entry *) module;
-			latest = &(module->entry.next);
-			continue;
+			       entry->_.module.pattern,
+			       entry->_.module.location,
+			       entry->_.module.symbol);
+			entry->type = GG_ENTRY_MODULE;
+			break;
 module1:
-			FREE(module->location);
-			FREE(module->symbol);
-			FREE(module->pattern);
-			FREE(module);
+			FREE(entry->_.module.location);
+			FREE(entry->_.module.symbol);
+			FREE(entry->_.module.pattern);
+			FREE(entry);
 module0:
 			DPRINT("! out of mem in _doLoad.\n");
 			continue;
 		case 3:
-			if (!strcmp(w[0], "alias")) {
-				if ((alias =
-				     calloc(1, sizeof(*alias))) == NULL)
+		  if (!strcmp(w[0], "alias")) {
+				if ((entry =
+				     calloc(1, sizeof(*entry))) == NULL)
 					goto alias0;
-				if ((alias->name = strdup(w[1])) == NULL)
+				if ((entry->_.alias.name = strdup(w[1])) == NULL)
 					goto alias1;
-				if ((alias->value = strdup(w[2])) == NULL)
+				if ((entry->_.alias.value = strdup(w[2])) == NULL)
 					goto alias1;
 
 				DPRINT("- new alias: \"%s\" as \"%s\"\n",
-				       alias->name, alias->value);
-				alias->entry.type = GG_ENTRY_ALIAS;
-				alias->entry.next = NULL;
-				*latest = (struct _gg_entry *) alias;
-				latest = &(alias->entry.next);
-				continue;
+				       entry->_.alias.name,
+				       entry->_.alias.value);
+				entry->type = GG_ENTRY_ALIAS;
+				break;
 alias1:
-				FREE(alias->name);
-				FREE(alias->value);
-				FREE(alias);
+				FREE(entry->_.alias.name);
+				FREE(entry->_.alias.value);
+				FREE(entry);
 alias0:
 				DPRINT("! out of mem in _doLoad.\n");
 				continue;
 			}
 		default:
 			continue;
+		}
+		if (entry) {
+			if(cfg->last)
+				GG_SLIST_INSERT_AFTER(cfg->last,entry,entries);
+			else
+				GG_SLIST_INSERT_HEAD(&cfg->entries,entry,entries);
+			cfg->last = entry;
 		}
 	}
 	GG_ITER_DONE(lines);
@@ -294,7 +332,7 @@ alias0:
 }
 
 static int _doLoadFromFile(const char *filename,
-			   struct _gg_entry **latest, const char *oroot, int depth) {
+			   struct _gg_config *cfg, const char *oroot, int depth) {
 	int err;
 	struct _line_parser lines;
 	struct stat sb;
@@ -316,29 +354,70 @@ static int _doLoadFromFile(const char *filename,
 		return err;
 	}
 	
-	return _doLoad(&lines, filename, latest, oroot, depth);
+	return _doLoad(&lines, filename, cfg, oroot, depth);
 }
 
 /*
  * array MUST end with NULL: { "line1", "line2", "line3", NULL }
  */
 static int _doLoadFromArray(char **array,
-			    struct _gg_entry **latest, const char *oroot, int depth) {
+			    struct _gg_config *cfg, const char *oroot, int depth) {
 	int err;
 	char filename[64];
 	struct _line_parser lines;
-	sprintf(filename, "array@%p", (void *)array);
+	snprintf(filename, sizeof(filename), "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
 		DPRINT("! cannot initialize file parser\n");
 		return err;
 	}
-	return _doLoad(&lines, filename, latest, oroot, depth);
+	return _doLoad(&lines, filename, cfg, oroot, depth);
 }
 
-int ggLoadConfig(const char *filename, gg_config * confptr)
+/*
+ * string must and with '\0'. Line separator is either LF or CR+LF
+ */
+static int _doLoadFromString(char *string,
+			     struct _gg_config *cfg, const char *oroot, int depth) {
+	int err;
+	char filename[64];
+	struct _line_parser lines;
+	snprintf(filename, sizeof(filename), "string@%p", (void *)string);
+	if ((err = parse_string_init(&lines, string)) != GGI_OK) {
+		DPRINT("! cannot initialize string parser\n");
+		return err;
+	}
+	return _doLoad(&lines, filename, cfg, oroot, depth);
+}
+
+static void _dumpConfig(struct _gg_config *c) {
+	struct _gg_entry *e;
+	
+	GG_SLIST_FOREACH(e, &c->entries, entries)
+		switch (e->type) {
+		case GG_ENTRY_MODULE:
+			printf("MODULE \"%s\" at \"%s\" symbol \"%s\"\n",
+			       e->_.module.pattern,
+			       e->_.module.location,
+			       e->_.module.symbol);
+			break;
+		case GG_ENTRY_ALIAS:
+			printf("ALIAS \"%s\" for \"%s\"\n",
+			       e->_.alias.name,
+			       e->_.alias.value);
+			break;
+		default:
+			printf("UNKNOWN type %i.\n", e->type);
+			break;
+		}
+}
+
+int ggLoadConfig(const char *filename, gg_config *confptr)
 {
 	struct _gg_config *res;
-	
+	char **array;
+	char *string;
+	int ret;
+
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
 	
 	res = (struct _gg_config *) (*confptr);
@@ -354,43 +433,50 @@ int ggLoadConfig(const char *filename, gg_config * confptr)
 			DPRINT("- out of mem in ggLoadConfig.\n");
 			return GGI_ENOMEM;
 		}
-		res->entries = NULL;
+		GG_SLIST_INIT(&res->entries);
+		res->last = NULL;
 		*confptr = res;
 	}
-	
-	return _doLoadFromFile(filename, &(res->entries), "", 0);
+
+	if (sscanf(filename, "array@%p", &array) == 1)
+		return _doLoadFromArray(array, res, "", 0);
+
+	if (sscanf(filename, "string@%p", &string) == 1)
+		return _doLoadFromString(string, res, "", 0);
+
+	ret = _doLoadFromFile(filename, res, "", 0);
+	/* _dumpConfig(res); */
+	return ret;
 }
 
 
 void ggFreeConfig(gg_config cfg)
 {
-	struct _gg_entry *tmp;
-	struct _gg_config *_cfg = (struct _gg_config *) cfg;
-
+	struct _gg_entry *entry;
+	struct _gg_config *_cfg = (struct _gg_config *)cfg;
+	
 	DPRINT("ggFreeConfig(%p)\n", cfg);
-
-	while (_cfg->entries) {
-		tmp = _cfg->entries;
-		_cfg->entries = tmp->next;
-		switch (tmp->type) {
+	
+	while ((entry = GG_SLIST_FIRST(&_cfg->entries))) {
+		GG_SLIST_REMOVE_HEAD(&_cfg->entries, entries);
+		switch (entry->type) {
 		case GG_ENTRY_MODULE:
-			FREE(((struct _gg_entry_module *) tmp)->pattern);
-			FREE(((struct _gg_entry_module *) tmp)->location);
-			FREE(((struct _gg_entry_module *) tmp)->symbol);
+			FREE(entry->_.module.pattern);
+			FREE(entry->_.module.location);
+			FREE(entry->_.module.symbol);
 			break;
 		case GG_ENTRY_ALIAS:
-			FREE(((struct _gg_entry_alias *) tmp)->name);
-			FREE(((struct _gg_entry_alias *) tmp)->value);
+			FREE(entry->_.alias.name);
+			FREE(entry->_.alias.value);
 			break;
 		default:
-			DPRINT("! unknown entry type %i.\n", tmp->type);
+			DPRINT("! unknown entry type %i.\n", entry->type);
 			break;
 		}
-		FREE(tmp);
+		FREE(entry);
 	}
 	FREE(_cfg);
 }
-
 
 static int _wildcardMatch(const char *pattern, const char *name)
 {
@@ -418,52 +504,46 @@ static int _wildcardMatch(const char *pattern, const char *name)
 static int _location_next(struct gg_location_iter *iter)
 {
 	struct _gg_entry *entry;
-	struct _gg_entry_module *module;
-
+		
 	entry = iter->_state;
-
+	
 	while (entry) {
 		if (entry->type == GG_ENTRY_MODULE) {
-			module = (struct _gg_entry_module *) entry;
-			if (_wildcardMatch(module->pattern, iter->name)) {
-				iter->location = module->location;
-				iter->symbol = module->symbol;
-				iter->_state = entry->next;
+			if (_wildcardMatch(entry->_.module.pattern, iter->name)) {
+				iter->location = entry->_.module.location;
+				iter->symbol = entry->_.module.symbol;
+				iter->_state = GG_SLIST_NEXT(entry, entries);
 				return ITER_YIELD;
 			}
 		}
-		entry = entry->next;
+		entry = GG_SLIST_NEXT(entry, entries);
 	}
 	return ITER_DONE;
 }
 
 int ggConfigIterLocation(struct gg_location_iter *iter)
 {
-
+	struct _gg_config * cfg;
+	
 	DPRINT("ggConfigIterLocation(%p)\n", iter);
-
+	
+	cfg = (struct _gg_config *)(iter->config);
 	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
-	iter->_state = ((struct _gg_config *) iter->config)->entries;
+	iter->_state = GG_SLIST_FIRST(&cfg->entries);
 	return GGI_OK;
 }
 
 static char *_getAlias(struct _gg_config *cfg, const char *alias)
 {
 	struct _gg_entry *entry;
-	entry = cfg->entries;
-
-	while (entry) {
-		if (entry->type == GG_ENTRY_ALIAS) {
-			if (!strcmp(alias,
-				    ((struct _gg_entry_alias *) entry)->
-				    name))
-				return ((struct _gg_entry_alias *) entry)->
-				    value;
-		}
-		entry = entry->next;
-	}
+	
+	GG_SLIST_FOREACH(entry, &cfg->entries, entries)
+		if (entry->type == GG_ENTRY_ALIAS &&
+		    !strcmp(alias, entry->_.alias.name))
+			return entry->_.alias.value;
+	
 	return NULL;
 }
 
