@@ -438,10 +438,10 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 		*confptr = res;
 	}
 
-	if (sscanf(filename, "array@%p", &array) == 1)
+	if (sscanf(filename, "array@%p", (void **)&array) == 1)
 		return _doLoadFromArray(array, res, "", 0);
 
-	if (sscanf(filename, "string@%p", &string) == 1)
+	if (sscanf(filename, "string@%p", (void **)&string) == 1)
 		return _doLoadFromString(string, res, "", 0);
 
 	ret = _doLoadFromFile(filename, res, "", 0);
