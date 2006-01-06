@@ -1033,9 +1033,9 @@ These functions provide a simple way of handling configuration files.
 `ggLoadConfig` tries to load the configuration file given as
 parameter. It adds the content to the config handle found at
 :p:`*config`. If the handle is NULL, a new one is created.  If
-:p:`file` matches one of the following format string, ``array@%p'' or
-``string@%p'', `ggLoadConfig` will look for the configuration file
-contents at the address following the ``@'' sign. In the first case,
+:p:`file` matches one of the following format string, ``array@%p`` or
+``string@%p``, `ggLoadConfig` will look for the configuration file
+contents at the address following the ``@`` sign. In the first case,
 the content must be a NULL-terminated array of strings representing
 indivudual lines. In the second case the content is simply read from a
 string with classical line separator (LF or CR+LF). 
