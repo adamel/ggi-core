@@ -2865,6 +2865,90 @@ The `GG_RB_EMPTY` macro should be used to check whether a red-black tree is
 empty.
 
 
+Example
+-------
+
+The following example demonstrates how to declare a red-black tree holding
+integers. Values are inserted into it and the contents of the tree are
+printed in order.  Lastly, the internal structure of the tree is printed::
+
+	#include <ggi/gg-tree.h>
+	#include <stdio.h>
+	#include <stdlib.h>
+
+
+	struct node {
+		GG_RB_ENTRY(node) entry;
+		int i;
+	};
+
+	static int
+	intcmp(struct node *e1, struct node *e2)
+	{
+		return (e1->i - e2->i);
+	}
+
+	GG_RB_HEAD(inttree, node) head = GG_RB_INITIALIZER(&head);
+
+	GG_RB_PROTOTYPE(inttree, node, entry, intcmp);
+	GG_RB_GENERATE(inttree, node, entry, intcmp);
+
+	int testdata[] = {
+		20, 16, 17, 13, 3, 6, 1, 8 2, 4, 10, 19, 5, 9, 12, 15, 18,
+		7, 11, 14
+	};
+
+
+	#define NUM_TESTDATA	sizeof(testdata) / sizeof(testdata[0])
+
+	static void
+	print_tree(struct node *n)
+	{
+		struct node *left, *right;
+
+		if (n == NULL) {
+			printf("nil");
+			return;
+		}
+		left = GG_RB_LEFT(n, entry);
+		right = GG_RB_RIGHT(n, entry);
+		if (left == NULL && right == NULL) {
+			printf("%d", n->i);
+		} else {
+			printf("%d(", n->i);
+			print_tree(left);
+			printf(",");
+			print_tree(right);
+			printf(")");
+		}
+	}
+
+
+	int
+	main(void)
+	{
+		unsigned int i;
+		struct node *n;
+
+		for (i = 0; i < NUM_TESTDATA; i++) {
+			n = malloc(sizeof(struct node));
+			if (n == NULL) {
+				/* no memory */
+				return -1;
+			}
+			n->i = testdata[i];
+			GG_RB_INSERT(inttree, &head, n);
+		}
+
+		GG_RB_FOREACH(n, inttree, &head) {
+			printf("%d\n", n->i);
+		}
+		print_tree(GG_RB_ROOT(&head));
+		printf("\n");
+		return 0;
+	}
+
+
 Notes
 -----
 
