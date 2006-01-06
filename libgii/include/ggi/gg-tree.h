@@ -364,7 +364,7 @@ struct {								\
 #define GG_RB_ROTATE_RIGHT(head, elm, tmp, field) do {			\
 	(tmp) = GG_RB_LEFT(elm, field);					\
 	if ((GG_RB_LEFT(elm, field) = GG_RB_RIGHT(tmp, field)) != NULL) {\
-		GG_RB_PARENT(RB_RIGHT(tmp, field), field) = (elm);	\
+		GG_RB_PARENT(GG_RB_RIGHT(tmp, field), field) = (elm);	\
 	}								\
 	GG_RB_AUGMENT(elm);						\
 	if ((GG_RB_PARENT(tmp, field) = GG_RB_PARENT(elm, field)) != NULL) {\
@@ -448,7 +448,7 @@ name##_RB_REMOVE_COLOR(struct name *head, struct type *parent, struct type *elm)
 	    elm != GG_RB_ROOT(head)) {					\
 		if (GG_RB_LEFT(parent, field) == elm) {			\
 			tmp = GG_RB_RIGHT(parent, field);		\
-			if (GG_RB_COLOR(tmp, field) == RB_RED) {	\
+			if (GG_RB_COLOR(tmp, field) == GG_RB_RED) {	\
 				GG_RB_SET_BLACKRED(tmp, parent, field);	\
 				GG_RB_ROTATE_LEFT(head, parent, tmp, field);\
 				tmp = GG_RB_RIGHT(parent, field);	\
@@ -457,7 +457,7 @@ name##_RB_REMOVE_COLOR(struct name *head, struct type *parent, struct type *elm)
 			    GG_RB_COLOR(GG_RB_LEFT(tmp, field), field) == GG_RB_BLACK) &&\
 			    (GG_RB_RIGHT(tmp, field) == NULL ||		\
 			    GG_RB_COLOR(GG_RB_RIGHT(tmp, field), field) == GG_RB_BLACK)) {\
-				GG_RB_COLOR(tmp, field) = RB_RED;	\
+				GG_RB_COLOR(tmp, field) = GG_RB_RED;	\
 				elm = parent;				\
 				parent = GG_RB_PARENT(elm, field);	\
 			} else {					\
@@ -490,7 +490,7 @@ name##_RB_REMOVE_COLOR(struct name *head, struct type *parent, struct type *elm)
 			    GG_RB_COLOR(GG_RB_LEFT(tmp, field), field) == GG_RB_BLACK) &&\
 			    (GG_RB_RIGHT(tmp, field) == NULL ||		\
 			    GG_RB_COLOR(GG_RB_RIGHT(tmp, field), field) == GG_RB_BLACK)) {\
-				GG_RB_COLOR(tmp, field) = RB_RED;	\
+				GG_RB_COLOR(tmp, field) = GG_RB_RED;	\
 				elm = parent;				\
 				parent = GG_RB_PARENT(elm, field);	\
 			} else {					\
@@ -558,7 +558,7 @@ name##_RB_REMOVE(struct name *head, struct type *elm)			\
 			GG_RB_ROOT(head) = elm;				\
 		GG_RB_PARENT(GG_RB_LEFT(old, field), field) = elm;	\
 		if (GG_RB_RIGHT(old, field))				\
-			GG_RB_PARENT(RB_RIGHT(old, field), field) = elm;\
+			GG_RB_PARENT(GG_RB_RIGHT(old, field), field) = elm;\
 		if (parent) {						\
 			left = parent;					\
 			do {						\
