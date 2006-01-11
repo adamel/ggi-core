@@ -81,6 +81,8 @@ struct _gg_entry {
 struct _gg_config {
 	GG_SLIST_HEAD(_entry, _gg_entry) entries;
 	struct _gg_entry * last;
+#define IGNORE_DYNOBJ 0x01
+	int parser_flags;
 };
 
 struct _line_parser {
@@ -198,6 +200,15 @@ static int strsplit(char *s, char **r, int n)
 	return seen;
 }
 
+static int strscmp(int ac, char **av, int bc, char **bv) {
+	if (ac != bc)
+		return 0;
+	while(ac--)
+		if(!strcmp(*(av++), *(bv++)))
+			return 0;
+	return 1;
+}
+
 #define FREE(p) if (p != NULL) free(p)
 
 static int _doLoadFromFile(const char *filename,
@@ -210,6 +221,8 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 {
 	char root[2048], *w[NWORDS], *c;
 	int n, l;
+	
+	static char* _no_dynamic_module[] = {".directive", "no", "dynamic", "module"};
 	
 	struct _gg_entry *entry;
 		
@@ -225,6 +238,12 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 		l = 0;
 		while (l < n && w[l][0] != '#')
 			l++;
+		if (l == 0)
+			continue;
+		if (!strscmp(l,w,4,_no_dynamic_module)){
+			cfg->parser_flags |= IGNORE_DYNOBJ;
+			continue;
+		}
 		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
@@ -253,9 +272,28 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			}
 			
 			/* assume it is a target definition */
+
+			/* 
+			   If the first char is not @, then it is a
+			   dynamic module. This is not actually
+			   correct, since the scope loading process
+			   falls back to dlopen if other methods
+			   failed, so it is in fact possible to
+			   register a scope with a name looking like a
+			   path to a dynamic module. But we do not do
+			   that. And it is not too bad since this
+			   assumption is done internally to libgg, so
+			   the location are still opaque to other libs
+			   or programs.
+			*/
+			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != "@"){
+				DPRINT(" - ignoring dynobj %s", w[1][0]);
+				continue;
+			}
+			
 			if ((entry = calloc(1, sizeof(*entry))) == NULL)
 				goto module0;
-
+			
 			if ((entry->_.module.pattern = strdup(w[0])) == NULL)
 				goto module1;
 			entry->_.module.symbol = NULL;
@@ -435,9 +473,14 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 		}
 		GG_SLIST_INIT(&res->entries);
 		res->last = NULL;
+#ifdef GG_USE_DYNOBJ
+		res->parser_flags = 0;
+#else
+		res->parser_flags = IGNORE_DYNOBJ;
+#endif
 		*confptr = res;
 	}
-
+	
 	if (sscanf(filename, "array@%p", (void **)&array) == 1)
 		return _doLoadFromArray(array, res, "", 0);
 
