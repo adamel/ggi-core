@@ -200,7 +200,7 @@ static int strsplit(char *s, char **r, int n)
 	return seen;
 }
 
-static int strscmp(int ac, char **av, int bc, char **bv) {
+static int strscmp(int ac, char **av, int bc, const char **bv) {
 	if (ac != bc)
 		return 1;
 	while(ac--)
@@ -222,7 +222,7 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 	char root[2048], *w[NWORDS], *c;
 	int n, l;
 	
-	static char* _no_dynamic_module[] = {".directive", "no", "dynamic", "module"};
+	static const char* _no_dynamic_module[] = {".directive", "no", "dynamic", "module"};
 	
 	struct _gg_entry *entry;
 		
@@ -286,7 +286,7 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			   the location are still opaque to other libs
 			   or programs.
 			*/
-			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != "@"){
+			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != '@'){
 				DPRINT(" - ignoring dynobj %s\n", w[1]);
 				continue;
 			}
