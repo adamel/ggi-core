@@ -287,7 +287,7 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			   or programs.
 			*/
 			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != "@"){
-				DPRINT(" - ignoring dynobj %s", w[1][0]);
+				DPRINT(" - ignoring dynobj %s\n", w[1]);
 				continue;
 			}
 			
