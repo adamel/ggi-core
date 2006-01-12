@@ -200,15 +200,6 @@ static int strsplit(char *s, char **r, int n)
 	return seen;
 }
 
-static int strscmp(int ac, char **av, int bc, const char **bv) {
-	if (ac != bc)
-		return 1;
-	while(ac--)
-		if(strcmp(*(av++), *(bv++)))
-			return 1;
-	return 0;
-}
-
 #define FREE(p) if (p != NULL) free(p)
 
 static int _doLoadFromFile(const char *filename,
@@ -221,8 +212,6 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 {
 	char root[2048], *w[NWORDS], *c;
 	int n, l;
-	
-	static const char* _no_dynamic_module[] = {".directive", "no", "dynamic", "module"};
 	
 	struct _gg_entry *entry;
 		
@@ -240,10 +229,6 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			l++;
 		if (l == 0)
 			continue;
-		if (!strscmp(l,w,4,_no_dynamic_module)){
-			cfg->parser_flags |= IGNORE_DYNOBJ;
-			continue;
-		}
 		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
@@ -270,7 +255,16 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 				}
 				continue;
 			}
-			
+
+			if (!strcmp(w[0], ".directive")) {
+				if (!strcmp(w[1], "no-dynamic-modules"))
+					cfg->parser_flags |= IGNORE_DYNOBJ;
+				else
+					DPRINT("! unknown directive %s\n",
+					       w[1]);
+				continue;
+			}
+
 			/* assume it is a target definition */
 
 			/* 
