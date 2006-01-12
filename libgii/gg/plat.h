@@ -40,7 +40,7 @@
 ** This is put here for now to avoid disruptive changes in current
 ** code. GG_USE_DYNOBJ should be defined at configure time.
 */
-#ifndef PIC
+#ifdef PIC
 #define GG_USE_DYNOBJ
 #endif
 
