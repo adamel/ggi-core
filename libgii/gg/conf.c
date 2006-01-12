@@ -202,11 +202,11 @@ static int strsplit(char *s, char **r, int n)
 
 static int strscmp(int ac, char **av, int bc, char **bv) {
 	if (ac != bc)
-		return 0;
+		return 1;
 	while(ac--)
-		if(!strcmp(*(av++), *(bv++)))
-			return 0;
-	return 1;
+		if(strcmp(*(av++), *(bv++)))
+			return 1;
+	return 0;
 }
 
 #define FREE(p) if (p != NULL) free(p)
