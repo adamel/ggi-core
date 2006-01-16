@@ -335,7 +335,7 @@ void _ggiExitBuiltins(void);
 
 void _ggiInitBuiltins(void)
 {
-	_builtins = ggNewScope("/@libggi", NULL, &_builtins_get,  NULL);
+	_builtins = ggNewScope("@libggi", NULL, &_builtins_get,  NULL);
 }
 
 void _ggiExitBuiltins(void)
