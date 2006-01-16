@@ -48,8 +48,14 @@ int main(int ac, char **av) {
 		printf("usage: %s <config file> -match <target names>\n",av[0]);
 		exit(0);
 	}
-	ggInit();
-	ggLoadConfig(av[1], &cfg);
+	if (ggInit() != GGI_OK) {
+		printf("ggInit failed\n");
+		exit(1);
+	}
+	if (ggLoadConfig(av[1], &cfg) != GGI_OK) {
+		printf("ggLoadConfig failed\n");
+		exit(1);
+	}
 
 	if(!strcmp(av[2], "-input")) {
 		test_input(cfg, av[3]);
