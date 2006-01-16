@@ -418,14 +418,14 @@ static int _doLoadFromArray(char **array,
 	struct _line_parser lines;
 	snprintf(filename, sizeof(filename), "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
-		DPRINT("! cannot initialize file parser\n");
+		DPRINT("! cannot initialize array parser\n");
 		return err;
 	}
 	return _doLoad(&lines, filename, cfg, oroot, depth);
 }
 
 /*
- * string must and with '\0'. Line separator is either LF or CR+LF
+ * string must end with '\0'. Line separator is either LF or CR+LF
  */
 static int _doLoadFromString(char *string,
 			     struct _gg_config *cfg, const char *oroot, int depth) {
