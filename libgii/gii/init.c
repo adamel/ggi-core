@@ -135,6 +135,7 @@ int giiInit(void)
 	}
 
 #ifdef HAVE_CONFFILE
+#ifdef PIC
 	conffile = malloc(strlen(giiGetConfDir()) + 1
 			  + strlen(GIICONFFILE) +1);
 	if (conffile == NULL) {
@@ -143,6 +144,26 @@ int giiInit(void)
 	}
 	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
 		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
+#else /* PIC */
+	/* For the static build, generate a stub config that disables
+	 * all dynamic modules in the real config.
+	 */
+#define STATIC_CONFIG_STUB ".directive no-dynamic-modules\n.require "
+	conffile = malloc(40 + strlen(STATIC_CONFIG_STUB)
+			  + strlen(giiGetConfDir()) + 1
+			  + strlen(GIICONFFILE) + 2);
+	if (conffile == NULL) {
+		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
+		goto out_destroy_global;
+	}
+	snprintf(conffile, 40,
+		 "string@%p", conffile + 40);
+	snprintf(conffile + 40,
+		 strlen(STATIC_CONFIG_STUB) + strlen(giiGetConfDir())
+		 + strlen(GIICONFFILE) + 3,
+		 STATIC_CONFIG_STUB "%s%c%s\n",
+		 giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
+#endif /* PIC */
 	if(ggLoadConfig(conffile, &_giiconfhandle)) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
@@ -150,7 +171,7 @@ int giiInit(void)
 		goto out_destroy_global;
 	}
 	free(conffile);
-#else
+#else /* HAVE_CONFFILE */
 	{
 		char arrayconf[40];
 		snprintf(arrayconf, 40, "array@%p", _giibuiltinconf);
