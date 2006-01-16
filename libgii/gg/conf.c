@@ -82,6 +82,7 @@ struct _gg_config {
 	GG_SLIST_HEAD(_entry, _gg_entry) entries;
 	struct _gg_entry * last;
 #define IGNORE_DYNOBJ 0x01
+#define FAILURE       0x02
 	int parser_flags;
 };
 
@@ -256,6 +257,22 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 				continue;
 			}
 
+			if (!strcmp(w[0], ".require")) {
+				int result;
+				if (depth < MAX_INCLUDE_DEPTH)
+					result = _doLoadFromFile(w[1], cfg, root, depth + 1);
+				else {
+					DPRINT("! %s:%i: include recursion too deep.\n",
+					       filename, lines->lineno);
+					result = GGI_EBADFILE;
+				}
+				if (result) {
+					DPRINT("! \"%s\" is required.\n", w[1]);
+					cfg->parser_flags |= FAILURE;
+				}
+				continue;
+			}
+
 			if (!strcmp(w[0], ".directive")) {
 				if (!strcmp(w[1], "no-dynamic-modules"))
 					cfg->parser_flags |= IGNORE_DYNOBJ;
@@ -360,6 +377,8 @@ alias0:
 	}
 	GG_ITER_DONE(lines);
 	DPRINT("- done with \"%s\"\n", filename);
+	if (cfg->parser_flags & FAILURE)
+		return GGI_EBADFILE;
 	return GGI_OK;
 }
 
