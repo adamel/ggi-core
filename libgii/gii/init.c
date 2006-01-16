@@ -66,6 +66,20 @@ extern char const    *_giibuiltinconf[];
 void _giiInitBuiltins(void);
 void _giiExitBuiltins(void);
 
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(giiGetConfDir()) + 1 + strlen(GIICONFFILE) + 1)
+#define CONF_FORMAT "%s%c%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".directive no-dynamic-modules\n.require "
+#define CONF_OFFSET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+		   strlen(giiGetConfDir()) + 1 + strlen(GIICONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s%c%s\n"
+#endif /* PIC */
+
 /* 
  * Returns the directory where global config files are kept
  */
@@ -135,35 +149,19 @@ int giiInit(void)
 	}
 
 #ifdef HAVE_CONFFILE
-#ifdef PIC
-	conffile = malloc(strlen(giiGetConfDir()) + 1
-			  + strlen(GIICONFFILE) +1);
+	conffile = malloc(CONF_SIZE);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
 		goto out_destroy_global;
 	}
-	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
-		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
-#else /* PIC */
-	/* For the static build, generate a stub config that disables
-	 * all dynamic modules in the real config.
-	 */
-#define STATIC_CONFIG_STUB ".directive no-dynamic-modules\n.require "
-	conffile = malloc(40 + strlen(STATIC_CONFIG_STUB)
-			  + strlen(giiGetConfDir()) + 1
-			  + strlen(GIICONFFILE) + 2);
-	if (conffile == NULL) {
-		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
-		goto out_destroy_global;
-	}
-	snprintf(conffile, 40,
-		 "string@%p", conffile + 40);
-	snprintf(conffile + 40,
-		 strlen(STATIC_CONFIG_STUB) + strlen(giiGetConfDir())
-		 + strlen(GIICONFFILE) + 3,
-		 STATIC_CONFIG_STUB "%s%c%s\n",
-		 giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
-#endif /* PIC */
+
+#ifndef PIC
+	snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+
+	snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+		CONF_FORMAT, giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
+
 	if(ggLoadConfig(conffile, &_giiconfhandle)) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
