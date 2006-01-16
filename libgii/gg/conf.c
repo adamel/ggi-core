@@ -446,6 +446,7 @@ static void _dumpConfig(struct _gg_config *c) {
 int ggLoadConfig(const char *filename, gg_config *confptr)
 {
 	struct _gg_config *res;
+	struct _gg_config *tmp;
 	char **array;
 	char *string;
 	int ret;
@@ -459,30 +460,41 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 	 */
 	LIB_ASSERT(res == NULL, "res != NULL causes memory corruption later\n");
 
-	if (res == NULL) {
-		res = malloc(sizeof(*res));
-		if (res == NULL) {
-			DPRINT("- out of mem in ggLoadConfig.\n");
-			return GGI_ENOMEM;
-		}
-		GG_SLIST_INIT(&res->entries);
-		res->last = NULL;
-#ifdef GG_USE_DYNOBJ
-		res->parser_flags = 0;
-#else
-		res->parser_flags = IGNORE_DYNOBJ;
-#endif
-		*confptr = res;
+	tmp = malloc(sizeof(*tmp));
+	if (tmp == NULL) {
+		DPRINT("- out of mem in ggLoadConfig.\n");
+		return GGI_ENOMEM;
 	}
-	
+	GG_SLIST_INIT(&tmp->entries);
+	tmp->last = NULL;
+#ifdef GG_USE_DYNOBJ
+	tmp->parser_flags = 0;
+#else
+	tmp->parser_flags = IGNORE_DYNOBJ;
+#endif
+
 	if (sscanf(filename, "array@%p", (void **)&array) == 1)
-		return _doLoadFromArray(array, res, "", 0);
-
-	if (sscanf(filename, "string@%p", (void **)&string) == 1)
-		return _doLoadFromString(string, res, "", 0);
-
-	ret = _doLoadFromFile(filename, res, "", 0);
+		ret = _doLoadFromArray(array, tmp, "", 0);
+	else if (sscanf(filename, "string@%p", (void **)&string) == 1)
+		ret = _doLoadFromString(string, tmp, "", 0);
+	else
+		ret = _doLoadFromFile(filename, tmp, "", 0);
 	/* _dumpConfig(res); */
+
+	if (ret != GGI_OK) {
+		ggFreeConfig(tmp);
+		return ret;
+	}
+
+	if (res == NULL) {
+		res = tmp;
+	}
+	/* else {
+		move tmp content into res
+	} */
+
+	*confptr = res;
+	
 	return ret;
 }
 
