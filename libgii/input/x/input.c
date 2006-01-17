@@ -32,6 +32,9 @@
 #include <ggi/internal/gii_debug.h>
 #include "xev.h"
 
+#include "common.h"
+
+
 #include <stdlib.h>
 #include <string.h>
 #include <X11/Xlib.h>
@@ -45,14 +48,6 @@ static const gg_option optlist[] =
 #define OPT_NOKEYFOCUS	0
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
-
-
-enum {
-	X_DEV_KEY=0,
-	X_DEV_MOUSE,
-
-	X_DEV_MAX
-};
 
 
 typedef struct {
@@ -73,20 +68,6 @@ typedef struct {
 
 #define X_PRIV(inp)	((x_priv*)((inp)->priv))
 
-static Cursor make_cursor(Display *disp, Window win)
-{
-	char emptybm[] = {0};
-	Pixmap crsrpix;
-	XColor nocol;
-	Cursor mycrsr;
-
-	crsrpix = XCreateBitmapFromData(disp, win, emptybm, 1, 1);
-	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrpix,
-				     &nocol, &nocol, 0, 0);
-	XFreePixmap(disp, crsrpix);
-
-	return mycrsr;
-}
 
 static int do_ungrab(Display *disp, Window win)
 {

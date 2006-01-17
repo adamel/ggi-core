@@ -36,16 +36,13 @@
 #include <ggi/input/xwin.h>
 #include "xev.h"
 
+#include "common.h"
+
+
 #define RELPTR_KEYS { GIIK_CtrlL, GIIK_AltL, GIIUC_M }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
 #define RELPTR_NUMKEYS  3
 
-enum {
-	XWIN_DEV_KEY=0,
-	XWIN_DEV_MOUSE,
-
-	XWIN_DEV_MAX
-};
 
 typedef struct {
 	Display	       *disp;
@@ -71,7 +68,7 @@ typedef struct {
 	gii_inputxwin_unlockfunc *unlockfunc;
 	void	*unlockarg;
 
-	uint32_t origin[XWIN_DEV_MAX];
+	uint32_t origin[X_DEV_MAX];
 	char	 key_vector[32];
 } xwin_priv;
 
@@ -80,22 +77,6 @@ typedef struct {
 
 /* These functions are only called from one place, and broken out of the
    code for readability. We inline them so we don't loose any performance. */
-
-static inline Cursor make_cursor(Display *disp, Window win)
-{
-	char emptybm[] = {0};
-	Pixmap crsrpix;
-	XColor nocol;
-	Cursor mycrsr;
-
-	crsrpix = XCreateBitmapFromData(disp, win, emptybm, 1, 1);
-	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrpix,
-				     &nocol, &nocol, 0, 0);
-	XFreePixmap(disp, crsrpix);
-
-	return mycrsr;
-}
-
 
 static void do_grab(xwin_priv *priv)
 {
@@ -232,7 +213,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		case KeyPress:
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
-			giiev.any.origin = priv->origin[XWIN_DEV_KEY];
+			giiev.any.origin = priv->origin[X_DEV_KEY];
 			giiev.key.button = keycode - 8;
 
 			priv->key_vector[keycode/8]|=1<<(keycode&7);
@@ -286,7 +267,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			_giiEventBlank(&releasecache, sizeof(gii_key_event));
 			releasecache.any.size = sizeof(gii_key_event);
 			releasecache.any.type = evKeyRelease;
-			releasecache.any.origin = priv->origin[XWIN_DEV_KEY];
+			releasecache.any.origin = priv->origin[X_DEV_KEY];
 			releasecache.key.button = keycode - 8;
 
 			_gii_xev_trans(&xev.xkey, &releasecache.key,
@@ -342,7 +323,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					if (!(xev.xkeymap.key_vector[i]&(1<<j))) {
 						giiev.any.size = sizeof(gii_key_event);
 						giiev.any.type = evKeyRelease;
-						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
+						giiev.any.origin = priv->origin[X_DEV_KEY];
 						giiev.key.button = keycode - 8;
 						rc |= emKeyRelease;
 						fake_xev.xkey.type      =KeyRelease;
@@ -361,7 +342,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
-			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
+			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonPress;
 			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
@@ -369,7 +350,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
-			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
+			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonRelease;
 			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
@@ -414,7 +395,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 				giiev.pmove.y = xev.xmotion.y;
 			}
 			giiev.any.size = sizeof(gii_pmove_event);
-			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
+			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			DPRINT_EVENTS("GII_xwin_eventpoll: MouseMove %d,%d\n",
 					 giiev.pmove.x, giiev.pmove.y);
 			break;
@@ -578,10 +559,10 @@ static void send_devinfo(gii_input *inp, int dev)
 
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	switch (dev) {
-	case XWIN_DEV_MOUSE:
+	case X_DEV_MOUSE:
 		*dinfo = mouse_devinfo;
 		break;
-	case XWIN_DEV_KEY:
+	case X_DEV_KEY:
 		*dinfo = key_devinfo;
 		break;
 	default:
@@ -607,17 +588,17 @@ static int GIIsendevent(gii_input *inp, gii_event *ev)
 
 	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
 		if (ev->any.target == GII_EV_TARGET_ALL) {
-			send_devinfo(inp, XWIN_DEV_KEY);
-			send_devinfo(inp, XWIN_DEV_MOUSE);
+			send_devinfo(inp, X_DEV_KEY);
+			send_devinfo(inp, X_DEV_MOUSE);
 			return 0;
 		} else {
 			xwin_priv  *priv = XWIN_PRIV(inp);
-			if(ev->any.target==priv->origin[XWIN_DEV_KEY]) {
-				send_devinfo(inp, XWIN_DEV_KEY);
+			if(ev->any.target==priv->origin[X_DEV_KEY]) {
+				send_devinfo(inp, X_DEV_KEY);
 				return 0;
 			}
-			if(ev->any.target==priv->origin[XWIN_DEV_MOUSE]) {
-				send_devinfo(inp, XWIN_DEV_MOUSE);
+			if(ev->any.target==priv->origin[X_DEV_MOUSE]) {
+				send_devinfo(inp, X_DEV_MOUSE);
 				return 0;
 			}
 			return GGI_EEVNOTARGET;
@@ -714,14 +695,14 @@ int GIIdl_xwin(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_xwin_eventpoll;
 	inp->GIIclose = GII_xwin_close;
 
-	if (0 == (priv->origin[XWIN_DEV_KEY] =
+	if (0 == (priv->origin[X_DEV_KEY] =
 		_giiRegisterDevice(inp,&key_devinfo,NULL)))
 	{
 		GII_xwin_close(inp);
 		return GGI_ENOMEM;
 	}
 
-	if (0 == (priv->origin[XWIN_DEV_MOUSE] =
+	if (0 == (priv->origin[X_DEV_MOUSE] =
 		_giiRegisterDevice(inp,&mouse_devinfo,NULL)))
 	{
 		GII_xwin_close(inp);
@@ -739,8 +720,8 @@ int GIIdl_xwin(gii_input *inp, const char *args, void *argptr)
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
 
-	send_devinfo(inp, XWIN_DEV_KEY);
-	send_devinfo(inp, XWIN_DEV_MOUSE);
+	send_devinfo(inp, X_DEV_KEY);
+	send_devinfo(inp, X_DEV_MOUSE);
 
 	return 0;
 }
