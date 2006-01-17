@@ -273,8 +273,8 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 				continue;
 			}
 
-			if (!strcmp(w[0], ".directive")) {
-				if (!strcmp(w[1], "no-dynamic-modules"))
+			if (!strcmp(w[0], ".set")) {
+				if (!strcmp(w[1], "ignore-dynamic-modules"))
 					cfg->parser_flags |= IGNORE_DYNOBJ;
 				else
 					DPRINT("! unknown directive %s\n",

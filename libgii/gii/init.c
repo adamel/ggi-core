@@ -73,7 +73,7 @@ void _giiExitBuiltins(void);
 #define CONF_FORMAT "%s%c%s"
 #else /* PIC */
 /* Static version, with a config stub to disable dynamic modules */
-#define CONF_STUB ".directive no-dynamic-modules\n.require "
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
 #define CONF_OFFSET (40)
 #define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
 		   strlen(giiGetConfDir()) + 1 + strlen(GIICONFFILE) + 2)
