@@ -843,8 +843,6 @@ DDCreateThread(ggi_visual *vis)
 #ifdef __CYGWIN__
 	if (pthread_create((pthread_t *)&priv->hThread, NULL, DDEventLoop, vis))
 		priv->nThreadID = 0;
-	else
-		priv->nThreadID = ~0;
 	/*
 	priv->hThread = CreateThread(NULL, 0,
 				     (LPTHREAD_START_ROUTINE) DDEventLoop,
