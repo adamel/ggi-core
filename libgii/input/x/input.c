@@ -454,7 +454,7 @@ int GIIdl_x(gii_input *inp, const char *args, void *argptr)
 	/* Move to top left corner in case the WM uses interactive placement */
 	XMoveWindow(disp, win, 0, 0);
 
-	crsr = make_cursor(disp, win);
+	crsr = _gii_x_make_cursor(disp, win);
 
 	if (do_grab(disp, win, crsr) != 0) {
 		XDestroyWindow(disp, win);

@@ -35,7 +35,7 @@
 #include "common.h"
 
 
-Cursor make_cursor(Display *disp, Window win)
+Cursor _gii_x_make_cursor(Display *disp, Window win)
 {
 	char emptybm[] = { 0 };
 	Pixmap crsrpix;

@@ -35,4 +35,4 @@ enum {
 };
 
 
-Cursor make_cursor(Display *disp, Window win);
+Cursor _gii_x_make_cursor(Display *disp, Window win);

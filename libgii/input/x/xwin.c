@@ -131,7 +131,7 @@ static inline void update_winparam(xwin_priv *priv)
 		if (priv->cursor == None) {
 			DPRINT_MISC("update_winparam: call make_cursor(%p,%i)\n",
 					priv->disp, priv->win);
-			priv->cursor = make_cursor(priv->disp, priv->win);
+			priv->cursor = _gii_x_make_cursor(priv->disp, priv->win);
 		}
 		DPRINT_MISC("update_winparam: call XGetGeometry with disp=%p, win=%i\n",
 				priv->disp, priv->win);
