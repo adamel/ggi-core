@@ -34,7 +34,7 @@
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/xwin.h>
-#include "../x/xev.h"
+#include "xev.h"
 
 #define RELPTR_KEYS { GIIK_CtrlL, GIIK_AltL, GIIUC_M }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
