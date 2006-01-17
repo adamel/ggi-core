@@ -339,22 +339,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					fake_xev.xkey.keycode	=keycode;
 					fake_xev.xkey.same_screen=0;
 					
-					if (xev.xkeymap.key_vector[i]&(1<<j)) {
-						giiev.any.size = sizeof(gii_key_event);
-						giiev.any.type = evKeyPress;
-						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
-						giiev.key.button = keycode - 8;
-						rc |= emKeyPress;
-						fake_xev.xkey.type      =KeyPress;
-						_gii_xev_trans(&fake_xev.xkey, &giiev.key,
-								&priv->compose_status, priv->xic,
-								&priv->oldcode);
-						if (giiev.any.type == evKeyPress &&
-						    giiev.key.label < 0x60) {
-							priv->symstat[giiev.key.label] = giiev.key.sym;
-						}
-						_giiEvQueueAdd(inp, &giiev);
-					} else {
+					if (!(xev.xkeymap.key_vector[i]&(1<<j))) {
 						giiev.any.size = sizeof(gii_key_event);
 						giiev.any.type = evKeyRelease;
 						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
