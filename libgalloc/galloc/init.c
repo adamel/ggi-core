@@ -220,6 +220,7 @@ int ggiGAExit(void)
 
 	rc = ggiExtensionUnregister(_gallocID);
 	ggFreeConfig(_gallocConfigHandle);
+	_gallocConfigHandle = NULL;
 
 	_gallocLibIsUp = 0;
 
