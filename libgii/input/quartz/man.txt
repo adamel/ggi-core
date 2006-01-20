@@ -25,9 +25,6 @@ MacOSX 10.2.8 (Jaguar) or newer is required.
 Known Bugs
 ----------
 
-- Mouse Movement and Mouse Wheel events are only received
-  as long a key is hold down.
-
 - Mouse Click events are not received at all!
 
 Help is wanted to fix these nasty bugs.
