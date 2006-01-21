@@ -1,4 +1,4 @@
-.TH "gg-tree" 3 "2005-11-03" "libgg-current" GGI
+.TH "gg-tree" 3 "2006-01-06" "libgg-current" GGI
 .SH NAME
 \fBgg-tree\fR, \fBGG_SPLAY_PROTOTYPE\fR, \fBGG_SPLAY_GENERATE\fR, \fBGG_SPLAY_ENTRY\fR, \fBGG_SPLAY_HEAD\fR, \fBGG_SPLAY_INITIALIZER\fR, \fBGG_SPLAY_ROOT\fR, \fBGG_SPLAY_EMPTY\fR, \fBGG_SPLAY_NEXT\fR, \fBGG_SPLAY_MIN\fR, \fBGG_SPLAY_MAX\fR, \fBGG_SPLAY_FIND\fR, \fBGG_SPLAY_LEFT\fR, \fBGG_SPLAY_RIGHT\fR, \fBGG_SPLAY_FOREACH\fR, \fBGG_SPLAY_INIT\fR, \fBGG_SPLAY_INSERT\fR, \fBGG_SPLAY_REMOVE\fR, \fBGG_RB_PROTOTYPE\fR, \fBGG_RB_GENERATE\fR, \fBGG_RB_ENTRY\fR, \fBGG_RB_HEAD\fR, \fBGG_RB_INITIALIZER\fR, \fBGG_RB_ROOT\fR, \fBGG_RB_EMPTY\fR, \fBGG_RB_NEXT\fR, \fBGG_RB_MIN\fR, \fBGG_RB_MAX\fR, \fBGG_RB_FIND\fR, \fBGG_RB_LEFT\fR, \fBGG_RB_RIGHT\fR, \fBGG_RB_PARENT\fR, \fBGG_RB_FOREACH\fR, \fBGG_RB_INIT\fR, \fBGG_RB_INSERT\fR, \fBGG_RB_REMOVE\fR : implementations of splay and red-black trees
 .SH SYNOPSIS
@@ -287,6 +287,90 @@ GG_RB_FOREACH(np, NAME, head)
 
 The \fBGG_RB_EMPTY\fR macro should be used to check whether a red-black tree is
 empty.
+.SH EXAMPLE
+The following example demonstrates how to declare a red-black tree holding
+integers. Values are inserted into it and the contents of the tree are
+printed in order.  Lastly, the internal structure of the tree is printed:
+
+.nb
+.nf
+#include <ggi/gg-tree.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+
+struct node {
+        GG_RB_ENTRY(node) entry;
+        int i;
+};
+
+static int
+intcmp(struct node *e1, struct node *e2)
+{
+        return (e1->i - e2->i);
+}
+
+GG_RB_HEAD(inttree, node) head = GG_RB_INITIALIZER(&head);
+
+GG_RB_PROTOTYPE(inttree, node, entry, intcmp);
+GG_RB_GENERATE(inttree, node, entry, intcmp);
+
+int testdata[] = {
+        20, 16, 17, 13, 3, 6, 1, 8 2, 4, 10, 19, 5, 9, 12, 15, 18,
+        7, 11, 14
+};
+
+
+#define NUM_TESTDATA    sizeof(testdata) / sizeof(testdata[0])
+
+static void
+print_tree(struct node *n)
+{
+        struct node *left, *right;
+
+        if (n == NULL) {
+                printf("nil");
+                return;
+        }
+        left = GG_RB_LEFT(n, entry);
+        right = GG_RB_RIGHT(n, entry);
+        if (left == NULL && right == NULL) {
+                printf("%d", n->i);
+        } else {
+                printf("%d(", n->i);
+                print_tree(left);
+                printf(",");
+                print_tree(right);
+                printf(")");
+        }
+}
+
+
+int
+main(void)
+{
+        unsigned int i;
+        struct node *n;
+
+        for (i = 0; i < NUM_TESTDATA; i++) {
+                n = malloc(sizeof(struct node));
+                if (n == NULL) {
+                        /* no memory */
+                        return -1;
+                }
+                n->i = testdata[i];
+                GG_RB_INSERT(inttree, &head, n);
+        }
+
+        GG_RB_FOREACH(n, inttree, &head) {
+                printf("%d\en", n->i);
+        }
+        print_tree(GG_RB_ROOT(&head));
+        printf("\en");
+        return 0;
+}
+.fi
+
 .SH NOTES
 Trying to free a tree in the following way is a common error:
 

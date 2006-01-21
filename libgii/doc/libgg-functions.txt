@@ -1028,11 +1028,17 @@ Synopsis
 Description
 -----------
 
-These functions provides a simple way of handling configuration files.
+These functions provide a simple way of handling configuration files.
 
 `ggLoadConfig` tries to load the configuration file given as
 parameter. It adds the content to the config handle found at
-:p:`*config`. If the handle is NULL, a new one is created.
+:p:`*config`. If the handle is NULL, a new one is created.  If
+:p:`file` matches one of the following format string, ``array@%p`` or
+``string@%p``, `ggLoadConfig` will look for the configuration file
+contents at the address following the ``@`` sign. In the first case,
+the content must be a NULL-terminated array of strings representing
+indivudual lines. In the second case the content is simply read from a
+string with classical line separator (LF or CR+LF). 
 
 `ggFreeConfig` deletes the internal structure for the configuration
 handle :p:`config`. This handle becomes invalid and should not be used
@@ -1194,6 +1200,22 @@ string::
 		       match.target, match.options);
 	}
 	GG_ITER_DONE(&match);
+  }
+
+This code shows how to use a builtin configuration::
+
+  static char *_conf[] = {
+	"input-foo	/usr/lib/ggi/foo.so",
+	"alias		foo 	input-foo",
+	NULL
+  }
+
+  gg_config cfg = NULL;
+
+  int loadInternalConfig() {
+      static char s[32];
+      snprintf(s, sizeof(s), "array@%p", (void*)_conf);
+      return ggLoadConfig(s, &cfg);
   }
 
 
@@ -2507,11 +2529,13 @@ elements.
 The macro `GG_CIRCLEQ_FIRST` returns the first element of the circular queue
 head.
 
-The macro `GG_CICRLEQ_FOREACH` traverses the circle queue referenced by head
+The macro `GG_CIRCLEQ_FOREACH` traverses the circle queue referenced by head
 in the forward direction, assigning each element in turn to var.
+Each element is assigned exactly once.
 
-The macro `GG_CICRLEQ_FOREACH_REVERSE` traverses the circle queue referenced
+The macro `GG_CIRCLEQ_FOREACH_REVERSE` traverses the circle queue referenced
 by head in the reverse direction, assigning each element in turn to var.
+Each element is assigned exactly once.
 
 The macro `GG_CIRCLEQ_LAST` returns the last element of the circular queue
 head.
@@ -2839,6 +2863,90 @@ Or, for simplicity, one can use the `RB_FOREACH` macro::
 
 The `GG_RB_EMPTY` macro should be used to check whether a red-black tree is
 empty.
+
+
+Example
+-------
+
+The following example demonstrates how to declare a red-black tree holding
+integers. Values are inserted into it and the contents of the tree are
+printed in order.  Lastly, the internal structure of the tree is printed::
+
+	#include <ggi/gg-tree.h>
+	#include <stdio.h>
+	#include <stdlib.h>
+
+
+	struct node {
+		GG_RB_ENTRY(node) entry;
+		int i;
+	};
+
+	static int
+	intcmp(struct node *e1, struct node *e2)
+	{
+		return (e1->i - e2->i);
+	}
+
+	GG_RB_HEAD(inttree, node) head = GG_RB_INITIALIZER(&head);
+
+	GG_RB_PROTOTYPE(inttree, node, entry, intcmp);
+	GG_RB_GENERATE(inttree, node, entry, intcmp);
+
+	int testdata[] = {
+		20, 16, 17, 13, 3, 6, 1, 8 2, 4, 10, 19, 5, 9, 12, 15, 18,
+		7, 11, 14
+	};
+
+
+	#define NUM_TESTDATA	sizeof(testdata) / sizeof(testdata[0])
+
+	static void
+	print_tree(struct node *n)
+	{
+		struct node *left, *right;
+
+		if (n == NULL) {
+			printf("nil");
+			return;
+		}
+		left = GG_RB_LEFT(n, entry);
+		right = GG_RB_RIGHT(n, entry);
+		if (left == NULL && right == NULL) {
+			printf("%d", n->i);
+		} else {
+			printf("%d(", n->i);
+			print_tree(left);
+			printf(",");
+			print_tree(right);
+			printf(")");
+		}
+	}
+
+
+	int
+	main(void)
+	{
+		unsigned int i;
+		struct node *n;
+
+		for (i = 0; i < NUM_TESTDATA; i++) {
+			n = malloc(sizeof(struct node));
+			if (n == NULL) {
+				/* no memory */
+				return -1;
+			}
+			n->i = testdata[i];
+			GG_RB_INSERT(inttree, &head, n);
+		}
+
+		GG_RB_FOREACH(n, inttree, &head) {
+			printf("%d\n", n->i);
+		}
+		print_tree(GG_RB_ROOT(&head));
+		printf("\n");
+		return 0;
+	}
 
 
 Notes
