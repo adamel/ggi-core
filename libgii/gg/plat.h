@@ -31,6 +31,19 @@
 #include "config.h"
 #include <ggi/system.h>
 
+/*
+** Don't allow loading of dynamic modules when linking statically.
+** I.e. require builtin modules in that case. Solves problem where
+** the app is linked agains the static lib, but dynamic modules are
+** linked against the dynamic lib.
+**
+** This is put here for now to avoid disruptive changes in current
+** code. GG_USE_DYNOBJ should be defined at configure time.
+*/
+#ifdef PIC
+#define GG_USE_DYNOBJ
+#endif
+
 /* gg_dlhand is only needed for dl_win32 and dl_darwin */
 typedef void * gg_dlhand;
 /* XXX this is just here not to break the darwin build. */

@@ -42,14 +42,6 @@
 **  hash table.
 */
 
-/*
-**  XXX: move this to configure.in or plat.h. The idea is to be able
-**  to disable dynamic libraries completely when they are not
-**  available/needed. Define this here for now, build will fail in
-**  plat.h anyway.
-*/
-#define GG_SCOPE_USE_DYNOBJ
-
 #define	GG_SCOPE_CUSTOM 0
 #define	GG_SCOPE_DYNOBJ 1
 
@@ -114,11 +106,11 @@ _new_scope(int type, const char * location, void * handle)
 	struct _gg_scope   * res;
 	
 	switch(type) {
-#ifdef GG_SCOPE_USE_DYNOBJ
+#ifdef GG_USE_DYNOBJ
 	case GG_SCOPE_DYNOBJ:
 		res = calloc(1, sizeof(struct _gg_dynobj_scope));
 		break;
-#endif /* GG_SCOPE_USE_DYNOBJ */
+#endif /* GG_USE_DYNOBJ */
 	case GG_SCOPE_CUSTOM:
 		res = calloc(1, sizeof(struct _gg_custom_scope));
 		break;
@@ -148,9 +140,9 @@ _new_scope(int type, const char * location, void * handle)
 gg_scope ggGetScope(const char *location)
 {
 	struct _gg_scope   * scope;
-#ifdef GG_SCOPE_USE_DYNOBJ
+#ifdef GG_USE_DYNOBJ
 	void * ret;
-#endif /* GG_SCOPE_USE_DYNOBJ */
+#endif /* GG_USE_DYNOBJ */
 	DPRINT_SCOPE("ggGetScope(\"%s\")\n", location);
 
 	if (location == NULL) {
@@ -173,7 +165,7 @@ gg_scope ggGetScope(const char *location)
 		}
 	}
 
-#ifdef GG_SCOPE_USE_DYNOBJ
+#ifdef GG_USE_DYNOBJ
 	/* Fallback to system dl */
 	
 	ret = GGOPENLIB(location);
@@ -201,7 +193,7 @@ gg_scope ggGetScope(const char *location)
 	DPRINT_SCOPE("! scope not found\n");
 	ggUnlock(scopes_lock);
 	return NULL;
-#endif /* GG_SCOPE_USE_DYNOBJ */
+#endif /* GG_USE_DYNOBJ */
 	
 ok:
 	scope->refcount++;
@@ -223,7 +215,7 @@ void ggDelScope(gg_scope scope)
 	
 	if(--s->refcount == 0) {
 		switch(s->type) {
-#ifdef GG_SCOPE_USE_DYNOBJ
+#ifdef GG_USE_DYNOBJ
 		case GG_SCOPE_DYNOBJ:
 			DPRINT_SCOPE("- closing dynamic scope \"%s\"\n", s->location);
 			GGCLOSELIB(s->handle);
@@ -255,7 +247,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	DPRINT_SCOPE("ggFromScope(%p, \"%s\")\n", scope, symbol);
 	
 	switch(s->type) {
-#ifdef GG_SCOPE_USE_DYNOBJ
+#ifdef GG_USE_DYNOBJ
 	case GG_SCOPE_DYNOBJ:
 		DPRINT_SCOPE("- from dynamic scope \"%s\"\n", s->location);
 #ifdef GG_SYMPREFIX
@@ -275,7 +267,7 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 #else
 		return GGGETSYM(s->handle, symbol);
 #endif /* GG_SYMPREFIX */
-#endif /* GG_SCOPE_USE_DYNOBJ */
+#endif /* GG_USE_DYNOBJ */
 	case GG_SCOPE_CUSTOM:
 		DPRINT_SCOPE("- from custom scope \"%s\"\n", s->location);
 		return ((struct _gg_custom_scope *)s)->get(s->handle, symbol);

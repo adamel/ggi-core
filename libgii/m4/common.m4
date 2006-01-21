@@ -346,3 +346,42 @@ if test "$ac_cv_header_inttypes_h" != "yes"; then
 	    [Tell libgg to define integer types when building])
 fi
 ])
+
+
+dnl ------ checktarget.m4 ----
+dnl Check whether to build a target
+dnl Requires 7 arguments
+dnl $1: target name
+dnl $2: build_ variable
+dnl $3: *SUBDIRS
+dnl $4: *MODULES
+dnl $5: directory
+dnl $6: libname (.la)
+dnl $7: BUILTIN_* ac_define
+dnl $8: Optional: quoted action on failure
+dnl $9: Optional: quoted action on success
+dnl Hint: It is not possible to nest GGI_CHECK_TARGET
+dnl     because AM_CONDITIONAL may not be within an if
+
+AC_DEFUN([GGI_CHECK_TARGET],
+[
+  AC_MSG_CHECKING([if we should build ]$1)
+  if test "x$$2" = "xno"; then
+    $8
+    AC_MSG_RESULT([no])
+  else
+    $3="$$3 $5"
+    if test "$enable_shared" = "yes"; then
+      $4="$$4 $6"
+    fi
+    if test "$enable_static" = "yes"; then
+      AC_DEFINE($7, 1, [Support for builtin ]$1)
+    fi
+    $2="yes"
+    $9
+    AC_MSG_RESULT([yes])
+  fi
+  AM_CONDITIONAL($7,
+		test "$enable_static" = "yes" -a \
+			"x$$2" != "xno")
+])

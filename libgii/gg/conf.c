@@ -81,6 +81,9 @@ struct _gg_entry {
 struct _gg_config {
 	GG_SLIST_HEAD(_entry, _gg_entry) entries;
 	struct _gg_entry * last;
+#define IGNORE_DYNOBJ 0x01
+#define FAILURE       0x02
+	int parser_flags;
 };
 
 struct _line_parser {
@@ -225,6 +228,8 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 		l = 0;
 		while (l < n && w[l][0] != '#')
 			l++;
+		if (l == 0)
+			continue;
 		switch (l) {
 		case 2:
 			if (!strcmp(w[0], ".root:")) {
@@ -251,11 +256,55 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 				}
 				continue;
 			}
-			
+
+			if (!strcmp(w[0], ".require")) {
+				int result;
+				if (depth < MAX_INCLUDE_DEPTH)
+					result = _doLoadFromFile(w[1], cfg, root, depth + 1);
+				else {
+					DPRINT("! %s:%i: include recursion too deep.\n",
+					       filename, lines->lineno);
+					result = GGI_EBADFILE;
+				}
+				if (result) {
+					DPRINT("! \"%s\" is required.\n", w[1]);
+					cfg->parser_flags |= FAILURE;
+				}
+				continue;
+			}
+
+			if (!strcmp(w[0], ".set")) {
+				if (!strcmp(w[1], "ignore-dynamic-modules"))
+					cfg->parser_flags |= IGNORE_DYNOBJ;
+				else
+					DPRINT("! unknown directive %s\n",
+					       w[1]);
+				continue;
+			}
+
 			/* assume it is a target definition */
+
+			/* 
+			   If the first char is not @, then it is a
+			   dynamic module. This is not actually
+			   correct, since the scope loading process
+			   falls back to dlopen if other methods
+			   failed, so it is in fact possible to
+			   register a scope with a name looking like a
+			   path to a dynamic module. But we do not do
+			   that. And it is not too bad since this
+			   assumption is done internally to libgg, so
+			   the location are still opaque to other libs
+			   or programs.
+			*/
+			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != '@'){
+				DPRINT(" - ignoring dynobj %s\n", w[1]);
+				continue;
+			}
+			
 			if ((entry = calloc(1, sizeof(*entry))) == NULL)
 				goto module0;
-
+			
 			if ((entry->_.module.pattern = strdup(w[0])) == NULL)
 				goto module1;
 			entry->_.module.symbol = NULL;
@@ -328,6 +377,8 @@ alias0:
 	}
 	GG_ITER_DONE(lines);
 	DPRINT("- done with \"%s\"\n", filename);
+	if (cfg->parser_flags & FAILURE)
+		return GGI_EBADFILE;
 	return GGI_OK;
 }
 
@@ -367,14 +418,14 @@ static int _doLoadFromArray(char **array,
 	struct _line_parser lines;
 	snprintf(filename, sizeof(filename), "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
-		DPRINT("! cannot initialize file parser\n");
+		DPRINT("! cannot initialize array parser\n");
 		return err;
 	}
 	return _doLoad(&lines, filename, cfg, oroot, depth);
 }
 
 /*
- * string must and with '\0'. Line separator is either LF or CR+LF
+ * string must end with '\0'. Line separator is either LF or CR+LF
  */
 static int _doLoadFromString(char *string,
 			     struct _gg_config *cfg, const char *oroot, int depth) {
@@ -414,6 +465,7 @@ static void _dumpConfig(struct _gg_config *c) {
 int ggLoadConfig(const char *filename, gg_config *confptr)
 {
 	struct _gg_config *res;
+	struct _gg_config *tmp;
 	char **array;
 	char *string;
 	int ret;
@@ -427,25 +479,41 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 	 */
 	LIB_ASSERT(res == NULL, "res != NULL causes memory corruption later\n");
 
-	if (res == NULL) {
-		res = malloc(sizeof(*res));
-		if (res == NULL) {
-			DPRINT("- out of mem in ggLoadConfig.\n");
-			return GGI_ENOMEM;
-		}
-		GG_SLIST_INIT(&res->entries);
-		res->last = NULL;
-		*confptr = res;
+	tmp = malloc(sizeof(*tmp));
+	if (tmp == NULL) {
+		DPRINT("- out of mem in ggLoadConfig.\n");
+		return GGI_ENOMEM;
+	}
+	GG_SLIST_INIT(&tmp->entries);
+	tmp->last = NULL;
+#ifdef GG_USE_DYNOBJ
+	tmp->parser_flags = 0;
+#else
+	tmp->parser_flags = IGNORE_DYNOBJ;
+#endif
+
+	if (sscanf(filename, "array@%p", (void **)&array) == 1)
+		ret = _doLoadFromArray(array, tmp, "", 0);
+	else if (sscanf(filename, "string@%p", (void **)&string) == 1)
+		ret = _doLoadFromString(string, tmp, "", 0);
+	else
+		ret = _doLoadFromFile(filename, tmp, "", 0);
+	/* _dumpConfig(res); */
+
+	if (ret != GGI_OK) {
+		ggFreeConfig(tmp);
+		return ret;
 	}
 
-	if (sscanf(filename, "array@%p", &array) == 1)
-		return _doLoadFromArray(array, res, "", 0);
+	if (res == NULL) {
+		res = tmp;
+	}
+	/* else {
+		move tmp content into res
+	} */
 
-	if (sscanf(filename, "string@%p", &string) == 1)
-		return _doLoadFromString(string, res, "", 0);
-
-	ret = _doLoadFromFile(filename, res, "", 0);
-	/* _dumpConfig(res); */
+	*confptr = res;
+	
 	return ret;
 }
 
