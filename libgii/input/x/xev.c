@@ -727,6 +727,16 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 		sym = basic_trans(xsym, 0);
 	}
 
+	/* Note, X11 keycode range starts from 8,
+	 * while GGI's keycode range starts from 0.
+	 * So we need to do some transformation.
+	 *
+	 * XXX: Does the X11 keycode range always
+	 *    start from 8 by X11 standard or should we
+	 *    read out the value from somewhere?
+	 *    (xdpyinfo seems to do so)
+	 */
+
 	if (xev->keycode == 0 && oldcode && *oldcode) {
 		/* Composed key */
 		xev->keycode = *oldcode;

@@ -32,6 +32,9 @@
 #include <ggi/internal/gii_debug.h>
 #include "xev.h"
 
+#include "common.h"
+
+
 #include <stdlib.h>
 #include <string.h>
 #include <X11/Xlib.h>
@@ -45,14 +48,6 @@ static const gg_option optlist[] =
 #define OPT_NOKEYFOCUS	0
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
-
-
-enum {
-	X_DEV_KEY=0,
-	X_DEV_MOUSE,
-
-	X_DEV_MAX
-};
 
 
 typedef struct {
@@ -74,20 +69,6 @@ typedef struct {
 
 #define X_PRIV(inp)	((x_priv*)((inp)->priv))
 
-static Cursor make_cursor(Display *disp, Window win)
-{
-	char emptybm[] = {0};
-	Pixmap crsrpix;
-	XColor nocol;
-	Cursor mycrsr;
-
-	crsrpix = XCreateBitmapFromData(disp, win, emptybm, 1, 1);
-	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrpix,
-				     &nocol, &nocol, 0, 0);
-	XFreePixmap(disp, crsrpix);
-
-	return mycrsr;
-}
 
 static int do_ungrab(Display *disp, Window win)
 {
@@ -151,6 +132,16 @@ static int GII_x_eventpoll(struct gii_source *src)
 		}
 
 		giiEventBlank(&giiev, sizeof(gii_event));
+
+		/* Note, X11 keycode range starts from 8,
+		 * while GGI's keycode range starts from 0.
+		 * So we need to do some transformation.
+		 *
+		 * XXX: Does the X11 keycode range always
+		 *    start from 8 by X11 standard or should we
+		 *    read out the value from somewhere?
+		 *    (xdpyinfo seems to do so)
+		 */
 
 		switch(xev.type) { 
 		case KeyPress:
@@ -412,7 +403,7 @@ int GIIdl_x(struct gii_source *src,
 	/* Move to top left corner in case the WM uses interactive placement */
 	XMoveWindow(disp, win, 0, 0);
 
-	crsr = make_cursor(disp, win);
+	crsr = _gii_x_make_cursor(disp, win);
 
 	if (do_grab(disp, win, crsr) != 0) {
 		XDestroyWindow(disp, win);

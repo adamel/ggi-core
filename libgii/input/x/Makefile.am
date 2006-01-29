@@ -10,7 +10,7 @@ if INPUT_XF86DGA
 xf86dga_src += xf86dga.c
 endif
 
-libx_la_SOURCES = input.c xwin.c xev.c ${xf86dga_src}
+libx_la_SOURCES = common.c input.c xwin.c xev.c ${xf86dga_src}
 EXTRA_libx_la_SOURCES = xf86dga.c
 
 EXTRA_DIST = EXPSYMS.in man.txt xev.h
