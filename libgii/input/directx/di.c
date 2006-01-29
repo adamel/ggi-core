@@ -86,16 +86,16 @@ _gii_dx_dev_pov_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 	(*curr)->type = lpddoi->dwType;
 	(*curr)->ofs = lpddoi->dwOfs;
 	(*curr)->valinfo.number = dev->devinfo.num_axes++;
-	sprintf((*curr)->valinfo.longname, "POV %d (btn %d)",
+	sprintf((*curr)->valinfo.longname, "POV %d (btn %u)",
 		++dev->povs, ++dev->devinfo.num_buttons);
 	if(dev->devinfo.num_buttons < 10)
-		sprintf((*curr)->valinfo.shortname, "pov%d",
+		sprintf((*curr)->valinfo.shortname, "pov%u",
 			dev->devinfo.num_buttons);
 	else if(dev->devinfo.num_buttons < 100)
-		sprintf((*curr)->valinfo.shortname, "pv%d",
+		sprintf((*curr)->valinfo.shortname, "pv%u",
 			dev->devinfo.num_buttons);
 	else if(dev->devinfo.num_buttons < 1000)
-		sprintf((*curr)->valinfo.shortname, "p%d",
+		sprintf((*curr)->valinfo.shortname, "p%u",
 			dev->devinfo.num_buttons);
 	else
 		goto fail_free;
