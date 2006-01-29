@@ -269,7 +269,7 @@ static int parse_msc(struct gii_source*src, uint8_t *buf, int len)
 ******************************************************************************
 */
 
-static int parse_logi(struct gii_source*src, uint8_t *buf, int len)
+static int parse_logi(struct gii_source *src, uint8_t *buf, int len)
 {
 	int dx, dy;
 	unsigned int buttons;
@@ -515,7 +515,9 @@ static int parse_imps2(struct gii_source *src, uint8_t *buf, int len)
 		return 1;
 	}
 
-	buttons = buf[0] & 0x0f;
+	buttons = (buf[0] & 0x07)
+		| ((buf[0] & 0x40) >> 3)  /* button 4 */
+		| ((buf[0] & 0x80) >> 3); /* button 5 */
 	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
 	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
 	wheel = (int8_t)buf[3];
@@ -676,7 +678,7 @@ int GII_mouse_poll(struct gii_source*src)
 	/* read the mouse data */
 	read_len = MAX_PACKET_BUF - mpriv->packet_len - 1;
 	
-	/* ASSERT(read_len >= 1) */
+	LIB_ASSERT(read_len >= 1, "packet buffer full");
 	read_len = read(mpriv->fd, mpriv->packet_buf + mpriv->packet_len, 
 			(unsigned)read_len);
 	
