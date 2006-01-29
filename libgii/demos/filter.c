@@ -42,7 +42,7 @@
 static void test_showevent(gii_event *ev)
 {
 	unsigned int y;
-	
+
 	printf("o:%8x ", ev->any.origin);
 	switch (ev->any.type) {
 		case evKeyPress:
@@ -89,7 +89,7 @@ static void test_gii_poll(gii_input inp, struct timeval *tval)
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%ld,%ld});\n",
 		mask, (void *)inp,
 	       (long)tval->tv_sec, (long)tval->tv_usec);
-	if (mask) 
+	if (mask)
 	{
 		printf("0x%8x ",mask);
 		giiEventRead(inp,&event,emAll);

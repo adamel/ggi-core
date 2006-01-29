@@ -228,7 +228,7 @@ parse_args(int *argc, char **argv)
 			break;
 		case 'e':
 			if (argv[i][2] != '\0') {
-				min_extended_button = strtol(argv[i]+2, 
+				min_extended_button = strtol(argv[i]+2,
 							     NULL, 0);
 			} else {
 				if (++i >= count) {
@@ -243,7 +243,7 @@ parse_args(int *argc, char **argv)
 		{
 			int from, to;
 			if (argv[i][2] != '\0') {
-				from = strtol(argv[i]+2, 
+				from = strtol(argv[i]+2,
 					      NULL, 0);
 			} else {
 				if (++i >= count) {
@@ -258,7 +258,7 @@ parse_args(int *argc, char **argv)
 					progname, 'r');
 				return GGI_EARGREQ;
 			}
-			to = strtol(argv[i], NULL, 0);	
+			to = strtol(argv[i], NULL, 0);
 			if ((remaps = realloc(remaps,
 					      sizeof(remap)*(num_remaps+1)))
 			    == NULL) {
@@ -273,7 +273,7 @@ parse_args(int *argc, char **argv)
 		}
 		case 'w':
 			if (argv[i][2] != '\0') {
-				wheel_up_button = strtol(argv[i]+2, 
+				wheel_up_button = strtol(argv[i]+2,
 							 NULL, 0);
 			} else {
 				if (++i >= count) {
@@ -284,10 +284,10 @@ parse_args(int *argc, char **argv)
 				wheel_up_button = strtol(argv[i], NULL, 0);
 			}
 			break;
-			
+
 		case 'W':
 			if (argv[i][2] != '\0') {
-				wheel_down_button = strtol(argv[i]+2, 
+				wheel_down_button = strtol(argv[i]+2,
 							   NULL, 0);
 			} else {
 				if (++i >= count) {
@@ -298,7 +298,7 @@ parse_args(int *argc, char **argv)
 				wheel_down_button = strtol(argv[i], NULL, 0);
 			}
 			break;
-			
+
 		default:
 			fprintf(stderr, "%s: unknown option: %s\n",
 				progname, argv[i]+1);
@@ -339,7 +339,7 @@ open_array(int num, int *fds, char **names)
 		}
 		fcntl(fds[i], F_SETFL, O_NONBLOCK);
 	}
-	
+
 	return 0;
 }
 
@@ -347,7 +347,7 @@ open_array(int num, int *fds, char **names)
 static int
 open_outputs(void)
 {
-	if (open_array(num_butout, but_fds, but_names) != 0 
+	if (open_array(num_butout, but_fds, but_names) != 0
 	    || open_array(num_dataout, data_fds, data_names) != 0) {
 		return -1;
 	}
@@ -387,16 +387,16 @@ output_msc(int fd, uint32_t butstate, int dx, int dy)
 	buf[0] |= 0x07 ^ ( ((butstate&1) << 2) |
 			   ((butstate&2) >> 1) |
 			   ((butstate&4) >> 1)  );
-	
+
 	buf[1] = dx/2;
 	buf[2] = -dy/2;
 	buf[3] =  dx - buf[1];
 	buf[4] = -dy - buf[2];
-	
+
 	if (write(fd, buf, 5) != 5) {
 		return -1;
 	}
-	
+
 	return 0;
 }
 
@@ -407,7 +407,7 @@ output_ps2(int fd, uint32_t butstate, int dx, int dy)
 	uint8_t buf[3] = {0x08, 0x00, 0x00};
 	
 	buf[0] |= (butstate & 0x07);
-	
+
 	if (dx < 0) {
 		buf[0] |= 0x10;
 		buf[1] = dx + 256;
@@ -424,7 +424,7 @@ output_ps2(int fd, uint32_t butstate, int dx, int dy)
 	if (write(fd, buf, 3) != 3) {
 		return -1;
 	}
-	
+
 	return 0;
 }
 
@@ -436,7 +436,7 @@ output_extended(int fd, uint32_t button, int nr, int press)
 
 	buf[0] = button;
 	if (press) buf[0] |= (1<<7);
-	
+
 	buf[1] = nr;
 
 	if (write(fd, buf, 2) != 2) {
@@ -494,18 +494,18 @@ static inline uint32_t
 do_remap(uint32_t button)
 {
 	int i;
-	
+
 	for (i = 0; i < num_remaps; i++) {
 		if (remaps[i].from == button) {
 			return remaps[i].to;
 		}
 	}
-	
+
 	return button;
 }
 
 
-static void 
+static void
 sigpipe_handler(int dummy)
 {
 	signal(SIGPIPE, sigpipe_handler);
@@ -550,14 +550,14 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 	giiSetEventMask(inp, emPointer);
-	
+
 	if (!exit_on_sigpipe) signal(SIGPIPE, sigpipe_handler);
 
 	while ((giiEventRead(inp, &gev, emAll))) {
 		uint32_t button;
 		switch (gev.any.type) {
 		case evPtrRelative:
-			if (debug) fprintf(stderr, 
+			if (debug) fprintf(stderr,
 				"Move\tX: %3d, Y: %3d, Z: %3d, Wheel: %3d\n",
 			       gev.pmove.x, gev.pmove.y,
 			       gev.pmove.z, gev.pmove.wheel);
