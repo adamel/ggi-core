@@ -233,3 +233,9 @@ void _giiExitBuiltins(void)
 	ggDelScope(_builtins);
 }
 
+#ifndef HAVE_CONFFILE
+char const *_giibuiltinconf[] = {
+#include "builtins.inc"
+	NULL
+};
+#endif /* HAVE_CONFFILE */
