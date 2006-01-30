@@ -44,6 +44,7 @@ static const EventTypeSpec defaultApplicationEvents[] = {
 	{ kEventClassMouse, kEventMouseEntered },
 	{ kEventClassMouse, kEventMouseExited },
 	{ kEventClassMouse, kEventMouseWheelMoved },
+	{ kEventClassMouse, kEventMouseDragged },
 
 	{ kEventClassKeyboard, kEventRawKeyDown },
 	{ kEventClassKeyboard, kEventRawKeyUp },
@@ -133,55 +134,76 @@ int QuartzInitEventHandler(struct gii_source *src)
 
 gii_event_mask transEvent2Mask(const EventRef theEvent)
 {
-	gii_event_mask mask = 0;
-	EventRecord event;
+	gii_event_mask mask = emNothing;
+	uint32_t eventClass = GetEventClass(theEvent);
+	uint32_t eventKind = GetEventKind(theEvent);
 
-	ConvertEventRefToEventRecord(theEvent, &event);
 
-	switch (event.what) {
-	case nullEvent:
-		mask = emNothing;
+	switch (eventClass) {
+	case kEventClassMouse:
+		switch (eventKind) {
+		case kEventMouseUp:
+			mask = emPtrButtonRelease;
+			break;
+		case kEventMouseDown:
+			mask = emPtrButtonPress;
+			break;
+		case kEventMouseMoved:
+		case kEventMouseWheelMoved:
+			mask = emPtrMove;
+			break;
+		case kEventMouseDragged:
+			mask = emPtrMove | emPtrButtonRelease;
+			break;
+		default:
+			break;
+		}
 		break;
-
-	case mouseDown:
-		mask = emPtrButtonPress;
+	case kEventClassKeyboard:
+		mask = emKey;
 		break;
-
-	case mouseUp:
-		mask = emPtrButtonRelease;
+	case kEventClassTextInput:
 		break;
-
-	case keyDown:
-		mask = emKeyPress;
+	case kEventClassApplication:
 		break;
-
-	case keyUp:
-		mask = emKeyRelease;
+	case kEventClassAppleEvent:
 		break;
-
-	case autoKey:
-		mask = emKeyRepeat;
+	case kEventClassMenu:
 		break;
-
-	case updateEvt:
-#if 0
-		mask = emExpose;
-#endif
+	case kEventClassWindow:
 		break;
-
-	case mouseMovedMessage:
-		mask = emPtrRelative;
+	case kEventClassControl:
 		break;
-
-	case diskEvt:
-	case activateEvt:
-	case osEvt:
-	case kHighLevelEvent:
+	case kEventClassCommand:
 		break;
-
+	case kEventClassTablet:
+		break;
+	case kEventClassVolume:
+		break;
+	case kEventClassAppearance:
+		break;
+	case kEventClassService:
+		break;
+	case kEventClassToolbar:
+		break;
+	case kEventClassToolbarItem:
+		break;
+	case kEventClassToolbarItemView:
+		break;
+	case kEventClassAccessibility:
+		break;
+	case kEventClassSystem:
+		break;
+	case kEventClassInk:
+		break;
+	case kEventClassTSMDocumentAccess:
+		break;
 	default:
+		DPRINT("Unknown event class: %c%c%c%c\n",
+			eventClass >>24, eventClass >> 16, eventClass >> 8,
+			(eventClass & 0x7f));
 		break;
-	}	/* switch */
+	}
 
 	return mask;
 }	/* transEvent2Mask */

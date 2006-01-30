@@ -352,8 +352,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 		break;
 
 	default:
-		DPRINT("Received unknown event class: %i\n",
-			eventClass);
+		DPRINT("Received unknown event class: %c%c%c%c\n",
+			eventClass>>24,eventClass>>16,eventClass>>8,eventClass&0xff);
 		result = eventNotHandledErr;
 		break;
 	}	/* switch */
@@ -371,6 +371,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 	struct gii_source *src = (struct gii_source *)userData;
 	quartz_priv *priv = QUARTZ_PRIV(src);
 	gii_event ev;
+	static int ignore_mouse = 0;
 
 	result = CallNextEventHandler(nextHandler, event);
 
@@ -381,6 +382,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			do {
 				EventMouseButton button;
 
+				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseDown\n");
 
 				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
@@ -402,6 +404,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			do {
 				EventMouseButton button;
 
+				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseUp\n");
 
 				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
@@ -419,45 +422,132 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			} while (0);
 			break;
 
+		case kEventMouseDragged:
+			do {
+				HIPoint mouse_delta;
+				Point mouse_pos;
+				HIPoint mouse_winpos;
+				EventMouseButton button;
+
+				DPRINT("Received kEventClassMouse::kEventMouseDragged\n");
+
+				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
+						0, sizeof(Point), 0, &mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
+						0, sizeof(HIPoint), 0, &mouse_winpos);
+				GetEventParameter(event, kEventParamMouseDelta, typeHIPoint,
+						0, sizeof(HIPoint), 0, &mouse_delta);
+				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
+						0, sizeof(EventMouseButton), 0, &button);
+
+
+				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
+				DPRINT("Mouse delta: %f,%f\n", mouse_delta.x, mouse_delta.y);
+				DPRINT("Released mouse button: %i\n", button);
+
+
+				giiEventBlank(&ev, sizeof(gii_pmove_event));
+				ev.any.size = sizeof(gii_pmove_event);
+				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
+#if 0
+				ev.any.type = evPtrRelative;
+				ev.pmove.x = (int)mouse_delta.x;
+				ev.pmove.y = (int)mouse_delta.y;
+#else
+				ev.any.type = evPtrAbsolute;
+				ev.pmove.x = (int)mouse_winpos.x;
+				ev.pmove.y = (int)mouse_winpos.y;
+#endif
+				giiPostEvent(src, &ev);
+
+
+				giiEventBlank(&ev, sizeof(gii_pbutton_event));
+				ev.any.size = sizeof(gii_pbutton_event);
+				ev.any.type = evPtrButtonRelease;
+				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
+				ev.pbutton.button = button;
+
+				giiPostEvent(src, &ev);
+			} while (0);
+			break;
+
 		case kEventMouseMoved:
 			do {
 				HIPoint mouse_delta;
-				HIPoint mouse_pos;
+				Point mouse_pos;
+				HIPoint mouse_winpos;
 
+				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseMoved\n");
 
 				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
-						0, sizeof(HIPoint), 0, &mouse_pos);
+						0, sizeof(Point), 0, &mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
+						0, sizeof(HIPoint), 0, &mouse_winpos);
 				GetEventParameter(event, kEventParamMouseDelta, typeHIPoint,
 						0, sizeof(HIPoint), 0, &mouse_delta);
 
-				DPRINT("Mouse position: %f,%f\n", mouse_pos.x, mouse_pos.y);
+				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
 				DPRINT("Mouse delta: %f,%f\n", mouse_delta.x, mouse_delta.y);
 
 				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
-				ev.any.type = evPtrRelative;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
+#if 0
+				ev.any.type = evPtrRelative;
 				ev.pmove.x = (int)mouse_delta.x;
 				ev.pmove.y = (int)mouse_delta.y;
+#else
+				ev.any.type = evPtrAbsolute;
+				ev.pmove.x = (int)mouse_winpos.x;
+				ev.pmove.y = (int)mouse_winpos.y;
+#endif
 
 				giiPostEvent(src, &ev);
 			} while (0);
 			break;
 
 		case kEventMouseEntered:
-			DPRINT("Received kEventClassMouse::kEventMouseEntered\n");
+			do {
+				Point mouse_pos;
+				HIPoint mouse_winpos;
+
+				ignore_mouse = 0;
+				DPRINT("Received kEventClassMouse::kEventMouseEntered\n");
+
+				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
+						0, sizeof(Point), 0, &mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
+						0, sizeof(HIPoint), 0, &mouse_winpos);
+
+				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
+
+				giiEventBlank(&ev, sizeof(gii_pmove_event));
+				ev.any.size = sizeof(gii_pmove_event);
+				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
+
+				ev.any.type = evPtrAbsolute;
+				ev.pmove.x = (int)mouse_winpos.x;
+				ev.pmove.y = (int)mouse_winpos.y;
+
+				giiPostEvent(src, &ev);
+			} while (0);
 			break;
 
 		case kEventMouseExited:
 			DPRINT("Received kEventClassMouse::kEventMouseExited\n");
+			ignore_mouse = 1;
 			break;
 
 		case kEventMouseWheelMoved:
 			do {
-				int wheel;
+				int32_t wheel;
 				EventMouseWheelAxis wheel_axis;
 
+				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseWheelMoved\n");
 
 				GetEventParameter(event, kEventParamMouseWheelDelta,
@@ -481,6 +571,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 		default:
 			DPRINT("Received unknown event kind of kEventClassMouse: %i\n",
 				eventKind);
+			if (ignore_mouse) break;
 			result = eventNotHandledErr;
 			return result;
 		}
@@ -590,13 +681,12 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 		break;
 
 	default:
-		DPRINT("Received unknown event class: %i\n",
-			eventClass);
+		DPRINT("Received unknown event class: %c%c%c%c\n",
+			eventClass>>24,eventClass>>16,eventClass>>8,eventClass&0xff);
 		result = eventNotHandledErr;
 		break;
 	}
 
-//	giiPostEvent(src, &ev);
 	return result;
 }	/* DefaultApplicationEventHandler */
 
