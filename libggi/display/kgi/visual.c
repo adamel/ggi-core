@@ -53,7 +53,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	gii_input *inp;
 	char *eventname[32];
 
-	KGI_PRIV(vis) = calloc(1, sizeof(ggi_kgi_priv));
+	LIBGGI_PRIVATE(vis) = calloc(1, sizeof(ggi_kgi_priv));
 	if (KGI_PRIV(vis) == NULL)
 		return GGI_ENOMEM;
 
