@@ -266,24 +266,8 @@ static int GII_kii_poll(struct gii_source *src)
 	gii_event ge;
 
 	/* FIXME: Maybe we should handle eof condition? -- ortalo */
-	
-	if (arg == NULL) {
-		
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
 
-			return emZero;
-		}
-	} else {
-
-		if (! FD_ISSET(kiiEventDeviceFD(KII_CTX(inp)), ((fd_set*)arg))) {
-
-			/* Nothing to read on the fd set */
-			DPRINT_EVENTS("GII_kii_poll: dummy poll\n");
-			return emZero;
-		}
-	}
+	/* We are only polled if the registered fd is ready -- eric */
 
 	/* Now we are sure there is data. kiiEventAvailable() may block */
 	if (!kiiEventAvailable(KII_CTX(inp))) {
