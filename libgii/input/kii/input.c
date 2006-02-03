@@ -28,6 +28,8 @@
 #include <stdlib.h>
 
 #include <ggi/gg.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/input/kii.h>
 
 #define KIIGII_N 51
@@ -112,26 +114,29 @@ static const gg_option optlist[] =
 
 typedef struct {
 	kii_context_t *ctx;
+	uint32 nerve;
 } kii_priv;
 
 #define KII_PRIV(inp) ((kii_priv *)inp->priv)
 #define KII_CTX(inp)  (KII_PRIV(inp)->ctx)
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"Kernel Input Interface",
-	"kii",
-	emAll,
-	0, //GII_NUM_UNKNOWN,
-	0  //GII_NUM_UNKNOWN
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emAll,				/* can_generate */
+	1,
+	MAX_KEYS,			/* num_buttons */
+	0				/* num_axes */
 };
 
-static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
+static gii_event_mask GII_kii_handle_key(struct gii_source *src, gii_event *ge,
 	const kii_event_t *ke)
 {
 	giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
-	ge->any.origin = inp->origin;
+	ge->any.origin = src->origin;
 	
 	DPRINT_LIBS("sym: 0x%.8x, code: 0x%.8x, effect: 0x%.4x, "
 		"normal: 0x%.4x, locked: 0x%.4x, sticky: 0x%.4x\n",
@@ -184,12 +189,12 @@ static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
                 ge->key.label = ge->key.sym = GIIK_VOID;
         }
 	
-	giiPostEvent(inp, ge);
+	giiPostEvent(src, ge);
 	
 	return (1 << ge->any.type);
 }
 
-static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
+static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 	const kii_event_t *ke)
 {
 
@@ -216,12 +221,12 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 		default:
 			return emZero;
 		}
-		ge->any.origin = inp->origin;
+		ge->any.origin = src->origin;
 		ge->any.size = sizeof(gii_pmove_event);
 		ge->pmove.x = ke->pmove.x;
 		ge->pmove.y = ke->pmove.y;
 		
-		giiPostEvent(inp, ge);
+		giiPostEvent(src, ge);
 	}
 	else {
 		int i;
@@ -239,14 +244,14 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 		default:
 			return emZero;
 		}
-		ge->any.origin = inp->origin;
+		ge->any.origin = src->origin;
 		ge->any.size = sizeof(gii_pbutton_event);
 		for (i = 1; i <= 32; i++) {
 		
 			if (ke->pbutton.button & mask) {
 			
 				ge->pbutton.button = i;
-				giiPostEvent(inp, ge);
+				giiPostEvent(src, ge);
 			}
 			mask <<= 1;
 		}
@@ -255,16 +260,15 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 	return (1 << ge->any.type);
 }
 
-static gii_event_mask GII_kii_poll(gii_input *inp, void *arg)
+static int GII_kii_poll(struct gii_source *src)
 {
 	const kii_event_t *ke;
-	gii_event_mask em = emZero;
 	gii_event ge;
 
 	/* FIXME: Maybe we should handle eof condition? -- ortalo */
-
+	
 	if (arg == NULL) {
-
+		
 		fd_set fds = inp->fdset;
 		struct timeval tv = { 0, 0 };
 		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
@@ -299,53 +303,10 @@ static gii_event_mask GII_kii_poll(gii_input *inp, void *arg)
 		}
 	}
 
-	return em;
+	return GII_OP_DONE;
 }
 
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-	
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-	
-	giiEventBlank(&ev, size);
-	
-	ev.any.size = size;
-	ev.any.type = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
-	
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-	
-	giiPostEvent(inp, &ev);
-}
-
-static int GII_kii_send_event(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-	
-		return GGI_EEVNOTARGET;
-	}
-	
-	if (ev->any.type != evCommand) {
-	
-		return GGI_EEVUNKNOWN;
-	}
-	
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-	
-		send_devinfo(inp);
-		return 0;
-	}
-	
-	return GGI_EEVUNKNOWN;
-}
-
-static int GII_kii_close(gii_input *inp) 
+static void GII_kii_close(gii_input *inp) 
 {
 	kii_priv *priv = KII_PRIV(inp);
         
@@ -353,26 +314,38 @@ static int GII_kii_close(gii_input *inp)
 	free(priv);
 
 	DPRINT_MISC("kii: exit OK.\n");
-
-	return 0;
 }
 
 
-EXPORTFUNC int GIIdl_kii(gii_input *inp, const char *args, void *argptr);
+static const char* driver  = "input-kii";
+static const char* version = "0.1.0";
 
-int GIIdl_kii(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_kii(struct gii_source *src,
+			 const char * target,
+			 const char *args,
+			 void *argptr);
+
+int GIIdl_kii(struct gii_source *src,
+	      const char * target,
+	      const char *args,
+	      void *argptr);
 {
 	kii_priv *priv;
 	gg_option options[KII_NUM_OPTS];
 
-	DPRINT_MISC("kii starting. (args=%s,argptr=%p)\n",
-			args, argptr);
-    
-	if ((priv = inp->priv = malloc(sizeof(kii_priv))) == NULL) {
+	DPRINT_LIBS("GIIdl_kii(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->driver = driver;
+	src->version = version;
+	
+	if ((priv = src->priv = malloc(sizeof(kii_priv))) == NULL) {
 
 		return GGI_ENOMEM;
 	}
-	if ((KII_CTX(inp) = calloc(1, sizeof(kii_context_t))) == NULL) {
+	if ((KII_CTX(src) = calloc(1, sizeof(kii_context_t))) == NULL) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
@@ -382,48 +355,38 @@ int GIIdl_kii(gii_input *inp, const char *args, void *argptr)
 		args = ggParseOptions((char*)args, options, KII_NUM_OPTS);
 		if (args == NULL) {
 			DPRINT_LIBS("Error in arguments\n");
-			free(KII_CTX(inp));
+			free(KII_CTX(src));
 			free(priv);
 			return GGI_EARGINVAL;
 		}
 	}
 
-	if(_giiRegisterDevice(inp, &devinfo, NULL) == 0) {
-		
-		free(KII_CTX(inp));
+	if(giiAddDevice(inp, &devinfo, NULL) == 0) {
+		free(KII_CTX(src));
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
-	if (KII_EOK != kiiInit(KII_CTX(inp), options)) {
+	if (KII_EOK != kiiInit(KII_CTX(src), options)) {
 	
-		free(KII_CTX(inp));
+		free(KII_CTX(src));
 		free(priv);
 		return GGI_ENODEVICE;
 	}
 
-	if (KII_EOK != kiiMapDevice(KII_CTX(inp))) {
+	if (KII_EOK != kiiMapDevice(KII_CTX(src))) {
 	
 		/* FIXME: kiiInit now leaks memory */
-		free(KII_CTX(inp));
+		free(KII_CTX(src));
 		free(priv);	
 		return GGI_ENODEVICE;
 	}
 
-	inp->GIIsendevent = GII_kii_send_event;
-	inp->GIIeventpoll = GII_kii_poll;
-	inp->GIIclose     = GII_kii_close;
-   
-	inp->GIIseteventmask(inp, emAll);
-
-	inp->targetcan = emAll;
-	inp->curreventmask = emAll;
-    
-	inp->maxfd = kiiEventDeviceFD(KII_CTX(inp)) + 1;
-	FD_SET(kiiEventDeviceFD(KII_CTX(inp)), &inp->fdset);
-
-	send_devinfo(inp);
-
+	src->ops.close = GII_kii_close;
+	src->ops.poll = GII_kii_poll;
+	
+	giiSetNerveReadFD(src, &priv->nerve, kiiEventDeviceFD(KII_CTX(src)));
+	
 	DPRINT_MISC("kii fully up\n");
 
 	return 0;
