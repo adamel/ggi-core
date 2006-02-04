@@ -32,15 +32,17 @@
 #include <stdlib.h>
 #include "config.h"
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+
+#include <string.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
 #ifdef HAVE_SYS_IO_H
 #include <sys/io.h>
-#else if defined HAVE_ASM_IO_H
+#elif defined HAVE_ASM_IO_H
 #include <asm/io.h>
 #endif
 
