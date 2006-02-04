@@ -99,16 +99,18 @@ static void printteststart(const char *file, const char *funcname,
 	return;
 }
 
-
-#ifdef _MSC_VER
-#define printassert()
-#else
-#define printassert(x, fmt...)	\
+/* __VA_ARGS__ is part of ANSI C99. Dunno if it also
+ * belongs to ANSI C89.
+ */
+#ifdef __VA_ARGS__
+#define printassert(x, fmt,...)	\
 	if (!(x)) {		\
-		printf(fmt);	\
+		printf(fmt,__VA_ARGS__);\
 		fflush(stdout);	\
 		num_asserterrors++;	\
 	}
+#else
+#define printassert()	/* This is for non-standard compilers */
 #endif
 
 
