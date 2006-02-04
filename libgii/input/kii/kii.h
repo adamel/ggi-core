@@ -38,8 +38,7 @@
 #define KII_NEED_MODIFIER_KEYSYMS
 #include <kii/kii.h>
 
-#include <ggi/internal/gii-dl.h>
-#include <ggi/internal/gii_debug.h>
+#include <ggi/gii-module.h>
 
 /*
  * KII display options
