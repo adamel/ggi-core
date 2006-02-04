@@ -100,7 +100,7 @@ static void printteststart(const char *file, const char *funcname,
 }
 
 
-#if __STDC_VERSION__ >= 199901L || __STDC_VERSION__ >= 199904L
+#if __STDC_VERSION__ >= 199901L
 /* __VA_ARGS__ can only appear in the expansion of
  * a C99 variadic macro - see 6.10.3.5 and 6.10.8 in ANSI C99
  */
