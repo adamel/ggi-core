@@ -32,25 +32,27 @@
 #include "config.h"
 #include "input-vgl.h"
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"FreeBSD vgl",	/* long device name */
-	"vgl",		/* shorthand */
-	emAll,		/* can_generate */
-	GII_NUM_UNKNOWN,/* num_buttons */
-	GII_NUM_UNKNOWN,/* num_axes */
+	"FreeBSD vgl",
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
+	emAll,				/* can_generate */
+	1,
+	GII_NUM_UNKNOWN,		/* num_buttons */
+	GII_NUM_UNKNOWN		        /* num_axes */
 };
 
 #define MAX_INPUTS 64
 
-gii_event_mask
-GII_vgl_poll(struct gii_input *inp, void *arg)
+int
+GII_vgl_poll(struct gii_source *src)
 {
 	int buf[MAX_INPUTS];
 	int read_len;
 	int ret, i;
 
-	DPRINT_EVENTS("GII_vgl_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_vgl_poll(%p) called\n", src);
 
 	read_len = 0;
 	while (read_len < MAX_INPUTS) {
@@ -62,76 +64,47 @@ GII_vgl_poll(struct gii_input *inp, void *arg)
 	/* Dispatch all keys and return queued events. */
 	ret = 0;
 	for (i = 0; i < read_len; i++) {
-		ret |= GII_vgl_key2event(inp, buf[i]);
+		ret |= GII_vgl_key2event(src, buf[i]);
 	}
 
-	return ret;
+	return GII_POLL_OK;
 }
 
-static void send_devinfo(gii_input *inp)
+static void
+GIIclose(struct gii_source *src)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	giiPostEvent(inp, &ev);
-}
-
-
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
-
-static int
-GIIclose(struct gii_input *inp)
-{
-	gii_vgl_priv *priv = VGL_PRIV(inp);
+	gii_vgl_priv *priv = VGL_PRIV(src);
 
 	VGLKeyboardEnd();
 	free(priv);
 
 	DPRINT_LIBS("FreeBSD vgl closing.\n");
-
-	return 0;
 }
 
 
-int GIIdl_vgl(gii_input *inp, const char *args, void *argptr)
+static const char* driver  = "input-vgl";
+static const char* version = "0.1.0";
+
+EXPORTFUNC int GIIdl_vgl(struct gii_source *src,
+			 const char * target,
+			 const char *args,
+			 void *argptr);
+
+int GIIdl_vgl(struct gii_source *src,
+	      const char * target,
+	      const char *args,
+	      void *argptr)
 {
 	gii_vgl_priv *priv;
 	int error = 0;
+
+	DPRINT_LIBS("GIIdl_vgl(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
 	
-	DPRINT_LIBS("FreeBSD vgl starting.\n");
+	src->driver = driver;
+	src->version = version;
 
 	/* XXX Only on per link */
 	VGLKeyboardInit(VGL_CODEKEYS);
@@ -143,7 +116,7 @@ int GIIdl_vgl(gii_input *inp, const char *args, void *argptr)
 	}
 	memset((void *)priv, 0, sizeof(*priv));
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if((priv->origin = giiAddDevice(src,&devinfo,NULL))==0) {
 		free(priv);
 		error = GGI_ENOMEM;
 		goto error;
@@ -160,21 +133,11 @@ int GIIdl_vgl(gii_input *inp, const char *args, void *argptr)
 	if (ioctl(0, GIO_DEADKEYMAP, &priv->kbd_accentmap) < 0)
 		memset(&priv->kbd_accentmap, 0, sizeof(priv->kbd_accentmap));
 
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_vgl_poll;
-	inp->GIIclose = GIIclose;
-
-	inp->targetcan = emAll;
-	inp->curreventmask = emAll;
-
-	inp->flags |= GII_FLAGS_HASPOLLED;
-	inp->maxfd = 0;
-
-	priv->prev_keycode = 0;
-	inp->priv = priv;
-
-	send_devinfo(inp);
-
+	src->ops.close = GIIclose;
+	src->ops.poll = GII_vgl_poll;
+	
+	giiSetNerveTick(src, &priv->nerve, 10);
+	
 	DPRINT_LIBS("FreeBSD vgl up.\n");
 
 	return 0;
