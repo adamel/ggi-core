@@ -104,9 +104,9 @@ static void printteststart(const char *file, const char *funcname,
 /* __VA_ARGS__ can only appear in the expansion of
  * a C99 variadic macro - see 6.10.3.5 and 6.10.8 in ANSI C99
  */
-#define printassert(x, fmt,...)		\
+#define printassert(x, ...)		\
 	if (!(x)) {			\
-		printf(fmt,__VA_ARGS__);\
+		printf(__VA_ARGS__);	\
 		fflush(stdout);		\
 		num_asserterrors++;	\
 	}
