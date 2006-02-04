@@ -28,7 +28,7 @@
 #ifndef __INPUT_VGL_H
 #define __INPUT_VGL_H
 
-#include <ggi/internal/gii-module.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 /* shift key state */
