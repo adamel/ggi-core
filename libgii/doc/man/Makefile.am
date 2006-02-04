@@ -188,6 +188,7 @@ man_MANS = \
            filter-mouse.7 \
            filter-save.7 \
            filter-tcp.7 \
+           input-null.7 \
            input-directx.7 \
            input-file.7 \
            input-linux-evdev.7 \
