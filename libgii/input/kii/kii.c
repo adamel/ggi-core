@@ -42,7 +42,7 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
-#include <ggi/input/kii.h>
+#include "kii.h"
 
 #ifndef PATH_MAX	/* GNU Hurd has no PATH_MAX */
 # ifdef _POSIX_PATH_MAX
