@@ -531,12 +531,12 @@ struct {								\
 
 #define	GG_CIRCLEQ_FOREACH(var, head, field)				\
 	for ((var) = ((head)->cqh_first);				\
-		(var) != (void *)(head);				\
+		(var) != (const void *)(head);				\
 		(var) = ((var)->field.cqe_next))
 
 #define	GG_CIRCLEQ_FOREACH_REVERSE(var, head, field)			\
 	for ((var) = ((head)->cqh_last);				\
-		(var) != (void *)(head);				\
+		(var) != (const void *)(head);				\
 		(var) = ((var)->field.cqe_prev))
 
 /*
