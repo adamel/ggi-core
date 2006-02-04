@@ -188,7 +188,8 @@ struct gii_cmddata_devinfo {
 	uint32_t        product_id;
 	
 	gii_event_mask  can_generate;
-	
+
+#define	GII_NUM_UNKNOWN 0xffffffff
 	uint32_t        num_registers;
 
 	uint32_t        num_valuators;
