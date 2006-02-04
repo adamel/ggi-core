@@ -28,7 +28,7 @@
 #include <stdlib.h>
 
 #include <ggi/gg.h>
-#include <ggi/input/kii.h>
+#include "kii.h"
 
 #define KIIGII_N 51
 static struct { kii_u32_t ksym; uint32_t gsym; int len; } kiigii[KIIGII_N] =
