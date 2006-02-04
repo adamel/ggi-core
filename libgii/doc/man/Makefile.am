@@ -195,6 +195,7 @@ man_MANS = \
            input-linux-kbd.7 \
            input-linux-mouse.7 \
            input-lk201.7 \
+           input-kii.7 \
            input-mouse.7 \
            input-quartz.7 \
            input-tcp.7 \
