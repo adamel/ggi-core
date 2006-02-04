@@ -99,18 +99,20 @@ static void printteststart(const char *file, const char *funcname,
 	return;
 }
 
-/* __VA_ARGS__ is part of ANSI C99. Dunno if it also
- * belongs to ANSI C89.
+
+#ifdef __STDC_VERSION__ >= 199901L || __STDC_VERSION__ >= 199904L
+/* __VA_ARGS__ can only appear in the expansion of
+ * a C99 variadic macro - see 6.10.3.5 and 6.10.8 in ANSI C99
  */
-#ifdef __VA_ARGS__
-#define printassert(x, fmt,...)	\
-	if (!(x)) {		\
+#define printassert(x, fmt,...)		\
+	if (!(x)) {			\
 		printf(fmt,__VA_ARGS__);\
-		fflush(stdout);	\
+		fflush(stdout);		\
 		num_asserterrors++;	\
 	}
 #else
-#define printassert()	/* This is for non-standard compilers */
+	/* This is pre ANSI C99 */
+#define printassert
 #endif
 
 
