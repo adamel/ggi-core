@@ -79,7 +79,7 @@ static uint32_t buttonstate = 0;
 
 static const char missing_arg[] = "%s: missing argument for option '%c'\n";
 
-#define VERSION "0.7"
+#define MHUB_VERSION "0.7"
 
 static const char version[] =
 "mhub v%s\n"
@@ -114,7 +114,7 @@ static const char help[] =
 static void
 print_version(void)
 {
-	fprintf(stderr, version, VERSION);
+	fprintf(stderr, version, MHUB_VERSION);
 }
 
 static void
