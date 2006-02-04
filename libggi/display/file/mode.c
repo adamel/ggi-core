@@ -232,7 +232,7 @@ static int _ggi_getmmap(ggi_visual *vis)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	/* Set up palette */
-  if (LIBGGI_PAL(vis)->clut.data) {
+	if (LIBGGI_PAL(vis)->clut.data) {
  		free(LIBGGI_PAL(vis)->clut.data);
  		LIBGGI_PAL(vis)->clut.data = NULL;
 	}
