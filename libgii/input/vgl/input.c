@@ -67,7 +67,7 @@ GII_vgl_poll(struct gii_source *src)
 		ret |= GII_vgl_key2event(src, buf[i]);
 	}
 
-	return GII_POLL_OK;
+	return GII_OP_DONE;
 }
 
 static void
