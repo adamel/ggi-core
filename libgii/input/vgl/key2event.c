@@ -29,6 +29,7 @@
 #include "config.h"
 #include "input-vgl.h"
 #include "keycodes.h"
+#include <ggi/gii-keyboard.h>
 
 static uint32_t ggi_labels[] = {
 	GIIK_NIL, GIIUC_Escape, GIIUC_1, GIIUC_2, GIIUC_3, GIIUC_4, GIIUC_5,
