@@ -97,6 +97,3 @@ int GALLOCdl_libkgi_galloc(int func, void **funcptr)
       
 	return GGI_ENOTFOUND;
 }	/* GALLOCdl_libkgi_galloc */
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

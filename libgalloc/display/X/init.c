@@ -177,6 +177,3 @@ int GALLOCdl_X_galloc(int func, void **funcptr)
       
 	return GGI_ENOTFOUND;
 }	/* GALLOCdl_x_galloc */
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

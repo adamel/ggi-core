@@ -293,8 +293,3 @@ int ggiGADetach(ggi_visual_t vis)
 
 #define COMPILING_GALLOC_C
 #include <ggi/ga_prop.h>
-
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>
-
