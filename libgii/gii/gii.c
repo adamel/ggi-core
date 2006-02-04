@@ -749,18 +749,6 @@ giiCutNerve(struct gii_source *src, uint32_t *nrv)
 	return reactor->cut_nerve(src, nrv);
 }
 
-static int
-_giiAddSource(struct gii_input *, gg_scope, giifunc_src_init*,
-	      const char *, const char *, void *);
-
-int
-giiAddSource(struct gii_source *src, const char * input, void *argptr)
-{
-	return ggOpenTarget(input, _gii_confhandle, "GIIdlinit",
-			    (ggfunc_target_open*)_giiAddSource,
-			    src->impl.inp,argptr,0);
-}
-
 /*
 ******************************************************************************
 ** User API
@@ -768,21 +756,25 @@ giiAddSource(struct gii_source *src, const char * input, void *argptr)
 */
 
 static int
-_giiAddSource(struct gii_input *inp,
+_giiAddSource(struct gg_stem *stem,
 	      gg_scope scope,
 	      giifunc_src_init *init,
 	      const char *target,
 	      const char *options,
 	      void * argptr)
 {
+	struct gii_input * inp;
 	struct gii_source *src;
 	struct gii_device *dev;
+	
+	inp = GII_INPUT(stem);
 	
 	if((src = calloc(1, sizeof(*src))) == NULL) {
 		DPRINT_CORE("! calloc failed\n");
 		return GGI_ENOMEM;
 	}
 	
+	src->stem = stem;
 	source_INIT_DEVICES(src);
 	src->mask = emNothing;
 	src->setmask = inp->setmask;
@@ -832,18 +824,14 @@ _giiAddSource(struct gii_input *inp,
 int
 giiOpen(gii_input stem, const char *input, void *argptr)
 {
-	struct gii_input * inp;
-	
 	DPRINT_CORE("giiOpen(%p, \"%s\", %p)\n", stem, input, argptr);
-	
-	inp = GII_INPUT(stem);
 	
 	if(input == NULL)
 		if((input = getenv("GII_INPUT")) == NULL)
 			input = "input-default";
 	
 	return ggOpenTarget(input, _gii_confhandle, "GIIdlinit",
-			    (ggfunc_target_open*)_giiAddSource,inp,argptr,0);
+			    (ggfunc_target_open*)_giiAddSource,stem,argptr,0);
 }
 
 int

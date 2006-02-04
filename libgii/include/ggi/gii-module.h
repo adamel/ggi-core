@@ -89,10 +89,11 @@ struct gii_source_ops {
 
 struct gii_source {
 	
-	/**  A source as seen by modules.                    ***/
+	/**  A source as seen by input modules.  **/
 	
-	/** These must not be changed by the module itself. **/
+	/**  These must not be changed by the module itself.  **/
 	
+	struct gg_stem        *stem;    /* upref to our general context */
 	uint32_t              origin;   /* set by libgii, do not change */
 	gii_event_mask        setmask;  /* currently set event mask     */
 	gii_event_mask        mask;     /* mask provided by devices     */
@@ -125,11 +126,6 @@ GIIAPIFUNC int      giiDelDevice(struct gii_source *, uint32_t);
  */
 GIIAPIFUNC int      giiPostEvent(struct gii_source *, gii_event *);
 
-
-/*
- *  This function is used by module that want to add new sources to an input.
- */
-GIIAPIFUNC int      giiAddSource(struct gii_source *, const char *, void *);
 
 /*
 ************************************************************************
