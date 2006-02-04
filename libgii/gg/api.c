@@ -93,7 +93,7 @@ ggInitAPI(struct gg_api* api)
 	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
 	
 	if (ggInit() < 0) {
-		DPRINT_API("! Coul not initialize libgg.\n");
+		DPRINT_API("! Could not initialize libgg.\n");
 		return GGI_EUNKNOWN;
 	}
 	
@@ -185,12 +185,12 @@ ggExitAPI(struct gg_api *api)
 
 
 int
-ggAttachAPI(struct gg_api *api, struct gg_stem *stem)
+ggAttach(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
 	struct gg_api_change msg;
 	
-	DPRINT_API("ggAttachAPI(api=%p, stem=%p)\n", api, stem);
+	DPRINT_API("ggAttach(api=%p, stem=%p)\n", api, stem);
 
 	if(api->_realm != stem->_realm) {
 	      DPRINT_API("! api and stem do not belong to the same realm.\n");
@@ -243,12 +243,12 @@ skip:
 
 
 int
-ggDetachAPI(struct gg_api *api, struct gg_stem *stem)
+ggDetach(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
 	struct gg_api_change msg;
 	
-	DPRINT_API("ggDetachAPI(api=%p, stem=%p)\n", api, stem);
+	DPRINT_API("ggDetach(api=%p, stem=%p)\n", api, stem);
 	
 	if(api->_realm != stem->_realm) {
 	      DPRINT_API("! api and stem do not belong to the same realm.\n");
@@ -345,7 +345,7 @@ ggDelStem(struct gg_stem *stem)
 			   coercitive action if nothing changed in one
 			   step.
 			*/
-			while(ggDetachAPI(api, stem));
+			while(ggDetach(api, stem));
 		}
 	
 	/* At this point, no observer should be left, at least if they
@@ -398,11 +398,11 @@ ggDumpStem(struct gg_api *api, struct gg_stem *stem)
 
 
 struct gg_publisher *
-ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
+ggGetPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 {
 	struct gg_publisher * obs;
 	
-	DPRINT_API("ggGetAPIPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
+	DPRINT_API("ggGetPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
 	
 	if (api == NULL) {
 		if (stem)
@@ -422,12 +422,12 @@ ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 		return NULL;
 	}
 	
-	if (api->ops.get_publisher == NULL) {
+	if (api->ops.publisher == NULL) {
 		DPRINT_API("! api \"%s\" has no known publishers.\n", api->name);
 		return NULL;
 	}
 	
-	if((obs = api->ops.get_publisher(api, stem, code)) == NULL) {
+	if((obs = api->ops.publisher(api, stem, code)) == NULL) {
 		DPRINT_API("! no publisher with code %i on api \"%s\".\n",
 		       code, api->name);
 	}
@@ -435,13 +435,83 @@ ggGetAPIPublisher(struct gg_api * api, struct gg_stem * stem, int code)
 }
 
 const char *
-ggGetAPIEnv(struct gg_api * api, const char *var)
+ggGetEnv(struct gg_api * api, const char *var)
 {
-	DPRINT_API("ggGetAPIEnv(api=%p, var=\"%s\")\n", api, var);
+	DPRINT_API("ggGetEnv(api=%p, var=\"%s\")\n", api, var);
 	
-	if (api->ops.getenv == NULL) {
-		DPRINT_API("! api \"%s\" .\n", api->name);
+	if (api->ops.env == NULL) {
+		DPRINT_API("! api \"%s\" has no env.\n", api->name);
 		return NULL;
 	}
-	return api->ops.getenv(api, var);
+	return api->ops.env(api, var);
+}
+
+int
+ggOpenModule(struct gg_api * api, struct gg_stem * stem,
+	     const char * name, const char * argstr, void* argptr)
+{
+	struct gg_module_spec spec;
+	struct gg_location_iter location;
+	const char * symbol;
+	int ret;
+	
+	DPRINT_API("ggOpenModule(api=%p, stem=%p, name=\"%s\", argstr=\"%s\", argptr=%p)\n", api, stem, name, argstr, argptr);
+	
+	if (api->ops.open == NULL) {
+		DPRINT_API("! api \"%s\" cannot open modules.\n", api->name);
+		return NULL;
+	}
+	
+	symbol = ggGetEnv(api, "DLSYMBOL");
+	
+	spec.api = api;
+	spec.stem = stem;
+	spec.name = name;
+	spec.argstr = argstr;
+	spec.argptr = argptr;
+
+	location.name = name;
+	location.config = api->config;
+	ggConfigIterLocation(&location);
+	GG_ITER_FOREACH(&location) {
+		DPRINT("- trying location \"%s:%s\"\n",
+		       location.location, location.symbol);
+		if ((spec.scope = ggGetScope(location.location)) == NULL) {
+			DPRINT("! cannot open location \"%s\".\n",
+			       location.location);
+			continue;
+		}
+		
+		if (location.symbol == NULL) {
+			if (!symbol) {
+				DPRINT("! no default symbol.\n");
+				continue;
+			}
+			location.symbol = symbol;
+		}
+		
+		spec.init = ggFromScope(spec.scope, location.symbol);
+		if (spec.init == NULL) {
+			DPRINT("! symbol \"%s\" not found.\n",
+			       location.symbol);
+			ggDelScope(spec.scope);
+			continue;
+		}
+		
+		/* now we have the scope, so we can try to open the module */
+		
+		
+		if ((ret = api->ops.open(api, &spec)) == GGI_OK) {
+			GG_ITER_DONE(&location);
+			return ret;
+		}
+
+		DPRINT("! init failed with error code %i.\n", ret);
+
+		/* open failed, so we delete the scope. */
+		ggDelScope(spec.scope);
+	}
+	
+	GG_ITER_DONE(&location);
+	return GGI_ENOTFOUND;
 }

@@ -310,7 +310,7 @@ typedef int (ggfunc_target_open)(void *, gg_scope, void *,
  * derived from the target spec and config handle. Otherwise it will
  * stop once the first target is successfuly opened.
  *
- * The function returns the number of target that were successfuly
+ * The function returns the number of targets that were successfuly
  * opened.
  */
 GGAPIFUNC int ggOpenTarget(const char *targetspec,

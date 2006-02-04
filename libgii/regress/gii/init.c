@@ -104,9 +104,9 @@ static void testcase3(const char *desc)
 		goto do_exit;
 	}
 
-	err = ggAttachAPI(libgii, inp);
+	err = ggAttach(libgii, inp);
 	if(err != 0) {
-		printfailure("ggAttachAPI: expected return value: 0\n"
+		printfailure("ggAttach: expected return value: 0\n"
 			     "actual return value: %i\n", err);
 		success = 0;
 		goto do_del_stem;
@@ -130,9 +130,9 @@ static void testcase3(const char *desc)
 	}
 
  do_detach:
-	err = ggDetachAPI(libgii, inp);
+	err = ggDetach(libgii, inp);
 	if(err != 0) {
-		printfailure("ggDetachAPI: expected return value: 0\n"
+		printfailure("ggDetach: expected return value: 0\n"
 			     "actual return value: %i\n", err);
 		success = 0;
 	}

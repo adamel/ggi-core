@@ -32,7 +32,7 @@ static struct gg_api listen = GG_API_INITIALIZER(
 	GG_API_VERSION(0,0,1,0),
 	GG_API_OPS(NULL, NULL,
 		   listen_attach, listen_detach,
-		   NULL, NULL, NULL)
+		   NULL, NULL, NULL, NULL)
 	);
 
 /*
@@ -102,11 +102,11 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem();
 	
-	obs = ggAddObserver(ggGetAPIPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
+	obs = ggAddObserver(ggGetPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
 			    &_apiChange,
 			    NULL);
 	
-	ggAttachAPI(&listen, o1);
+	ggAttach(&listen, o1);
 	
 	listenMusic(o1, "Bauhaus");
 	listenMusic(o1, NULL);
@@ -116,8 +116,8 @@ int main(int ac, char **av) {
 	/* should fail */
 	ggExitAPI(&listen);
 	
-	ggAttachAPI(&listen, o1);
-	ggDetachAPI(&listen, o1);
+	ggAttach(&listen, o1);
+	ggDetach(&listen, o1);
 	
 	ggDelStem(o1);
 	

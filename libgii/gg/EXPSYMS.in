@@ -1,6 +1,6 @@
 ggAddObserver
 ggAddTask
-ggAttachAPI
+ggAttach
 ggCleanupForceExit
 ggClearPublisher
 ggConfigIterLocation
@@ -11,15 +11,15 @@ ggDelObserver
 ggDelScope
 ggDelStem
 ggDelTask
-ggDetachAPI
+ggDetach
 ggDumpStem
 ggExit
 ggExitAPI
 ggFreeConfig
 ggFromScope
 ggGetAPIByName
-ggGetAPIEnv
-ggGetAPIPublisher
+ggGetEnv
+ggGetPublisher
 ggGetFileOpt
 ggGetScope
 ggGetSwarType
@@ -33,7 +33,7 @@ ggLockDestroy
 ggNewScope
 ggNewStem
 ggNotifyObservers
-ggOpenTarget
+ggOpenModule
 ggPanic
 ggParseOptions
 ggParseTarget

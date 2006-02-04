@@ -470,7 +470,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 				}
 			}
 
-			dirname = ggGetAPIEnv(libgii, "CONFDIR");
+			dirname = ggGetEnv(libgii, "CONFDIR");
 			if (strlen(dirname) + sizeof(appendstr) < 2048) {
 				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, _devname)

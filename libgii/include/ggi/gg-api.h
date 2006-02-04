@@ -92,7 +92,7 @@ struct gg_stem {
 	/*
 	**  Not yet clear when that is used.
 	*/
-	void                  * lock;
+	void                  *lock;
 	
 	/*  [ ---------- HIDDEN ---------- ]  */
 	
@@ -101,11 +101,11 @@ struct gg_stem {
 	**  hidden to all. API implementations should use the provided
 	**  macros to access API data.
 	*/
-	struct gg_api_slot    *_api_slots;
+	struct gg_api_slot     *_api_slots;
 	/* Size of the array       */
 	int                    _api_num;
 	
-	struct gg_publisher   _api_change;
+	struct gg_publisher    _api_change;
 	
 	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
@@ -131,15 +131,34 @@ struct gg_stem {
 ************************************************************************
 */
 
+struct gg_module_spec {
+	/* requested by caller */
+	const char      *name;
+	const char      *argstr;
+	void            *argptr;
+	
+	/* set by libgg */
+	struct gg_api   *api;  /* this API */
+	struct gg_stem  *stem; /* the stem for which the module is
+				  opended */
+	
+	gg_scope        scope;
+	void            *init;
+	
+	/* set by the api before giving it to the module */
+	void            *priv;
+};
+
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
-typedef const char* (ggfunc_api_op_getenv)(struct gg_api *, const char *);
-typedef struct gg_publisher* (ggfunc_api_op_get_publisher)(struct gg_api *,
-							     struct gg_stem *,
-							     int);
+typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
+typedef struct gg_publisher* (ggfunc_api_op_publisher)(struct gg_api *,
+						       struct gg_stem *,
+						       int);
+typedef int (ggfunc_api_op_open)(struct gg_api *, struct gg_module_spec *);
 
 /*
 **  Notification of a change on the stem at the api level.
@@ -174,37 +193,48 @@ struct gg_api_ops {
 	
 	/* 
 	**  Attach the API to a stem. Return GGI_OK on success or
-	**  an error code.  When this handler is called, space for
-	**  stem private data (slot->_priv) is already alloc'ed if
-	**  api->alloc is not 0.
+	**  an error code.  This handler is responsible for allocating
+	**  the private data structure accessible via STEM_API_PRIV,
+	**  that will contain the state of this stem for this API.
 	*/
 	ggfunc_api_op_attach  *attach;
 	
 	/*
 	**  Detach the API from a stem. Implementation guarantees
-	**  that the API is actually attached. Stem private data
-	**  will be freed if not NULL, so the handler does not need
-	**  to free it; if it does, it must set the pointer to NULL.
+	**  that the API is actually attached. The handler is
+	**  responsible for releasing resources, freeing memory
+	**  used in STEM_API_PRIV.
 	*/
 	ggfunc_api_op_detach  *detach;
 	
 	/*
 	**  Function to retreive api-specific environnement variables.
 	*/
-	ggfunc_api_op_getenv  *getenv;
+	ggfunc_api_op_env  *env;
 
 	/*
 	**  Function to retreive api-specific publishers.
 	*/
-	ggfunc_api_op_get_publisher *get_publisher;
+	ggfunc_api_op_publisher *publisher;
 	
 	/*
 	**  API specific debugging information.
 	*/
 	ggfunc_api_op_dump *dump;
+	
+	/*
+	**  Function used when opening a new module. This function is
+	**  expected to try to open the requested module by calling
+	**  the spec.init function that has been located by libgg
+	**  according to the API configuration. If the call succeeds,
+	**  it must keep a reference to spec.scope to unref it later
+	**  when the module is closed.
+	*/
+	ggfunc_api_op_open *open;
+
 };
 
-#define GG_API_OPS(in, ex, at, de, env, pub, dump)  { in, ex, at, de, env, pub, dump }
+#define GG_API_OPS(in, ex, at, de, env, pub, dump, open)  { in, ex, at, de, env, pub, dump, open }
 
 /*
 **  Describe a software version.
@@ -256,6 +286,11 @@ struct gg_api {
 	uint32_t debug;
 
 	/*
+	**  Configuration handle.
+	*/
+	void *config;
+
+	/*
 	**  Number of stems on which this API is currently
 	**  attached. Unlesss forced, the API will not be deleted
 	**  until no stem uses it.
@@ -284,6 +319,7 @@ struct gg_api {
 	version,                                         \
 	ops,                                             \
 	0,                                               \
+        NULL,                                            \
 	0,                                               \
 	0,                                               \
 	NULL,                                            \
@@ -339,9 +375,12 @@ struct gg_stem* ggNewStem(void);
 
 void ggDelStem(struct gg_stem *);
 
-int  ggAttachAPI(struct gg_api *, struct gg_stem *);
+int  ggAttach(struct gg_api *, struct gg_stem *);
 
-int  ggDetachAPI(struct gg_api *, struct gg_stem *);
+int  ggDetach(struct gg_api *, struct gg_stem *);
+
+int  ggOpenModule(struct gg_api *, struct gg_stem *,
+		  const char *, const char *, void*);
 
 /*
 ************************************************************************
@@ -382,7 +421,7 @@ int  ggDetachAPI(struct gg_api *, struct gg_stem *);
 **
 */
 struct gg_publisher *
-ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
+ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
 
 /*
 ************************************************************************
@@ -390,7 +429,7 @@ ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
 ************************************************************************
 */
 
-const char * ggGetAPIEnv(struct gg_api *, const char *);
+const char * ggGetEnv(struct gg_api *, const char *);
 
 /*
 **  Print the current stem state for debugging purpose.  This will

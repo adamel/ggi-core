@@ -1,7 +1,7 @@
 Dynamic Interface Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttachAPI ggDetachAPI ggGetAPIByName ggGetAPIPublisher
+.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttach ggDetach ggGetAPIByName ggGetPublisher
 
 
 Synopsis
@@ -21,14 +21,14 @@ Synopsis
   
   void ggDelStem(struct gg_stem *);
 
-  int  ggAttachAPI(struct gg_api *, struct gg_stem *);
+  int  ggAttach(struct gg_api *, struct gg_stem *);
 
-  int  ggDetachAPI(struct gg_api *, struct gg_stem *);
+  int  ggDetach(struct gg_api *, struct gg_stem *);
 
   struct gg_publisher *
-	 ggGetAPIPublisher(struct gg_api *, struct gg_stem *, int code);
+	 ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
 
-  const char * ggGetAPIEnv(struct gg_api *, const char *);
+  const char * ggGetEnv(struct gg_api *, const char *);
 
 
 Overview
@@ -85,13 +85,13 @@ objects.  When created, a stem does not provide any functionnality,
 besides the ones defined in this framework.  Upon deletion, all
 interfaces still attached on it will be cleanly detached.
 
-`ggAttachAPI` and `ggDetachAPI` are used to attach and detach an
+`ggAttach` and `ggDetach` are used to attach and detach an
 interface on a stem respectively. An attachment count is kept
 internally, so initialization/finalization will only occur if
 necessary (on first attachmeent or when the counter is down to 0).
 
 
-`ggGetAPIPublisher` allows independent library or user application to
+`ggGetPublisher` allows independent library or user application to
 retreive event publishers defined (as part of their API) by
 interfaces.  :p:`api` is the api that defines the publisher. if
 ``NULL`` is given, then it targets a libgg API infrastucture
@@ -104,7 +104,7 @@ idea is that if you know the publisher you want to observe, then you
 must know what messages it sends.  See later for a list of publisher
 defiend by LibGG.
 
-`ggGetAPIEnv` is used to retreive specific configuration values for
+`ggGetEnv` is used to retreive specific configuration values for
 the library, independently of the underlying configuration scheme.
 For example, values can be hardcoded and possibly overriden by
 environment variables, or stored in the Windows registry.
@@ -130,14 +130,14 @@ installed (0 means not anymore) or a negatice error code:
   still attached on a stem.
 
 
-`ggGetAPIByName` and `ggGetAPIByID` both return the given interface
-structure or ``NULL`` if not found.
+`ggGetAPIByName` returns the given interface structure or ``NULL`` if
+not found.
 
 
 `ggNewStem` returns a newly allocated stem or ``NULL``.
 
 
-`ggAttachAPI` returns the number of time this interface is already
+`ggAttach` returns the number of time this interface is already
 attached on the stem (0 means first time) or a negative error code:
 
 - `GGI_ENOMATCH` if the interface and the stem do not belong to the
@@ -147,7 +147,7 @@ this new attachement.
 - `GGI_UNKNOWN` if the library-specific attachement code failed.
 
 
-`ggDetachAPI` returns the number of time this interface is still
+`ggDetach` returns the number of time this interface is still
 attached on the stem (0 means the interface is revoked) or a negative
 error code:
 
@@ -156,10 +156,10 @@ error code:
 - `GGI_ENOTALLOC` if the interface is not attached on that stem.
 
 
-`ggGetAPIPublisher` returns a pointer to the requested publisher or
+`ggGetPublisher` returns a pointer to the requested publisher or
 ``NULL`` if not found.
 
-`ggGetAPIEnv` returns the value for the chosen key as a **constant**
+`ggGetEnv` returns the value for the chosen key as a **constant**
 string or ``NULL`` if the value is not defined.
 
 

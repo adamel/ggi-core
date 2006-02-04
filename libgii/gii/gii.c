@@ -65,7 +65,6 @@ static struct gii_reactor * reactor = NULL;
 
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
-static void    *_gii_confhandle	  = NULL;
 
 static struct gg_publisher pub_src_change;
 
@@ -76,7 +75,7 @@ static void _giiDetach(struct gg_api *, struct gg_stem *);
 static void _giiDumpInput(struct gg_api *, struct gg_stem *);
 static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
 static const char * _giiGetEnv(struct gg_api *, const char *);
-
+static int _giiOpenModule(struct gg_api *, struct gg_module_spec *);
 static struct gg_api _libgii = GG_API_INITIALIZER(
 	"gii",
 	GG_API_VERSION(3,0,0,0),
@@ -84,7 +83,8 @@ static struct gg_api _libgii = GG_API_INITIALIZER(
 		   _giiAttach,_giiDetach,
 		   _giiGetEnv,
 		   _giiGetPublisher,
-		   _giiDumpInput)
+		   _giiDumpInput,
+		   _giiOpenModule)
 	);
 
 struct gg_api * libgii = &_libgii;
@@ -755,83 +755,31 @@ giiCutNerve(struct gii_source *src, uint32_t *nrv)
 ******************************************************************************
 */
 
-static int
-_giiAddSource(struct gg_stem *stem,
-	      gg_scope scope,
-	      giifunc_src_init *init,
-	      const char *target,
-	      const char *options,
-	      void * argptr)
-{
-	struct gii_input * inp;
-	struct gii_source *src;
-	struct gii_device *dev;
-	
-	inp = GII_INPUT(stem);
-	
-	if((src = calloc(1, sizeof(*src))) == NULL) {
-		DPRINT_CORE("! calloc failed\n");
-		return GGI_ENOMEM;
-	}
-	
-	src->stem = stem;
-	source_INIT_DEVICES(src);
-	src->mask = emNothing;
-	src->setmask = inp->setmask;
-	src->impl.inp = inp;
-	src->origin = _origins;
-	src->impl.next_origin = _origins;
-	src->flags = GII_SRCFLAG_OPENING;
-	
-	if(reactor->bind(src) < 0) {
-		DPRINT_CORE("! could not bind reactor to source\n");
-		free(src);
-		return GGI_EUNKNOWN;
-	}
-	
-	input_ADD_SOURCE(inp, src);
-	
-	if(init(src, target, options, argptr) < 0) {
-		DPRINT_CORE("! init failed\n");
-		/* if init failed, close must not be called */
-		src->ops.close = NULL;
-		_giiCloseSource(src);
-		input_REM_SOURCE(inp, src);
-		free(src);
-		return GGI_EUNKNOWN;
-	}
-	
-	
-	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
-		    target, options, argptr, src->origin);
-	
-	_origins += GII_MAXDEVICES;
-	
-	/* now that the source is up, send all devices event */
-	source_FOREACH_DEVICE(src, dev)
-		_giiSendDevInfo(src, dev);
-	
-	src->flags &= ~GII_SRCFLAG_OPENING;
-	src->impl.scope = scope;
-	
-	/* notify the observers */
-	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
-	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
-	
-	return GGI_OK;
-}
-
 int
 giiOpen(gii_input stem, const char *input, void *argptr)
 {
+	int count;
+	struct gg_target_iter   target;
+	
 	DPRINT_CORE("giiOpen(%p, \"%s\", %p)\n", stem, input, argptr);
 	
 	if(input == NULL)
 		if((input = getenv("GII_INPUT")) == NULL)
 			input = "input-default";
 	
-	return ggOpenTarget(input, _gii_confhandle, "GIIdlinit",
-			    (ggfunc_target_open*)_giiAddSource,stem,argptr,0);
+	count = 0;
+	target.input  = input;
+	target.config = libgii->config;
+	ggConfigIterTarget(&target);
+	GG_ITER_FOREACH(&target) {
+		DPRINT("- adding \"%s\", \"%s\", %p\n",
+		       target.target, target.options, argptr);
+		if (ggOpenModule(libgii, stem, target.target, target.options, argptr) == GGI_OK)
+			count += 1;
+	}
+	GG_ITER_DONE(&target);
+	
+	return count;
 }
 
 int
@@ -1125,7 +1073,7 @@ _giiInit(struct gg_api* api)
 	/* if GII_CONFIG is set, use that */
 	str = getenv("GII_CONFIG");
 	if(str)
-		if(ggLoadConfig(str, &_gii_confhandle) == GGI_OK)
+		if(ggLoadConfig(str, &api->config) == GGI_OK)
 			goto have_config;
 	
 	/* if $HOME/.ggi/libgii.conf exists, use that */
@@ -1135,20 +1083,20 @@ _giiInit(struct gg_api* api)
 		ggstrlcpy(str, getenv("HOME"), l);
 		ggstrlcat(str, "/.ggi/", l);
 		ggstrlcat(str, GIICONFFILE, l);
-		l = ggLoadConfig(str, &_gii_confhandle);
+		l = ggLoadConfig(str, &api->config);
 		free(str);
 		if(l == GGI_OK)
 			goto have_config;
 	}
 	/* try default location */
-	confdir = ggGetAPIEnv(libgii, "CONFDIR");
+	confdir = ggGetEnv(libgii, "CONFDIR");
 	l = strlen(confdir) + 1 + strlen(GIICONFFILE) + 1;
 	str = malloc(l);
 	if (str) {
 		ggstrlcpy(str, confdir, l);
 		ggstrlcat(str, "/", l);
 		ggstrlcat(str, GIICONFFILE, l);
-		l = ggLoadConfig(str, &_gii_confhandle);
+		l = ggLoadConfig(str, &api->config);
 		free(str);
 		if(l == GGI_OK)
 			goto have_config;
@@ -1162,7 +1110,7 @@ have_config:
 	
 	if((reactor = _giiInitReactor()) == NULL) {
 		DPRINT_CORE("! fatal error - could not install reactor\n");
-		ggFreeConfig(_gii_confhandle);
+		ggFreeConfig(api->config);
 		return GGI_EUNKNOWN;
 	}
 	
@@ -1185,13 +1133,10 @@ _giiExit(struct gg_api* api)
 	
 	_giiExitBuiltins();
 	
-	ggFreeConfig(_gii_confhandle);
-	_gii_confhandle = NULL;
+	ggFreeConfig(api->config);
+	api->config = NULL;
 	
 	DPRINT_CORE("- done!\n");
-	
-	/* gcc warning */
-	api = NULL;
 }
 
 
@@ -1271,5 +1216,68 @@ _giiGetEnv(struct gg_api * api, const char *var)
 	if (!strcmp(var, "CONFDIR")) {
 		return GIICONFDIR + GIITAGLEN;
 	}
+	if (!strcmp(var, "DLSYMBOL")) {
+		return "GIIdlinit";
+	}
 	return NULL;
+}
+
+static int
+_giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
+{
+	struct gii_input * inp;
+	struct gii_source *src;
+	struct gii_device *dev;
+	
+	inp = GII_INPUT(spec->stem);
+	
+	if((src = calloc(1, sizeof(*src))) == NULL) {
+		DPRINT_CORE("! calloc failed\n");
+		return GGI_ENOMEM;
+	}
+	
+	src->stem = spec->stem;
+	source_INIT_DEVICES(src);
+	src->mask = emNothing;
+	src->setmask = inp->setmask;
+	src->impl.inp = inp;
+	src->origin = _origins;
+	src->impl.next_origin = _origins;
+	src->flags = GII_SRCFLAG_OPENING;
+	
+	if(reactor->bind(src) < 0) {
+		DPRINT_CORE("! could not bind reactor to source\n");
+		free(src);
+		return GGI_EUNKNOWN;
+	}
+	
+	input_ADD_SOURCE(inp, src);
+
+	if(((giifunc_src_init*)(spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
+		DPRINT_CORE("! init failed\n");
+		/* if init failed, close must not be called */
+		src->ops.close = NULL;
+		_giiCloseSource(src);
+		input_REM_SOURCE(inp, src);
+		free(src);
+		return GGI_EUNKNOWN;
+	}
+	
+	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
+		    spec->name, spec->argstr, spec->argptr, src->origin);
+	
+	_origins += GII_MAXDEVICES;
+	
+	/* now that the source is up, send all devices event */
+	source_FOREACH_DEVICE(src, dev)
+		_giiSendDevInfo(src, dev);
+	
+	src->flags &= ~GII_SRCFLAG_OPENING;
+	src->impl.scope = spec->scope;
+	
+	/* notify the observers */
+	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
+	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
+	
+	return GGI_OK;
 }
