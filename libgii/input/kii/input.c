@@ -114,7 +114,8 @@ static const gg_option optlist[] =
 
 typedef struct {
 	kii_context_t *ctx;
-	uint32 nerve;
+	uint32_t origin;
+	uint32_t nerve;
 } kii_priv;
 
 #define KII_PRIV(inp) ((kii_priv *)inp->priv)
@@ -136,7 +137,7 @@ static gii_event_mask GII_kii_handle_key(struct gii_source *src, gii_event *ge,
 {
 	giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
-	ge->any.origin = src->origin;
+	ge->any.origin = KII_PRIV(src)->origin;
 	
 	DPRINT_LIBS("sym: 0x%.8x, code: 0x%.8x, effect: 0x%.4x, "
 		"normal: 0x%.4x, locked: 0x%.4x, sticky: 0x%.4x\n",
@@ -221,7 +222,7 @@ static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 		default:
 			return emZero;
 		}
-		ge->any.origin = src->origin;
+		ge->any.origin = KII_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pmove_event);
 		ge->pmove.x = ke->pmove.x;
 		ge->pmove.y = ke->pmove.y;
@@ -312,7 +313,7 @@ EXPORTFUNC int GIIdl_kii(struct gii_source *src,
 int GIIdl_kii(struct gii_source *src,
 	      const char * target,
 	      const char *args,
-	      void *argptr);
+	      void *argptr)
 {
 	kii_priv *priv;
 	gg_option options[KII_NUM_OPTS];
@@ -345,7 +346,7 @@ int GIIdl_kii(struct gii_source *src,
 		}
 	}
 
-	if(giiAddDevice(inp, &devinfo, NULL) == 0) {
+	if((priv->origin = giiAddDevice(inp, &devinfo, NULL)) == 0) {
 		free(KII_CTX(src));
 		free(priv);
 		return GGI_ENOMEM;
