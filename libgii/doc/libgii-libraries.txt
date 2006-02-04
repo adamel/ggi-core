@@ -93,6 +93,7 @@ See Also
 .. include:: ../input/linux_kbd/man.txt
 .. include:: ../input/linux_mouse/man.txt
 .. include:: ../input/lk201/man.txt
+.. include:: ../input/kii/man.txt
 .. include:: ../input/mouse/man.txt
 .. include:: ../input/quartz/man.txt
 .. include:: ../input/tcp/man.txt
