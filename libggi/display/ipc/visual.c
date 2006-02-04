@@ -300,6 +300,3 @@ int GGIdl_ipc(int func, void **funcptr)
   
 	return GGI_ENOTFOUND;
 }	/* GGIdl_ipc */
-
-
-#include <ggi/internal/ggidlinit.h>

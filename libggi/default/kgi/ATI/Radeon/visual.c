@@ -364,5 +364,3 @@ int GGIdl_kgi_radeon(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

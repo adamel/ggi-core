@@ -297,5 +297,3 @@ int GGIdl_fbdev_m2164w(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

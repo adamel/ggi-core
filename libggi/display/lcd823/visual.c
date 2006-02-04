@@ -204,5 +204,3 @@ int GGIdl_lcd823(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

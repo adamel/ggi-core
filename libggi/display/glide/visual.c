@@ -275,5 +275,3 @@ int GGIdl_glide(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

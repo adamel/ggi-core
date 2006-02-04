@@ -73,5 +73,3 @@ int GGIdl_iplanar_2p(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

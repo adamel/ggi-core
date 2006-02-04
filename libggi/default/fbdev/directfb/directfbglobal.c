@@ -233,5 +233,3 @@ FusionResult reactor_attach (FusionReactor *reactor,
   /* Only Matrox BES uses this.  Will find out more someday. */
   return FUSION_SUCCESS;
 }
-
-#include <ggi/internal/ggidlinit.h>

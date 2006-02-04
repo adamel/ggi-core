@@ -463,5 +463,3 @@ int ggiClose(ggi_visual *visual)
 
 	return 0;
 }
-
-#include <ggi/internal/ggilibinit.h>

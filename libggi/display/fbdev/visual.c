@@ -889,5 +889,3 @@ int GGIdl_fbdev(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

@@ -144,5 +144,3 @@ int GGIdl_sub(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

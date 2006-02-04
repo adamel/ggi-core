@@ -113,5 +113,3 @@ int GGIdl_kgi_mach64(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

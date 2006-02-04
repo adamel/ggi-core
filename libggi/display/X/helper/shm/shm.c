@@ -476,5 +476,3 @@ int GGIdl_helper_x_shm(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

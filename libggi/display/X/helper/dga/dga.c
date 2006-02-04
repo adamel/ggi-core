@@ -437,5 +437,3 @@ int GGIdl_helper_x_dga(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

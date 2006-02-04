@@ -292,5 +292,3 @@ int GGIdl_vcsa(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

@@ -99,5 +99,3 @@ int GGIdl_vgagl(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

@@ -301,5 +301,3 @@ int GGIdl_fbdev_mga_g400(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

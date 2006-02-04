@@ -314,5 +314,3 @@ int GGIdl_quartz(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GGIdl_quartz */
-
-#include <ggi/internal/ggidlinit.h>
