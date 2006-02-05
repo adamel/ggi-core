@@ -20,6 +20,7 @@ struct listen_data {
 #define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
 #define LISTEN_PRIV(stem) STEM_API_PRIV(stem, (&listen))
 
+static int  listen_init(struct gg_api *);
 static int  listen_attach(struct gg_api *, struct gg_stem *);
 static void listen_detach(struct gg_api *, struct gg_stem *);
 
@@ -27,13 +28,13 @@ static void listen_detach(struct gg_api *, struct gg_stem *);
 **  The singleton structure for the listen API, registered to the
 **  realm.
 */
-static struct gg_api listen = GG_API_INITIALIZER(
-	"listen",
-	GG_API_VERSION(0,0,1,0),
-	GG_API_OPS(NULL, NULL,
-		   listen_attach, listen_detach,
-		   NULL, NULL, NULL, NULL)
-	);
+static struct gg_api listen = GG_API("listen",GG_VERSION(0,0,1,0),listen_init);
+
+static int listen_init(struct gg_api *api) {
+	api->ops.attach = listen_attach;
+	api->ops.detach = listen_detach;
+	return GGI_OK;
+}
 
 /*
 **  Called the first time the listen API is attached on the stem

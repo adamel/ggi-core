@@ -446,10 +446,22 @@ ggGetEnv(struct gg_api * api, const char *var)
 	return api->ops.env(api, var);
 }
 
-int
+struct gg_module *
 ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 	     const char * name, const char * argstr, void* argptr)
 {
+	/*
+
+	XXX Should we allow 'name' to be an alias? if yes, we must
+	only return the first opened module.  The problem is that some
+	libraries might require a very name/param string to be used,
+	and the user should not be able to change that in
+	configuration. So I think it is a bad idea. The user can
+	easily wrap that call into an alias expansion iteration if
+	required.
+	
+	*/
+	
 	struct gg_module_spec spec;
 	struct gg_location_iter location;
 	const char * symbol;
@@ -500,18 +512,45 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 		
 		/* now we have the scope, so we can try to open the module */
 		
-		
 		if ((ret = api->ops.open(api, &spec)) == GGI_OK) {
+			/* make sure these are correctly set. */
+			spec.result->api = api;
+			spec.result->stem = stem;
+			spec.result->scope = spec.scope;
 			GG_ITER_DONE(&location);
-			return ret;
+			/* XXX publish? */
+			return spec.result;
 		}
 
-		DPRINT("! init failed with error code %i.\n", ret);
+		DPRINT("! module init failed with error code %i.\n", ret);
 
 		/* open failed, so we delete the scope. */
 		ggDelScope(spec.scope);
 	}
-	
+
 	GG_ITER_DONE(&location);
-	return GGI_ENOTFOUND;
+	return NULL;
+}
+
+void
+ggCloseModule(struct gg_module * module)
+{
+	gg_scope scope;
+	
+	DPRINT_API("ggCloseModule(module=%p)\n", module);
+	
+	scope = module->scope;
+	
+	/*
+	  Only delete the scope if close returns OK.  There are cases
+	  where closing a module must fail (for example to avoid
+	  recursive call to ggCloseModule), in which case libgg must
+	  not do anything.
+	*/
+	if(module->api->ops.close(module->api, module) == GGI_OK) {
+		
+		/* XXX publish? */
+		
+		ggDelScope(scope);
+	}
 }

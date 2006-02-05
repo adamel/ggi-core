@@ -522,10 +522,8 @@ poll_candidates:
 			src = src->impl.le1.le_next;
 			
 			/* Close the source */
-			_giiCloseSource(src2);
-			input_REM_SOURCE(src2->impl.inp, src2);
-			free(src2);
-			
+			ggCloseModule((struct gg_module*)src2);
+
 			goto skip;
 		}
 		DPRINT_REACTOR("! invalid return code %i.\n",src);

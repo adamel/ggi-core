@@ -659,7 +659,7 @@ int GIIdl_linux_mouse(struct gii_source *src,
 	snprintf(argstring, MAX_OPTLEN+1+128,
 		 "input-mouse:%d,%s", mhook->fd, mhook->type->name);
 	
-	if ((giiOpen(src->stem, argstring, NULL)) != GGI_OK) {
+	if ((giiOpen(src->module.stem, argstring, NULL)) != GGI_OK) {
 		GII_mouse_close(src);
 		return GGI_ENODEVICE;
 	}

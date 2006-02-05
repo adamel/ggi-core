@@ -68,25 +68,8 @@ static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
 
 static struct gg_publisher pub_src_change;
 
-static int  _giiInit(struct gg_api *);
-static void _giiExit(struct gg_api *);
-static int  _giiAttach(struct gg_api *, struct gg_stem *);
-static void _giiDetach(struct gg_api *, struct gg_stem *);
-static void _giiDumpInput(struct gg_api *, struct gg_stem *);
-static struct gg_publisher* _giiGetPublisher(struct gg_api *, struct gg_stem *, int);
-static const char * _giiGetEnv(struct gg_api *, const char *);
-static int _giiOpenModule(struct gg_api *, struct gg_module_spec *);
-static struct gg_api _libgii = GG_API_INITIALIZER(
-	"gii",
-	GG_API_VERSION(3,0,0,0),
-	GG_API_OPS(_giiInit,_giiExit,
-		   _giiAttach,_giiDetach,
-		   _giiGetEnv,
-		   _giiGetPublisher,
-		   _giiDumpInput,
-		   _giiOpenModule)
-	);
-
+static int _giiInit(struct gg_api *);
+static struct gg_api _libgii = GG_API("gii", GG_VERSION(3,0,0,0), _giiInit);
 struct gg_api * libgii = &_libgii;
 
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii),struct gii_input*)
@@ -423,52 +406,6 @@ _giiStdSendValEvent(struct gii_source *src,
 	return _giiEvQueueAdd(src->impl.inp, &ev);
 }
 
-/* required by the reactor */
-void 
-_giiCloseSource(struct gii_source *src)
-{
-	struct gii_device * dev;
-	gii_cmd_nodata_event ev;
-	
-	DPRINT_CORE("_giiCloseSource(%p)\n",src);
-	
-	if(src->flags & GII_SRCFLAG_CLOSING) {
-		DPRINT_CORE("! source is aleardy being closed.\n");
-		return;
-	}
-	
-	/* forbid further registration on this source */
-	src->flags |= GII_SRCFLAG_CLOSING;
-	
-	/* notify the observers */
-	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
-	ggNotifyObservers(&src->impl.inp->pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
-	
-	ggClearPublisher(&src->impl.inp->pub_src_change);
-	
-	/* free all devices */
-	while((dev = source_FIRST_DEVICE(src))) {
-		if(!(src->flags & GII_SRCFLAG_OPENING)) {
-			giiEventBlank((gii_event*)&ev, sizeof(ev));
-			ev.origin = dev->origin;
-			ev.type   = evCommand;
-			ev.code   = GII_CMDCODE_DEVICE_CLOSE;
-			giiPostEvent(src, (gii_event*)&ev);
-		}
-		source_REM_DEVICE(src, dev);
-		free(dev);
-	}
-	
-	reactor->unbind(src);
-	
-	if(src->ops.close)
-		src->ops.close(src);
-	
-	/* release the module */
-	if (src->impl.scope)
-		ggDelScope(src->impl.scope);
-}
-
 /*
 ******************************************************************************
 **  Internal input operations
@@ -774,7 +711,7 @@ giiOpen(gii_input stem, const char *input, void *argptr)
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
 		       target.target, target.options, argptr);
-		if (ggOpenModule(libgii, stem, target.target, target.options, argptr) == GGI_OK)
+		if (ggOpenModule(libgii, stem, target.target, target.options, argptr))
 			count += 1;
 	}
 	GG_ITER_DONE(&target);
@@ -794,9 +731,7 @@ giiClose(gii_input stem, uint32_t target)
 	
 	if(target == GII_EV_TARGET_ALL) {
 		while((src = input_FIRST_SOURCE(inp))) {
-			_giiCloseSource(src);
-			input_REM_SOURCE(inp, src);
-			free(src);
+			ggCloseModule((struct gg_module*)src);
 		}
 		inp->canmask = emNothing;
 		return GGI_OK;
@@ -806,9 +741,7 @@ giiClose(gii_input stem, uint32_t target)
 	
 	input_FOREACH_SOURCE(inp, src)
 		if(GII_IS_SAME_SOURCE(src->origin, target)) {
-			_giiCloseSource(src);
-			input_REM_SOURCE(inp, src);
-			free(src);
+			ggCloseModule((struct gg_module*)src);
 			_updateMask(inp);
 			return GGI_OK;
 		}
@@ -1050,6 +983,230 @@ giiQueryValInfo(gii_input stem,
 	return GGI_ENOMATCH;
 }
 
+static void
+_giiExit(struct gg_api* api)
+{
+	DPRINT_CORE("- really destroying.\n");
+
+	ggClearPublisher(&pub_src_change);
+	
+	_giiExitReactor(reactor);
+	
+	_giiExitBuiltins();
+	
+	ggFreeConfig(api->config);
+	api->config = NULL;
+	
+	DPRINT_CORE("- done!\n");
+}
+
+
+static void
+_giiShowDevice(struct gii_device *dev) {
+	struct gii_cmddata_devinfo *DI;
+	
+	DI = dev->devinfo;
+	
+	printf("        [device] origin=0x%08x\n"
+	       "                 name=\"%s\"\n"
+	       "                 vendor=0x%08x product=0x%08x generate=0x%08x\n"
+	       "                 registers=%d buttons=%d valuators=%d\n", 
+	       dev->origin,
+	       DI->devname,
+	       DI->vendor_id, DI->product_id, DI->can_generate,
+	       DI->num_registers, DI->num_buttons, DI->num_valuators);
+}
+
+static void
+_giiShowSource(struct gii_source *src) {
+	struct gii_device *dev;
+	
+	printf("    [source] origin=0x%08x\n"
+	       "             driver=\"%s\" version=\"%s\"\n"
+	       "             setmask=0x%08x mask=0x%08x flags=0x%08x\n"
+	       "             priv=%p scope=%p\n",
+	       src->origin,
+	       src->driver, src->version,
+	       src->setmask, src->mask, src->flags,
+	       src->priv, src->module.scope);
+	
+	source_FOREACH_DEVICE(src, dev)
+		_giiShowDevice(dev);
+}
+
+static void
+_giiShowInput(struct gii_input *inp) {
+	struct gii_source *src;
+	
+	printf("[input] %p\n"
+	       "        setmask=0x%08x canmask=0x%08x\n",
+	       (void*)inp,
+	       inp->setmask, inp->setmask);
+	
+	input_FOREACH_SOURCE(inp, src)
+		_giiShowSource(src);
+}
+
+static void
+_giiDump(struct gg_api *api, struct gg_stem *stem) {
+	_giiShowInput(GII_INPUT(stem));
+}
+
+static struct gg_publisher*
+_giiGetPublisher(struct gg_api * api, struct gg_stem * stem, int code) {
+	if (stem) {
+		switch(code) {
+		case GII_PUBLISHER_SOURCE_CHANGE:
+			return &(GII_INPUT(stem)->pub_src_change);
+		default:
+			return NULL;
+		}
+	}
+
+	switch(code) {
+	case GII_PUBLISHER_SOURCE_CHANGE:
+		return &pub_src_change;
+	default:
+		return NULL;
+	}
+}
+
+static const char *
+_giiGetEnv(struct gg_api * api, const char *var)
+{
+	if (!strcmp(var, "CONFDIR")) {
+		return GIICONFDIR + GIITAGLEN;
+	}
+	if (!strcmp(var, "DLSYMBOL")) {
+		return "GIIdlinit";
+	}
+	return NULL;
+}
+
+
+static int
+_giiCloseModule(struct gg_api * api, struct gg_module *module)
+{
+	struct gii_source *src = (struct gii_source *)module;
+	struct gii_device *dev;
+
+	gii_cmd_nodata_event ev;
+
+	DPRINT_CORE("_giiCloseModule(%p)\n",src);
+
+	if(src->flags & GII_SRCFLAG_CLOSING) {
+		DPRINT_CORE("! source is aleardy being closed.\n");
+		return GGI_EBUSY;
+	}
+	
+	/* forbid further registration on this source */
+	src->flags |= GII_SRCFLAG_CLOSING;
+	
+	/* notify the observers */
+	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
+	ggNotifyObservers(&src->impl.inp->pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
+	
+	ggClearPublisher(&src->impl.inp->pub_src_change);
+	
+	/* free all devices */
+	while((dev = source_FIRST_DEVICE(src))) {
+		if(!(src->flags & GII_SRCFLAG_OPENING)) {
+			giiEventBlank((gii_event*)&ev, sizeof(ev));
+			ev.origin = dev->origin;
+			ev.type   = evCommand;
+			ev.code   = GII_CMDCODE_DEVICE_CLOSE;
+			giiPostEvent(src, (gii_event*)&ev);
+		}
+		source_REM_DEVICE(src, dev);
+		free(dev);
+	}
+	
+	reactor->unbind(src);
+	
+	if(src->ops.close)
+		src->ops.close(src);
+
+	/* remove the source from the input */
+	input_REM_SOURCE(inp, src);
+
+	/* free the module */
+	free(src);
+
+	return GGI_OK;
+}
+
+static int
+_giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
+{
+	/*
+	**  XXX closing a module may require to call updateMask,
+	**  or perform other input state adpatation. But we do not
+	**  know if this must always be done. In some cases, we will
+	**  be closing several module, and adapt the state after.
+	**  so we must probably add flags to the input that specify
+	**  if certain action must be taken when closing a module.
+	*/
+	struct gii_input * inp;
+	struct gii_source *src;
+	struct gii_device *dev;
+	
+	inp = GII_INPUT(spec->stem);
+	
+	if((src = calloc(1, sizeof(*src))) == NULL) {
+		DPRINT_CORE("! calloc failed\n");
+		return GGI_ENOMEM;
+	}
+	
+	source_INIT_DEVICES(src);
+	src->mask = emNothing;
+	src->setmask = inp->setmask;
+	src->impl.inp = inp;
+	src->origin = _origins;
+	src->impl.next_origin = _origins;
+	src->flags = GII_SRCFLAG_OPENING;
+	
+	if(reactor->bind(src) < 0) {
+		DPRINT_CORE("! could not bind reactor to source\n");
+		free(src);
+		return GGI_EUNKNOWN;
+	}
+	
+	input_ADD_SOURCE(inp, src);
+
+	if(((giifunc_src_init*)(spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
+		DPRINT_CORE("! init failed\n");
+		/*
+		  if init failed, close must not be called,
+		  so we set it to NULL.further more, we need to
+		  bypass ggCloseModule because the scope will be
+		  deleted by ggOpenModule. Technically, the module
+		  is not opened until ggOpenModule returns, so
+		  it cannot be closed by ggCloseModule.
+		*/
+		src->ops.close = NULL;
+		_giiCloseModule(libgii, src);
+		return GGI_EUNKNOWN;
+	}
+	
+	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
+		    spec->name, spec->argstr, spec->argptr, src->origin);
+	
+	_origins += GII_MAXDEVICES;
+	
+	/* now that the source is up, send all devices event */
+	source_FOREACH_DEVICE(src, dev)
+		_giiSendDevInfo(src, dev);
+	
+	src->flags &= ~GII_SRCFLAG_OPENING;
+		
+	/* notify the observers */
+	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
+	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
+	
+	spec->result = (struct gg_module*)src;
+	
+	return GGI_OK;
+}
 
 static int
 _giiInit(struct gg_api* api)
@@ -1057,7 +1214,17 @@ _giiInit(struct gg_api* api)
 	char *str;
 	const char * confdir;
 	int l;
-
+	
+	api->ops.exit   = _giiExit;
+	api->ops.attach = _giiAttach;
+	api->ops.detach = _giiDetach;
+	api->ops.open   = _giiOpenModule;
+	api->ops.close  = _giiCloseModule;
+	
+	api->ops.env = _giiGetEnv;
+	api->ops.publisher = _giiGetPublisher;
+	api->ops.dump = _giiDump;
+	
 	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL)
 		api->debug |= DEBUG_SYNC;
@@ -1117,167 +1284,6 @@ have_config:
 	INIT_PUBLISHER(&pub_src_change);
 
 	_giiInitBuiltins();
-	
-	return GGI_OK;
-}
-
-
-static void
-_giiExit(struct gg_api* api)
-{
-	DPRINT_CORE("- really destroying.\n");
-
-	ggClearPublisher(&pub_src_change);
-	
-	_giiExitReactor(reactor);
-	
-	_giiExitBuiltins();
-	
-	ggFreeConfig(api->config);
-	api->config = NULL;
-	
-	DPRINT_CORE("- done!\n");
-}
-
-
-static void
-_giiShowDevice(struct gii_device *dev) {
-	struct gii_cmddata_devinfo *DI;
-	
-	DI = dev->devinfo;
-	
-	printf("        [device] origin=0x%08x\n"
-	       "                 name=\"%s\"\n"
-	       "                 vendor=0x%08x product=0x%08x generate=0x%08x\n"
-	       "                 registers=%d buttons=%d valuators=%d\n", 
-	       dev->origin,
-	       DI->devname,
-	       DI->vendor_id, DI->product_id, DI->can_generate,
-	       DI->num_registers, DI->num_buttons, DI->num_valuators);
-}
-
-static void
-_giiShowSource(struct gii_source *src) {
-	struct gii_device *dev;
-	
-	printf("    [source] origin=0x%08x\n"
-	       "             driver=\"%s\" version=\"%s\"\n"
-	       "             setmask=0x%08x mask=0x%08x flags=0x%08x\n"
-	       "             priv=%p scope=%p\n",
-	       src->origin,
-	       src->driver, src->version,
-	       src->setmask, src->mask, src->flags,
-	       src->priv, src->impl.scope);
-	
-	source_FOREACH_DEVICE(src, dev)
-		_giiShowDevice(dev);
-}
-
-static void
-_giiShowInput(struct gii_input *inp) {
-	struct gii_source *src;
-	
-	printf("[input] %p\n"
-	       "        setmask=0x%08x canmask=0x%08x\n",
-	       (void*)inp,
-	       inp->setmask, inp->setmask);
-	
-	input_FOREACH_SOURCE(inp, src)
-		_giiShowSource(src);
-}
-
-void
-_giiDumpInput(struct gg_api *api, struct gg_stem *stem) {
-	_giiShowInput(GII_INPUT(stem));
-}
-
-static struct gg_publisher*
-_giiGetPublisher(struct gg_api * api, struct gg_stem * stem, int code) {
-	if (stem) {
-		switch(code) {
-		case GII_PUBLISHER_SOURCE_CHANGE:
-			return &(GII_INPUT(stem)->pub_src_change);
-		default:
-			return NULL;
-		}
-	}
-
-	switch(code) {
-	case GII_PUBLISHER_SOURCE_CHANGE:
-		return &pub_src_change;
-	default:
-		return NULL;
-	}
-}
-
-static const char *
-_giiGetEnv(struct gg_api * api, const char *var)
-{
-	if (!strcmp(var, "CONFDIR")) {
-		return GIICONFDIR + GIITAGLEN;
-	}
-	if (!strcmp(var, "DLSYMBOL")) {
-		return "GIIdlinit";
-	}
-	return NULL;
-}
-
-static int
-_giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
-{
-	struct gii_input * inp;
-	struct gii_source *src;
-	struct gii_device *dev;
-	
-	inp = GII_INPUT(spec->stem);
-	
-	if((src = calloc(1, sizeof(*src))) == NULL) {
-		DPRINT_CORE("! calloc failed\n");
-		return GGI_ENOMEM;
-	}
-	
-	src->stem = spec->stem;
-	source_INIT_DEVICES(src);
-	src->mask = emNothing;
-	src->setmask = inp->setmask;
-	src->impl.inp = inp;
-	src->origin = _origins;
-	src->impl.next_origin = _origins;
-	src->flags = GII_SRCFLAG_OPENING;
-	
-	if(reactor->bind(src) < 0) {
-		DPRINT_CORE("! could not bind reactor to source\n");
-		free(src);
-		return GGI_EUNKNOWN;
-	}
-	
-	input_ADD_SOURCE(inp, src);
-
-	if(((giifunc_src_init*)(spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
-		DPRINT_CORE("! init failed\n");
-		/* if init failed, close must not be called */
-		src->ops.close = NULL;
-		_giiCloseSource(src);
-		input_REM_SOURCE(inp, src);
-		free(src);
-		return GGI_EUNKNOWN;
-	}
-	
-	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
-		    spec->name, spec->argstr, spec->argptr, src->origin);
-	
-	_origins += GII_MAXDEVICES;
-	
-	/* now that the source is up, send all devices event */
-	source_FOREACH_DEVICE(src, dev)
-		_giiSendDevInfo(src, dev);
-	
-	src->flags &= ~GII_SRCFLAG_OPENING;
-	src->impl.scope = spec->scope;
-	
-	/* notify the observers */
-	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
-	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
 	
 	return GGI_OK;
 }

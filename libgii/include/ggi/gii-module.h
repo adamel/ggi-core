@@ -89,11 +89,12 @@ struct gii_source_ops {
 
 struct gii_source {
 	
-	/**  A source as seen by input modules.  **/
+	/**  A source is a module  **/
 	
-	/**  These must not be changed by the module itself.  **/
+	struct gg_module      module;
 	
-	struct gg_stem        *stem;    /* upref to our general context */
+	/**  These must not be changed by the module code itself.  **/
+	
 	uint32_t              origin;   /* set by libgii, do not change */
 	gii_event_mask        setmask;  /* currently set event mask     */
 	gii_event_mask        mask;     /* mask provided by devices     */

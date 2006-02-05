@@ -3,6 +3,7 @@ ggAddTask
 ggAttach
 ggCleanupForceExit
 ggClearPublisher
+ggCloseModule
 ggConfigIterLocation
 ggConfigIterTarget
 ggCurTime

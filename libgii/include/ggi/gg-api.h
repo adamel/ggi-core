@@ -131,6 +131,18 @@ struct gg_stem {
 ************************************************************************
 */
 
+struct gg_module {
+	struct gg_api            *api;
+	struct gg_stem           *stem;
+	gg_scope                 scope;
+	/*
+	  Can be used by the api to maintain a list of opened module.
+	  It is put here because most libraries will want probably to do
+	  this anyway.
+	*/
+	GG_LIST_ENTRY(gg_module) _others;
+};
+
 struct gg_module_spec {
 	/* requested by caller */
 	const char      *name;
@@ -145,8 +157,8 @@ struct gg_module_spec {
 	gg_scope        scope;
 	void            *init;
 	
-	/* set by the api before giving it to the module */
-	void            *priv;
+	/* set by the api open hook on success */
+	struct gg_module *result;
 };
 
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
@@ -158,7 +170,9 @@ typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
 typedef struct gg_publisher* (ggfunc_api_op_publisher)(struct gg_api *,
 						       struct gg_stem *,
 						       int);
-typedef int (ggfunc_api_op_open)(struct gg_api *, struct gg_module_spec *);
+typedef int (ggfunc_api_op_open)(struct gg_api *,
+				 struct gg_module_spec *);
+typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
 
 /*
 **  Notification of a change on the stem at the api level.
@@ -231,10 +245,17 @@ struct gg_api_ops {
 	**  when the module is closed.
 	*/
 	ggfunc_api_op_open *open;
+	
+	/*
+	**  Function used to close a module.  It must to free
+	**  the gg_module.
+	*/
+	ggfunc_api_op_close *close;
 
 };
 
-#define GG_API_OPS(in, ex, at, de, env, pub, dump, open)  { in, ex, at, de, env, pub, dump, open }
+#define GG_API_INIT(init) \
+        { init, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
 
 /*
 **  Describe a software version.
@@ -245,8 +266,6 @@ struct gg_version {
 	unsigned char release;
 	unsigned char patchlevel;
 };
-
-#define GG_API_VERSION(ma,mi,re,pl) { ma, mi, re, pl }
 
 /*
 **  This defines an api that can be attached to a stem.
@@ -313,11 +332,13 @@ struct gg_api {
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
-#define GG_API_INITIALIZER(name, version, ops) {         \
+#define GG_VERSION(a,b,c,d) {a,b,c,d}
+
+#define GG_API(name, version, init) {	 \
 	0,                                               \
 	name,                                            \
 	version,                                         \
-	ops,                                             \
+        GG_API_INIT(init),                               \
 	0,                                               \
         NULL,                                            \
 	0,                                               \
@@ -379,8 +400,10 @@ int  ggAttach(struct gg_api *, struct gg_stem *);
 
 int  ggDetach(struct gg_api *, struct gg_stem *);
 
-int  ggOpenModule(struct gg_api *, struct gg_stem *,
-		  const char *, const char *, void*);
+struct gg_module * ggOpenModule(struct gg_api *, struct gg_stem *,
+				const char *, const char *, void*);
+
+void ggCloseModule(struct gg_module *);
 
 /*
 ************************************************************************
