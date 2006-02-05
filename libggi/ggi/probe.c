@@ -46,7 +46,7 @@ ggi_visual_t _ggiProbeTarget(void)
 	}
 
 	DPRINT_CORE("Unload display-auto\n");
-	ggFreeModule(dlh->handle);
+	ggDelScope(dlh->handle);
 	free(dlh);
 
 	return vis;
