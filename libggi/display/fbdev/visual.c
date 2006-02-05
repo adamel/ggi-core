@@ -179,6 +179,7 @@ switchback(void *arg)
 	ev.expose.w = LIBGGI_VIRTX(vis);
 	ev.expose.h = LIBGGI_VIRTY(vis);
 
+	LIB_ASSERT(vis != NULL, "invalid visual\n");
 	LIB_ASSERT(vis->input != NULL, "invalid input handler\n");
 	_giiSafeAdd(vis->input, &ev);
 	DPRINT_MISC("fbdev: EXPOSE sent.\n");
