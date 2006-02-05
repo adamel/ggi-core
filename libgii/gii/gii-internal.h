@@ -132,7 +132,6 @@ struct gii_device {
 
 struct gii_source_internal {
 	struct gii_input         *inp;       /* the input we belong to    */
-	gg_scope                  scope;     /* where is the module code  */
 	uint32_t                  next_origin;
 	
 	GG_LIST_ENTRY(gii_source) le0;   /* other sources on that input   */
