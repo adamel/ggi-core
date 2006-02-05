@@ -21,7 +21,6 @@ ggFromScope
 ggGetAPIByName
 ggGetEnv
 ggGetPublisher
-ggGetFileOpt
 ggGetScope
 ggGetSwarType
 ggGetUserDir

@@ -282,6 +282,61 @@ static const char *parse_field(char *dst, int max, const char *src)
 	return src;
 }
 
+#define MAX_LINELEN	2048
+#define COMMENT_CHAR	'#'
+
+#define SKIPWHITE(str)	{while (isspace((uint8_t)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPNONWHITE(str) {while (!isspace((uint8_t)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPTOEND(str)	{while (*(str) != '\0' && *(str) != '\n' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+
+static int
+_ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
+{
+	char line[MAX_LINELEN];
+
+	while (fgets(line, MAX_LINELEN, fp) != NULL) {
+		int i;
+		for (i = 0; optnames[i] != NULL; i++) {
+			char *tmpptr, *endptr, *lineptr = line;
+			size_t len = strlen(optnames[i]);
+
+			SKIPWHITE(lineptr);
+#ifdef HAVE_STRCASECMP
+			if (strncasecmp(lineptr, optnames[i], len) != 0) {
+#else
+			if (strncmp(lineptr, optnames[i], len) != 0) {
+#endif
+				continue;
+			}
+			lineptr += len;
+			if (! isspace((uint8_t)*lineptr)) continue;
+			SKIPWHITE(lineptr);
+			if (*lineptr == '\0' || *lineptr == COMMENT_CHAR) {
+				continue;
+			}
+
+			endptr = tmpptr = lineptr;
+			while (*tmpptr != '\0' && *tmpptr != COMMENT_CHAR) {
+				SKIPNONWHITE(tmpptr);
+				endptr = tmpptr;
+				SKIPWHITE(tmpptr);
+			}
+
+			*endptr = '\0';
+			if ((endptr - lineptr) + 1 > ressize) {
+				return GGI_ENOMEM;
+			}
+
+			ggstrlcpy(results[i], lineptr, MAX_LINELEN);
+			return i;
+		}
+	}
+
+	return GGI_ENOTFOUND;
+}
 
 static int get_from_file(const char *fname, char *protname, char *mdev)
 {
@@ -295,7 +350,7 @@ static int get_from_file(const char *fname, char *protname, char *mdev)
 	}
 	optres[0] = protname;
 	optres[1] = mdev;
-	while (ggGetFileOpt(fp, options, optres, MAX_OPTLEN) >= 0) continue;
+	while (_ggGetFileOpt(fp, options, optres, MAX_OPTLEN) >= 0) continue;
 	
 	fclose(fp);
 
