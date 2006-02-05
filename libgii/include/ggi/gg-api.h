@@ -173,8 +173,8 @@ typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
 **  Any body can now when an API is attached/detached from a stem.
 */
 #define GG_PUBLISHER_API_CHANGE 0
-#define GG_PUBLISH_API_ATTACHED 0
-#define GG_PUBLISH_API_DETACHED 1
+#define GG_NOTIFY_API_ATTACHED 0
+#define GG_NOTIFY_API_DETACHED 1
 struct gg_api_change {
 	struct gg_api  *api;
 	struct gg_stem *stem;

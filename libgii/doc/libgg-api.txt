@@ -188,8 +188,8 @@ argument.
 
 `GG_PUBLISHER_API_CHANGE`
     Defined on every stem. This publisher will be triggered when an
-    interface is attached (flag `GG_PUBLISH_API_ATTACHED`) or detached
-    (flag `GG_PUBLISH_API_DETACHED`). Message carries the interface
+    interface is attached (flag `GG_NOTIFY_API_ATTACHED`) or detached
+    (flag `GG_NOTIFY_API_DETACHED`). Message carries the interface
     and the stem::
 
     struct gg_api_change {
