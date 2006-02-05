@@ -27,7 +27,6 @@
 */
 
 #include "config.h"
-#include <ggi/internal/plat.h>
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
