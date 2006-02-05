@@ -135,12 +135,6 @@ struct gg_module {
 	struct gg_api            *api;
 	struct gg_stem           *stem;
 	gg_scope                 scope;
-	/*
-	  Can be used by the api to maintain a list of opened module.
-	  It is put here because most libraries will want probably to do
-	  this anyway.
-	*/
-	GG_LIST_ENTRY(gg_module) _others;
 };
 
 struct gg_module_spec {
