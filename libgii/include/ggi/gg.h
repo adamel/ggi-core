@@ -304,33 +304,6 @@ GGAPIFUNC gg_scope ggNewScope(const char * location, void *handle,
 			      ggfunc_scope_del *del);
 
 
-
-typedef int (ggfunc_target_open)(void *, gg_scope, void *,
-				 const char *, const char *, void *);
-
-/* This function is a helper that will perform the location and target
- * lookup internally. The caller provides a callback for initializing
- * (whatever it means) the target when a hook function is retreived.
- * it will be given a user specified argument, the scope to which the
- * hook function belong, the hook, the target name, argument string,
- * and the argument pointer if any.
- * If the callback returns non-zero, the call is considered failed,
- * and libgg will take care of releasing the scope.  On success,
- * the scope reference is 'given' to the user, which must keep it
- * somewhere to release it later.
- *
- * If flags is 0, libgg will try to open all targets that can be
- * derived from the target spec and config handle. Otherwise it will
- * stop once the first target is successfuly opened.
- *
- * The function returns the number of target that were successfuly
- * opened.
- */
-GGAPIFUNC int ggOpenTarget(const char *targetspec,
-			   gg_config conf, const char *defaultsym,
-			   ggfunc_target_open *func, void *arg,
-			   void *tgtargptr, int flags);
-
 /******* Legacy interface. DEPRECATED ********/
 
 typedef void *gg_module;
