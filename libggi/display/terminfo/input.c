@@ -36,8 +36,6 @@
 #include <ggi/internal/ggi_debug.h>
 #include <ggi/internal/gii.h>
 #include <ggi/gii.h>
-#include <ggi/keyboard.h>
-#include <ggi/events.h>
 
 static int translate_key(int key, uint32_t *modifiers)
 {

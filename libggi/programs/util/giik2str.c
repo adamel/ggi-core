@@ -26,7 +26,6 @@
 */
 
 #include "config.h"
-#include <ggi/events.h>
 
 #include <stdio.h>
 #include <ctype.h>

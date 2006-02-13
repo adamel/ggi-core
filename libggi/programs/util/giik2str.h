@@ -28,7 +28,7 @@
 #ifndef _GIIK2STR_H
 #define _GIIK2STR_H
 
-#include <ggi/events.h>
+#include <ggi/gii-events.h>
 
 const char *giik2str(uint32_t giik, int issym);
 
