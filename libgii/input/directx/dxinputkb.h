@@ -27,7 +27,7 @@
 */
 
 #include <dinput.h>
-#include <ggi/keyboard.h>
+#include <ggi/gii-keyboard.h>
 
 static uint16_t dx_kb[256];
 

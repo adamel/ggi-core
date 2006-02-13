@@ -32,8 +32,8 @@
 #define _INTERNAL_LIBGII
 
 #include <ggi/system.h>
-#include <ggi/events.h>
 #include <ggi/errors.h>
+#include <ggi/gii-events.h>
 
 typedef struct gii_input  *gii_input_t;
 

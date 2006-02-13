@@ -29,7 +29,7 @@
 #ifndef _GGI_GII_H
 #define _GGI_GII_H
 
-#include <ggi/events.h>
+#include <ggi/gii-events.h>
 #include <ggi/gii-defs.h>
 
 #ifndef _INTERNAL_LIBGII

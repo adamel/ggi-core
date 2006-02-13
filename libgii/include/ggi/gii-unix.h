@@ -28,7 +28,7 @@
 #ifndef _GGI_GII_UNIX_H
 #define _GGI_GII_UNIX_H
 
-#include <ggi/events.h>
+#include <ggi/gii-events.h>
 #include <ggi/gii-defs.h>
 
 
