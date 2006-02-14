@@ -1,10 +1,10 @@
-.TH "gii_key_event" 3 "2005-07-30" "libgii-current" GGI
+.TH "gii_key_event" 3 "2006-02-14" "libgii-current" GGI
 .SH NAME
 \fBgii_key_event\fR : LibGII key events
 .SH SYNOPSIS
 .nb
 .nf
-#include <ggi/events.h>
+#include <ggi/gii-events.h>
 
 typedef struct gii_key_event {
 
@@ -117,8 +117,8 @@ on some keyboard configurations).
 If an application wants a stream of characters (for text input), it
 should read the \fBsym\fR field.
 .SH GGI KEYSYM SYSTEM
-In GGI, key values are defined in \fBggi/keyboard.h\fR. They are basically
-Unicode characters with some extensions:
+In GGI, key values are defined in \fBggi/gii-keyboard.h\fR. They are
+basically Unicode characters with some extensions:
 
 Keys which are not represented by codepoints in the Unicode standard
 (such as the numeric keypad keys) are assigned codepoints in the
