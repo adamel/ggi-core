@@ -28,7 +28,7 @@
 #ifndef _GGI_INPUT_DIRECTX_H
 #define _GGI_INPUT_DIRECTX_H
 
-#include <ggi/events.h>
+#include <ggi/gii-events.h>
 
 /* Send this event to make input-directx reread system parameters
  * such as the keyboard repeat rate.

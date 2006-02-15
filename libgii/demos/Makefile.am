@@ -3,7 +3,7 @@ bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = config cpuinfo demo inputinfo \
 		filter scope tasksched api
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
+INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
 	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
 
 LIBGII = ${top_builddir}/gii/libgii.la

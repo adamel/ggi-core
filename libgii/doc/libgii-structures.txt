@@ -12,7 +12,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef union gii_event {
 
@@ -157,7 +157,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct gii_key_event {
 
@@ -262,8 +262,8 @@ should read the `sym` field.
 GGI keysym system
 -----------------
 
-In GGI, key values are defined in `ggi/keyboard.h`. They are basically
-Unicode characters with some extensions:
+In GGI, key values are defined in `ggi/gii-keyboard.h`. They are
+basically Unicode characters with some extensions:
 
 
 Keys which are not represented by codepoints in the Unicode standard
@@ -308,7 +308,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct gii_pmove_event {
 
@@ -419,7 +419,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct gii_pbutton_event {
 
@@ -483,7 +483,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct {
 
@@ -561,7 +561,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct {
 
@@ -622,7 +622,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct gii_expose_event {
 
@@ -702,7 +702,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct {
       char		longname[75];
@@ -760,7 +760,7 @@ Synopsis
 
 ::
 
-  #include <ggi/events.h>
+  #include <ggi/gii-events.h>
 
   typedef struct gii_valrange {
       int32_t		min, center, max;

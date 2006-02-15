@@ -206,7 +206,7 @@ uint32_t basic_trans(KeySym sym, int islabel)
 	case XK_Control_L : return GIIK_CtrlL;
 	case XK_Control_R : return GIIK_CtrlR;
 	case XK_Caps_Lock : return GIIK_CapsLock;
-	case XK_Shift_Lock: return GIIK_CapsLock;  /* FIXME (in ggi/keyboard.h)*/
+	case XK_Shift_Lock: return GIIK_CapsLock;  /* FIXME (in ggi/gii-keyboard.h)*/
 
 	case XK_Meta_L : return GIIK_MetaL;
 	case XK_Meta_R : return GIIK_MetaR;

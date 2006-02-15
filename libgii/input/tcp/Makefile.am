@@ -1,5 +1,5 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.tcp"'
-INCLUDES  = -I$(top_builddir)/include \
+INCLUDES = -I$(top_builddir)/include \
 	-I$(top_srcdir)/common -I$(top_srcdir)/include \
 	$(extra_includes)
 

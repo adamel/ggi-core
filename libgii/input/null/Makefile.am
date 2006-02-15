@@ -1,5 +1,5 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.null"'
-INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
 
 noinst_LTLIBRARIES = libnull.la
 
