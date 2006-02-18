@@ -651,10 +651,6 @@ int GIIdl_xwin(gii_input *inp, const char *args, void *argptr)
 	}
 
 	if ((xwinarg->win == None)
-	   || (xwinarg->lockfunc == NULL)
-	   || (xwinarg->lockarg == NULL)
-	   || (xwinarg->unlockfunc == NULL)
-	   || (xwinarg->unlockarg == NULL)
 	   || (xwinarg->exposearg == NULL)
 	   || (xwinarg->resizearg == NULL))
 	{
