@@ -650,6 +650,20 @@ int GIIdl_xwin(gii_input *inp, const char *args, void *argptr)
 		return GGI_EARGREQ;
 	}
 
+	if ((xwinarg->win == None)
+	   || (xwinarg->lockfunc == NULL)
+	   || (xwinarg->lockarg == NULL)
+	   || (xwinarg->unlockfunc == NULL)
+	   || (xwinarg->unlockarg == NULL)
+	   || (xwinarg->exposearg == NULL)
+	   || (xwinarg->resizearg == NULL))
+	{
+		DPRINT("hmm... do you try to abuse input-xwin as standalone?\n");
+		DPRINT("sorry, that doesn't work. Use input-x(7) for this purpose.\n");
+		DPRINT("See input-x(7) manual for more information\n");
+		return GGI_EARGREQ;
+	}
+
 	if ((priv = malloc(sizeof(xwin_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
