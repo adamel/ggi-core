@@ -963,7 +963,7 @@ int main(void) {
 case "${host}" in
   *-*-darwin* | *-*-rhapsody*)
 	OBJC="$CC"
-	OBJCFLAGS="$CFLAGS"
+	OBJCFLAGS="$CFLAGS $AM_CFLAGS"
 	OBJCDEPMODE="$CCDEPMODE"
 	OBJCCOMPILE="$CCCOMPILE"
 	AC_SUBST(OBJC)
