@@ -1,3 +1,115 @@
+2006-02-25 19:16  cegger
+
+	* configure.in: welcome to libgii 1.0.1
+
+2006-02-25 18:56  cegger
+
+	* doc/man/: ggFreeModule.3, ggGetSymbolAddress.3, ggLoadModule.3,
+	  ggSystemOptions.3: remove manpages no longer generated
+
+2006-02-24 21:23  cegger
+
+	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: pull up the following
+	  revision(s) (requested by cegger):  ggi-core/libgii/ltmain.sh:
+	  1.67 - 1.87  ggi-core/libgii/m4/libtool.m4: 1.54 - 1.69
+	  ggi-core/libgii/m4/ltoptions.m4: 1.8 - 1.10
+	  ggi-core/libgii/m4/ltsugar.m4: 1.5 - 1.7
+	  ggi-core/libgii/m4/ltversion.m4: 1.41 - 1.61
+
+	  sync with HEAD
+
+2006-02-16 18:16  cegger
+
+	* include/ggi/Makefile.am: pull up the following revision(s)
+	  (requested by pekberg):  include/ggi/Makefile.am: 1.8 - 1.9
+
+	  system.h is included in the dist, which kills VPATH builds (and
+	  since some other makefiles include the srcdir before the
+	  builddir, the distributed system.h gets used instead of the
+	  freshly created system specific system.h)
+
+2006-01-26 22:33  cegger
+
+	* include/ggi/input/kii.h: pull up the following revision(s)
+	  (requested by pekberg):  include/ggi/input/kii.h: 1.2 - 1.3
+
+	  Get rid of internal/gii_target.h. It is gone and obselete.
+	  Problem reported by Olaf Buddenhagen a.k.a. antrik on IRC
+
+2006-01-24 17:47  cegger
+
+	* configure.in: pull up the following revision(s) (requested by
+	  cegger):  configure.in: 1.189 - 1.190 If configuring w/o explicit
+	  prefix and if using signal based scheduler, ggtick is not found
+	  because the configure script uses before fixing up the default
+	  value NONE.
+
+2006-01-20 19:15  cegger
+
+	* doc/man/input-quartz.7: regen. for pulling up of rev. 1.3
+
+2006-01-20 19:12  cegger
+
+	* input/quartz/: event.c, man.txt, quartz.c: pull up the following
+	  revision(s) (requested by cegger):  input/quartz/quartz.c: 1.4 -
+	  1.5  input/quartz/event.c: 1.7 - 1.8	input/quartz/man.txt: 1.2 -
+	  1.3 quartz.c:transEvent2Mask():  reworked - report events more
+	  accurate via eventClass/Kind scheme.
+
+	  event.c:DefaultApplicationEventHandler():  - fix handling of
+	  kEventMouseMoved  - implement handling of kEventMouseDragged	-
+	  fix handling of kEventMouseEntered/Exited
+
+	  man.txt: update
+
+2006-01-06 10:02  cegger
+
+	* include/ggi/gg-tree.h: pull up the following revision(s)
+	  (requested by ):  include/ggi/gg-tree.h: 1.3 - 1.4 fix redblack
+	  tree
+
+2006-01-05 21:28  cegger
+
+	* gg/conf.c: pull up the following revision(s) (requested by ):
+	  gg/conf.c: 1.63 - 1.65 fix printf style: %p expects void **
+
+2006-01-05 21:23  cegger
+
+	* gg/conf.c: pull up the following revision(s) (requested by ):
+	  gg/conf.c: 1.57 - 1.63 Rework parser implementation in a more
+	  sane way. Now the .include directive in config files work again.
+
+2006-01-05 21:11  cegger
+
+	* gg/dl.c: pull up the following revision(s) (requested by ):
+	  gg/dl.c: 1.22 - 1.23 Disallow dynamic modules when linking
+	  statically
+
+2005-12-28 18:59  cegger
+
+	* input/mouse/packetparse.c: pull up the following revision(s)
+	  (requested by ):  input/mouse/packetparse.c: 1.7 - 1.8
+	  parse_imps2: bit 0x08 is undefined => ignore it. PS/2 Mice with 3
+	  buttons no longer suffer on a 4th button phantom and PS/2 Mice
+	  with more than 3 buttons no longe think, the 4th button is always
+	  pressed.
+
+2005-12-20 18:26  cegger
+
+	* doc/README.directx: pull up the following revision(s) (requested
+	  by ):  doc/README.directx: 1.12 - 1.13 Update README to help
+	  MinGW users configure successfully
+
+2005-12-20 18:19  cegger
+
+	* gii/init.c: pull up the following revision(s) (requested by ):
+	  gii/init.c: 1.17 - 1.18 Look at GII_DEBUGSYNC instead of
+	  GGI_DEBUGSYNC
+
+2005-12-10 15:11  cegger
+
+	* ChangeLog: update for final libgii 1.0.0
+
 2005-12-10 15:08  cegger
 
 	* configure.in: welcome to final libgii 1.0.0
