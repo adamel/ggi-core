@@ -1,3 +1,79 @@
+2006-02-25 19:24  cegger
+
+	* configure.in: welcome to libggi 2.2.1
+
+2006-02-24 20:53  cegger
+
+	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: pull up the following
+	  revision(s) (requested by cegger):  ggi-core/libggi/ltmain.sh:
+	  1.55 - 1.75  ggi-core/libggi/m4/libtool.m4: 1.52 - 1.67
+	  ggi-core/libggi/m4/ltoptions.m4: 1.8 - 1.10
+	  ggi-core/libggi/m4/ltsugar.m4: 1.5 - 1.7
+	  ggi-core/libggi/m4/ltversion.m4: 1.41 - 1.61
+
+	  sync with HEAD
+
+2006-02-22 17:18  cegger
+
+	* doc/man/display-aa.7: regen. for pulling up rev. 1.2 of
+	  ggi-core/libggi/display/aa/man.txt
+
+2006-02-22 17:17  cegger
+
+	* display/aa/man.txt: pull up the following revision(s) (requested
+	  by pekberg):	display/aa/man.txt: 1.1 - 1.2
+
+	  aalib uses AAOPTS env. variable not AA_OPTS.
+
+2006-02-05 20:35  cegger
+
+	* display/file/visual.c: pull up the following revision(s)
+	  (requested by pekberg):  display/file/visual.c: 1.13 - 1.14
+
+	  Do stuff that requires default libs (dumping the file) in
+	  visual-exit instead of in visual-close, as the default libs are
+	  gone when display-file's visual close is gone. Fixes
+	  'crash-on-exit'
+
+2006-02-01 17:21  cegger
+
+	* default/kgi/ATI/Radeon/box.c, default/kgi/ATI/Radeon/crossblit.c,
+	  display/kgi/visual.c: pull up the following revision(s)
+	  (requested by pekberg):  display/kgi/visual.c: 1.24 - 1.25
+	  default/kgi/ATI/Radeon/box.c: 1.7 - 1.8
+	  default/kgi/ATI/Radeon/crossblit.c: 1.5 - 1.6
+
+	  Remove cast in lvalue for gcc4, reported by Olaf Buddenhagen on
+	  IRC
+
+2006-01-17 05:29  cegger
+
+	* display/directx/ddinit.c: pull up the following revision(s)
+	  (requested by ):  display/directx/ddinit.c: 1.50 - 1.51 Kill
+	  dead-lock causing race. The race is at helper thread creation,
+	  i.e. in ggiOpen, and the deadlock happens at helper thread
+	  termination, i.e. in ggiClose.
+
+	  Specifically, priv->nThreadID is assigned by the helper thread,
+	  so the main thread should not clobber it after firing up the
+	  helper thread.
+
+2005-12-29 22:42  cegger
+
+	* display/fbdev/fbdev.conf.in: pull up the following revision(s)
+	  (requested by ):  display/fbdev/fbdev.conf.in: 1.13 - 1.14 search
+	  for fbdev_mach64.so where it is actually installed
+
+2005-12-20 18:30  cegger
+
+	* doc/README.directx: pull up the following revision(s) (requested
+	  by ):  doc/README.directx: 1.13 - 1.14 Update README to help
+	  MinGW users configure successfully
+
+2005-12-10 15:15  cegger
+
+	* ChangeLog: update for final libggi 2.2.0
+
 2005-12-10 15:13  cegger
 
 	* configure.in: welcome to final libggi 2.2.0
@@ -136,10 +212,8 @@
 
 2005-09-21 08:06  cegger
 
-	* configure.in, display/Makefile.am, display/wsfb/.cvsignore,
-	  display/wsfb/EXPSYMS, display/wsfb/Makefile.am,
-	  display/wsfb/README, display/wsfb/mode.c, display/wsfb/visual.c:
-	  remove wsfb. It's experimental and not usable
+	* configure.in, display/Makefile.am: remove wsfb. It's experimental
+	  and not usable
 
 2005-09-20 21:09  cegger
 
@@ -456,12 +530,11 @@
 	  display/terminfo/Makefile.am, display/tile/Makefile.am,
 	  display/trueemu/Makefile.am, display/vcsa/Makefile.am,
 	  display/vgagl/Makefile.am, display/vgl/Makefile.am,
-	  display/wsfb/Makefile.am, ggi/Makefile.am, ggi/builtins.am,
-	  ggi/builtins.c, programs/util/Makefile.am: change buildsystem to
-	  add support for static linking:  1. build libtool convinience
-	  libs of display targets and default renderers  2. build libggi
-	  3. build dynamic targets and dynamic default renderers  4. build
-	  the programs
+	  ggi/Makefile.am, ggi/builtins.am, ggi/builtins.c,
+	  programs/util/Makefile.am: change buildsystem to add support for
+	  static linking:  1. build libtool convinience libs of display
+	  targets and default renderers  2. build libggi  3. build dynamic
+	  targets and dynamic default renderers  4. build the programs
 
 	  The procedure is also an overall cleanup of the Makefile.am. They
 	  really have been simplified a lot.
@@ -895,9 +968,8 @@
 	  lcd823/mode.c, lcd823/visual.c, libkgi/drawops.c,
 	  libkgi/visual.c, linvtsw/visual.c, suidkgi/visual.c, vcsa/draw.c,
 	  vcsa/visual.c, vgagl/box.c, vgagl/copybox.c, vgagl/hline.c,
-	  vgagl/visual.c, vgl/draw.c, vgl/visual.c, wsfb/mode.c,
-	  wsfb/visual.c: use C99 types, not tested - just changed so far
-	  grep reaches
+	  vgagl/visual.c, vgl/draw.c, vgl/visual.c: use C99 types, not
+	  tested - just changed so far grep reaches
 
 2005-07-30 10:57  cegger
 
@@ -2472,8 +2544,8 @@
 	  display/terminfo/Makefile.am, display/tile/Makefile.am,
 	  display/trueemu/Makefile.am, display/vcsa/Makefile.am,
 	  display/vgagl/Makefile.am, display/vgl/Makefile.am,
-	  display/wsfb/Makefile.am, dist/Makefile.am, dist/rpm/Makefile.am,
-	  doc/Makefile.am, doc/man/Makefile.am, extensions/Makefile.am,
+	  dist/Makefile.am, dist/rpm/Makefile.am, doc/Makefile.am,
+	  doc/man/Makefile.am, extensions/Makefile.am,
 	  extensions/test/Makefile.am, ggi/Makefile.am,
 	  include/Makefile.am, include/ggi/Makefile.am,
 	  include/ggi/default/Makefile.am, include/ggi/display/Makefile.am,
@@ -2762,9 +2834,8 @@
 	  display/terminfo/Makefile.am, display/tile/Makefile.am,
 	  display/trueemu/Makefile.am, display/vcsa/Makefile.am,
 	  display/vgagl/Makefile.am, display/vgl/Makefile.am,
-	  display/wsfb/Makefile.am, ggi/Makefile.am,
-	  programs/regress/Makefile.am: - change AM_CFLAGS to AM_CPPFLAGS -
-	  use '.' rather than ':' in DEBUG_NAMESPACE
+	  ggi/Makefile.am, programs/regress/Makefile.am: - change AM_CFLAGS
+	  to AM_CPPFLAGS - use '.' rather than ':' in DEBUG_NAMESPACE
 
 2004-11-28 08:56  cegger
 
@@ -2837,8 +2908,7 @@
 	  display/terminfo/Makefile.am, display/tile/Makefile.am,
 	  display/trueemu/Makefile.am, display/vcsa/Makefile.am,
 	  display/vgagl/Makefile.am, display/vgl/Makefile.am,
-	  display/wsfb/Makefile.am, ggi/Makefile.am,
-	  include/ggi/internal/debug_macros.h,
+	  ggi/Makefile.am, include/ggi/internal/debug_macros.h,
 	  include/ggi/internal/ggi_debug.h, programs/regress/Makefile.am:
 	  define DEBUG_NAMESPACE where appropriate
 
@@ -2892,10 +2962,9 @@
 	  display/terminfo/Makefile.am, display/tile/Makefile.am,
 	  display/trueemu/Makefile.am, display/vcsa/Makefile.am,
 	  display/vgagl/Makefile.am, display/vgl/Makefile.am,
-	  display/wsfb/Makefile.am, ggi/Makefile.am: Add -DPKG_NAME in all
-	  relevant makefile "LibGGI" for core lib "LibGGI:default" for
-	  everything in default/ "LibGGI:display:<targetdir>" for all
-	  targets and target helpers
+	  ggi/Makefile.am: Add -DPKG_NAME in all relevant makefile "LibGGI"
+	  for core lib "LibGGI:default" for everything in default/
+	  "LibGGI:display:<targetdir>" for all targets and target helpers
 
 2004-11-27 16:44  soyt
 
@@ -2947,13 +3016,13 @@
 	  display/trueemu/mode.c, display/trueemu/trueemu.c,
 	  display/trueemu/visual.c, display/vcsa/draw.c,
 	  display/vcsa/mode.c, display/vcsa/visual.c, display/vgl/draw.c,
-	  display/vgl/mode.c, display/vgl/visual.c, display/wsfb/mode.c,
-	  display/wsfb/visual.c, doc/env.txt, doc/libggi-libraries.txt,
-	  doc/libggi-structures.txt, doc/man/ggi_colormap.3,
-	  doc/man/libggi.7, ggi/Makefile.am, ggi/colormap.c, ggi/db.c,
-	  ggi/dl.c, ggi/init.c, ggi/internal.c, ggi/mode.c, ggi/probe.c,
-	  ggi/visual.c, include/ggi/display/fbdev.h,
-	  include/ggi/display/kgi.h, include/ggi/internal/debug_macros.h,
+	  display/vgl/mode.c, display/vgl/visual.c, doc/env.txt,
+	  doc/libggi-libraries.txt, doc/libggi-structures.txt,
+	  doc/man/ggi_colormap.3, doc/man/libggi.7, ggi/Makefile.am,
+	  ggi/colormap.c, ggi/db.c, ggi/dl.c, ggi/init.c, ggi/internal.c,
+	  ggi/mode.c, ggi/probe.c, ggi/visual.c,
+	  include/ggi/display/fbdev.h, include/ggi/display/kgi.h,
+	  include/ggi/internal/debug_macros.h,
 	  include/ggi/internal/ggi_debug.h, include/ggi/internal/unit.h:
 	  Use the new debug scheme, as for libgii
 
@@ -2995,10 +3064,10 @@
 	* default/color/color.c, default/ramdac/color.c,
 	  default/ramdac/visual.c, display/directx/mode.c,
 	  display/multi/stubs.c, display/sub/stubs.c, display/tile/color.c,
-	  display/vgl/draw.c, display/wsfb/mode.c,
-	  doc/libggi-functions.txt, doc/man/ggiSetPalette.3, ggi/stubs.c,
-	  include/ggi/ggi.h, include/ggi/internal/dltypes.h: constify
-	  colormap argument of ggiSetPalette(3).
+	  display/vgl/draw.c, doc/libggi-functions.txt,
+	  doc/man/ggiSetPalette.3, ggi/stubs.c, include/ggi/ggi.h,
+	  include/ggi/internal/dltypes.h: constify colormap argument of
+	  ggiSetPalette(3).
 
 2004-11-26 20:16  cegger
 
@@ -3231,9 +3300,9 @@
 	  display/tile/color.c, display/tile/frames.c, display/tile/mode.c,
 	  display/tile/stubs.c, display/trueemu/frames.c,
 	  display/trueemu/mode.c, display/vcsa/draw.c, display/vgl/draw.c,
-	  display/vgl/mode.c, display/wsfb/mode.c, ggi/gc.c,
-	  ggi/internal.c, ggi/stubs.c, programs/regress/clip2d.c: use
-	  proper defines for return values where applicable
+	  display/vgl/mode.c, ggi/gc.c, ggi/internal.c, ggi/stubs.c,
+	  programs/regress/clip2d.c: use proper defines for return values
+	  where applicable
 
 2004-11-14 00:57  cegger
 
@@ -3265,8 +3334,8 @@
 	  display/tele/mode.c, display/terminfo/mode.c,
 	  display/tile/mode.c, display/trueemu/mode.c, display/vcsa/mode.c,
 	  display/vcsa/visual.c, display/vgl/mode.c, display/vgl/visual.c,
-	  display/wsfb/mode.c, programs/demos/cube3d.c: use proper defines
-	  for return values where applicable
+	  programs/demos/cube3d.c: use proper defines for return values
+	  where applicable
 
 2004-11-13 13:20  cegger
 
@@ -3378,10 +3447,10 @@
 	  display/svgalib/visual.c, display/tele/visual.c,
 	  display/terminfo/visual.c, display/tile/visual.c,
 	  display/trueemu/visual.c, display/vcsa/visual.c,
-	  display/vgagl/visual.c, display/vgl/visual.c,
-	  display/wsfb/visual.c: cast function pointers to 'void *' when
-	  assigning to a pointer.  Fixes gcc warning: ISO C forbids
-	  assignment between function pointer and 'void *'
+	  display/vgagl/visual.c, display/vgl/visual.c: cast function
+	  pointers to 'void *' when assigning to a pointer.  Fixes gcc
+	  warning: ISO C forbids assignment between function pointer and
+	  'void *'
 
 2004-11-06 22:38  cegger
 
@@ -5145,10 +5214,6 @@
 	* display/X/: color.c, misc.c, mode.c, visual.c: use GGIX_PRIV than
 	  LIBGGI_PRIVATE
 
-2004-09-12 20:55  cegger
-
-	* display/wsfb/mode.c: use WSFB_PRIV than LIBGGI_PRIVATE
-
 2004-09-12 20:53  cegger
 
 	* display/vcsa/visual.c: use string bounded op
@@ -5236,10 +5301,9 @@
 
 	* display/aa/: mode.c, visual.c: use AA_PRIV than LIBGGI_PRIVATE
 
-2004-09-12 19:46  cegger
+2004-09-12 19:47  cegger
 
-	* display/: wsfb/mode.c, X/mode.c: use GGI_MAX_APILEN than
-	  hardcoded value
+	* display/X/mode.c: use GGI_MAX_APILEN than hardcoded value
 
 2004-09-12 19:41  cegger
 
@@ -5534,9 +5598,8 @@
 
 2004-09-08 11:24  cegger
 
-	* display/: vgl/mode.c, wsfb/mode.c: initialize the arguments
-	  string before entering the switch than doing it separately for
-	  each case
+	* display/vgl/mode.c: initialize the arguments string before
+	  entering the switch than doing it separately for each case
 
 2004-09-08 11:24  cegger
 
@@ -6837,10 +6900,9 @@
 	  display/svgalib/visual.c, display/tele/visual.c,
 	  display/terminfo/visual.c, display/tile/visual.c,
 	  display/trueemu/visual.c, display/vcsa/visual.c,
-	  display/vgagl/visual.c, display/vgl/visual.c,
-	  display/wsfb/visual.c, ggi/init.c, include/ggi/Makefile.am,
-	  include/ggi/ggi-defs.h, include/ggi/ggi-unix.h,
-	  include/ggi/ggi.h, include/ggi/ggi_ext.h,
+	  display/vgagl/visual.c, display/vgl/visual.c, ggi/init.c,
+	  include/ggi/Makefile.am, include/ggi/ggi-defs.h,
+	  include/ggi/ggi-unix.h, include/ggi/ggi.h, include/ggi/ggi_ext.h,
 	  include/ggi/internal/internal.h: Make use of the EXPORT*/IMPORT*
 	  macros defined in include/ggi/system.h
 
@@ -8424,29 +8486,13 @@
 
 	* configure.in: typo fix
 
-2003-02-15 22:15  cegger
-
-	* display/wsfb/visual.c: error handling fixes
-
-2003-02-15 21:21  cegger
-
-	* display/wsfb/mode.c: don't waste too much space on 80 column
-	  displays in the switch() statement fix fprintf() format warning
-
-2003-02-15 21:19  cegger
-
-	* display/wsfb/visual.c: WSDISPLAYIO_LINEBYTES does not exist under
-	  NetBSD
-
 2003-02-14 17:51  fries
 
-	* display/wsfb/mode.c, display/wsfb/visual.c,
-	  include/ggi/display/wsfb.h: 1st shot at colormap support
+	* include/ggi/display/wsfb.h: 1st shot at colormap support
 
 2003-02-14 16:37  fries
 
-	* display/wsfb/mode.c, display/wsfb/visual.c,
-	  include/ggi/display/wsfb.h: I do not see stars, but I do see
+	* include/ggi/display/wsfb.h: I do not see stars, but I do see
 	  slime
 
 2003-02-14 15:37  fries
@@ -8467,15 +8513,12 @@
 
 2003-02-13 19:44  fries
 
-	* libggi.conf.in, display/wsfb/.cvsignore, display/wsfb/EXPSYMS,
-	  display/wsfb/Makefile.am, display/wsfb/README,
-	  display/wsfb/mode.c, display/wsfb/visual.c,
-	  include/ggi/display/wsfb.h: A start at wsfb support (wsconsole
-	  frame buffer), present in OpenBSD and NetBSD .. I've tested this
-	  on OpenBSD/sparc/8bpp/1152x900 .. sofar it is not crashing	but
-	  it is not working either, I'm sure I'm missing something obvious
-	  .. Not enabled in any way (nor do I plan on doing so) until it
-	  actually works.
+	* libggi.conf.in, include/ggi/display/wsfb.h: A start at wsfb
+	  support (wsconsole frame buffer), present in OpenBSD and NetBSD
+	  .. I've tested this on OpenBSD/sparc/8bpp/1152x900 .. sofar it is
+	  not crashing	  but it is not working either, I'm sure I'm
+	  missing something obvious .. Not enabled in any way (nor do I
+	  plan on doing so) until it actually works.
 
 2003-02-12 05:29  skids
 
