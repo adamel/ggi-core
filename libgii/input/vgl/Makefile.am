@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.vgl"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.vgl"'
 INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include $(extra_includes)
 libvgl_la_LIBADD = -lvgl
 

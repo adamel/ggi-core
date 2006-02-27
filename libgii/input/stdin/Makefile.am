@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.stdin"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.stdin"'
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
 libstdin_la_LIBADD = $(SELECTLIBS)
 

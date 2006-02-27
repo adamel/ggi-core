@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.x"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.x"'
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes} \
 	 ${X_CFLAGS}
 libx_la_LIBADD = ${X_LIBS} -lX11 ${XF86DGA_LIBS} ${X_EXTRA_LIBS}

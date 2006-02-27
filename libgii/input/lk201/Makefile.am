@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.lk201"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.lk201"'
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
 
 noinst_LTLIBRARIES = liblk201.la

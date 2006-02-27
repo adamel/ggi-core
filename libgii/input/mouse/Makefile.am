@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.mouse"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.mouse"'
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
 libmouse_la_LIBADD = $(SELECTLIBS)
 
