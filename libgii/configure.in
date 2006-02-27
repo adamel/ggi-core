@@ -101,6 +101,8 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake >= 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
+GGI_SAVE_USER_VARS
+
 LT_INIT([win32-dll])
 
 
@@ -1110,6 +1112,8 @@ fi
 
 dnl ========================================================================
 dnl Write output
+
+GGI_RESTORE_USER_VARS
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = "xNONE" && prefix=$ac_default_prefix
