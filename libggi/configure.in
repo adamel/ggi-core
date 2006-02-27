@@ -112,6 +112,8 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake >= 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
+GGI_SAVE_USER_VARS
+
 LT_INIT([win32-dll])
 
 dnl ========================================================================
@@ -1430,6 +1432,8 @@ esac
 
 dnl ========================================================================
 dnl Write output
+
+GGI_RESTORE_USER_VARS
 
 AC_SUBST(sublib_libs)
 AC_SUBST(bsdsock_libs)
