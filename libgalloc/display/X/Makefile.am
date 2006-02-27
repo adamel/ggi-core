@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc.display.X"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.X"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes) $(X_CFLAGS)
 
 libX_galloc_la_LIBADD = $(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)

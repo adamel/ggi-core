@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc.display.fbdev"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.fbdev"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libfbdev_galloc_la_LIBADD =

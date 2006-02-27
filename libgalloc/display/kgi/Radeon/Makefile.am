@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc.display.kgi.Radeon"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.kgi.Radeon"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libkgi_Radeon_galloc_la_LIBADD =

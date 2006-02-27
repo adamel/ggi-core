@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc.display.stubs"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.stubs"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libstubs_galloc_la_LIBADD =

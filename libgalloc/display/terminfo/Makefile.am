@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc.display.terminfo"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.terminfo"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes) $(terminfo_CFLAGS)
 
 libterminfo_galloc_la_LIBADD = $(terminfo_LIBS)
