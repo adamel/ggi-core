@@ -56,6 +56,8 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
+GGI_SAVE_USER_VARS
+
 LT_INIT([win32-dll])
 
 dnl ========================================================================
@@ -427,6 +429,8 @@ fi
 
 dnl ========================================================================
 dnl Write output
+
+GGI_RESTORE_USER_VARS
 
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
