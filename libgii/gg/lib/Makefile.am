@@ -1,5 +1,5 @@
 
-AM_CPPFLAGS = -DBUILDING_LIBGG
+AM_CPPFLAGS += -DBUILDING_LIBGG
 INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include $(extra_includes)
 libreplace_la_LIBADD = $(LTLIBOBJS)
 
