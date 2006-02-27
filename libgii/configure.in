@@ -1143,6 +1143,8 @@ AC_SUBST(SELECTLIBS)
 AC_SUBST(NETLIBS)
 AC_SUBST(FD_INCLUDE)
 AC_SUBST(AM_CFLAGS)
+AC_SUBST(AM_CPPFLAGS)
+AC_SUBST(AM_LDFLAGS)
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
