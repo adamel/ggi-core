@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc.display.libkgi"'
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 
 liblibkgi_galloc_la_LIBADD =
 noinst_LTLIBRARIES = liblibkgi_galloc.la
