@@ -4,7 +4,7 @@ noinst_PROGRAMS = config cpuinfo demo inputinfo \
 		filter scope tasksched
 
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
-	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
+	-I${top_builddir} ${X_CFLAGS}
 
 LIBGII = ${top_builddir}/gii/libgii.la
 LIBGG = ${top_builddir}/gg/libgg.la

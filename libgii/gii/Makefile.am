@@ -5,7 +5,7 @@ include $(srcdir)/builtins.am
 
 AM_CPPFLAGS += -DBUILDING_LIBGII -DDEBUG_NAMESPACE='"libgii"'
 INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include \
-		-I$(top_srcdir)/gg $(extra_includes)
+		-I$(top_srcdir)/gg
 
 libgii_la_LIBADD = $(builtins_libs) $(top_builddir)/gg/libgg.la $(SELECTLIBS)
 lib_LTLIBRARIES = libgii.la

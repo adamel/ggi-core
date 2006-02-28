@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.filter.save"'
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
+INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
 
 noinst_LTLIBRARIES = libsave.la
 

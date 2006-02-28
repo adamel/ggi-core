@@ -100,7 +100,7 @@ Make sure that any additional source files are listed in libfoo_la_SOURCES
 and that any additional header files (or others) are listed in EXTRA_DIST.
 
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.foo"'
-INCLUDES  = -I$(top_builddir)/include -I$(top_srcdir)/include $(extra_includes)
+INCLUDES  = -I$(top_builddir)/include -I$(top_srcdir)/include
 libfoo_la_LIBADD = -lbar
 
 noinst_LTLIBRARIES = libfoo.la

@@ -1,7 +1,6 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.filter.tcp"'
 INCLUDES = -I$(top_builddir)/include \
-	-I$(top_srcdir)/input/tcp -I$(top_srcdir)/include \
-	$(extra_includes)
+	-I$(top_srcdir)/input/tcp -I$(top_srcdir)/include
 libfiltertcp_la_LIBADD = $(SELECTLIBS)
 
 noinst_LTLIBRARIES = libfiltertcp.la
