@@ -3,7 +3,7 @@ man_MANS =
 noinst_PROGRAMS = evtimestamp init init-static
 
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
-        -I${top_builddir} ${extra_includes} ${X_CFLAGS}
+        -I${top_builddir} ${X_CFLAGS}
 
 EXTRA_DIST = $(man_MANS)
 

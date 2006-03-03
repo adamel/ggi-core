@@ -25,9 +25,10 @@ if test -n "$2"; then
 	activate=$2
 fi
 
-if test $activate -eq 0 -o "$cc_tmp" != "yes"; then
-	CFLAGS="$save_CFLAGS"
+if test $activate -ne 0 -a "$cc_tmp" = "yes"; then
+	AM_CFLAGS="$AM_CFLAGS -$1"
 fi
+CFLAGS="$save_CFLAGS"
 
 
 AC_MSG_RESULT([$cc_tmp])
@@ -146,6 +147,7 @@ if test -n "$use_extra_includes" && \
     fi
   done
   IFS=$ac_save_ifs
+  AM_CPPFLAGS="$AM_CPPFLAGS $extra_includes"
   CPPFLAGS="$CPPFLAGS $extra_includes"
 fi
 
@@ -166,6 +168,7 @@ if test -n "$use_extra_libs" && \
      fi
    done
    IFS=$ac_save_ifs
+   AM_LDFLAGS="$AM_LDFLAGS $extra_libraries"
    LDFLAGS="$LDFLAGS $extra_libraries"
 fi
 
@@ -384,4 +387,26 @@ AC_DEFUN([GGI_CHECK_TARGET],
   AM_CONDITIONAL($7,
 		test "$enable_static" = "yes" -a \
 			"x$$2" != "xno")
+])
+
+
+
+dnl User variables
+dnl We want to use AM_CFLAGS et al during configure, but
+dnl autoconf is not fully automake aware. So, we have to
+dnl reuse CFLAGS et al during configure to mimic what
+dnl happens during build.
+AC_DEFUN([GGI_SAVE_USER_VARS],
+[
+	ggi_save_user_CFLAGS="$CFLAGS"
+	ggi_save_user_CPPFLAGS="$CPPFLAGS"
+	ggi_save_user_LDFLAGS="$LDFLAGS"
+])
+
+dnl User variables
+AC_DEFUN([GGI_RESTORE_USER_VARS],
+[
+	CFLAGS="$ggi_save_user_CFLAGS"
+	CPPFLAGS="$ggi_save_user_CPPFLAGS"
+	LDFLAGS="$ggi_save_user_LDFLAGS"
 ])

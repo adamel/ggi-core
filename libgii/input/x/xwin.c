@@ -627,6 +627,16 @@ int GIIdl_xwin(struct gii_source *src,
 		return GGI_EARGREQ;
 	}
 
+	if ((xwinarg->win == None)
+	   || (xwinarg->exposearg == NULL)
+	   || (xwinarg->resizearg == NULL))
+	{
+		DPRINT("hmm... do you try to abuse input-xwin as standalone?\n");
+		DPRINT("sorry, that doesn't work. Use input-x(7) for this purpose.\n");
+		DPRINT("See input-x(7) manual for more information\n");
+		return GGI_EARGREQ;
+	}
+
 	if ((priv = malloc(sizeof(xwin_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}

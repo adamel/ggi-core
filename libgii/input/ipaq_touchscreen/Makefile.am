@@ -1,5 +1,5 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.ipaq_touchscreen"'
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.ipaq_touchscreen"'
+INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
 
 noinst_LTLIBRARIES = libipaq_touchscreen.la
 

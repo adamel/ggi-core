@@ -1,5 +1,5 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.file"'
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include ${extra_includes}
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.file"'
+INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
 libfile_la_LIBADD = $(SELECTLIBS)
 
 noinst_LTLIBRARIES = libfile.la

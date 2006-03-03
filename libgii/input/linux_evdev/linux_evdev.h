@@ -30,6 +30,14 @@
 
 #include <linux/input.h>
 
+/* Compatibility for Linux 2.4
+ * EV_SYN not available in 2.4
+ */
+#if !defined(EV_SYN) && defined(EV_RST)
+#define EV_SYN EV_RST
+#endif
+/* End compat */
+
 #define BITS_PER_LONG (sizeof(long) * 8)
 #define NBITS(x) ((((x)-1)/BITS_PER_LONG)+1)
 #define OFF(x)  ((x)%BITS_PER_LONG)

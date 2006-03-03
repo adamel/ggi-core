@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_builddir)/include -I$(top_builddir) \
-		-I$(top_srcdir)/include $(extra_includes)
+		-I$(top_srcdir)/include
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

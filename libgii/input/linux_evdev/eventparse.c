@@ -244,9 +244,6 @@ dispatch_event(struct gii_source *src, struct input_event *event)
 #ifdef EV_FF_STATUS
 	case EV_FF_STATUS:
 #endif
-#ifdef EV_RST
-	case EV_RST:
-#endif
 	default:
 		return 0;
 	}
