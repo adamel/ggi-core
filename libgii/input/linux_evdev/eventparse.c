@@ -266,25 +266,11 @@ int GII_levdev_poll(struct gii_source *src)
 	int read_len;
 	int ret;
 
-	DPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", src, arg);
+	DPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", src);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return 0;
-	}
-
-	if (arg == NULL) {
-		fd_set fds = src->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(src->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			return 0;
-		}
-	} else {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_levdev_poll: dummypoll\n");
-			return 0;
-		}
 	}
 
 	/* The evdev docs guarantee that only complete events will be read. */
@@ -302,7 +288,7 @@ int GII_levdev_poll(struct gii_source *src)
 		/* Error, we try again next time */
 		if (errno == EAGAIN) return 0; /* Don't print warning here */
 		perror("Levdev: Error reading events");
-		return 0;
+		return GII_OP_DONE;
 	}
 
 	/* Dispatch all events and return queued events. */
@@ -311,5 +297,5 @@ int GII_levdev_poll(struct gii_source *src)
 		ret |= dispatch_event(src, evbuf+i);
 	}
 
-	return ret;
+	return GII_OP_DONE;
 }
