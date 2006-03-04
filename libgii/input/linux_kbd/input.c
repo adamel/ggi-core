@@ -257,7 +257,7 @@ GII_keyboard_flush_keys(struct gii_source *src)
 		if (! priv->keydown_buf[code]) continue;
 		priv->keydown_buf[code] = 0;
 
-		if (! (src->curreventmask & emKeyRelease)) continue;
+		if (! (src->setmask & emKeyRelease)) continue;
 
 		/* Send a key-release event */
 		giiEventBlank(&ev, sizeof(gii_key_event));
@@ -536,7 +536,7 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 
 	mask = (1 << ev.any.type);
 
-	if (! (src->curreventmask & mask)) return 0;
+	if (! (src->setmask & mask)) return 0;
 
 	/* finally queue the key event */
 	ev.any.size   = sizeof(gii_key_event);
@@ -555,25 +555,11 @@ static int GII_keyboard_poll(struct gii_source *src)
 	gii_event_mask result = 0;
 	int readlen, i;
 
-	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", src, arg);
+	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", src);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
-		return 0;
-	}
-
-	if (arg == NULL) {
-		fd_set fds = priv->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(src->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			return 0;
-		}
-	} else {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
-			return 0;
-		}
+		return GII_OP_CLOSE;
 	}
 
 	/* Read keyboard data */
@@ -582,13 +568,6 @@ static int GII_keyboard_poll(struct gii_source *src)
 			result |= GII_keyboard_handle_data(src, buf[i]);
 		}
 		if (readlen != 256) break;
-		else {
-			fd_set fds = priv->fdset;
-			struct timeval tv = { 0, 0 };
-			if (select(priv->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-				return 0;
-			}
-		}
 	}
 
 	if (readlen == 0) {
@@ -603,7 +582,7 @@ static int GII_keyboard_poll(struct gii_source *src)
 		perror("Linux-kbd: Error reading keyboard");
 	}
 
-	return result;
+	return (result == 0) ? GII_OP_DONE : GII_OP_POLLAGAIN;
 }
 
 
