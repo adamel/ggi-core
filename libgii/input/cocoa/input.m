@@ -809,8 +809,8 @@ int GIIdl_cocoa(struct gii_source *src, const char *tgt,
 	DPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
 		    args, argptr);
 
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 
 	priv = malloc(sizeof(cocoa_priv));
 	if (priv == NULL) {
