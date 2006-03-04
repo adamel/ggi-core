@@ -91,7 +91,7 @@ GG_LIST_HEAD(gii_sources, gii_source);
 struct gii_input {
 	void                   *mutex;     /* lock for this input    */
 	struct gii_ev_queue_set	queue;     /* event queue            */
-	gii_event_mask          setmask;   /* desired events         */
+	gii_event_mask          reqmask;   /* desired events         */
 	gii_event_mask          canmask;   /* possible events        */
 	struct gii_sources      sources;   /* list of opened sources */
 	void *                  reactor;   /* reactor specific data  */

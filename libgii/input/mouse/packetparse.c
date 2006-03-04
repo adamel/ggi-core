@@ -41,7 +41,7 @@ static void mouse_send_movement(struct gii_source *src, int32_t dx, int32_t dy,
 {
 	gii_event ev;
 
-	if ((src->setmask & emPtrRelative) &&
+	if ((src->reqmask & emPtrRelative) &&
 	    (dx || dy || dz || wheel)) {
 		giiEventBlank(&ev, sizeof(gii_pmove_event));
 
@@ -72,14 +72,14 @@ static void mouse_send_buttons(struct gii_source *src, uint32_t buttons, uint32_
 			giiEventBlank(&ev, sizeof(gii_pbutton_event));
 
 			if (buttons & mask) {
-				if (! (src->setmask
+				if (! (src->reqmask
 				       & emPtrButtonPress)) {
 					continue;
 				}
 				ev.pbutton.type = evPtrButtonPress;
 				MOUSE_PRIV(src)->sent |= emPtrButtonPress;
 			} else {
-				if (! (src->setmask
+				if (! (src->reqmask
 				       & emPtrButtonRelease)) {
 					continue;
 				}

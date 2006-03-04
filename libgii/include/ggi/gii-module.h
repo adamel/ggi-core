@@ -96,8 +96,8 @@ struct gii_source {
 	/**  These must not be changed by the module code itself.  **/
 	
 	uint32_t              origin;   /* set by libgii, do not change */
-	gii_event_mask        setmask;  /* currently set event mask     */
-	gii_event_mask        mask;     /* mask provided by devices     */
+	gii_event_mask        reqmask;  /* user requested event mask    */
+	gii_event_mask        devmask;  /* mask provided by devices     */
 	int                   flags;    /* will be checked after init, it
 					   must not be changed afterwards */
 	

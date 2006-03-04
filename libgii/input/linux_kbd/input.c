@@ -257,7 +257,7 @@ GII_keyboard_flush_keys(struct gii_source *src)
 		if (! priv->keydown_buf[code]) continue;
 		priv->keydown_buf[code] = 0;
 
-		if (! (src->setmask & emKeyRelease)) continue;
+		if (! (src->reqmask & emKeyRelease)) continue;
 
 		/* Send a key-release event */
 		giiEventBlank(&ev, sizeof(gii_key_event));
@@ -536,7 +536,7 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 
 	mask = (1 << ev.any.type);
 
-	if (! (src->setmask & mask)) return 0;
+	if (! (src->reqmask & mask)) return 0;
 
 	/* finally queue the key event */
 	ev.any.size   = sizeof(gii_key_event);

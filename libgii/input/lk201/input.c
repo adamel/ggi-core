@@ -419,7 +419,7 @@ GII_create_key_event(struct gii_source *src, uint8_t evtype, uint32_t button)
 		ev.key.sym,  ev.key.label);
 	
 	/* check if the application actually requested this evcent */
-	if ((src->mask & (1<<evtype)))
+	if ((src->reqmask & (1<<evtype)))
 	{
 		/* we are suppost to send this event
 		   finally queue the key event */

@@ -423,7 +423,7 @@ static inline void _updateMask(struct gii_input *inp) {
 	struct gii_source *src;
 	inp->canmask = emNothing;
 	input_FOREACH_SOURCE(inp, src)
-		inp->canmask |= src->mask;
+		inp->canmask |= src->devmask;
 }
 
 /* Allocate memory for an input descriptor and initialize it.
@@ -461,7 +461,7 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	
 	/* By default, we listen to all events */
 	inp->canmask = emNothing;
-	inp->setmask = emAll;
+	inp->reqmask = emAll;
 	
 	if (_gii_threadsafe)
 		inp->mutex = ggLockCreate();
@@ -580,8 +580,8 @@ giiAddDevice(struct gii_source *src,
 	
 	source_ADD_DEVICE(src, dev);
 	
-	src->mask |= devinfo->can_generate;
-	src->impl.inp->canmask |= src->mask;
+	src->devmask |= devinfo->can_generate;
+	src->impl.inp->canmask |= src->devmask;
 	
 	/*  If the device was added during the source initialization,
 	 *  we do not want to send the device info right now in case
@@ -635,8 +635,8 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	source_REM_DEVICE(src, tmp);
 	free(tmp);
 	
-	if(src->mask != mask) {
-		src->mask = mask;
+	if(src->devmask != mask) {
+		src->devmask = mask;
 		_updateMask(src->impl.inp);
 	}
 	
@@ -650,7 +650,7 @@ giiPostEvent(struct gii_source *src, gii_event *ev)
 	DPRINT_EVENTS("giiPostEvent(%p, %p)\n", src, ev);
 	
 	/* block event if not in the current event mask */
-	if(!(src->impl.inp->setmask & (1 << ev->any.type))) {
+	if(!(src->impl.inp->reqmask & (1 << ev->any.type))) {
 		DPRINT_EVENTS("! blocking event type=%i origin=0x%08x\n",
 			     ev->any.type, ev->any.origin);
 		return GGI_EARGINVAL;
@@ -777,10 +777,10 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 	input_ADD_SOURCE(inp2, src);
 	
 	/* update the inputs mask */
-	inp2->canmask |= src->mask;
+	inp2->canmask |= src->devmask;
 	if (src->ops.setmask)
-		src->ops.setmask(src, inp1->setmask);
-	src->setmask = inp1->setmask;
+		src->ops.setmask(src, inp1->reqmask);
+	src->reqmask = inp1->reqmask;
 	
 	_updateMask(inp1);
 	
@@ -858,7 +858,7 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	
 	inp = GII_INPUT(stem);
 	
-	inp->setmask = evm;
+	inp->reqmask = evm;
 	
 	input_FOREACH_SOURCE(inp, src) {
 		if(src->ops.setmask)
@@ -867,8 +867,8 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 			 *  lowlevel event (un)registrations.
 			 */
 			src->ops.setmask(src, evm);
-		/* change after, so that the source can now the old one */
-		src->setmask = evm;
+		/* change after, so that the sources can know the old one */
+		src->reqmask = evm;
 	}
 	
 	/* Flush any events whose bit is 0 in the new mask.
@@ -900,7 +900,7 @@ giiGetEventMask(gii_input stem)
 	
 	inp = GII_INPUT(stem);
 	
-	return inp->setmask;
+	return inp->reqmask;
 }
 
 int
@@ -1023,11 +1023,11 @@ _giiShowSource(struct gii_source *src) {
 	
 	printf("    [source] origin=0x%08x\n"
 	       "             driver=\"%s\" version=\"%s\"\n"
-	       "             setmask=0x%08x mask=0x%08x flags=0x%08x\n"
+	       "             reqmask=0x%08x devmask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
 	       src->origin,
 	       src->module.name, src->module.version,
-	       src->setmask, src->mask, src->flags,
+	       src->reqmask, src->devmask, src->flags,
 	       src->priv, src->module.scope);
 	
 	source_FOREACH_DEVICE(src, dev)
@@ -1039,9 +1039,9 @@ _giiShowInput(struct gii_input *inp) {
 	struct gii_source *src;
 	
 	printf("[input] %p\n"
-	       "        setmask=0x%08x canmask=0x%08x\n",
+	       "        reqmask=0x%08x canmask=0x%08x\n",
 	       (void*)inp,
-	       inp->setmask, inp->setmask);
+	       inp->reqmask, inp->canmask);
 	
 	input_FOREACH_SOURCE(inp, src)
 		_giiShowSource(src);
@@ -1158,8 +1158,8 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	}
 	
 	source_INIT_DEVICES(src);
-	src->mask = emNothing;
-	src->setmask = inp->setmask;
+	src->devmask = emNothing;
+	src->reqmask = inp->reqmask;
 	src->impl.inp = inp;
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
