@@ -211,7 +211,7 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 			DPRINT_API("! could not expand api slots.\n");
 			return GGI_ENOMEM;
 		}
-		bzero(slot + stem->_api_num,
+		memset(slot + stem->_api_num, 0,
 		      sizeof(*slot)*(api->id + 1 - stem->_api_num));
 		stem->_api_slots = slot;
 		stem->_api_num   = api->id + 1;
