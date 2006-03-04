@@ -150,8 +150,8 @@ static void init_devinfo(struct gii_source *src)
 	gii_levdev_priv *priv = src->priv;
 
 	memset(&(priv->devinfo), 0, sizeof(priv->devinfo));
-	ioctl(priv->fd, EVIOCGNAME(sizeof(priv->devinfo.longname)),
-	      priv->devinfo.longname);
+	ioctl(priv->fd, EVIOCGNAME(sizeof(priv->devinfo.devname)),
+	      priv->devinfo.devname);
 
 	memset(priv->bit, 0, sizeof(priv->bit));
 	ioctl(priv->fd, EVIOCGBIT(0, EV_MAX), priv->bit[0]);
@@ -183,7 +183,7 @@ static void init_devinfo(struct gii_source *src)
 	 * it is actually present.
 	 *
 	 */
-	priv->devinfo.num_axes = n + 1;
+	priv->devinfo.num_valuators = n + 1;
 
 	priv->devinfo.can_generate = emAll;  /* FIXME: be more accurate */
 
