@@ -248,6 +248,124 @@ It can also be used by a LibGGI target to open and bind helper
 modules, providing part of the interface implementation.
 
 
+Interface implementation
+------------------------
+
+This section describes requirements for writing a LibGG compatible
+library that defines one (or more) dynamic interfaces.
+
+First you must choose a canonical name for you library.  A canonical
+name is a name that is ``well known`` to every one, and that publicly
+and uniquely identifies this specific API.  For example, it is a bad
+idea to use "libgii", beacuse it would confuses other libraries into
+thinking that the official "libgii" is available.
+
+Your source must define a `gg_api` singleton that will represent your
+API for libgg, and other libraries.  It can (even should) be static
+and you must initialize it correctly at compile time, so that it can
+be safely registered to libgg at runtime::
+
+
+    static struct gg_api _foo = GG_API("foo",{0,0,0,0},foo_init);
+    struct gg_api *foo = &foo;
+
+This will define the API named "foo", with version number ``0.0.0.0``
+and with the initialization function ``foo_init``. It is also a good
+idea to define a global pointer to this structure that user code will
+use to refer to you API.
+
+The ``foo_init`` is a callback that will be called by libgg when this
+interface is initialized for the first time. It will be given the
+gg_api structure. It must perform all necessary initialization (such
+as loading configuration file) and set the relevant op callback on the
+gg_api.ops. None of these callbacks are required, but your interface
+is probably useless if there is no way to attach it to a stem::
+
+    typedef int  (ggfunc_api_op_init)(struct gg_api *);
+    typedef void (ggfunc_api_op_exit)(struct gg_api *);
+    typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
+    typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
+    typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
+    typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
+    typedef struct gg_publisher* (ggfunc_api_op_publisher)(struct gg_api *,
+						       struct gg_stem *,
+						       int);
+    typedef int (ggfunc_api_op_open)(struct gg_api *, struct gg_module_spec *);
+    typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
+
+``init``
+	Called the first time the interface is
+	initialized. ``api->id`` will be initialized with the unique
+	API runtime identifier, that is used to add/get private data
+	on the stem. It is a good idea to define a macro for accessing
+	it::
+
+	  #define FOO_DATA(stem) STEM_API_DATA(stem, (&listen), struct foo_data*)
+	  #define FOO_PRIV(stem) STEM_API_PRIV(stem, (&listen))
+
+	It must return ``GGI_OK`` on success, or an error code on
+	failure. In the latter case, all resources partially allocated
+	must be freed there, because ``exit`` will not be called.
+
+``exit``
+	Called when the interface not used anymore. It is supposed to
+	free all resources allocated in init. When called, it is
+	guaranteed that this api is not attached to any stem.
+
+``attach``
+	Called when the api is attached on the stem for the first
+	time. It will mostly allocate a private data structure for it,
+	using the macros above::
+
+	  if((FOO_PRIV(stem) = malloc(sizeof(struct foo_data))) == NULL) {
+		return GGI_ENOMEM;
+	  }
+	  /*  initialize with FOO_DATA(stem)->...  */
+	  return GGI_OK;
+
+
+``detach``
+	Called to unbind this interface from the stem.
+
+
+``dump``
+	This is a debugging callback that is supposed to print out the
+	state of the given stem with regard to this interface. If the
+	stem is NULL, it should print the global state of the interface.
+	
+``env``	
+	Return the value of the interface environment variable of the
+	given name, or NULL if it is not known. The call is really a
+	placeholder for things that are not worth abstracting more.
+	Typical variable names are
+	
+	- ``CONFDIR`` : absolute path to the library configurtion
+          directory;
+	- ``DLSYMBOL`` : symbol to use for retreiving module
+		       initialization function in dynamic module.
+
+``publisher``
+	Return a pointer to a ``gg_publisher`` structure defined as
+	part of the API design. The integer is the "well-known" code
+	for the publisher. If stem is given, it is a publisher
+	specific to the stem; otherwise it is an interface-wide
+	publisher.
+
+``open``
+	Request a module (described by the ``gg_module_spec`` to be opened.
+	This call is supposed to allocate a structure deriving (in the
+	C sense) ``struct gg_module``, call the given ``init``
+	function, perform all necessary internal state change, and
+	put the allocated module into the ``spec->result`` field.
+	On failure, it must return an error code.
+
+``close``
+	Request a module opened as above to be closed.  Note that this
+	function, like the one above, does not have to deal with scope
+	as it is handled by libgg. It must however free the gg_module
+	itself.
+
+
 See also
 --------
 
