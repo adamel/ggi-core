@@ -181,7 +181,7 @@ static int GII_joystick_init(struct gii_source *src, const char *filename)
 		priv->num_buttons = MAX_NR_JBUTTONS;
 	}
 
-	linux_joy_devinfo.num_axes   =priv->num_axes;
+	linux_joy_devinfo.num_valuators   =priv->num_axes;
 	linux_joy_devinfo.num_buttons=priv->num_buttons;
 	
 	priv->fd = fd;
@@ -294,32 +294,10 @@ GII_joystick_handle_data(struct gii_source *src)
 
 static int GII_joystick_poll(struct gii_source *src)
 {
-	JoystickHook *priv = JOYSTICK_HOOK(src);
-	gii_event_mask result = 0;
-
-	DPRINT_EVENTS("GII_joystick_poll(%p, %p) called\n", src, arg);
+	DPRINT_EVENTS("GII_joystick_poll(%p, %p) called\n", src);
 	
-	if (arg != NULL) {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_joystick_poll: dummypoll\n");
-			return 0;
-		}
-	}
-
-	while (1) {
-		fd_set readset = src->fdset;
-		struct timeval t = {0,0};
-		int rc;
-
-		rc = select(src->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0) break;
-
-		result |= GII_joystick_handle_data(src);
-	}
-
-	return result;
+	GII_joystick_handle_data(src);
+	return GII_OP_POLLAGAIN;
 }
 
 
