@@ -1026,7 +1026,7 @@ _giiShowSource(struct gii_source *src) {
 	       "             setmask=0x%08x mask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
 	       src->origin,
-	       src->driver, src->version,
+	       src->module.name, src->module.version,
 	       src->setmask, src->mask, src->flags,
 	       src->priv, src->module.scope);
 	

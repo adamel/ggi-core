@@ -463,8 +463,8 @@ int GIIdl_filter_mouse(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 	
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;

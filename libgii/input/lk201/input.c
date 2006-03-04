@@ -614,8 +614,8 @@ int GIIdl_lk201(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 
 	/* Initialize */
 	if (args && *args) {

@@ -677,8 +677,8 @@ int GIIdl_linux_kbd(struct gii_source *src,
 	DPRINT_LIBS("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 
 	/* Initialize */
 	if (args && *args) {

@@ -362,8 +362,8 @@ int GIIdl_x(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 	
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));

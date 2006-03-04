@@ -103,8 +103,8 @@ int GIIdl_filter_save(struct gii_source *src,
 	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", src,
 		    args ? args : "");
 	
-	src->driver  = driver;
-	src->version = version;
+	src->module.name  = driver;
+	src->module.version = version;
 
 	priv = malloc(sizeof(save_priv));
 	if (priv == NULL) return GGI_ENOMEM;

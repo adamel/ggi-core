@@ -193,8 +193,8 @@ int GIIdl_xf86dga(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 	
 	/* TODO: use XOpenDisplay to get a display if one wasnt
 	 * provided? */

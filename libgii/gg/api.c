@@ -454,7 +454,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 
 	XXX Should we allow 'name' to be an alias? if yes, we must
 	only return the first opened module.  The problem is that some
-	libraries might require a very name/param string to be used,
+	libraries might require a specific name/param string to be used,
 	and the user should not be able to change that in
 	configuration. So I think it is a bad idea. The user can
 	easily wrap that call into an alias expansion iteration if
@@ -462,6 +462,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 	
 	*/
 	
+	gg_scope scope;
 	struct gg_module_spec spec;
 	struct gg_location_iter location;
 	const char * symbol;
@@ -488,7 +489,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 	GG_ITER_FOREACH(&location) {
 		DPRINT("- trying location \"%s:%s\"\n",
 		       location.location, location.symbol);
-		if ((spec.scope = ggGetScope(location.location)) == NULL) {
+		if ((scope = ggGetScope(location.location)) == NULL) {
 			DPRINT("! cannot open location \"%s\".\n",
 			       location.location);
 			continue;
@@ -502,11 +503,11 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 			location.symbol = symbol;
 		}
 		
-		spec.init = ggFromScope(spec.scope, location.symbol);
+		spec.init = ggFromScope(scope, location.symbol);
 		if (spec.init == NULL) {
 			DPRINT("! symbol \"%s\" not found.\n",
 			       location.symbol);
-			ggDelScope(spec.scope);
+			ggDelScope(scope);
 			continue;
 		}
 		
@@ -516,7 +517,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 			/* make sure these are correctly set. */
 			spec.result->api = api;
 			spec.result->stem = stem;
-			spec.result->scope = spec.scope;
+			spec.result->scope = scope;
 			GG_ITER_DONE(&location);
 			/* XXX publish? */
 			return spec.result;
@@ -525,7 +526,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 		DPRINT("! module init failed with error code %i.\n", ret);
 
 		/* open failed, so we delete the scope. */
-		ggDelScope(spec.scope);
+		ggDelScope(scope);
 	}
 
 	GG_ITER_DONE(&location);

@@ -216,8 +216,8 @@ int GIIdl_filter_keytrans(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 	
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;

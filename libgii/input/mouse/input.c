@@ -89,8 +89,8 @@ int GIIdl_mouse(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 
 	if (! (args && *args
 	  && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args

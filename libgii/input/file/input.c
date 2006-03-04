@@ -166,8 +166,8 @@ int GIIdl_file(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 	
 	priv = malloc(sizeof(file_priv));
 	if (priv == NULL) {

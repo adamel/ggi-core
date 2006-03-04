@@ -99,7 +99,8 @@ necessary (on first attachmeent or when the counter is down to 0).
 module for the stem given as second argument. The three last arguments
 are the name of the target (as found in configuration), a parameter
 string, and an opaque pointer parameter that will be passed to the
-module init function.
+module init function.  See `Module management`__ below for further
+explanation on modules.
 
 `ggCloseModule` asks the API to shutdown the given module. The handle
 is invalidated after the call returns.
@@ -196,6 +197,55 @@ argument.
 	struct gg_api  *api;
 	struct gg_stem *stem;
     };
+
+
+Module management
+-----------------
+
+The term ``module`` refers to pluggable code that can be requested
+dynamically at runtime. This code is found in a `gg_scope` that
+abstracts the underlying dynamic code loading mechanism. Opening
+a module consists of the following steps:
+
+1) locate the scope where the module is implemented,
+2) instanciate a new instance of the module,
+3) pass this instance, along with additional parameters, to the
+   initialization function.
+
+Each library is supposed to know what to do with these modules.  They
+are mostly used to provide the functionality defined by the
+library. For example, the LibGII inputs are modules that know how to
+handle a specific device to feed the LibGII event queue.  So the
+`gg_module` returned by `ggOpenModule` is really an **instance** of a
+module, defined by a code found at a location.
+
+Usually, each library will provide one or more API function(s)
+intended for the user to indirectly open modules. For example the
+man:`giiOpen(3)` call will try to load and add multiple inputs to the
+current input set.  The idea is that the user does not really care
+about the module objects themselves. He just wants the functionnality.
+One call may result in multiple modules being opened behind the scene.
+
+The `ggOpenModule` is a bit different. It is supposed to open and
+return **one** specific module, when the caller explicitely wants a
+reference to the opened module for a good reason.  For example, a
+LibGGI target, such as X, will use this call to conviently add an X
+input module if LibGII is attached to the stem, without having to
+depend on libgii at runtime. Schematically::
+
+   /*  ... visual initialisation ... */
+
+   if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
+          priv->associatedInput = ggOpenInput(libgii, "input-x", "",
+					      priv->relevantResource);
+   }
+
+   /*  ... visual shutdown ... */
+
+   ggCloseModule(priv->associatedInput);
+
+It can also be used by a LibGGI target to open and bind helper
+modules, providing part of the interface implementation.
 
 
 See also

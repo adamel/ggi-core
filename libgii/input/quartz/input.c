@@ -148,8 +148,8 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 		goto err0;
 	}
 
-	src->driver = driver;
-	src->version = version;
+	src->module.name = driver;
+	src->module.version = version;
 
 	/* Attention: quartzarg->theWindow is invalid at this point.
 	 * It becomes valid once a mode has been set up.

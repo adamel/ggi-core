@@ -132,9 +132,12 @@ struct gg_stem {
 */
 
 struct gg_module {
+	/* An instance of a module  */
 	struct gg_api            *api;
 	struct gg_stem           *stem;
 	gg_scope                 scope;
+	const char               *name;    /* canonical module name */
+	const char               *version;
 };
 
 struct gg_module_spec {
@@ -143,13 +146,11 @@ struct gg_module_spec {
 	const char      *argstr;
 	void            *argptr;
 	
-	/* set by libgg */
+	/* set by libgg before passing it to the API open function */
 	struct gg_api   *api;  /* this API */
 	struct gg_stem  *stem; /* the stem for which the module is
 				  opended */
-	
-	gg_scope        scope;
-	void            *init;
+	void            *init; /* the init function to call */
 	
 	/* set by the api open hook on success */
 	struct gg_module *result;
