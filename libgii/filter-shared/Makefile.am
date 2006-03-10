@@ -4,7 +4,7 @@ filterlibdir = ${libdir}/${ggi_subdir}/filter
 EXTRA_LTLIBRARIES = mouse.la keytrans.la save.la tcp.la
 filterlib_LTLIBRARIES = @FILTERMODULES@
 
-libgii = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
+libgii = ${top_builddir}/gii/libgii.la
 
 mouse_la_LIBADD = ${top_builddir}/filter/mouse/libfiltermouse.la ${libgii}
 mouse_la_SOURCES =
