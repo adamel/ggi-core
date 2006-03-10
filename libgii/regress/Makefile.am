@@ -1,6 +1,6 @@
-SUBDIRS = gg gii
+SUBDIRS = gii
 
-DIST_SUBDIRS = gg gii
+DIST_SUBDIRS = gii
 
 EXTRA_DIST = testsuite.inc.c
 

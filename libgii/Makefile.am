@@ -1,4 +1,4 @@
-SUBDIRS = include gg input filter gii input-shared filter-shared regress demos doc m4 dist
+SUBDIRS = include input filter gii input-shared filter-shared regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
 giiconfdata_DATA = ${gii_conffile}

@@ -346,17 +346,6 @@ fi
 
 GGI_CHECK_TYPES
 
-dnl The gg subdirectory does not exist when $builddir != $srcdir
-mkdir -p gg
-cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
-if test "$have_64bit_int" = "yes"; then
-	GGI_CC_CAN_INT64
-	if test "$ggi_cv_cc_can_int64" = "no"; then
-		# We need quad!
-		cat "$srcdir/gg/EXPSYMS.quad" >> gg/EXPSYMS
-	fi
-fi
-
 AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ggi_cv_cc_can_int64" = "no")
 
 
@@ -982,134 +971,6 @@ case "${host}" in
 	;;
 esac
 
-
-dnl ========================================================================
-dnl Fixup exports of replacement for missing functions from libgg
-
-if test "x$ac_cv_func_memcmp_working" != "xyes"; then
-	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
-        echo _gg_memcmp >> gg/EXPSYMS
-	gg_link_with_replace=yes
-else
-	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
-fi
-
-if test "x$ac_cv_func_strtoul" != "xyes"; then
-	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
-	echo _gg_strtoul >> gg/EXPSYMS
-	gg_link_with_replace=yes
-else
-	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
-fi
-
-if test "x$ac_cv_func_getopt" != "xyes"; then
-	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
-	echo _gg_getopt   >> gg/EXPSYMS
-	echo _gg_opterr   >> gg/EXPSYMS
-	echo _gg_optind   >> gg/EXPSYMS
-	echo _gg_optopt   >> gg/EXPSYMS
-	echo _gg_optreset >> gg/EXPSYMS
-	echo _gg_optarg   >> gg/EXPSYMS
-	gg_link_with_replace=yes
-else
-	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
-fi
-
-if test "x$ac_cv_func_snprintf" != "xyes"; then
-	AC_CHECK_FUNC(_snprintf)
-	if test "x$ac_cv_func__snprintf" = "xyes"; then
-		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
-	else
-		AC_LIBOBJ([snprintf])
-		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-		echo _gg_snprintf >> gg/EXPSYMS
-		gg_link_with_replace=yes
-	fi
-else
-	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
-fi
-
-if test "x$ac_cv_func_vsnprintf" != "xyes"; then
-	AC_CHECK_FUNC(_vsnprintf)
-	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
-		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
-	else
-		if test "x$ac_cv_func_snprintf" = "xyes" -o
-			"x$ac_cv_func__snprintf" = "xyes"; then
-			AC_LIBOBJ([snprintf])
-		fi
-		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-		echo _gg_vsnprintf >> gg/EXPSYMS
-		gg_link_with_replace=yes
-	fi
-else
-	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
-fi
-
-if test "x$ac_cv_func_strlcpy" != "xyes"; then
-	AC_SUBST(REPLACE_STRLCPY, ["#define strlcpy ggstrlcpy"])
-else
-	AC_SUBST(REPLACE_STRLCPY, ["/* using system strlcpy */"])
-fi
-
-if test "x$ac_cv_func_strlcat" != "xyes"; then
-	AC_SUBST(REPLACE_STRLCAT, ["#define strlcat ggstrlcat"])
-else
-	AC_SUBST(REPLACE_STRLCAT, ["/* using system strlcat */"])
-fi
-
-if test "x$ac_cv_func_strcasecmp" != "xyes"; then
-	AC_CHECK_FUNC(stricmp)
-	if test "x$ac_cv_func_stricmp" = "xyes"; then
-		AC_SUBST(REPLACE_STRCASECMP, ["#define strcasecmp stricmp"])
-	else
-		AC_SUBST(REPLACE_STRCASECMP, ["/* please replace strcasecmp */"])
-	fi
-else
-	AC_SUBST(REPLACE_STRCASECMP, ["/* using system strcasecmp */"])
-fi
-
-if test "x$ac_cv_func_strncasecmp" != "xyes"; then
-	AC_CHECK_FUNC(strnicmp)
-	if test "x$ac_cv_func_strnicmp" = "xyes"; then
-		AC_SUBST(REPLACE_STRNCASECMP, ["#define strncasecmp strnicmp"])
-	else
-		AC_SUBST(REPLACE_STRNCASECMP, ["/* please replace strncasecmp */"])
-	fi
-else
-	AC_SUBST(REPLACE_STRNCASECMP, ["/* using system strncasecmp */"])
-fi
-
-if test "x$ac_cv_func_popen" != "xyes"; then
-	AC_CHECK_FUNC(_popen)
-	if test "x$ac_cv_func__popen" = "xyes"; then
-		AC_SUBST(REPLACE_POPEN, ["#define popen _popen"])
-	else
-		AC_SUBST(REPLACE_POPEN, ["/* please replace popen */"])
-	fi
-else
-	AC_SUBST(REPLACE_POPEN, ["/* using system popen */"])
-fi
-
-if test "x$ac_cv_func_pclose" != "xyes"; then
-	AC_CHECK_FUNC(_pclose)
-	if test "x$ac_cv_func__pclose" = "xyes"; then
-		AC_SUBST(REPLACE_PCLOSE, ["#define pclose _pclose"])
-	else
-		AC_SUBST(REPLACE_PCLOSE, ["/* please replace pclose */"])
-	fi
-else
-	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
-fi
-
-dnl Check if we need to build the "replace" convenience library
-
-if test -n "$gg_link_with_replace"; then
-	GGSUBDIRS="lib $GGSUBDIRS"
-	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
-	AC_SUBST(REPLACELIB)
-fi
-
 dnl ========================================================================
 dnl Write output
 
@@ -1205,9 +1066,6 @@ AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir",
 AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES([Makefile
-gg/Makefile
-gg/lib/Makefile
-gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
 input/null/Makefile
@@ -1240,15 +1098,12 @@ input-shared/Makefile
 filter-shared/Makefile
 demos/Makefile
 include/Makefile
-include/ggi/system.h
 include/ggi/Makefile
 include/ggi/input/Makefile
 include/ggi/internal/Makefile
-include/ggi/internal/gg_replace.h
 doc/Makefile
 doc/man/Makefile
 regress/Makefile
-regress/gg/Makefile
 regress/gii/Makefile
 m4/Makefile
 libgii.conf
