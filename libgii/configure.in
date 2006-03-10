@@ -120,6 +120,9 @@ GGI_CC_CAN_AMASK
 dnl ========================================================================
 dnl User selectable options
 
+GG_INST_PATH
+GG_UNINST_PATH
+
 AC_ARG_ENABLE(memdebug,
 [  --enable-memdebug       include memory usage debugging code in LibGG],
 use_memdebug=$enableval)
