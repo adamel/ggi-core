@@ -1,0 +1,768 @@
+dnl $Id$
+dnl Process this file with autoconf to produce a configure script.
+
+AC_PREREQ(2.59)
+
+dnl Should perhaps add the ggi-develop ML as the 3rd argument
+dnl to AC_INIT but someone has to take care of the spam...
+AC_INIT([libgg],[0.1.0],[http://www.ggi-project.org/contact.html])
+AC_CONFIG_SRCDIR([gg/init.c])
+AC_CONFIG_MACRO_DIR(m4)
+
+AM_INIT_AUTOMAKE([1.9 foreign])
+
+AM_MAINTAINER_MODE
+
+
+AC_CANONICAL_BUILD
+AC_CANONICAL_HOST
+
+dnl ========================================================================
+dnl Set some defaults
+
+PATHTAG="pAtHTAg"
+TAGLEN="7"
+
+use_debug="yes"
+use_memdebug="no"
+use_conffile="yes"
+
+dnl Bleech, select(2) in winsock does not support non-network fds.
+non_network_fd="yes"
+
+GGDLLIBS=""
+SELECTLIBS=""
+NETLIBS=""
+FD_INCLUDE=""
+TOPLEVELSUBDIRS="include gg regress demos doc m4 dist"
+GGSUBDIRS=""
+DEMOS=""
+
+dnl ========================================================================
+dnl Checks for programs.
+
+AC_PROG_AWK
+AC_PROG_CC
+AC_PROG_CPP
+AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+AC_PROG_RANLIB
+
+dnl Make Objective-C work with automake >= 1.7.x
+AM_CONDITIONAL([am__fastdepOBJC], false)
+
+GGI_SAVE_USER_VARS
+
+LT_INIT([win32-dll])
+
+
+dnl ========================================================================
+dnl Generate libtool
+
+LT_OUTPUT
+
+dnl ========================================================================
+dnl tests for CPU type
+
+GGI_CC_CAN_CPUID
+GGI_CC_CAN_AMASK
+
+dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_ENABLE(memdebug,
+[  --enable-memdebug       include memory usage debugging code in LibGG],
+use_memdebug=$enableval)
+
+
+AC_ARG_ENABLE(mutexes,
+[  --enable-mutexes=TYPE   force the kind of mutexes to use
+                            (builtin, pthread or win32)],
+mutextype="$enableval")
+AC_ARG_ENABLE(debug,
+[  --disable-debug         build without run-time debugging (speed freaks)],
+use_debug=$enableval)
+
+
+GGI_EXTRA_PATHS
+
+dnl
+dnl ========================================================================
+dnl Checks for platform specificas
+
+GGI_CHECK_DLOPEN
+GGI_CHECK_STRING_FUNCS
+GGI_CC_CHECK4_OPTION([Wall])
+GGI_CC_CHECK4_OPTION([pedantic])
+GGI_CHECK_IMPLICIT_DECLARATIONS
+
+dnl font-lock-mode prettyfier '
+dnl ========================================================================
+dnl Checks for libraries.
+
+
+dnl Replace `main' with a function in -lICE:
+dnl AC_CHECK_LIB(ICE, main)
+dnl Replace `main' with a function in -lSM:
+dnl AC_CHECK_LIB(SM, main)
+dnl Replace `main' with a function in -lX11:
+dnl AC_CHECK_LIB(X11, main)
+dnl Replace `main' with a function in -ldinput:
+dnl AC_CHECK_LIB(dinput, main)
+dnl Replace `main' with a function in -ldl:
+dnl AC_CHECK_LIB(dl, main)
+dnl Replace `main' with a function in -ldxguid:
+dnl AC_CHECK_LIB(dxguid, main)
+dnl Replace `main' with a function in -lgdi32:
+dnl AC_CHECK_LIB(gdi32, main)
+dnl Replace `main' with a function in -lm:
+dnl AC_CHECK_LIB(m, main)
+
+
+dnl ========================================================================
+dnl Checks for header files.
+
+AC_PATH_X
+AC_HEADER_STDC
+AC_HEADER_TIME
+AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
+	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
+	sys/param.h unistd.h fcntl.h signal.h sched.h malloc.h 	\
+	limits.h netinet/in.h arpa/inet.h netdb.h 		\
+	asm/sharp_ts.h						\
+	linux/h3600_ts.h					\
+	termios.h windows.h shlobj.h				\
+	c_asm.h							\
+	ApplicationServices/ApplicationServices.h		\
+	)
+
+AC_CHECK_HEADERS(sys/sysctl.h, [], [],
+	[#ifdef HAVE_SYS_TYPES_H
+	 # include <sys/types.h>
+	 #endif
+	 #ifdef HAVE_SYS_PARAM_H
+	 # include <sys/param.h>
+	 #endif])
+
+AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
+	[#ifdef HAVE_WINDOWS_H
+	 # include <windows.h>
+	 #endif
+	 #define DIRECTINPUT_VERSION 0x0700])
+
+AC_CHECK_HEADERS([sys/fbio.h])
+AC_CHECK_HEADERS([vgl.h], [], [],
+	[#ifdef HAVE_SYS_FBIO_H
+	 # include <sys/fbio.h>
+	 #endif])
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+
+AC_C_CONST
+AC_C_INLINE
+AC_TYPE_SIZE_T
+AC_DIAGNOSE([obsolete],[AC_STRUCT_ST_RDEV:
+	your code should no longer depend upon `HAVE_ST_RDEV', but
+	`HAVE_STRUCT_STAT_ST_RDEV'.  Remove this warning and
+	the `AC_DEFINE' when you adjust the code.])
+AC_CHECK_MEMBERS([struct stat.st_rdev],[AC_DEFINE(HAVE_ST_RDEV, 1,
+			    [Define to 1 if your `struct stat' has `st_rdev'.
+			     Deprecated, use `HAVE_STRUCT_STAT_ST_RDEV'
+			     instead.])])
+
+dnl check for socklen_t
+dnl Define HAVE_SOCKLEN_T if found.
+if test "$ac_cv_header_sys_socket_h" = "yes"; then
+
+	AC_MSG_CHECKING([whether socklen_t is available])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+		#include <sys/types.h>
+		#include <sys/socket.h>
+		#ifdef HAVE_SYS_UN_H
+		#include <sys/un.h>
+		#endif]], [[socklen_t len;]])],[AC_MSG_RESULT(yes)
+		AC_DEFINE([HAVE_SOCKLEN_T], [1],
+			[Define if socklen_t type is supported.])],[AC_MSG_RESULT(no)])
+fi
+
+
+dnl Hack for cross-compiling to win32
+if test "$CC" = "i386-mingw32-gcc"; then
+  ac_cv_c_bigendian=no
+else
+  AC_C_BIGENDIAN
+fi
+
+dnl Not supported by new libtool
+dnl AM_SYS_SYMBOL_UNDERSCORE
+
+if test "x$cross_compiling" = "xyes"; then
+  AC_MSG_WARN([
+  You are using a cross-compiler, please set the SIZEOF_* defines in config.h
+  properly before compiling this package. Also check that the typedefs and
+  defines in include/ggi/system.h are correct.
+])
+fi
+
+
+GGI_CHECK_TYPES
+
+dnl The gg subdirectory does not exist when $builddir != $srcdir
+mkdir -p gg
+cp "$srcdir/gg/EXPSYMS.in" gg/EXPSYMS
+if test "$have_64bit_int" = "yes"; then
+	GGI_CC_CAN_INT64
+	if test "$ggi_cv_cc_can_int64" = "no"; then
+		# We need quad!
+		cat "$srcdir/gg/EXPSYMS.quad" >> gg/EXPSYMS
+	fi
+fi
+
+AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ggi_cv_cc_can_int64" = "no")
+
+
+if test "$ac_cv_header_sys_time_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <sys/time.h>'
+elif test "$ac_cv_header_time_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <time.h>'
+elif test "$ac_cv_header_winsock2_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <winsock2.h>	/* defines struct timeval */'
+elif test "$ac_cv_header_winsock_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
+fi
+
+if test "$ac_cv_header_c_asm_h" = "yes"; then
+  C_ASM_INCLUDE='#include <c_asm.h> /* for asm, fasm, dasm */'
+fi
+
+if test "x$ac_cv_c_bigendian" = "xyes"; then 
+  GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
+else
+  GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
+fi
+
+if test "$ac_cv_header_inttypes_h" = "yes"; then
+  INTTYPES_INCLUDE='#include <inttypes.h>'
+else
+  INTTYPES_INCLUDE=''
+  AC_DEFINE(GG_NEED_INTTYPES, 1,
+	    [Tell libgg to define integer types for building])
+fi
+
+case "${host}" in
+alpha*)
+	arch_cpu="alpha"
+	;;
+i386-* | i486-* | i586-* | i686-* | i786-* )
+	arch_cpu="ia32"
+	;;
+powerpc-*)
+	arch_cpu="ppc"
+	;;
+sparc64-* | sparc-* )
+	arch_cpu="sparc"
+	;;
+*)
+	arch_cpu=""
+	AC_DEFINE(HAVE_NO_CPUID, 1,
+		  [Define if there is no way to check CPU ID])
+	AC_DEFINE(HAVE_NO_SWARTYPE_IMPLEMENTATION, 1,
+		  [Undefine when there is an implementation for ggGetSwarType])
+	;;
+esac
+
+AM_CONDITIONAL(ARCH_ALPHA, test "x${arch_cpu}" = "xalpha")
+AM_CONDITIONAL(ARCH_IA32, test "x${arch_cpu}" = "xia32")
+AM_CONDITIONAL(ARCH_PPC, test "x${arch_cpu}" = "xppc")
+AM_CONDITIONAL(ARCH_SPARC, test "x${arch_cpu}" = "xsparc")
+
+GGI_DLLEXT
+GGI_CHECKOS
+
+dnl ========================================================================
+dnl Checks for library functions.
+
+AC_FUNC_MEMCMP
+AC_TYPE_SIGNAL
+AC_FUNC_VPRINTF
+
+dnl Must undefine select here :-(
+unset ac_cv_func_select
+
+dnl AC_CHECK_LIB works on Cygwin, but not on MinGW32
+dnl
+AC_CHECK_LIB(c, select,
+	ac_cv_func_select="yes",
+	ac_cv_func_select="no")
+
+if test "x$ac_cv_func_select" = "xno"; then
+	AC_MSG_CHECKING([for select in -lwsock32])
+	save_LIBS="$LIBS"
+	save_CC="$CC"
+	LIBS="$LIBS -lwsock32"
+	CC="$SHELL ./libtool --mode=link $CC"
+	if test "$ac_cv_header_winsock2_h" = "yes"; then
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock2.h>]], [[select(0, NULL, NULL, NULL, NULL);
+			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
+			SELECTLIBS="$SELECTLIBS -lwsock32"
+			NETLIBS="$NETLIBS -lwsock32"
+			FD_INCLUDE="#include <winsock2.h>"],[ac_cv_func_select="no"])
+	elif test "$ac_cv_header_winsock_h" = "yes"; then
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock.h>]], [[select(0, NULL, NULL, NULL, NULL);
+			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
+			SELECTLIBS="$SELECTLIBS -lwsock32"
+			NETLIBS="$NETLIBS -lwsock32"
+			FD_INCLUDE="#include <winsock.h>"],[ac_cv_func_select="no"])
+	else
+		ac_cv_func_select="no"
+	fi
+	LIBS="$save_LIBS"
+	CC="$save_CC"
+	AC_MSG_RESULT($ac_cv_func_select)
+fi
+
+
+AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
+	readlink sched_yield atexit on_exit	\
+	connect gethostbyname popen pclose	\
+	)
+
+AC_REPLACE_FUNCS(strtoul getopt)
+
+case "${host}" in
+ *-*-mingw | *-*-cygwin)
+	dnl Remark inet_aton() is available,
+	dnl but header is broken...
+	ac_cv_func_inet_aton="no"
+	;;
+ *)
+	AC_CHECK_FUNCS(inet_aton)
+	;;
+esac
+
+dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
+dnl should go here instead of above.
+
+AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
+		  Sleep GetSystemTimeAsFileTime)
+
+if test "x$ac_cv_func_usleep" = "xyes"; then
+  AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
+	    [Define to 1 to use `usleep' for ggUSleep/ggUSlumber.])
+  GGI_USLEEP_VOID
+  GGI_USLEEP_999999
+elif test "x$ac_cv_func_Sleep" = "xyes"; then
+  AC_DEFINE(GG_USLEEP_USE_W32SLEEP, 1,
+            [Define to 1 to use win32 `Sleep' for ggUSleep/ggUSlumber.])
+elif test "x$ac_cv_func_select" = "xyes"; then
+  AC_DEFINE(GG_USLEEP_USE_SELECT, 1,
+            [Define to 1 to use `select' for ggUSleep/ggUSlumber.])
+dnl TODO: test select with zero fdset before continuing else produce error
+dnl (maybe this is already tested by autoconf suite?)
+else
+  AC_MSG_ERROR([Could not find a usable sleep/usleep function.])
+fi
+
+if test "x$ac_cv_func_gettimeofday" = "xyes"; then
+  AC_DEFINE(GG_CURTIME_USE_GETTIMEOFDAY, 1,
+            [Define to 1 to use `gettimeofday' for ggCurTime.])
+elif test "x$ac_cv_func_GetSystemTimeAsFileTime" = "xyes"; then
+  AC_DEFINE(GG_CURTIME_USE_GETSYSTEMTIMEASFILETIME, 1,
+            [Define to 1 to use win32 `GetSystemTimeAsFileTime' for ggCurTime.])
+else
+  AC_MSG_ERROR([Could not find a usable function for ggCurTime.])
+fi
+
+if test "x$ac_cv_func_atexit" = "xno"; then
+  if test "x$ac_cv_func_on_exit" = "xyes"; then
+     GG_ATEXIT="#define atexit(f) on_exit((void (*)(int,void*))f,NULL)"
+  else
+     AC_MSG_ERROR(No atexit alternative on this system.)
+  fi
+else
+  GG_ATEXIT=""
+fi
+
+if test "x$ac_cv_func_connect" = "xno"; then
+  AC_CHECK_LIB(c, connect, ,
+    AC_CHECK_LIB(socket,connect,NETLIBS="$NETLIBS -lsocket")
+  )
+fi
+
+if test "x$ac_cv_func_gethostbyname" = "xno"; then
+  AC_CHECK_LIB(c, gethostbyname, ,
+    AC_CHECK_LIB(nsl,gethostbyname,NETLIBS="$NETLIBS -lnsl")
+  )
+fi
+
+if test "x$ac_cv_func_nanosleep" = "xno"; then
+  AC_CHECK_LIB(rt, nanosleep,
+	GGDLLIBS="$GGDLLIBS -lrt"
+	AC_DEFINE(HAVE_NANOSLEEP, 1,
+		  [Define if you have the `nanosleep' function])
+	,
+	AC_CHECK_LIB(posix4, nanosleep,
+		GGDLLIBS="$GGDLLIBS -lposix4"
+		AC_DEFINE(HAVE_NANOSLEEP, 1,
+			  [Define if you have the `nanosleep' function])
+	)
+  )
+fi
+
+if test "x$ac_cv_func_sched_yield" = "xno"; then
+   AC_CHECK_LIB(posix4, sched_yield,
+	GGDLLIBS="$GGDLLIBS -lposix4"
+	AC_DEFINE(HAVE_SCHED_YIELD, 1,
+		  [Define if you have the sched_yield function])
+)
+fi
+
+dnl Mutextype autodetection
+GGI_MUTEXTYPE
+
+dnl Add the Threadlib to link against
+GGDLLIBS="$GGDLLIBS $THREADLIBS"
+
+
+AC_MSG_CHECKING(what kind of mutexes to use)
+AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
+AM_CONDITIONAL(WIN32LOCK, test "$mutextype" = "win32")
+AM_CONDITIONAL(BUILTINLOCK, test "$mutextype" = "builtin")
+if test "$mutextype" = "builtin"; then
+	GGSUBDIRS=ggtick
+fi
+AC_MSG_RESULT($mutextype)
+
+
+dnl ========================================================================
+dnl Checks for target-specific libraries and headers
+
+AC_PATH_XTRA
+
+dnl ===============================================================================
+dnl System specific things
+
+if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
+  AC_DEFINE(SYMBOL_UNDERSCORE, 1,
+	    [Define if symbols are prefixed with underscore])
+fi
+
+AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
+if test "$use_memdebug" = "yes"; then
+  AC_CHECK_LIB(c, __malloc_hook, 
+	       AC_DEFINE(HAVE_MALLOC_HOOK, 1,
+			 [Define if your libc has a __malloc_hook for debug])
+	       )
+  AC_DEFINE(GG_MEMDEBUG, 1, [Define if you want memory usage debugging code])
+fi
+
+
+dnl ========================================================================
+dnl Finally add some flags
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+AM_CFLAGS="$AM_CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+if test "x$use_debug" != "xno"; then
+  case " $CFLAGS $AM_CFLAGS " in
+  *" -DDEBUG "*) ;; # -DDEBUG already present, don't add.
+  *) AM_CFLAGS="$AM_CFLAGS -DDEBUG" ;;
+  esac
+
+  if test "x$ac_cv_prog_cc_g" = "xyes"; then
+    case " $CFLAGS $AM_CFLAGS " in
+    *" -g "*) ;; # -g already present, don't add.
+    *) AM_CFLAGS="$AM_CFLAGS -g" ;;
+    esac
+  fi
+fi
+
+
+if test "$ac_cv_c_compiler_gnu" = "yes"; then
+
+    GGI_CC_CHECK4_OPTION([std=gnu99])
+
+    # Common warning flags
+    AM_CFLAGS="$AM_CFLAGS -Wpointer-arith -Wsign-compare"
+    AM_CFLAGS="$AM_CFLAGS -Wstrict-prototypes -Wswitch"
+    AM_CFLAGS="$AM_CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
+
+    # Advanced warning flags
+    AM_CFLAGS="$AM_CFLAGS -Wnested-externs -Wredundant-decls"
+    AM_CFLAGS="$AM_CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
+    if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
+      AM_CFLAGS="$AM_CFLAGS -Werror-implicit-function-declaration"
+    fi
+
+    # Buggy warning flag
+    # AM_CFLAGS="$AM_CFLAGS -Wconversion"
+
+    # Super advanced (only used for building releases)
+    # AM_CFLAGS="$AM_CFLAGS -Werror"
+fi
+
+
+dnl the gcc-builtin __PRETTY_FUNCTION__ is a non portable GNU extension
+dnl but is used throughout the regression tests.
+dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <stdio.h>
+]], [[
+int main(void) {
+  printf("Hello, %s !\n", __PRETTY_FUNCTION__);
+  return 0;
+}
+]])],[],[AM_CFLAGS="$AM_CFLAGS -D__PRETTY_FUNCTION__=\\\"?\\\""])
+
+# Check for darwin at the very end and set up the Objective C compiler
+# We do this here so that we get the full CFLAGS into OBJCFLAGS
+case "${host}" in
+  *-*-darwin* | *-*-rhapsody*)
+	OBJC="$CC"
+	OBJCFLAGS="$CFLAGS $AM_CFLAGS"
+	OBJCDEPMODE="$CCDEPMODE"
+	OBJCCOMPILE="$CCCOMPILE"
+	AC_SUBST(OBJC)
+	AC_SUBST(OBJCFLAGS)
+        dnl automake 1.6.x doesn't like
+        dnl this OBJCDEPMODE, but it is required
+        dnl to make compile the quartz target
+        dnl with automake 1.7.x
+        dnl So it's better to ignore the warning.
+        AC_SUBST(OBJCDEPMODE)
+	AC_SUBST(OBJCCOMPILE)
+	;;
+  *)
+	;;
+esac
+
+
+dnl ========================================================================
+dnl Fixup exports of replacement for missing functions from libgg
+
+if test "x$ac_cv_func_memcmp_working" != "xyes"; then
+	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
+        echo _gg_memcmp >> gg/EXPSYMS
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
+fi
+
+if test "x$ac_cv_func_strtoul" != "xyes"; then
+	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
+	echo _gg_strtoul >> gg/EXPSYMS
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
+fi
+
+if test "x$ac_cv_func_getopt" != "xyes"; then
+	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
+	echo _gg_getopt   >> gg/EXPSYMS
+	echo _gg_opterr   >> gg/EXPSYMS
+	echo _gg_optind   >> gg/EXPSYMS
+	echo _gg_optopt   >> gg/EXPSYMS
+	echo _gg_optreset >> gg/EXPSYMS
+	echo _gg_optarg   >> gg/EXPSYMS
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
+fi
+
+if test "x$ac_cv_func_snprintf" != "xyes"; then
+	AC_CHECK_FUNC(_snprintf)
+	if test "x$ac_cv_func__snprintf" = "xyes"; then
+		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
+	else
+		AC_LIBOBJ([snprintf])
+		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
+		echo _gg_snprintf >> gg/EXPSYMS
+		gg_link_with_replace=yes
+	fi
+else
+	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
+fi
+
+if test "x$ac_cv_func_vsnprintf" != "xyes"; then
+	AC_CHECK_FUNC(_vsnprintf)
+	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
+	else
+		if test "x$ac_cv_func_snprintf" = "xyes" -o
+			"x$ac_cv_func__snprintf" = "xyes"; then
+			AC_LIBOBJ([snprintf])
+		fi
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
+		echo _gg_vsnprintf >> gg/EXPSYMS
+		gg_link_with_replace=yes
+	fi
+else
+	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
+fi
+
+if test "x$ac_cv_func_strlcpy" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCPY, ["#define strlcpy ggstrlcpy"])
+else
+	AC_SUBST(REPLACE_STRLCPY, ["/* using system strlcpy */"])
+fi
+
+if test "x$ac_cv_func_strlcat" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCAT, ["#define strlcat ggstrlcat"])
+else
+	AC_SUBST(REPLACE_STRLCAT, ["/* using system strlcat */"])
+fi
+
+if test "x$ac_cv_func_strcasecmp" != "xyes"; then
+	AC_CHECK_FUNC(stricmp)
+	if test "x$ac_cv_func_stricmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRCASECMP, ["#define strcasecmp stricmp"])
+	else
+		AC_SUBST(REPLACE_STRCASECMP, ["/* please replace strcasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRCASECMP, ["/* using system strcasecmp */"])
+fi
+
+if test "x$ac_cv_func_strncasecmp" != "xyes"; then
+	AC_CHECK_FUNC(strnicmp)
+	if test "x$ac_cv_func_strnicmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRNCASECMP, ["#define strncasecmp strnicmp"])
+	else
+		AC_SUBST(REPLACE_STRNCASECMP, ["/* please replace strncasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRNCASECMP, ["/* using system strncasecmp */"])
+fi
+
+if test "x$ac_cv_func_popen" != "xyes"; then
+	AC_CHECK_FUNC(_popen)
+	if test "x$ac_cv_func__popen" = "xyes"; then
+		AC_SUBST(REPLACE_POPEN, ["#define popen _popen"])
+	else
+		AC_SUBST(REPLACE_POPEN, ["/* please replace popen */"])
+	fi
+else
+	AC_SUBST(REPLACE_POPEN, ["/* using system popen */"])
+fi
+
+if test "x$ac_cv_func_pclose" != "xyes"; then
+	AC_CHECK_FUNC(_pclose)
+	if test "x$ac_cv_func__pclose" = "xyes"; then
+		AC_SUBST(REPLACE_PCLOSE, ["#define pclose _pclose"])
+	else
+		AC_SUBST(REPLACE_PCLOSE, ["/* please replace pclose */"])
+	fi
+else
+	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
+fi
+
+dnl Check if we need to build the "replace" convenience library
+
+if test -n "$gg_link_with_replace"; then
+	GGSUBDIRS="lib $GGSUBDIRS"
+	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
+	AC_SUBST(REPLACELIB)
+fi
+
+dnl ========================================================================
+dnl Write output
+
+GGI_RESTORE_USER_VARS
+
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = "xNONE" && prefix=$ac_default_prefix
+test "x$exec_prefix" = "xNONE" && exec_prefix='${prefix}'
+
+AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
+		[Set to install path])
+
+AC_SUBST(INTTYPES_INCLUDE)
+AC_SUBST(TIMEVAL_INCLUDE)
+AC_SUBST(C_ASM_INCLUDE)
+AC_SUBST(GGI_8)
+AC_SUBST(GGI_16)
+AC_SUBST(GGI_32)
+AC_SUBST(GGI_64)
+AC_SUBST(GGI_DEFINE_INT64)
+AC_SUBST(GGI_ENDIAN)
+AC_SUBST(GG_ATEXIT)
+
+AC_SUBST(TOPLEVELSUBDIRS)
+AC_SUBST(GGSUBDIRS)
+AC_SUBST(INPUTSUBDIRS)
+AC_SUBST(INPUTMODULES)
+AC_SUBST(FILTERSUBDIRS)
+AC_SUBST(FILTERMODULES)
+AC_SUBST(TCPCONV)
+AC_SUBST(DEMOS)
+
+AC_SUBST(GGDLLIBS)
+AC_SUBST(SELECTLIBS)
+AC_SUBST(NETLIBS)
+AC_SUBST(FD_INCLUDE)
+AC_SUBST(AM_CFLAGS)
+AC_SUBST(AM_CPPFLAGS)
+AC_SUBST(AM_LDFLAGS)
+
+dnl Use static_* to substitute into files where values shouldn't
+dnl dynamicly change.  Makefiles need to be able to dynamicly change
+dnl paths between build and install and shouldn't use these static_*.
+dnl Files that will be installed must always show the final location where
+dnl they will reside and should use these static_* values.
+dnl Ensure that all static_* are fully expanded.
+
+eval static_libdir="$libdir"
+old_val=""
+until test "$static_libdir" = "$old_val"; do
+	old_val="$static_libdir"
+	eval static_libdir="$static_libdir"
+done
+
+eval static_sysconfdir="$sysconfdir"
+old_val=""
+until test "$static_sysconfdir" = "$old_val"; do
+      old_val="$static_sysconfdir"
+      eval static_sysconfdir="$static_sysconfdir"
+done
+
+case "${host}" in
+ *-*-mingw*)
+	dnl Find a relative path that takes us from static_sysconfdir
+	dnl to static_libdir.
+	GGI_SYSCONF_TO_LIB
+	dnl The relative path from sysconfdir to sysconfdir is simple.
+	ggi_sysconfdir="."
+	;;
+ *)
+	dnl Usually good to use an absolute path.
+	ggi_sysconfdir_to_libdir="$static_libdir/$ggi_subdir"
+	ggi_sysconfdir="$static_sysconfdir/$ggi_subdir"
+	;;
+esac
+
+AC_SUBST(static_libdir)
+AC_SUBST(static_sysconfdir)
+
+AC_CONFIG_HEADERS([config.h])
+
+AC_CONFIG_FILES([Makefile
+gg/Makefile
+gg/lib/Makefile
+gg/ggtick/Makefile
+demos/Makefile
+include/Makefile
+include/ggi/system.h
+include/ggi/Makefile
+include/ggi/internal/Makefile
+include/ggi/internal/gg_replace.h
+doc/Makefile
+doc/man/Makefile
+regress/Makefile
+regress/gg/Makefile
+m4/Makefile
+])
+AC_OUTPUT
