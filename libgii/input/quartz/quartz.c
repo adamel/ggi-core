@@ -25,8 +25,9 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-events.h>
 #include "quartz.h"
 
 
@@ -63,14 +64,14 @@ int QuartzInit(quartz_priv *priv)
 }
 
 
-int QuartzFinishLaunch(gii_input *inp)
+int QuartzFinishLaunch(struct gii_source *src)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 
 	LIB_ASSERT(priv != NULL, "invalid argument");
 
 	if (priv->theWindow != NULL) {
-		return QuartzInitEventHandler(inp);
+		return QuartzInitEventHandler(src);
 	}
 
 	return GGI_OK;
@@ -85,9 +86,9 @@ int QuartzExit(quartz_priv *priv)
 }
 
 
-int QuartzUninitEventHandler(gii_input *inp)
+int QuartzUninitEventHandler(struct gii_source *src)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 	OSStatus err;
 
 	LIB_ASSERT(priv != NULL, "invalid argument");
@@ -109,21 +110,21 @@ int QuartzUninitEventHandler(gii_input *inp)
 	return GGI_OK;
 }
 
-int QuartzInitEventHandler(gii_input *inp)
+int QuartzInitEventHandler(struct gii_source *src)
 {
-	quartz_priv *priv = QUARTZ_PRIV(inp);
+	quartz_priv *priv = QUARTZ_PRIV(src);
 	OSStatus err;
 
 	LIB_ASSERT(priv != NULL, "invalid argument");
 	LIB_ASSERT(priv->theWindow != NULL, "invalid window reference");
 
 	err = InstallWindowEventHandler(priv->theWindow, NewEventHandlerUPP(DefaultWindowEventHandler),
-			NUM_EVENTS(defaultWindowEvents), defaultWindowEvents, (void *)inp,
+			NUM_EVENTS(defaultWindowEvents), defaultWindowEvents, (void *)src,
 			&priv->windowHandler);
 	LIB_ASSERT(err == noErr, "an error occured during window handler installation.\n");
 
 	err = InstallApplicationEventHandler(NewEventHandlerUPP(DefaultApplicationEventHandler),
-			NUM_EVENTS(defaultApplicationEvents), defaultApplicationEvents, (void *)inp,
+			NUM_EVENTS(defaultApplicationEvents), defaultApplicationEvents, (void *)src,
 			&priv->applicationHandler);
 	LIB_ASSERT(err == noErr, "an error occured during application handler installation.\n");
 

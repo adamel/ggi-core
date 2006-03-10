@@ -103,7 +103,7 @@ int touchscreen_sendvalinfo(gii_input *inp, int val)
 
   int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getvalinfo);
   
-  _giiEventBlank(&ev, size);
+  giiEventBlank(&ev, size);
   
   ev.any.size   = size;
   ev.any.type   = evCommand;
@@ -114,7 +114,7 @@ int touchscreen_sendvalinfo(gii_input *inp, int val)
   
   *VI = ts_valinfo[val];
   
-  return _giiEvQueueAdd(inp, &ev);
+  return giiPostEvent(inp, &ev);
 }
 
 
@@ -128,7 +128,7 @@ int touchscreen_senddevinfo(gii_input * inp)
   
   DPRINT_MISC("touchscreen sending devinfo\n");
   
-  _giiEventBlank(&ev, size);
+  giiEventBlank(&ev, size);
   
   ev.any.size   = size;
   ev.any.type   = evCommand;
@@ -138,7 +138,7 @@ int touchscreen_senddevinfo(gii_input * inp)
   dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
   *dinfo = *(TOUCHSCREEN_PRIV(inp)->dev_info);
   
-  return _giiEvQueueAdd(inp, &ev);
+  return giiPostEvent(inp, &ev);
 }
 
 
@@ -333,7 +333,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
     {
       DPRINT_EVENTS("touchscreen: valuator (%d,%d)\n", x, y);
       
-      _giiEventBlank(&ev, sizeof(gii_val_event));
+      giiEventBlank(&ev, sizeof(gii_val_event));
       ev.any.type   = evValAbsolute;
       ev.any.size   = sizeof(gii_val_event);
       ev.any.origin = inp->origin;
@@ -343,7 +343,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.val.value[0] = x;
       ev.val.value[1] = y;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
       sent |= emValAbsolute;
     }
 
@@ -354,7 +354,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       touchscreen_pentoscreen(&x, &y);
       DPRINT_EVENTS("touchscreen: pmove event (%d,%d)\n", x, y);
 
-      _giiEventBlank(&ev, sizeof(gii_pmove_event));
+      giiEventBlank(&ev, sizeof(gii_pmove_event));
       
       ev.pmove.size   = sizeof(gii_pmove_event);
       ev.pmove.type   = evPtrAbsolute;
@@ -365,13 +365,13 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.pmove.z      = 0;
       ev.pmove.wheel  = 0;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
       sent |= emPtrAbsolute;
     }
   
   if (inp->curreventmask & (emPtrButtonPress | emPtrButtonRelease))
     {
-      _giiEventBlank(&ev, sizeof(gii_pbutton_event));
+      giiEventBlank(&ev, sizeof(gii_pbutton_event));
       if ((inp->curreventmask & emPtrButtonPress) &&
 	  pressure && !tshook->is_pressed)
 	{
@@ -396,7 +396,7 @@ gii_event_mask touchscreen_handledata(gii_input *inp,
       ev.pmove.origin = inp->origin;
       ev.pbutton.button = 1;
       
-      _giiEvQueueAdd(inp, &ev);
+      giiPostEvent(inp, &ev);
     }
 
   return sent;

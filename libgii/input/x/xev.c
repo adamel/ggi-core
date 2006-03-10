@@ -28,6 +28,8 @@
 
 #include "config.h"
 #include "xev.h"
+#include <ggi/gii.h>
+#include <ggi/internal/gii_debug.h>
 #include <X11/keysym.h>
 #include <X11/Xutil.h>
 

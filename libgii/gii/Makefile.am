@@ -10,7 +10,7 @@ INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include \
 libgii_la_LIBADD = $(builtins_libs) $(top_builddir)/gg/libgg.la $(SELECTLIBS)
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = builtins.c dl.c gii.c init.c unix.c
+libgii_la_SOURCES = builtins.c gii.c select.c
 BUILT_SOURCES = $(top_builddir)/gii/builtins.inc
 libgii_la_LDFLAGS = $(extra_libraries) $(builtins_flags) \
 	-version-info 1:1:0 -no-undefined \

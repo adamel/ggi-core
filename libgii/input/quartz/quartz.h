@@ -45,24 +45,26 @@ typedef struct {
 	EventHandlerRef windowHandler;
 	EventHandlerRef applicationHandler;
 	int (*resizefunc)(WindowRef theWindow, Rect orig, Rect prev, Rect cur);
+
+	uint32_t nerve;
 } quartz_priv;
 
 #define QUARTZ_PRIV(inp)  ((quartz_priv *)inp->priv)
 
 
 int QuartzInit(quartz_priv *priv);
-int QuartzFinishLaunch(gii_input *inp);
+int QuartzFinishLaunch(struct gii_source *src);
 int QuartzExit(quartz_priv *priv);
 
-int GII_quartz_seteventmask(gii_input *inp, gii_event_mask evm);
-int GII_quartz_geteventmask(gii_input *inp);
-gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg);
+int GII_quartz_seteventmask(struct gii_source *src, gii_event_mask evm);
+int GII_quartz_geteventmask(struct gii_source *src);
+int GII_quartz_eventpoll(struct gii_source *src);
 
-int GII_quartz_getselectfdset(gii_input *inp, fd_set *readfds);
+int GII_quartz_getselectfdset(struct gii_source *src, fd_set *readfds);
 
 gii_event_mask transEvent2Mask(const EventRef theEvent);
-int QuartzUninitEventHandler(gii_input *inp);
-int QuartzInitEventHandler(gii_input *inp);
+int QuartzUninitEventHandler(struct gii_source *src);
+int QuartzInitEventHandler(struct gii_source *src);
 
 OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 		EventRef event, void *userData);

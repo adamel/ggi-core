@@ -265,19 +265,6 @@ struct gg_target_iter {
 /* Prepare the given iterator to generate target specifications */
 GGAPIFUNC int ggConfigIterTarget(struct gg_target_iter *iter);
 
-/******* Legacy interface. DEPRECATED ********/
-
-/* This will return the first found location */
-GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
-				    const char *version);
-
-/*
- * The function will always fail currently, but the symbol is there
- * to not break builds
- */
-GGAPIFUNC int ggConfigExpandAlias(const void *confhandle, const char *list_in,
-				  char *list_out, size_t outmax);
-
 /*
 ******************************************************************************
  Dynamic module and other scope look-up abstraction
@@ -303,37 +290,12 @@ GGAPIFUNC gg_scope ggNewScope(const char * location, void *handle,
 			      ggfunc_scope_get *get,
 			      ggfunc_scope_del *del);
 
-
-/******* Legacy interface. DEPRECATED ********/
-
-typedef void *gg_module;
-
-#define GG_MODULE_NULL	NULL
-#define GG_MODULE_GLOBAL 1
-
-/* Dynamicly load file */
-GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
-
-/* Try to match name in conf and load the resulting filename */
-GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name,
-				  const char *version, int flags);
-
-/* Get Address of symbol in module */
-GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
-
-/* Unload a module and free resources */
-GGAPIFUNC void ggFreeModule(gg_module module);
-
 /*
 ******************************************************************************
  Parsing functions
 ******************************************************************************
 */
 
-/* Read the first matching option from an option file into the corresponding
-   result entry */
-GGAPIFUNC int ggGetFileOpt(FILE *fp, const char **optnames,
-			   char **results, int ressize);
 
 GGAPIFUNC const char *ggParseTarget(const char *str, char *target, int max);
 

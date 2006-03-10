@@ -1,7 +1,7 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = config cpuinfo demo inputinfo \
-		filter scope tasksched
+		filter scope tasksched api
 
 INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
 	-I${top_builddir} ${X_CFLAGS}
@@ -15,6 +15,7 @@ cpuinfo_LDADD = ${LIBGG}
 tasksched_LDADD = ${LIBGG}
 scope_LDADD = ${LIBGG}
 config_LDADD = ${LIBGG}
+api_LDADD = ${LIBGG}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 

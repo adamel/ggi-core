@@ -70,14 +70,14 @@ static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
 
 	/* at least one of the fds is readable -> send information event */
 
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event));
+	giiEventBlank(&ev, sizeof(gii_cmd_nodata_event));
 
 	ev.any.size=sizeof(gii_cmd_nodata_event);
 	ev.any.type=evInformation;
 	ev.any.origin=inp->origin;
 	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
 	/* fixme - be more precise ! */
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	return evInformation;
 }
@@ -110,7 +110,7 @@ static void send_devinfo(gii_input *inp)
 	gii_cmddata_getdevinfo *dinfo;
 	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
-	_giiEventBlank(&ev, size);
+	giiEventBlank(&ev, size);
 	
 	ev.any.size   = size;
 	ev.any.type   = evCommand;
@@ -120,7 +120,7 @@ static void send_devinfo(gii_input *inp)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 

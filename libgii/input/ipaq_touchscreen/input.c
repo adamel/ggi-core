@@ -66,7 +66,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
 
     DPRINT_MISC("ipaq_touchscreen sending devinfo\n");
     
-    _giiEventBlank(&ev, size);
+    giiEventBlank(&ev, size);
     
     ev.any.size   = size;
     ev.any.type   = evCommand;
@@ -76,7 +76,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
     dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
     *dinfo = touchscreen_devinfo;
     
-    _giiEvQueueAdd(inp, &ev);
+    giiPostEvent(inp, &ev);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -96,7 +96,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
     }
 
     if (inp->curreventmask & emPtrAbsolute && new_event.pressure) {
-	_giiEventBlank(&ev, sizeof(gii_pmove_event));
+	giiEventBlank(&ev, sizeof(gii_pmove_event));
 	
 	ev.pmove.size   = sizeof(gii_pmove_event);
 	ev.pmove.type   = evPtrAbsolute;
@@ -109,13 +109,13 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 
 	DPRINT_EVENTS("ipaq_touchscreen: Generated pmove event (%d,%d)!\n",
 		      ev.pmove.x, ev.pmove.y);
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	tshook->sent |= emPtrAbsolute;
     }
 
     if (inp->curreventmask & (emPtrButtonPress | emPtrButtonRelease)) {
-	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+	giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	if (inp->curreventmask & emPtrButtonPress &&
 	    new_event.pressure && !tshook->is_pressed) {
 	    /* touches surface */
@@ -137,7 +137,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 	ev.pmove.origin = inp->origin;
 	ev.pbutton.button = 1;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
     }
 }
 

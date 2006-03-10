@@ -25,6 +25,8 @@
 ******************************************************************************
 */
 
+#include <ggi/gii-events.h>
+
 /* Connection states. */
 #define GIITCP_NOCONN		0
 #define GIITCP_LISTEN		1
@@ -32,6 +34,8 @@
 
 #define GIITCP_BUFSIZE	512
 typedef struct {
+	uint32_t nerve;
+	uint32_t origin;
 	int state;
 	int listenfd;
 	int fd;

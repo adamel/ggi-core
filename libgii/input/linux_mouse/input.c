@@ -29,7 +29,8 @@
 
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
@@ -89,6 +90,8 @@ typedef struct {
 	struct termios old_termios;
 	MouseType *type;
 	int readonly;
+	uint32_t origin;
+	uint32_t nerve;
 } l_mouse_priv;
 
 #define L_MOUSE_PRIV(inp)  ((l_mouse_priv *) inp->priv)
@@ -163,10 +166,10 @@ static const char *serialfailstr =
 "         Your mouse may not work as expected.\n";
 
 
-static int do_mouse_open(gii_input *inp, char *filename,
+static int do_mouse_open(struct gii_source *src, char *filename,
 			 int dtr, int rts, int baud)
 {
-	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
+	l_mouse_priv *mhook = L_MOUSE_PRIV(src);
 	int ispipe = 0;
 
 	mhook->readonly = 0;
@@ -376,19 +379,19 @@ static void libvga_to_options(char *str, char *options)
 	while (sscanf(str, " %s%n", buf, &len) == 1) {
 		
 		if (strcasecmp(buf, "SetRTS") == 0) {
-			strcat(options, "r1");
+			ggstrlcat(options, "r1", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "ClearRTS") == 0) {
-			strcat(options, "r0");
+			ggstrlcat(options, "r0", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "LeaveRTS") == 0) {
 			/* nothing to do */
 		} else
 		if (strcasecmp(buf, "SetDTR") == 0) {
-			strcat(options, "d1");
+			ggstrlcat(options, "d1", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "ClearDTR") == 0) {
-			strcat(options, "d0");
+			ggstrlcat(options, "d0", MAX_OPTLEN);
 		} else
 		if (strcasecmp(buf, "LeaveDTR") == 0) {
 			/* nothing to do */
@@ -459,14 +462,14 @@ static int get_from_XF86Config(const char *filename,
 				ggstrlcpy(_devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
 			} else if (0==strncasecmp(lineptr,"BaudRate",8)) {
 				lineptr+=6;
-				strcat(options, "b");
+				ggstrlcat(options, "b", MAX_OPTLEN);
 				ggstrlcat(options,get_value_from_XF86Config(lineptr),10);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearRTS",8)) {
-				strcat(options, "r0");
+				ggstrlcat(options, "r0", MAX_OPTLEN);
 				OptionCount++;
 			} else if (0==strncasecmp(lineptr,"ClearDTR",8)) {
-				strcat(options, "d0");
+				ggstrlcat(options, "d0", MAX_OPTLEN);
 				OptionCount++;
 			} 
 			if (OptionCount>3) {
@@ -497,7 +500,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 
 	/* supply defaults for missing bits */
 	if (*_devname == '\0') {
-		strcpy(_devname, "/dev/mouse");
+		ggstrlcpy(_devname, "/dev/mouse", MAX_OPTLEN);
 	}
 
 	if (*protname == '\0' || strcmp(protname, "auto") == 0) {
@@ -515,16 +518,16 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 
 			dirname = ggGetUserDir();
 			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				sprintf(fname, "%s%s", dirname, appendstr);
+				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, _devname)
 				    == 0) {
 					return;
 				}
 			}
 
-			dirname = giiGetConfDir();
+			dirname = ggGetEnv(libgii, "CONFDIR");
 			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				sprintf(fname, "%s%s", dirname, appendstr);
+				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, _devname)
 				    == 0) {
 					return;
@@ -533,7 +536,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 		} while (0);
 
 		if (strncmp(_devname, "/dev/gpm", 8) == 0) {
-			strcpy(protname, "msc");
+			ggstrlcpy(protname, "msc", MAX_OPTLEN);
 			return;
 		}
 #ifdef HAVE_LINUX_DEVICE_CHECK
@@ -545,10 +548,10 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 			    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
 				switch (MINOR(m_stat.st_rdev)) {
 				case 1:
-					strcpy(protname, "ps2");
+					ggstrlcpy(protname, "ps2", MAX_OPTLEN);
 					return;
 				default:
-					strcpy(protname, "bm");
+					ggstrlcpy(protname, "bm", MAX_OPTLEN);
 					return;
 				}
 			}
@@ -563,7 +566,7 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 			if (len > 0 && len < 1024) {
 				buf[len] = '\0';
 				if (strstr(buf, "gpm") != NULL) {
-					strcpy(protname, "msc");
+					ggstrlcpy(protname, "msc", MAX_OPTLEN);
 					return;
 				}
 			}
@@ -626,9 +629,9 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_mouse_close(gii_input *inp)
+static void GII_mouse_close(struct gii_source *src)
 {
-	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
+	l_mouse_priv *mhook = L_MOUSE_PRIV(src);
 
 	DPRINT_MISC("linux_mouse cleanup\n");
 	
@@ -642,14 +645,21 @@ static int GII_mouse_close(gii_input *inp)
 	free(mhook);
 
 	DPRINT_MISC("linux_mouse: exit OK.\n");
-
-	return 0;
 }
 
+static const char* driver  = "input-linux-mouse";
+static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
+EXPORTFUNC int GIIdl_linux_mouse(struct gii_source *src,
+			      const char * target,
+			      const char *args,
+			      void *argptr);
+
+int GIIdl_linux_mouse(struct gii_source *src,
+			      const char * target,
+			      const char *args,
+			      void *argptr)
 {
 	l_mouse_priv *mhook;
 	char protname[MAX_OPTLEN+1];
@@ -658,12 +668,17 @@ int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
 	char argstring[MAX_OPTLEN+1+128];
 	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
-	gii_input *mouseinp;
 	const char *spec = "";
 	
-	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
-		    args, argptr);
 
+	DPRINT_LIBS("GIIdl_linux_mouse(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->module.name = driver;
+	src->module.version = version;
+	
 	/* Initialize */
 	if (args && *args) {
 		spec = args;
@@ -680,7 +695,7 @@ int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
 	}
 
 	/* allocate mouse private structure */
-	if ((mhook = inp->priv = malloc(sizeof(l_mouse_priv))) == NULL) {
+	if ((mhook = src->priv = malloc(sizeof(l_mouse_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
@@ -688,32 +703,22 @@ int GIIdl_linux_mouse(gii_input *inp, const char *args, void *argptr)
  	/* Open mouse */
 	mhook->type = mice_types + mindex;
 
-	if ((ret = do_mouse_open(inp, _devname, dtr, rts, baud)) < 0) {
+	if ((ret = do_mouse_open(src, _devname, dtr, rts, baud)) < 0) {
 		free(mhook);
 		return ret;
 	}
 
-	inp->GIIseteventmask   = NULL;
-	inp->GIIgeteventmask   = NULL;
-	inp->GIIgetselectfdset = NULL;
-	inp->GIIclose = GII_mouse_close;
-
-	inp->targetcan = 0;
-	inp->curreventmask = 0;
-
-	inp->maxfd = 0;
-
+	src->ops.close = GII_mouse_close;
+	
 	/* protname length is (guaranteed to have been) checked above */
 	snprintf(argstring, MAX_OPTLEN+1+128,
-		"input-mouse:%d,%s", mhook->fd, mhook->type->name);
-
-	if ((mouseinp = giiOpen(argstring, NULL)) == NULL) {
-		GII_mouse_close(inp);
+		 "input-mouse:%d,%s", mhook->fd, mhook->type->name);
+	
+	if ((giiOpen(src->module.stem, argstring, NULL)) != GGI_OK) {
+		GII_mouse_close(src);
 		return GGI_ENODEVICE;
 	}
-
-	inp = giiJoinInputs(inp, mouseinp);
-
+	
 	DPRINT_MISC("linux_mouse fully up\n");
 
 	return 0;

@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -37,11 +38,12 @@
 #include <fcntl.h>
 
 #include <linux/joystick.h>
-#include "config.h"
-#include <ggi/internal/gii.h>
+
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>
+#include <ggi/gii-keyboard.h>
+
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -54,6 +56,8 @@
 
 typedef struct joystick_hook
 {
+	uint32_t origin;
+	uint32_t nerve;
 	int fd;
 
 	unsigned char num_axes;
@@ -64,21 +68,22 @@ typedef struct joystick_hook
 
 } JoystickHook;
 
-#define JOYSTICK_HOOK(inp)	((JoystickHook *) inp->priv)
+#define JOYSTICK_HOOK(src)	((JoystickHook *) src->priv)
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static gii_cmddata_getdevinfo linux_joy_devinfo =
+static struct gii_cmddata_devinfo linux_joy_devinfo =
 {
 	"Linux Joystick",		/* long device name */
-	"ljoy",				/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emKey |	emValuator,		/* can_generate */
 	0, 0				/* filled in later */
 };
 
-static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
+static struct gii_cmddata_valinfo linux_joy_valinfo[MAX_NR_JAXES] =
 {
     {	0,				/* valuator number */
     	"Side to side",			/* long valuator name */
@@ -108,7 +113,7 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
 
 
 
-static int GII_joystick_init(gii_input *inp, const char *filename)
+static int GII_joystick_init(struct gii_source *src, const char *filename)
 {
 	JoystickHook *priv;
 	int version;
@@ -143,7 +148,7 @@ static int GII_joystick_init(gii_input *inp, const char *filename)
 	}
 
 	if (ioctl(fd, JSIOCGNAME(sizeof(name)), name) < 0) {
-		strcpy(name, "Unknown");
+		ggstrlcpy(name, "Unknown", sizeof(name));
 	}
 
 	DPRINT("Linux_joy: Joystick driver name `%s'.\n", name);
@@ -176,34 +181,34 @@ static int GII_joystick_init(gii_input *inp, const char *filename)
 		priv->num_buttons = MAX_NR_JBUTTONS;
 	}
 
-	linux_joy_devinfo.num_axes   =priv->num_axes;
+	linux_joy_devinfo.num_valuators   =priv->num_axes;
 	linux_joy_devinfo.num_buttons=priv->num_buttons;
 	
 	priv->fd = fd;
-	inp->priv = priv;
+	src->priv = priv;
 
 	DPRINT("Linux_joy: init OK.\n");
 
 	return 0;
 }
 
-static void GII_joystick_exit(gii_input *inp)
+static void GII_joystick_exit(struct gii_source *src)
 {
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(src);
 
 	close(priv->fd);
 	priv->fd = -1;
 
 	free(priv);
-	inp->priv = NULL;
+	src->priv = NULL;
 
 	DPRINT("Linux_joy: exit OK.\n");
 }
 
 static inline gii_event_mask
-GII_joystick_handle_data(gii_input *inp)
+GII_joystick_handle_data(struct gii_source *src)
 {
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(src);
 
 	struct js_event js;
 
@@ -234,11 +239,11 @@ GII_joystick_handle_data(gii_input *inp)
 		DPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
 				js.value);
 
-		_giiEventBlank(&ev, sizeof(gii_val_event));
+		giiEventBlank(&ev, sizeof(gii_val_event));
 
 		ev.any.type   = evValAbsolute;
 		ev.any.size   = sizeof(gii_val_event);
-		ev.any.origin = inp->origin;
+		ev.any.origin = src->origin;
 		ev.val.first  = 0;
 		ev.val.count  = priv->num_axes;
 
@@ -246,7 +251,7 @@ GII_joystick_handle_data(gii_input *inp)
 			ev.val.value[i] = priv->axes[i];
 		}
 
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(src, &ev);
 
 		result |= emValAbsolute;
 		break;
@@ -263,17 +268,17 @@ GII_joystick_handle_data(gii_input *inp)
 		DPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
 				js.value);
 
-		_giiEventBlank(&ev, sizeof(gii_key_event));
+		giiEventBlank(&ev, sizeof(gii_key_event));
 
 		ev.any.type   = js.value ? evKeyPress : evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
-		ev.any.origin = inp->origin;
+		ev.any.origin = src->origin;
 		ev.key.modifiers = 0;
 		ev.key.button = 1 + js.number;
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
 
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(src, &ev);
 
 		result |= (1 << ev.any.type);
 		break;
@@ -287,166 +292,43 @@ GII_joystick_handle_data(gii_input *inp)
 	return result;
 }
 
-static gii_event_mask GII_joystick_poll(gii_input *inp, void *arg)
+static int GII_joystick_poll(struct gii_source *src)
 {
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
-	gii_event_mask result = 0;
-
-	DPRINT_EVENTS("GII_joystick_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_joystick_poll(%p, %p) called\n", src);
 	
-	if (arg != NULL) {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_joystick_poll: dummypoll\n");
-			return 0;
-		}
-	}
-
-	while (1) {
-		fd_set readset = inp->fdset;
-		struct timeval t = {0,0};
-		int rc;
-
-		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0) break;
-
-		result |= GII_joystick_handle_data(inp);
-	}
-
-	return result;
+	GII_joystick_handle_data(src);
+	return GII_OP_POLLAGAIN;
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_linux_joy_senddevinfo(gii_input *inp)
-{
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
-	
-	gii_cmddata_getdevinfo *DI;
-	
-	gii_event ev;
-
-
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
-		       sizeof(gii_cmddata_getdevinfo));
-	
-	ev.any.size   = sizeof(gii_cmd_nodata_event) +
-		        sizeof(gii_cmddata_getdevinfo);
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	DI = (gii_cmddata_getdevinfo *) ev.cmd.data;
-
-	*DI = linux_joy_devinfo;
-	
-	DI->num_axes    = priv->num_axes;
-	DI->num_buttons = priv->num_buttons;
-
-	return _giiEvQueueAdd(inp, &ev);
-}
-
-static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32_t val)
-{
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
-	
-	gii_cmddata_getvalinfo *VI;
-
-	gii_event ev;
-
-
-	if (val >= priv->num_axes) return GGI_ENOSPACE;
-	
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
-		       sizeof(gii_cmddata_getvalinfo));
-	
-	ev.any.size   = sizeof(gii_cmd_nodata_event) +
-		         sizeof(gii_cmddata_getvalinfo);
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETVALINFO;
-
-
-	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
-
-	*VI = linux_joy_valinfo[(val < 2) ? val : 2];
-	
-	if (val >= 2) {
-		char buf[20];
-	
-		snprintf(buf, 20, "%u", val);
-
-		VI->number = val;
-		ggstrlcat(VI->longname, buf, sizeof(VI->longname));
-		ggstrlcat(VI->shortname, buf, sizeof(VI->shortname));
-	}
-
-	return _giiEvQueueAdd(inp, &ev);
-}
-
-static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
-{
-	JoystickHook *priv = JOYSTICK_HOOK(inp);
-	
-	if ((ev->any.target != inp->origin) &&
-	    (ev->any.target != GII_EV_TARGET_ALL)) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		return GII_linux_joy_senddevinfo(inp);
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
-	
-		uint32_t i;
-		gii_cmddata_getvalinfo *vi;
-		
-		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
-		
-		if (vi->number == GII_VAL_QUERY_ALL) {
-			for (i=0; i < priv->num_axes; i++) {
-				GII_linux_joy_sendvalinfo(inp, i);
-			}
-			return 0;
-		}
-
-		return GII_linux_joy_sendvalinfo(inp, vi->number);
-	}
-
-	return GGI_EEVUNKNOWN;  /* Unknown command */
-}
-
-
-/* ---------------------------------------------------------------------- */
-
-
-static int GII_linux_joy_close(gii_input *inp)
+static void GII_linux_joy_close(struct gii_source *src)
 {
 	DPRINT_MISC("Linux_joy close\n");
 
-	if (JOYSTICK_HOOK(inp)) {
-		GII_joystick_exit(inp);
+	if (JOYSTICK_HOOK(src)) {
+		GII_joystick_exit(src);
 	}
 
-	return 0;
+	return;
 }
 
 
-EXPORTFUNC int GIIdl_linux_joy(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_linux_joy(struct gii_source *src,
+				const char *target,
+				const char *args,
+				void *argptr);
 
-int GIIdl_linux_joy(gii_input *inp, const char *args, void *argptr)
+int GIIdl_linux_joy(struct gii_source *src,
+		const char *target,
+		const char *args,
+		void *argptr)
 {
 	int ret;
 	const char *filename = "/dev/js0";
+	JoystickHook *priv;
 
 	DPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
@@ -456,37 +338,36 @@ int GIIdl_linux_joy(gii_input *inp, const char *args, void *argptr)
 		filename = args;
 	}
 
-	if(_giiRegisterDevice(inp,&linux_joy_devinfo,linux_joy_valinfo)==0) {
+	/* allocate private stuff */
+	priv = malloc(sizeof(JoystickHook));
+	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if ((ret = GII_joystick_init(inp, filename)) < 0) {
+	priv->origin = giiAddDevice(src, &linux_joy_devinfo,
+					linux_joy_valinfo);
+	if (priv->origin == 0) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
+	
+	if ((ret = GII_joystick_init(src, filename)) < 0) {
 		return ret;
 	}
 	
-	/* We leave these on the default handlers
-	 *	inp->GIIseteventmask = _GIIstdseteventmask;
-	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 */
-	inp->GIIeventpoll = GII_joystick_poll;
-	inp->GIIclose = GII_linux_joy_close;
-	inp->GIIsendevent = GII_linux_joy_sendevent;
-
-	inp->targetcan = emKey | emValuator;
-	inp->GIIseteventmask(inp, emKey | emValuator);
+	src->ops.poll = GII_joystick_poll;
+	src->ops.close = GII_linux_joy_close;
 
 	/*
-	  inp->devinfo    = &xdevinfo;	 FIXME ! Length ! 
-	  xdevinfo.origin = inp->origin;
+	  src->devinfo    = &xdevinfo;	 FIXME ! Length ! 
+	  xdevinfo.origin = src->origin;
 	*/
 
-	inp->maxfd = JOYSTICK_HOOK(inp)->fd + 1;
-	FD_SET(JOYSTICK_HOOK(inp)->fd, &inp->fdset);
+	if (giiSetNerveReadFD(src, &priv->nerve, priv->fd) < 0) {
+		GII_linux_joy_close(src);
+		return GGI_ENODEVICE;
+	}
 
-	/* Send initial cmdDevInfo event */
-	GII_linux_joy_senddevinfo(inp);
-	
 	DPRINT_MISC("linux_joy fully up\n");
 
 	return 0;

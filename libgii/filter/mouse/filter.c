@@ -35,12 +35,13 @@
 #include <strings.h>
 #endif
 
-#include <ggi/internal/gg.h>
+#include <ggi/gg.h>
+#include <ggi/errors.h>
+#include <ggi/gii.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
-
-static void send_devinfo(gii_input *inp);
 
 enum maptype { 
 	MAP_KEY,
@@ -105,17 +106,17 @@ typedef struct {
 	uint32_t modifiers;
 } fmouse_priv;
 
-static void fmouse_send_pbutton(gii_input *inp, uint8_t type, uint32_t nr)
+static void fmouse_send_pbutton(struct gii_source *src, uint8_t type, uint32_t nr)
 {
 	gii_event ev;
 
-	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+	giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	ev.pbutton.type = type;
 	ev.pbutton.size = sizeof(gii_pbutton_event);
-	ev.pbutton.origin = inp->origin;
+	ev.pbutton.origin = src->origin;
 	ev.pbutton.target = GII_EV_TARGET_ALL;
 	ev.pbutton.button = nr;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 }
 
 
@@ -149,24 +150,18 @@ static int32_t gettrans(struct transform *tf,double invalue) {
 #define HASABS 2
 
 static int
-GII_fmouse_handler(gii_input *inp, gii_event *event)
+GII_fmouse_handler(struct gii_source *src, gii_event *event)
 {
-	fmouse_priv   *priv = inp->priv;
+	fmouse_priv   *priv = src->priv;
 	mapping_entry *entry;
 	int ret = 0;
 	int has = 0;
 	int invalue=0;
-	static int di_sent=0;
+	
 	gii_pmove_event pmrel,pmabs;
 	
-	/* Did we already send the device info record ? Do so, if we didn't. */
-	if (di_sent==0) { 
-		di_sent=1;
-		send_devinfo(inp); 
-	}
-	
 	DPRINT_MISC("filter-mouse: Filt check.\n");
-	if (event->any.origin==inp->origin) 
+	if (event->any.origin==src->origin) 
 		return 0;	/* avoid recursion ! */
 	DPRINT_MISC("filter-mouse: Real check.\n");
 
@@ -181,17 +176,17 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	 * get sent after evaluating all rules. We should probably keep the
 	 * absolute events between calls.
 	 */
-	_giiEventBlank((gii_event *)&pmrel, sizeof(gii_pmove_event));
+	giiEventBlank((gii_event *)&pmrel, sizeof(gii_pmove_event));
 	pmrel.type = evPtrRelative;
 	pmrel.size = sizeof(gii_pmove_event);
-	pmrel.origin = inp->origin;
+	pmrel.origin = src->origin;
 	pmrel.target = GII_EV_TARGET_ALL;
 	pmrel.x = pmrel.y = pmrel.z = pmrel.wheel = 0;
 
-	_giiEventBlank((gii_event *)&pmabs, sizeof(gii_pmove_event));
+	giiEventBlank((gii_event *)&pmabs, sizeof(gii_pmove_event));
 	pmabs.type = evPtrAbsolute;
 	pmabs.size = sizeof(gii_pmove_event);
-	pmabs.origin = inp->origin;
+	pmabs.origin = src->origin;
 	pmabs.target = GII_EV_TARGET_ALL;
 	pmabs.x = pmabs.y = pmabs.z = pmabs.wheel = 0;
 
@@ -255,7 +250,7 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 				has |= HASABS;
 				break;
 			case MAP_BUTTON:
-				fmouse_send_pbutton(inp, 
+				fmouse_send_pbutton(src, 
 					invalue ? evPtrButtonPress :
 						evPtrButtonRelease,
 					entry->todata.button);
@@ -268,10 +263,10 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	DPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
 
 	if (has&HASABS) {
-		_giiEvQueueAdd(inp, (gii_event *) &pmabs);
+		giiPostEvent(src, (gii_event *) &pmabs);
 	}
 	if (has&HASREL) {
-		_giiEvQueueAdd(inp, (gii_event *) &pmrel);
+		giiPostEvent(src, (gii_event *) &pmrel);
 	}
 	
 	if (ret) DPRINT_MISC("filter-mouse: Eating event.\n");
@@ -279,12 +274,12 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	return ret;
 }
 
-static int GII_fmouse_close(gii_input *inp)
+static void GII_fmouse_close(struct gii_source *src)
 {
-	fmouse_priv   *priv = inp->priv;
+	fmouse_priv   *priv = src->priv;
 	mapping_entry *entry,*next;
 
-	DPRINT_MISC("GII_fmouse_close(%p) called\n", inp);
+	DPRINT_MISC("GII_fmouse_close(%p) called\n", src);
 
 	entry=priv->entry;
 	while(entry) {
@@ -294,39 +289,18 @@ static int GII_fmouse_close(gii_input *inp)
 	}
 
 	free(priv);
-
-	return 0;
 }
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"Mouse filter",	/* long device name */
-	"mouf",		/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
+	1,
 	4,		/* num_buttons	(no supported device have more) */
 	0		/* num_axes 	(only for valuators) */
 };
-
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
 
 static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) {
 	int x;
@@ -457,7 +431,7 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 		}
 	}
 
-	dirname = giiGetConfDir();
+	dirname = ggGetEnv(libgii, "CONFDIR");
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
 
 		snprintf(fname, 2048, "%s%s", dirname, appendstr);
@@ -469,20 +443,33 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 	return 1;	/* Failure */
 }
 
+static const char* driver  = "filter-mouse";
+static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_filter_mouse(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_filter_mouse(struct gii_source *src,
+				  const char * target,
+				  const char *args,
+				  void *argptr);
 
-int GIIdl_filter_mouse(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_mouse(struct gii_source *src,
+		       const char * target,
+		       const char *args,
+		       void *argptr)
 {
 	fmouse_priv   *priv;
 
-	DPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
-		    args ? args : "");
-
+	DPRINT_LIBS("GIIdl_filter_mouse(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->module.name = driver;
+	src->module.version = version;
+	
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if(giiAddDevice(src,&devinfo,NULL)==0) {
 	  free(priv);
 	  return GGI_ENOMEM;
 	}
@@ -491,9 +478,9 @@ int GIIdl_filter_mouse(gii_input *inp, const char *args, void *argptr)
 	priv->modifiers = 0;
         fmouse_loadmap(args,priv);
 	
-	inp->priv       = priv;
-	inp->GIIhandler = GII_fmouse_handler;
-	inp->GIIclose   = GII_fmouse_close;
+	src->priv       = priv;
+	src->ops.filter = GII_fmouse_handler;
+	src->ops.close  = GII_fmouse_close;
 
 	DPRINT_MISC("filter-mouse fully up\n");
 

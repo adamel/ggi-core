@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/gii.h>
-#include <ggi/internal/gii_debug.h>
+#include <ggi/gii-events.h>
+#include <ggi/gii-keyboard.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 

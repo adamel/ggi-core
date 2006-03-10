@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "linux_evdev.h"
+#include <ggi/gii-keyboard.h>
 #include <errno.h>
 
 #ifdef HAVE_UNISTD_H
@@ -34,10 +35,10 @@
 #endif
 
 static gii_event_mask
-dispatch_pmove(struct gii_input *inp, struct input_event *event,
+dispatch_pmove(struct gii_source *src, struct input_event *event,
 	       gii_event *ev)
 {
-	_giiEventBlank(ev, sizeof(gii_pmove_event));
+	giiEventBlank(ev, sizeof(gii_pmove_event));
 
 	switch (event->code) {
 	case REL_X:
@@ -58,19 +59,19 @@ dispatch_pmove(struct gii_input *inp, struct input_event *event,
 
 	ev->any.size   = sizeof(gii_pmove_event);
 	ev->any.type   = evPtrRelative;
-	ev->any.origin = inp->origin;
+	ev->any.origin = src->origin;
 
 	return emPtrRelative;
 }
 
 
 static gii_event_mask
-dispatch_pbutton(struct gii_input *inp, struct input_event *event,
+dispatch_pbutton(struct gii_source *src, struct input_event *event,
 		 gii_event *ev)
 {
 	int ret;
 
-	_giiEventBlank(ev, sizeof(gii_pbutton_event));
+	giiEventBlank(ev, sizeof(gii_pbutton_event));
 
 	switch (event->value) {
 	case 0:
@@ -91,7 +92,7 @@ dispatch_pbutton(struct gii_input *inp, struct input_event *event,
 	}
 
 	ev->any.size = sizeof(gii_pbutton_event);
-	ev->any.origin = inp->origin;
+	ev->any.origin = src->origin;
 	ev->pbutton.button = event->code + 1 - BTN_MOUSE;
 
 	return ret;
@@ -99,11 +100,12 @@ dispatch_pbutton(struct gii_input *inp, struct input_event *event,
 
 
 static gii_event_mask
-dispatch_key(struct gii_input *inp, struct input_event *event, gii_event *ev)
+dispatch_key(struct gii_source *src, struct input_event *event,
+	gii_event *ev)
 {
 	int ret;
 
-	_giiEventBlank(ev, sizeof(gii_key_event));
+	giiEventBlank(ev, sizeof(gii_key_event));
 
 	switch (event->value) {
 	case 0:
@@ -123,7 +125,7 @@ dispatch_key(struct gii_input *inp, struct input_event *event, gii_event *ev)
 	}
 
 	ev->any.size = sizeof(gii_key_event);
-	ev->any.origin = inp->origin;
+	ev->any.origin = src->origin;
 
 	ev->key.modifiers = 0;
 	ev->key.button = event->code;
@@ -134,7 +136,7 @@ dispatch_key(struct gii_input *inp, struct input_event *event, gii_event *ev)
 		 * passing arg 2 of `GII_levdev_key2label' with different 
 		 * width due to prototype
 		 */
-		ev->key.label = GII_levdev_key2label(inp, event->code);
+		ev->key.label = GII_levdev_key2label(src, event->code);
 
 		ev->key.sym = ev->key.label;
 	} else {
@@ -147,13 +149,14 @@ dispatch_key(struct gii_input *inp, struct input_event *event, gii_event *ev)
 
 
 static gii_event_mask
-dispatch_rel(struct gii_input *inp, struct input_event *event, gii_event *ev)
+dispatch_rel(struct gii_source *src, struct input_event *event,
+		gii_event *ev)
 {
-	_giiEventBlank(ev, sizeof(gii_val_event));
+	giiEventBlank(ev, sizeof(gii_val_event));
 
 	ev->any.type   = evValRelative;
 	ev->any.size   = sizeof(gii_val_event);
-	ev->any.origin = inp->origin;
+	ev->any.origin = src->origin;
 	ev->val.first  = event->code;
 	ev->val.count  = 1;
 	ev->val.value[0] = event->value;
@@ -163,13 +166,14 @@ dispatch_rel(struct gii_input *inp, struct input_event *event, gii_event *ev)
 
 
 static gii_event_mask
-dispatch_abs(struct gii_input *inp, struct input_event *event, gii_event *ev)
+dispatch_abs(struct gii_source *src, struct input_event *event,
+		gii_event *ev)
 {
-	_giiEventBlank(ev, sizeof(gii_val_event));
+	giiEventBlank(ev, sizeof(gii_val_event));
 
 	ev->any.type   = evValAbsolute;
 	ev->any.size   = sizeof(gii_val_event);
-	ev->any.origin = inp->origin;
+	ev->any.origin = src->origin;
 	ev->val.first  = event->code;
 	ev->val.count  = 1;
 	ev->val.value[0] = event->value;
@@ -178,12 +182,12 @@ dispatch_abs(struct gii_input *inp, struct input_event *event, gii_event *ev)
 }
 
 
-typedef gii_event_mask (func_dispatcher)(struct gii_input *inp,
+typedef gii_event_mask (func_dispatcher)(struct gii_source *src,
 				    struct input_event *event,
 				    gii_event *ev);
 
 static gii_event_mask
-dispatch_event(struct gii_input *inp, struct input_event *event)
+dispatch_event(struct gii_source *src, struct input_event *event)
 {
 	func_dispatcher	*dispatcher;
 	gii_event ev;
@@ -244,9 +248,9 @@ dispatch_event(struct gii_input *inp, struct input_event *event)
 		return 0;
 	}
 
-	ret = dispatcher(inp, event, &ev);
+	ret = dispatcher(src, event, &ev);
 
-	if (ret) _giiEvQueueAdd(inp, &ev);
+	if (ret) giiPostEvent(src, &ev);
 
 	return ret;
 }
@@ -254,34 +258,19 @@ dispatch_event(struct gii_input *inp, struct input_event *event)
 
 #define MAX_EVENTS	64
 
-gii_event_mask
-GII_levdev_poll(struct gii_input *inp, void *arg)
+int GII_levdev_poll(struct gii_source *src)
 {
-	gii_levdev_priv *priv = inp->priv;
+	gii_levdev_priv *priv = src->priv;
 	struct input_event evbuf[MAX_EVENTS];
 	unsigned int i;
 	int read_len;
 	int ret;
 
-	DPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", src);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return 0;
-	}
-
-	if (arg == NULL) {
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			return 0;
-		}
-	} else {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_levdev_poll: dummypoll\n");
-			return 0;
-		}
 	}
 
 	/* The evdev docs guarantee that only complete events will be read. */
@@ -299,14 +288,14 @@ GII_levdev_poll(struct gii_input *inp, void *arg)
 		/* Error, we try again next time */
 		if (errno == EAGAIN) return 0; /* Don't print warning here */
 		perror("Levdev: Error reading events");
-		return 0;
+		return GII_OP_DONE;
 	}
 
 	/* Dispatch all events and return queued events. */
 	ret = 0;
 	for (i = 0; i < read_len / sizeof(struct input_event); i++) {
-		ret |= dispatch_event(inp, evbuf+i);
+		ret |= dispatch_event(src, evbuf+i);
 	}
 
-	return ret;
+	return GII_OP_DONE;
 }

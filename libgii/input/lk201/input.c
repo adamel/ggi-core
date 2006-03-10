@@ -27,7 +27,9 @@
 ******************************************************************************
 */
 #include "config.h"
-#include <ggi/internal/gii-dl.h>
+#include <ggi/errors.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
@@ -137,6 +139,9 @@ typedef struct {
 	uint32_t modifiers;
 	uint32_t repeatkey; /* last key pressed, used for repeat */
 	unsigned int leds;
+
+	uint32_t origin;
+	uint32_t nerve;
 } l_lk201_priv;
 
 #define PRIVP(inp)	((l_lk201_priv*)(inp->priv))
@@ -152,59 +157,22 @@ static const char *tcsetattrfailstr =
 	"         Your keyboard may not work as expected.\n";
 
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"DEC LK201 Keyboard",		/* long device name */
-	"lkkb",				/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emKey,				/* can_generate */
+	1,
 	MAX_KEYS,			/* num_buttons */
 	0				/* num_axes */
 };
 
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-	
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-	
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-	
-	_giiEvQueueAdd(inp, &ev);
-}
-
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-		ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-			return GGI_EEVNOTARGET;
-	}
-	
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-	
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-	
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
 
 static int 
-do_lk201_open(gii_input *inp, const char *filename)
+do_lk201_open(struct gii_source *src, const char *filename)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
+	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
 	uint8_t tmp[256];
 	
 	priv->readonly = 0;
@@ -222,12 +190,8 @@ do_lk201_open(gii_input *inp, const char *filename)
 			    filename);
 		return GGI_ENODEVICE;
 	}
-	
-	if (priv->fd>=inp->maxfd)
-	{
-		inp->maxfd=priv->fd+1;
-	}
-	FD_SET(priv->fd, &inp->fdset);
+
+	giiSetNerveReadFD(src, &priv->nerve, priv->fd);
 	
 	DPRINT_MISC("lk201: Opened serial port '%s' %s (fd=%d).\n",
 		    filename, priv->readonly ? "ReadOnly" : "Read/Write", priv->fd);
@@ -274,9 +238,9 @@ do_lk201_open(gii_input *inp, const char *filename)
 	return 0;
 }
 
-static int GII_lk201_close(gii_input *inp)
+static void GII_lk201_close(struct gii_source *src)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
+	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
 	
 	DPRINT_MISC("lk201 cleanup\n");
 	
@@ -290,31 +254,29 @@ static int GII_lk201_close(gii_input *inp)
 	free(priv);
 	
 	DPRINT_MISC("lk201: exit OK.\n");
-	
-	return 0;
 }
 
-static void lk201_sendbyte(gii_input *inp, unsigned char byte)
+static void lk201_sendbyte(struct gii_source *src, unsigned char byte)
 {
-	l_lk201_priv *priv=PRIVP(inp);
+	l_lk201_priv *priv=PRIVP(src);
 	int fdflags=fcntl(priv->fd, F_GETFL);
 	
-	DPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte, PRIVP(inp)->fd);
+	DPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte, priv->fd);
 	
 	fcntl(priv->fd, F_SETFL, fdflags & ~O_NONBLOCK);
 	write(priv->fd, (char*)&byte, sizeof(byte));
 	fcntl(priv->fd, F_SETFL, fdflags);
 }
 
-static void lk201_modechange(gii_input *inp, int mode)
+static void lk201_modechange(struct gii_source *src, int mode)
 {
-	DPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n", mode, PRIVP(inp)->nextdiv, PRIVP(inp)->fd);
+	DPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n", mode, PRIVP(src)->nextdiv, PRIVP(src)->fd);
 	
-	lk201_sendbyte(inp, LK_CMD_MODE(mode, PRIVP(inp)->nextdiv--));
+	lk201_sendbyte(src, LK_CMD_MODE(mode, PRIVP(src)->nextdiv--));
 }
 
 /* this function combines the ev.key.modifiers field with the label to create the symbol */
-static inline void lookup_symbol(gii_input *inp, gii_event *ev, uint32_t button)
+static inline void lookup_symbol(struct gii_source *src, gii_event *ev, uint32_t button)
 {
 	if (ev->key.modifiers & GII_MOD_SHIFT)
 	{
@@ -363,15 +325,15 @@ static inline void lookup_symbol(gii_input *inp, gii_event *ev, uint32_t button)
 	}
 }
 
-static void lk201_updateleds(gii_input *inp)
+static void lk201_updateleds(struct gii_source *src)
 {
-	lk201_sendbyte(inp, PRIVP(inp)->leds & LED_LOCK ? LK_LED_ENABLE : LK_LED_DISABLE);
-	lk201_sendbyte(inp, LK_LED(LED_LOCK));
+	lk201_sendbyte(src, PRIVP(src)->leds & LED_LOCK ? LK_LED_ENABLE : LK_LED_DISABLE);
+	lk201_sendbyte(src, LK_LED(LED_LOCK));
 }
 
-static inline void handle_modifier(gii_input *inp, gii_event *ev)
+static inline void handle_modifier(struct gii_source *src, gii_event *ev)
 {
-	l_lk201_priv *priv=PRIVP(inp);
+	l_lk201_priv *priv=PRIVP(src);
 	uint32_t modifier=ev->key.label & GII_KM_MASK;
 	
 	/* update the sym field */
@@ -402,22 +364,22 @@ static inline void handle_modifier(gii_input *inp, gii_event *ev)
 			priv->leds|=LED_LOCK;
 		}
 		
-		lk201_updateleds(inp);
+		lk201_updateleds(src);
 	}
 }
 
 static inline gii_event_mask
-GII_create_key_event(gii_input *inp, uint8_t evtype, uint32_t button)
+GII_create_key_event(struct gii_source *src, uint8_t evtype, uint32_t button)
 {
 	gii_event ev;
 	gii_event_mask retval=0;
-	l_lk201_priv *priv=PRIVP(inp);
+	l_lk201_priv *priv=PRIVP(src);
 	
 	/* setup fields in event structure */
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.type   = evtype;
 	ev.any.size   = sizeof(gii_key_event);
-	ev.any.origin = inp->origin;
+	ev.any.origin = priv->origin;
 	ev.key.button=button;
 	ev.key.modifiers=priv->modifiers;
 	ev.key.label=keylabel[button];
@@ -426,11 +388,11 @@ GII_create_key_event(gii_input *inp, uint8_t evtype, uint32_t button)
 	if (GII_KTYP(ev.key.label)==GII_KT_MOD)
 	{
 		/* this is a modifier then update the modifier field */
-		handle_modifier(inp, &ev);
+		handle_modifier(src, &ev);
 	}
 	else /* this is a normal key, so update the sym field */
 	{
-		lookup_symbol(inp, &ev, button);
+		lookup_symbol(src, &ev, button);
 		
 		if (ev.any.type==evKeyPress)
 		{
@@ -457,11 +419,11 @@ GII_create_key_event(gii_input *inp, uint8_t evtype, uint32_t button)
 		ev.key.sym,  ev.key.label);
 	
 	/* check if the application actually requested this evcent */
-	if ((inp->curreventmask & (1<<evtype)))
+	if ((src->reqmask & (1<<evtype)))
 	{
 		/* we are suppost to send this event
 		   finally queue the key event */
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(src, &ev);
 		
 		retval|=1<<evtype;
 	}
@@ -470,9 +432,9 @@ GII_create_key_event(gii_input *inp, uint8_t evtype, uint32_t button)
 }
 
 static inline gii_event_mask
-GII_keyboard_handle_data(gii_input *inp, unsigned char key)
+GII_keyboard_handle_data(struct gii_source *src, unsigned char key)
 {
-	l_lk201_priv *priv=(l_lk201_priv*)inp->priv;
+	l_lk201_priv *priv=(l_lk201_priv*)src->priv;
 	gii_event_mask mask=0;
 	int loop;
 	
@@ -485,7 +447,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 		case LK_MODECHG_ACK:
 			if (priv->nextdiv>0) {
 				/* there are still modes to change */
-				lk201_modechange(inp, LK_UPDOWN);
+				lk201_modechange(src, LK_UPDOWN);
 			} else if (priv->nextdiv==0) {
 				/* there are still modes to change */
 				/* send the enable 401 command. if we get
@@ -494,7 +456,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 				   Otherwise, we should receive an invalid
 				   mode command (I have not a lk201. Is this
 				   true?) */
-				lk201_sendbyte(inp, LK_ENABLE_401);
+				lk201_sendbyte(src, LK_ENABLE_401);
 
 				priv->nextdiv--;
 
@@ -519,7 +481,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 
 					priv->keydown[loop]=0;
 
-					mask |= GII_create_key_event(inp, evKeyRelease, loop);
+					mask |= GII_create_key_event(src, evKeyRelease, loop);
 				}
 			}
 			break;
@@ -536,13 +498,13 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 							
 					priv->keydown[key]=0;
 					
-					mask|=GII_create_key_event(inp, evKeyRelease, key);
+					mask|=GII_create_key_event(src, evKeyRelease, key);
 							
 				} else {
 					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x pressed\n", key);
 
 					priv->keydown[key]=1;
-					mask|=GII_create_key_event(inp, evKeyPress, key);
+					mask|=GII_create_key_event(src, evKeyPress, key);
 							
 				}
 						
@@ -570,7 +532,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 			
 		/* reset the keyboard and put the mode change events in
 		   motion */
-		lk201_sendbyte(inp, LK_CMD_SET_DEFAULTS);
+		lk201_sendbyte(src, LK_CMD_SET_DEFAULTS);
 		break;
 
 		default:
@@ -583,39 +545,26 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 	return mask;
 }
 
-static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
+static int GII_keyboard_poll(struct gii_source *src)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
+	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
 	unsigned char buf[256];
 	gii_event_mask result = 0;
 	int readlen, i;
 	
-	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_keyboard_poll(%p) called\n", src);
 	
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
-		return 0;
-	}
-	
-	if (arg == NULL) {
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			return 0;
-		}
-	} else {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
-			return 0;
-		}
+		return GGI_OK;
 	}
 	
 	/* Read keyboard data */
 	while ((readlen = read(priv->fd, buf, 256)) > 0) {
 		for (i = 0; i < readlen; i++) {
-			result |= GII_keyboard_handle_data(inp, buf[i]);
+			result |= GII_keyboard_handle_data(src, buf[i]);
 		}
+		/* XXX This is now very broken...
 		if (readlen != 256) break;
 		else {
 			fd_set fds = inp->fdset;
@@ -624,6 +573,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 				return 0;
 			}
 		}
+		*/
 	}
 	
 	if (readlen == 0) {
@@ -638,21 +588,35 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 		perror("Linux-kbd: Error reading keyboard");
 	}
 	
-	return result;
+	return GGI_OK;
 }
 
+static const char* driver  = "input-spaceorb";
+static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_lk201(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_lk201(struct gii_source *src,
+			   const char * target,
+			   const char *args,
+			   void *argptr);
 
-int GIIdl_lk201(gii_input *inp, const char *args, void *argptr)
+int GIIdl_lk201(struct gii_source *src,
+		const char * target,
+		const char *args,
+		void *argptr)
 {
 	l_lk201_priv *priv;
 	const char *_devname = getenv("GII_LK201_OPTIONS");
 	int i;
 	
-	DPRINT_MISC("lk201 starting.(args=\"%s\",argptr=%p)\n",
-		args, argptr);
 	
+	DPRINT_LIBS("GIIdl_lk201(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->module.name = driver;
+	src->module.version = version;
+
 	/* Initialize */
 	if (args && *args) {
 		_devname = args;
@@ -667,16 +631,15 @@ int GIIdl_lk201(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	/* allocate lk201 private structure */
-	if ((priv = inp->priv = malloc(sizeof(l_lk201_priv))) == NULL) {
+	if ((priv = src->priv = malloc(sizeof(l_lk201_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if(giiAddDevice(src,&devinfo,NULL)==0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 	
-	inp->maxfd = 0;
 	priv->have_old_termios = 0;
 	priv->eof=0;
 	priv->rd_state=RDST_IDLE;
@@ -685,19 +648,13 @@ int GIIdl_lk201(gii_input *inp, const char *args, void *argptr)
 	
 	memset(priv->keydown, 0, sizeof(priv->keydown));
 	
-	if ((i = do_lk201_open(inp, _devname)) < 0) {
+	if ((i = do_lk201_open(src, _devname)) < 0) {
 		free(priv);
 		return i;
 	}
 	
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIclose = GII_lk201_close;
-	inp->GIIeventpoll = GII_keyboard_poll;
-	
-	inp->targetcan = emKey;
-	inp->GIIseteventmask(inp, inp->targetcan);
-
-	send_devinfo(inp);
+	src->ops.close = GII_lk201_close;
+	src->ops.poll = GII_keyboard_poll;
 	
 	DPRINT_MISC("lk201 fully up\n");
 	

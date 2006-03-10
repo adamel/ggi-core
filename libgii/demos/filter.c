@@ -80,7 +80,7 @@ static void test_showevent(gii_event *ev)
 	}
 }
 
-static void test_gii_poll(gii_input_t inp, struct timeval *tval)
+static void test_gii_poll(gii_input inp, struct timeval *tval)
 {
 	gii_event_mask	mask;
 	gii_event	event;
@@ -118,28 +118,40 @@ int main(int argc, char **argv)
 	int x;
 	struct timeval tval;
 
-	gii_input_t inp;
-	gii_input_t filt;
-
+ 	gii_input inp;
+	
 	/* Initialize the GII library. This must be called before any other
 	 * GII function.
 	 */
-	if (giiInit() != 0) {
+	if (ggInitAPI(libgii) != 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
+	
+	/* Create a new stem
+	 */
+	if((inp = ggNewStem()) == NULL) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_exit;
+	}
+	/* Bless that stem with the LibGII API.
+	 */
+	if(ggAttach(libgii, inp) < 0) {
+		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+			argv[0]);
+		goto do_del_stem;
+	}
 
 	/* Open some input.
 	 */
-	inp = giiOpen("input-stdin", NULL);
-	if (inp == NULL) {
+	if(giiOpen(inp, "input-stdin", NULL) <= 0) {
 		fprintf(stderr, "%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
-		giiExit();
-		exit(1);
+		goto do_detach;
 	}
-
+	
 	printf("Doing test of input-stdin.\n");
 	for(x = 0; x < 5; x++) {
 		tval.tv_sec = 0;
@@ -147,27 +159,29 @@ int main(int argc, char **argv)
 		test_gii_poll(inp, &tval);
 	}
 	printf("Now adding save and mouse filters.\n");
-
-	filt=giiOpen("filter-mouse", NULL);
-	if (filt == NULL) {
+	
+	if (giiOpen(inp, "filter-mouse", NULL) <= 0) {
 		fprintf(stderr,	"%s: warning: unable to open filter-mouse.\n",argv[0]);
 	}
-	inp=giiJoinInputs(inp,filt);
-	filt=giiOpen("filter-save:evlog", NULL);
-	if (filt == NULL) {
+	
+	if (giiOpen(inp, "filter-save:evlog", NULL) <= 0) {
 		fprintf(stderr,	"%s: warning: unable to open filter-save.\n",argv[0]);
 	}
-	inp=giiJoinInputs(inp,filt);
-
+	
 	for (x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp,&tval);
 	}
-	giiClose(inp);
-
+	
+	giiClose(inp,  GII_EV_TARGET_ALL);
+do_detach:
+	ggDetach(libgii, inp);
+do_del_stem:
+	ggDelStem(inp);
+do_exit:
 	/* Now close down LibGII. */
-	giiExit();
+	ggExitAPI(libgii);
 
 	/* Terminate the program.*/
 	return 0;

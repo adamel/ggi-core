@@ -1,0 +1,557 @@
+/* $Id$
+***************************************************************************
+
+   LibGG - Realms, api and more
+
+   Copyright (C) 2005  Eric Faurot [eric.faurot@gmail.com]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+***************************************************************************
+*/
+
+
+/*
+**  Notes:
+**
+**    - This implementation is not thread-safe.
+**    - "OUT" mark places where foreign code is called.
+*/
+
+#include "plat.h"
+#include <stdlib.h>
+#include <string.h>
+
+#include <ggi/gg.h>
+#include <ggi/gg-api.h>
+#include <ggi/errors.h>
+#include <ggi/internal/gg_debug.h>
+
+
+#define API_LOCK   ggLock(_api_lock);
+#define API_UNLOCK ggUnlock(_api_lock);
+
+#define STEM_LOCK(s)   ggLock(s->lock);
+#define STEM_UNLOCK(s) ggLock(s->unlock);
+
+
+#define FOREACH_API(rlm, a)  GG_LIST_FOREACH(a, &(rlm->_apis), _others)
+#define REMOVE_API(rlm, a)   GG_LIST_REMOVE(a, _others)
+#define APPEND_API(rlm, a)   GG_LIST_INSERT_HEAD(&(rlm->_apis), a, _others)
+
+#define FOREACH_STEM(rlm, s) GG_LIST_FOREACH(s, &(rlm->_stems), _others)
+#define REMOVE_STEM(rlm, s)  GG_LIST_REMOVE(s, _others)
+#define APPEND_STEM(rlm, s)  GG_LIST_INSERT_HEAD(&(rlm->_stems), s, _others)
+
+
+/* Default realm */
+
+static struct gg_realm _realm = GG_REALM_INITIALIZER(sizeof(struct gg_stem),
+						     NULL, NULL);
+
+struct gg_api *
+ggGetAPIByName(const char *name)
+{
+	struct gg_realm *realm = NULL;
+	struct gg_api *api;
+
+	DPRINT_API("ggGetAPIByName(name=\"%s\")\n", name);
+	
+	if (realm == NULL)
+		realm = &_realm;
+	
+	FOREACH_API(realm, api)
+		if(!strcmp(api->name, name))
+			break;
+	
+	return api;
+}
+
+
+int
+ggInitAPI(struct gg_api* api)
+{
+	struct gg_realm *realm = NULL;
+	struct gg_api *tmp;
+	int err;
+	
+	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
+	
+	if (ggInit() < 0) {
+		DPRINT_API("! Could not initialize libgg.\n");
+		return GGI_EUNKNOWN;
+	}
+	
+	if (realm == NULL)
+		realm = &_realm;
+	
+	if (api->_realm != NULL) {
+		if (api->_realm == realm)
+			goto skip;
+		DPRINT_API("! api \"%s\" already bound to realm %p.\n",
+			   api->name, api->_realm);
+		ggExit();
+		return GGI_EBUSY;
+	}
+	
+	FOREACH_API(realm, tmp)
+		if(!strcmp(tmp->name, api->name)) {
+			DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
+			ggExit();
+			return GGI_EBUSY;
+		}
+	
+	api->id = realm->_api_ids++;
+	api->_stemcount = 0;
+	api->_initcount = 0;
+	api->_realm = realm;
+	APPEND_API(realm, api);
+	
+	if (api->ops.init)
+		if((err = api->ops.init(api))) { /* OUT */
+			DPRINT_API("! init failed with error %i.\n",err);
+			/* Here we try to avoid wasting ids. So if the
+			 * next id is this one plus one, we can reuse
+			 * it. Otherwise it means another API was
+			 * added during init */
+			if (api->id == realm->_api_ids - 1) 
+				realm->_api_ids--;
+			REMOVE_API(realm, api);
+			api->_realm = NULL;
+			ggExit();
+			return GGI_EUNKNOWN;
+		}
+	
+	DPRINT_API("- new api \"%s\" registered with id %i.\n",api->name,api->id);
+	
+skip:
+	return api->_initcount++;
+}
+
+
+int
+ggExitAPI(struct gg_api *api)
+{
+	int left;
+	
+	DPRINT_API("ggExitAPI(api=%p)\n", api);
+	
+	if(api->_realm == NULL) {
+		DPRINT_API("! api \"%s\" is not installed.\n", api->name);
+		return GGI_ENOTALLOC;
+	}
+	
+	if(api->_stemcount) {
+		DPRINT_API("- api \"%s\" is still attached on %i stem(s).\n",
+			   api->name,
+			   api->_stemcount);
+		return GGI_EBUSY;
+	}
+	
+	
+	left = --api->_initcount;
+	if (left) {
+		DPRINT_API("- api \"%s\" has %i invication left.\n", api->name, left);
+		ggExit();
+		return left;
+	}
+	
+	DPRINT_API("- really closing api \"%s\".\n", api->name);
+	
+	if (api->ops.exit)
+		(api->ops.exit(api)); /* OUT */
+	
+	REMOVE_API(api->realm, api);
+	api->_realm = NULL;
+	
+	ggExit();
+	return GGI_OK;
+}
+
+
+int
+ggAttach(struct gg_api *api, struct gg_stem *stem)
+{
+	struct gg_api_slot * slot;
+	struct gg_api_change msg;
+	
+	DPRINT_API("ggAttach(api=%p, stem=%p)\n", api, stem);
+
+	if(api->_realm != stem->_realm) {
+	      DPRINT_API("! api and stem do not belong to the same realm.\n");
+	      return GGI_ENOMATCH;
+	}
+
+	/* alloc more slots in the api slot vector if needed */
+	
+	if (api->id >= stem->_api_num) {
+		DPRINT_API("- allocating %i extra slots.\n", api->id + 1 - stem->_api_num);
+		if (stem->_api_slots)
+			slot = realloc(stem->_api_slots,
+				       sizeof(*slot)*(api->id+1));
+		else
+			slot = malloc(sizeof(*slot)*(api->id+1));
+		
+		if (slot == NULL) {
+			DPRINT_API("! could not expand api slots.\n");
+			return GGI_ENOMEM;
+		}
+		memset(slot + stem->_api_num, 0,
+		      sizeof(*slot)*(api->id + 1 - stem->_api_num));
+		stem->_api_slots = slot;
+		stem->_api_num   = api->id + 1;
+	}
+	
+	slot = stem->_api_slots + api->id;
+	
+	if (slot->_attachcount)
+		goto skip;
+	
+	DPRINT_API("- attaching for the first time.\n");
+	slot->_attachcount = 0;
+	
+	if(api->ops.attach) {
+		if(api->ops.attach(api, stem)) { /* OUT */
+			DPRINT_API("! api attach callback failed.\n");
+			return GGI_EUNKNOWN;
+		}
+	}
+	
+	api->_stemcount++;
+	
+	msg.api = api;
+	msg.stem = stem;
+	ggNotifyObservers(&stem->_api_change, GG_NOTIFY_API_ATTACHED, &msg);
+skip:
+	return slot->_attachcount++;
+}
+
+
+int
+ggDetach(struct gg_api *api, struct gg_stem *stem)
+{
+	struct gg_api_slot * slot;
+	struct gg_api_change msg;
+	
+	DPRINT_API("ggDetach(api=%p, stem=%p)\n", api, stem);
+	
+	if(api->_realm != stem->_realm) {
+	      DPRINT_API("! api and stem do not belong to the same realm.\n");
+	      return GGI_ENOMATCH;
+	}
+	
+	if (!STEM_HAS_API(stem, api)) {
+		DPRINT_API("! api not attached.\n");
+		return GGI_ENOTALLOC;
+	}
+	
+	slot = stem->_api_slots + api->id;
+	
+	if(--slot->_attachcount > 0)
+		goto skip;
+	
+	DPRINT_API("- really detaching.\n");
+	
+	msg.api = api;
+	msg.stem = stem;
+	ggNotifyObservers(&stem->_api_change, GG_NOTIFY_API_DETACHED, &msg);
+	
+	if(api->ops.detach) {
+		api->ops.detach(api, stem); /* OUT */
+	}
+	
+	api->_stemcount--;
+
+ skip:	
+	return slot->_attachcount;
+}
+
+
+
+struct gg_stem *
+ggNewStem(void)
+{
+	struct gg_realm *realm = NULL;
+	struct gg_stem *stem;
+	
+	DPRINT_API("ggNewStem()\n");
+	
+	if (realm == NULL)
+		realm = &_realm;
+	
+	if ((stem = calloc(1, sizeof(*stem) + realm->_stem_alloc)) == NULL) {
+		DPRINT_API("! could no alloc stem\n");
+		return NULL;
+	}
+	
+	INIT_PUBLISHER(&stem->_api_change);
+	
+	stem->_realm = realm;
+	if(realm->_stem_init) {
+		if(realm->_stem_init(stem)) { /* OUT */
+			DPRINT_API("! init callback failed.\n");
+			free(stem);
+			return NULL;
+		}
+	}
+	
+	APPEND_STEM(realm, stem);
+	return stem;
+}
+
+
+void
+ggDelStem(struct gg_stem *stem)
+{
+	struct gg_realm *realm;
+	struct gg_api *api;
+	int i;
+	
+	DPRINT_API("ggDelStem(stem=%p)\n", stem);
+	
+	realm = stem->_realm;
+	
+	for(i = 0; i < stem->_api_num; i++)
+		if (STEM_HAS_APIID(stem, i)) {
+			FOREACH_API(realm, api)
+				if (api->id == i)
+					break;
+			DPRINT_API("- detaching api \"%s\".\n", api->name);
+			/* XXX: this may be a problem, since some
+			   library may depend on one another, so
+			   cleanup is expected to occur in a specific
+			   order, (depth-first tranversal of the
+			   dependency graph). A better solution would
+			   be to iterate over the installed api, find
+			   the first one with only one (or the least)
+			   attachement count, uninstall it (it may
+			   release reference to other api), then start
+			   all over until no api are left.  Take
+			   coercitive action if nothing changed in one
+			   step.
+			*/
+			while(ggDetach(api, stem));
+		}
+	
+	/* At this point, no observer should be left, at least if they
+	 * were installed by an api. */
+	ggClearPublisher(&stem->_api_change);
+	
+	REMOVE_STEM(realm, stem);
+	
+	if(realm->_stem_finalize)
+		realm->_stem_finalize(stem); /* OUT */
+	
+	free(stem);
+}
+
+
+void
+ggDumpStem(struct gg_api *api, struct gg_stem *stem)
+{
+	int i;
+	
+	DPRINT_API("ggDumpStem(api=%p, stem=%p)\n", (void*)api, (void*)stem);
+	if(api) {
+		if(!STEM_HAS_API(stem,api)) {
+			DPRINT_API("! api \"%s\" not attached to stem.\n",
+				   api->name);
+			return;
+		}
+		if(api->ops.dump == NULL) {
+			DPRINT_API("! api \"%s\" does not have a dump call.\n",
+				   api->name);
+			return;
+		}
+		api->ops.dump(api, stem);
+		return;
+	}
+	
+	if(stem) {
+		printf("stem %p, realm=%p\n",(void*)stem,(void*)stem->_realm);
+		for(i=0; i<stem->_api_num; i++) {
+			if (!stem->_api_slots[i]._attachcount)
+				continue;
+			FOREACH_API(stem->_realm, api) if(api->id == i) break;
+			printf("   api \"%s\" id=%i, attached=%i, data=%p\n",
+			       api->name, i, stem->_api_slots[i]._attachcount,
+			       stem->_api_slots[i]._priv);
+		}
+		return;
+	}
+}
+
+
+struct gg_publisher *
+ggGetPublisher(struct gg_api * api, struct gg_stem * stem, int code)
+{
+	struct gg_publisher * obs;
+	
+	DPRINT_API("ggGetPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
+	
+	if (api == NULL) {
+		if (stem)
+			switch(code) {
+			case GG_PUBLISHER_API_CHANGE:
+				return &stem->_api_change;
+			default:
+				DPRINT_API("! unknown generic stem publisher %i\n", code);
+				return NULL;
+			}
+		
+		switch(code) {
+			/* generic publisher goes there */
+		default:
+			DPRINT_API("! unknown generic publisher %i\n", code);
+		}
+		return NULL;
+	}
+	
+	if (api->ops.publisher == NULL) {
+		DPRINT_API("! api \"%s\" has no known publishers.\n", api->name);
+		return NULL;
+	}
+	
+	if((obs = api->ops.publisher(api, stem, code)) == NULL) {
+		DPRINT_API("! no publisher with code %i on api \"%s\".\n",
+		       code, api->name);
+	}
+	return obs;
+}
+
+const char *
+ggGetEnv(struct gg_api * api, const char *var)
+{
+	DPRINT_API("ggGetEnv(api=%p, var=\"%s\")\n", api, var);
+	
+	if (api->ops.env == NULL) {
+		DPRINT_API("! api \"%s\" has no env.\n", api->name);
+		return NULL;
+	}
+	return api->ops.env(api, var);
+}
+
+struct gg_module *
+ggOpenModule(struct gg_api * api, struct gg_stem * stem,
+	     const char * name, const char * argstr, void* argptr)
+{
+	/*
+
+	XXX Should we allow 'name' to be an alias? if yes, we must
+	only return the first opened module.  The problem is that some
+	libraries might require a specific name/param string to be used,
+	and the user should not be able to change that in
+	configuration. So I think it is a bad idea. The user can
+	easily wrap that call into an alias expansion iteration if
+	required.
+	
+	*/
+	
+	gg_scope scope;
+	struct gg_module_spec spec;
+	struct gg_location_iter location;
+	const char * symbol;
+	int ret;
+	
+	DPRINT_API("ggOpenModule(api=%p, stem=%p, name=\"%s\", argstr=\"%s\", argptr=%p)\n", api, stem, name, argstr, argptr);
+	
+	if (api->ops.open == NULL) {
+		DPRINT_API("! api \"%s\" cannot open modules.\n", api->name);
+		return NULL;
+	}
+	
+	symbol = ggGetEnv(api, "DLSYMBOL");
+	
+	spec.api = api;
+	spec.stem = stem;
+	spec.name = name;
+	spec.argstr = argstr;
+	spec.argptr = argptr;
+
+	location.name = name;
+	location.config = api->config;
+	ggConfigIterLocation(&location);
+	GG_ITER_FOREACH(&location) {
+		DPRINT("- trying location \"%s:%s\"\n",
+		       location.location, location.symbol);
+		if ((scope = ggGetScope(location.location)) == NULL) {
+			DPRINT("! cannot open location \"%s\".\n",
+			       location.location);
+			continue;
+		}
+		
+		if (location.symbol == NULL) {
+			if (!symbol) {
+				DPRINT("! no default symbol.\n");
+				continue;
+			}
+			location.symbol = symbol;
+		}
+		
+		spec.init = ggFromScope(scope, location.symbol);
+		if (spec.init == NULL) {
+			DPRINT("! symbol \"%s\" not found.\n",
+			       location.symbol);
+			ggDelScope(scope);
+			continue;
+		}
+		
+		/* now we have the scope, so we can try to open the module */
+		
+		if ((ret = api->ops.open(api, &spec)) == GGI_OK) {
+			/* make sure these are correctly set. */
+			spec.result->api = api;
+			spec.result->stem = stem;
+			spec.result->scope = scope;
+			GG_ITER_DONE(&location);
+			/* XXX publish? */
+			return spec.result;
+		}
+
+		DPRINT("! module init failed with error code %i.\n", ret);
+
+		/* open failed, so we delete the scope. */
+		ggDelScope(scope);
+	}
+
+	GG_ITER_DONE(&location);
+	return NULL;
+}
+
+void
+ggCloseModule(struct gg_module * module)
+{
+	gg_scope scope;
+	
+	DPRINT_API("ggCloseModule(module=%p)\n", module);
+	
+	scope = module->scope;
+	
+	/*
+	  Only delete the scope if close returns OK.  There are cases
+	  where closing a module must fail (for example to avoid
+	  recursive call to ggCloseModule), in which case libgg must
+	  not do anything.
+	*/
+	if(module->api->ops.close(module->api, module) == GGI_OK) {
+		
+		/* XXX publish? */
+		
+		ggDelScope(scope);
+	}
+}

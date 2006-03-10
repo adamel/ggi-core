@@ -128,7 +128,7 @@ send_synthetic_key(gii_input *inp, uint32_t sym)
 	gii_di_priv *priv = DI_PRIV(inp);
 	gii_event ev;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
 	ev.any.origin    = priv->originkey;
 	ev.key.modifiers = priv->modifiers;
@@ -136,9 +136,9 @@ send_synthetic_key(gii_input *inp, uint32_t sym)
 	ev.key.type      = evKeyPress;
 	ev.key.sym       = sym;
 	ev.key.label     = GIIK_VOID;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
 	ev.any.origin    = priv->originkey;
 	ev.key.modifiers = priv->modifiers;
@@ -146,7 +146,7 @@ send_synthetic_key(gii_input *inp, uint32_t sym)
 	ev.key.type      = evKeyRelease;
 	ev.key.sym       = sym;
 	ev.key.label     = GIIK_VOID;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 
 	return emKeyPress | emKeyRelease;
 }
@@ -303,7 +303,7 @@ GII_send_key(gii_input *inp, uint32_t scan, uint8_t press)
 	gii_event ev;
 	gii_event_mask ret = 0;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size = sizeof(gii_key_event);
 	ev.any.origin = priv->originkey;
@@ -339,7 +339,7 @@ GII_send_key(gii_input *inp, uint32_t scan, uint8_t press)
 	}
 
 	if(ret)
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 
 	return ret;
 }
@@ -357,7 +357,7 @@ GII_send_ptr(gii_input *inp, int relative,
 	case DIMOFS_X:		/* Mouse X movement */
 	case DIMOFS_Y:		/* Mouse Y Movement */
 	case DIMOFS_Z:		/* Mouse Z Movement (wheel?) */
-		_giiEventBlank(&ev, sizeof(gii_pmove_event));
+		giiEventBlank(&ev, sizeof(gii_pmove_event));
 		ev.any.size = sizeof(gii_pmove_event);
 		ev.any.type = relative ? evPtrRelative : evPtrAbsolute;
 		ev.any.origin = priv->originptr;
@@ -369,7 +369,7 @@ GII_send_ptr(gii_input *inp, int relative,
 			ev.pmove.wheel = data;
 		if((type == DIMOFS_X) && (type2 == DIMOFS_Y))
 			ev.pmove.y = data2;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return relative ? emPtrRelative : emPtrAbsolute;
 
 	case DIMOFS_BUTTON0:	/* Key Press/Release */
@@ -382,12 +382,12 @@ GII_send_ptr(gii_input *inp, int relative,
 	case DIMOFS_BUTTON6:
 	case DIMOFS_BUTTON7:
 #endif /* DIMOFS_BUTTON4 */
-		_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+		giiEventBlank(&ev, sizeof(gii_pbutton_event));
 		ev.any.size = sizeof(gii_pbutton_event);
 		ev.any.type = data ? evPtrButtonPress : evPtrButtonRelease;
 		ev.any.origin = priv->originptr;
 		ev.pbutton.button = GII_PBUTTON_(1 + type - DIMOFS_BUTTON0);
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return data ? emPtrButtonPress : emPtrButtonRelease;
 	}			/* End switch */
 
@@ -401,7 +401,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 	gii_event ev;
 
 	if (type >= DIJOFS_BUTTON(0) && type <= DIJOFS_BUTTON(31)) {
-		_giiEventBlank(&ev, sizeof(gii_key_event));
+		giiEventBlank(&ev, sizeof(gii_key_event));
 		ev.any.size = sizeof(gii_key_event);
 		ev.any.type = data ? evKeyPress : evKeyRelease;
 		ev.any.origin = dev->origin;
@@ -409,7 +409,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 		ev.key.button = 1 + type - DIJOFS_BUTTON(0);
 		ev.key.sym = GIIK_VOID;
 		ev.key.label = GIIK_VOID;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		return data ? emKeyPress : emKeyRelease;
 	}
 
@@ -422,7 +422,7 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 			if (!dev->btn[povbtn])
 				return 0;
 			dev->btn[povbtn] = 0;
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.any.size = sizeof(gii_key_event);
 			ev.any.type = evKeyRelease;
 			ev.any.origin = dev->origin;
@@ -430,21 +430,21 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 			ev.key.button = 1 + povbtn;
 			ev.key.sym = GIIK_VOID;
 			ev.key.label = GIIK_VOID;
-			_giiEvQueueAdd(inp, &ev);
+			giiPostEvent(inp, &ev);
 			return emKeyRelease;
 		}
-		_giiEventBlank(&ev, sizeof(gii_val_event));
+		giiEventBlank(&ev, sizeof(gii_val_event));
 		ev.any.size = sizeof(gii_val_event);
 		ev.any.type = evValAbsolute;
 		ev.any.origin = dev->origin;
 		ev.val.first = povaxis;
 		ev.val.count = 1;
 		ev.val.value[0] = data;
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(inp, &ev);
 		if (!dev->btn[povbtn]) {
 			/* First POV direction */
 			dev->btn[povbtn] = 128;
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.any.size = sizeof(gii_key_event);
 			ev.any.type = evKeyPress;
 			ev.any.origin = dev->origin;
@@ -452,20 +452,20 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32_t type, uint32_t data)
 			ev.key.button = 1 + povbtn;
 			ev.key.sym = GIIK_VOID;
 			ev.key.label = GIIK_VOID;
-			_giiEvQueueAdd(inp, &ev);
+			giiPostEvent(inp, &ev);
 			return emValAbsolute | emKeyPress;
 		}
 		return emValAbsolute;
 	}
 
-	_giiEventBlank(&ev, sizeof(gii_val_event));
+	giiEventBlank(&ev, sizeof(gii_val_event));
 	ev.any.size = sizeof(gii_val_event);
 	ev.any.type = evValAbsolute;
 	ev.any.origin = dev->origin;
 	ev.val.first = type;
 	ev.val.count = 1;
 	ev.val.value[0] = data;
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 	return emValAbsolute;
 }
 
@@ -759,7 +759,7 @@ send_devinfo(gii_input *inp, uint32_t origin, gii_cmddata_getdevinfo *devinfo)
 	size_t size = sizeof(gii_cmd_nodata_event)
 		+ sizeof(gii_cmddata_getdevinfo);
 
-	_giiEventBlank(&ev, size);
+	giiEventBlank(&ev, size);
 
 	ev.any.size = size;
 	ev.any.type = evCommand;
@@ -769,7 +769,7 @@ send_devinfo(gii_input *inp, uint32_t origin, gii_cmddata_getdevinfo *devinfo)
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = *devinfo;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(inp, &ev);
 }
 
 static int
@@ -789,7 +789,7 @@ send_valinfo(gii_input *inp, uint32_t origin, gii_di_priv_dev *dev, uint32_t val
 	if (val >= dev->devinfo.num_axes)
 		return GGI_EARGINVAL;
 
-	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+	giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
 		       sizeof(gii_cmddata_getvalinfo));
 	
 	ev.any.size   = sizeof(gii_cmd_nodata_event) +
@@ -810,7 +810,7 @@ send_valinfo(gii_input *inp, uint32_t origin, gii_di_priv_dev *dev, uint32_t val
 
 	*vinfo = obj->valinfo;
 
-	return _giiEvQueueAdd(inp, &ev);
+	return giiPostEvent(inp, &ev);
 }
 
 

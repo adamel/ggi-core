@@ -30,8 +30,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/errors.h>
 
 #include "cocoa.h"
 

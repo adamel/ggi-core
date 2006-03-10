@@ -1,3 +1,167 @@
+=============================
+New LibGII Input Module Guide
+=============================
+
+This document is short tutorial for writing and porting LibGII input
+module for the new libgii implementation.  It gives the various step
+required to add a new input called *foo* to the GGI repository.  The
+first part deals with build system issues, the second part describe
+the module code itself, and the last part outlines the difference with
+previous LibGII versions.
+
+It is recommended to also read `add a target to the build system
+<http://www.ggi-project.org/documentation/topic-buildsystem.txt>`_
+
+
+Writing an input module
+=======================
+
+The entry point for an input module is an init function that is used
+to bring a source up. LibGG target code is responsible for locating
+this function based on LibGII runtime configuration.  All you have to
+do is to write a function matching the `giifunc_src_init` signature.
+For the foo module, we will call the function ``GIIdl_foo`` to follow
+libgii convention.
+
+The code will look like this::
+
+  #include <ggi/gii-module.h>   /* The semi-internal API for modules */
+
+  int GIIdl_foo(struct gii_source *src, const char *tgt, const char *arg, void *argptr)
+  {
+  
+	/* 
+	... local variable declarations ...
+	*/
+  
+	
+	/*
+	... if needed, check target name, parse option string and check argptr ...
+	*/
+	
+	src->driver = "<driver name>";
+	src->version = "<version code>";
+
+	src->priv = <allocate private structure>;
+
+	/*
+	... setup module specific state in src->priv ...
+	*/
+	
+	/*
+	... register all devices (say device <i>) ...
+	    (the code is simpler if only one device exists)
+	*/
+	priv->origin[i] = giiAddDevice(src, devinfo[i], valinfo[i]);
+	
+	/*
+	... register all lowlevel events that leads to the source being polled ...
+	    Say we have <i> nerves, 
+	*/
+	ggSetNerveFdRead(src, &priv->nerve[i], priv->fd[i]);
+	ggSetNerveTimer(src, &priv->nerve[i+1], 2000 /* msec*/ );
+	
+	/*
+	... set all source ops ...
+	*/
+	src->ops.close   = <close callback>;
+	src->ops.poll    = <poll callback>;
+	src->ops.filter  = <filter callback>;
+	src->ops.event   = <event callback>;
+	src->ops.setmask = <setmask callback>;
+
+	return GGI_OK;
+}
+
+If anything goes wrong, you must cleanup any module specific
+initialization and return an error code. You do not need to care about
+registered devices and nerves though, LibGII will clear them.  The
+initialization function is not supposed to send any event. This is
+also true when closing the source. Only the module-specific state must
+be restored.
+
+Every source op can be set to NULL if it is a noop. Except for the
+close function that must not fail, they are all supposed to return
+GII_OP_DONE for normal operation. Returning GII_OP_CLOSE asks LibGII
+to close the source as soon as possible. It is the only way a source
+can close itself!  The filter function can return GII_OP_DISCARD to
+block an event.  The poll function can return GII_OP_POLLAGAIN to ask
+libgii to call the poll function again after a short time. This can be
+useful if the device needs to wait a little bit more to know what to
+do with an event (for example to check for a very quick key sequence).
+All these functions are free to use giiPostEvent, gii[Set|Cut]Nerve
+and gii[Add|Del]Device functions.  This means that all devices and
+nerves a module can have do *not* have to be registered at init time,
+but it can happen later.
+
+
+Note that none of the above functions is mandatory. They can all be
+left to NULL.  However, it is likely that all source will have a close
+callback.  Moreover, inputs usually generate GII events by watching
+lower level system sources, like a file descriptor. So all inputs will
+probably have a poll function that is called by libgii when one the
+lowlevel event, registered through the giiSetNerve fucntion, occurs.
+When called, the poll function does not always have to post an event.
+It can simply result in a module spacific state change, that may lead
+to add or delete devices and nerves.  Some LibGII sources are actually
+filters, the difference with an input is that the filter intercepts
+events posted by other sources. It can block, alter or ignore these
+events, and even generate other events.  This is done by providing a
+ops.filter function. Thus, filters do not need to have an poll
+function. The difference between an input and a filter is not strict;
+sources can set both ops.poll and ops.filter.  Finally, note that the
+actually ops can change at runtime. Under certain circonstances, such
+as an internal state change, a source may want to behave like a
+filter.
+
+
+
+Porting from older libgii module
+================================
+
+Although there have been quite big changes in gii internals, porting
+old module to the new implementation is not very complicated. Actually
+it mainly consists in removing unnecessary code.
+
+- First, `gii_input` does not exist anymore, at least not from the
+  module point of view. all function that used to take a `gii_input`
+  argument must now take a `struct gii_source*` argument instead.
+
+- Input modules must include ``<ggi/gii-module.h>``. If they deal
+  with keyboards, they also need ``<ggi/gii-keyboard.h>`` to get
+  LibGII keyboard constant.
+
+- The ``gii_cmddata_getdevinfo`` structure has changed to ``struct
+  gii_cmddata_devinfo``. It is defined in ``<ggi/gii-events.h>``.
+  There is only one device name, additional vendor and product id and
+  a number of registers.
+
+- `_giiEventBlank` is renamed to `giiEventBlank`.
+
+- `_giiRegisterDevice` and `_giiUnregisterDevice` have been renamed
+  `giiAddDevice` and `giiDelDevice` respectively.
+
+- Opening a new source is done by calling `giiOpen(src->stem, ...)`.
+
+- There is no need to handle devinfo info request, nor to send them
+  when the device is brought up. This is handled automatically by
+  libgii when devices are added/deleted through the giiAddDevice and
+  giiDelDevice functions.  If no other event are to be handled, simply
+  set the callback to NULL.
+
+- The CLOSE callback does not return any value.
+
+- The POLL callback is of type int, it does not take an additional
+  void * argument, and must return GII_OP_DONE by default.  If it is
+  called it can assume that one of the event registered to libgii
+  occured.  check the associated nerves to know which one.
+
+- There is no `getmask` function anymore.
+
+- the POLL, FILTER, SETMASK callbacks, can use giiPostEvent,
+  giiOpen, gii[Set|Cut]Nerve and gii[Add|Del]Device. If they want
+  to close the source, they can simply return GII_OP_CLOSE.
+
 Adding a "foo" input target to the build system
 ===============================================
 

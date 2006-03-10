@@ -28,7 +28,7 @@
 #ifndef __INPUT_VGL_H
 #define __INPUT_VGL_H
 
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 /* shift key state */
@@ -60,11 +60,13 @@ typedef struct {
 
 	keymap_t kbd_keymap;
 	accentmap_t kbd_accentmap;
+	uint32_t origin;
+	uint32_t nerve;
 } gii_vgl_priv;
 
 #define VGL_PRIV(inp)  ((gii_vgl_priv *) inp->priv)
 
-gii_event_mask GII_vgl_poll(struct gii_input *inp, void *arg);
-gii_event_mask GII_vgl_key2event(struct gii_input *inp, int keycode);
+int GII_vgl_poll(struct gii_source *src);
+gii_event_mask GII_vgl_key2event(struct gii_source *src, int keycode);
 
 #endif /* __INPUT_VGL_H */

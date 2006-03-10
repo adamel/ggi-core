@@ -616,53 +616,6 @@ static char *_getAlias(struct _gg_config *cfg, const char *alias)
 }
 
 /*
-***********************************************************
-Legacy API
-***********************************************************
-*/
-
-const char *ggMatchConfig(const void *conf, const char *name,
-			  const char *vers)
-{
-	struct gg_location_iter match;
-
-	DPRINT("*** ggMatchConfig is deprecated.\n");
-	match.name = name;
-	match.config = conf;
-	ggConfigIterLocation(&match);
-	GG_ITER_FOREACH(&match)
-	    break;		/* stop here */
-	GG_ITER_DONE(&match);
-	return match.location;
-}
-
-int ggConfigExpandAlias(const void *confhandle, const char *list_in,
-			char *list_out, size_t outmax)
-{
-	struct gg_target_iter match;
-	int count = 0;
-	
-	DPRINT("*** ggConfigExpandAlias is deprecated.\n");
-	*list_out = '\0';
-	match.config = confhandle;
-	match.input = list_in;
-	ggConfigIterTarget(&match);
-	GG_ITER_FOREACH(&match) {
-		if(count++)
-			ggstrlcat(list_out,":",outmax);
-		ggstrlcat(list_out,"(",outmax);
-		ggstrlcat(list_out,match.target,outmax);
-		if (match.options != "") {
-			ggstrlcat(list_out,":",outmax);
-			ggstrlcat(list_out,match.options,outmax);
-		}
-		ggstrlcat(list_out,")",outmax);
-	}
-	GG_ITER_DONE(&match);
-	return 0;
-}
-
-/*
 ******************************************************************************
 Target spec parsing
 ******************************************************************************

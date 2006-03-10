@@ -28,7 +28,8 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii.h>
+#include <ggi/gii-module.h>
+#include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,6 +61,9 @@
 
 typedef struct keyboard_hook
 {
+	uint32_t origin;
+	uint32_t nerve;
+
 	int fd;
 	int eof;
 
@@ -94,6 +98,9 @@ typedef struct keyboard_hook
 			 ((x) & GII_MOD_NUM    ? LED_NUM : 0) | \
 			 ((x) & GII_MOD_SCROLL ? LED_SCR : 0))
 
+static const char *driver = "input-linux-mouse";
+static const char *version = "0.1.0";
+
 /*
 ******************************************************************************
  Keyboard handling
@@ -107,7 +114,7 @@ static void sighandler(int unused)
 }
 
 static inline int
-GII_keyboard_init(gii_input *inp, const char *filename)
+GII_keyboard_init(struct gii_source *src, const char *filename)
 {
 	int fd;
 	struct termios tio;
@@ -229,7 +236,7 @@ GII_keyboard_init(gii_input *inp, const char *filename)
 		priv->needctrl2switch = 0;
 		priv->ctrlstate = 1;
 	}
-	inp->priv = priv;
+	src->priv = priv;
 
 	DPRINT_MISC("Linux-kbd: init OK.\n");
 
@@ -238,9 +245,9 @@ GII_keyboard_init(gii_input *inp, const char *filename)
 
 
 static inline gii_event_mask
-GII_keyboard_flush_keys(gii_input *inp)
+GII_keyboard_flush_keys(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(inp);
+	linkbd_priv *priv = LINKBD_PRIV(src);
 	gii_event_mask rc = 0;
 	gii_event ev;
 	int code;
@@ -250,14 +257,14 @@ GII_keyboard_flush_keys(gii_input *inp)
 		if (! priv->keydown_buf[code]) continue;
 		priv->keydown_buf[code] = 0;
 
-		if (! (inp->curreventmask & emKeyRelease)) continue;
+		if (! (src->reqmask & emKeyRelease)) continue;
 
 		/* Send a key-release event */
-		_giiEventBlank(&ev, sizeof(gii_key_event));
+		giiEventBlank(&ev, sizeof(gii_key_event));
 
 		ev.any.type   = evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
-		ev.any.origin = inp->origin;
+		ev.any.origin = src->origin;
 
 		ev.key.button = code;
 		ev.key.sym    = priv->keydown_sym[code];
@@ -269,7 +276,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 			ev.key.button, ev.key.modifiers, ev.key.sym,
 			ev.key.label);
 
-		_giiEvQueueAdd(inp, &ev);
+		giiPostEvent(src, &ev);
 
 		rc |= emKeyRelease;
 	}
@@ -365,15 +372,15 @@ handle_modifier(linkbd_priv *priv, gii_event *ev)
 
 
 static inline gii_event_mask
-GII_keyboard_handle_data(gii_input *inp, int code)
+GII_keyboard_handle_data(struct gii_source *src, int code)
 {
-	linkbd_priv *priv = LINKBD_PRIV(inp);
+	linkbd_priv *priv = LINKBD_PRIV(src);
 	gii_event ev;
 	struct kbentry entry;
 	int symval, labelval;
 	gii_event_mask mask;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	if (code & 0x80) {
 		code &= 0x7f;
@@ -505,7 +512,8 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		 * mode, so _we_ have to.  Sigh.
 		 */
 		if ((ev.key.type == evKeyPress) &&
-		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate) {
+		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate)
+		{
 			int rc;
 			int new_cons = 1+KVAL(entry.kb_value);
 
@@ -514,7 +522,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			   were away.
 			 */
 			DPRINT_MISC("Flushing all keys.\n");
-			rc = GII_keyboard_flush_keys(inp);
+			rc = GII_keyboard_flush_keys(src);
 
 			DPRINT_MISC("Switching to console %d.\n", new_cons);
 
@@ -528,59 +536,38 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 
 	mask = (1 << ev.any.type);
 
-	if (! (inp->curreventmask & mask)) return 0;
+	if (! (src->reqmask & mask)) return 0;
 
 	/* finally queue the key event */
 	ev.any.size   = sizeof(gii_key_event);
-	ev.any.origin = inp->origin;
+	ev.any.origin = src->origin;
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 
 	return (1 << ev.any.type);
 }
 
 
-static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
+static int GII_keyboard_poll(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(inp);
+	linkbd_priv *priv = LINKBD_PRIV(src);
 	unsigned char buf[256];
 	gii_event_mask result = 0;
 	int readlen, i;
 
-	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", src);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
-		return 0;
-	}
-
-	if (arg == NULL) {
-		fd_set fds = inp->fdset;
-		struct timeval tv = { 0, 0 };
-		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			return 0;
-		}
-	} else {
-		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
-			/* Nothing to read on our fd */
-			DPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
-			return 0;
-		}
+		return GII_OP_CLOSE;
 	}
 
 	/* Read keyboard data */
 	while ((readlen = read(priv->fd, buf, 256)) > 0) {
 		for (i = 0; i < readlen; i++) {
-			result |= GII_keyboard_handle_data(inp, buf[i]);
+			result |= GII_keyboard_handle_data(src, buf[i]);
 		}
 		if (readlen != 256) break;
-		else {
-			fd_set fds = inp->fdset;
-			struct timeval tv = { 0, 0 };
-			if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-				return 0;
-			}
-		}
 	}
 
 	if (readlen == 0) {
@@ -595,76 +582,34 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 		perror("Linux-kbd: Error reading keyboard");
 	}
 
-	return result;
+	return (result == 0) ? GII_OP_DONE : GII_OP_POLLAGAIN;
 }
 
 
 /* ---------------------------------------------------------------------- */
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"Linux Keyboard",		/* long device name */
-	"lkbd",				/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emKey,				/* can_generate */
 	128,				/* num_buttons */
 	0				/* num_axes */
 };
 
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_lin_kbd_close(gii_input *inp)
+static void GII_lin_kbd_close(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(inp);
+	linkbd_priv *priv = LINKBD_PRIV(src);
 
 	DPRINT_MISC("Linux-kbd cleanup\n");
 
 	if (priv == NULL) {
 		/* Make sure we're only called once */
-		return 0;
+		return;
 	}
 
 	if (priv->old_kbled != 0x7f) {
@@ -682,56 +627,66 @@ static int GII_lin_kbd_close(gii_input *inp)
 	close(priv->fd);
 
 	free(priv);
-	inp->priv = NULL;
+	src->priv = NULL;
 
-	ggUnregisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
+	ggUnregisterCleanup((ggcleanup_func *)GII_lin_kbd_close, src);
 
 	fputc('\n', stderr);
 	fflush(stderr);
 
 	DPRINT("Linux-kbd: exit OK.\n");
 
-	return 0;
+	return;
 }
 
 
-EXPORTFUNC int GIIdl_linux_kbd(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_linux_kbd(struct gii_source *src,
+				const char *target,
+				const char *args, 
+				void *argptr);
 
-int GIIdl_linux_kbd(gii_input *inp, const char *args, void *argptr)
+int GIIdl_linux_kbd(struct gii_source *src,
+		const char *target,
+		const char *args,
+		void *argptr)
 {
 	const char *filename = "/dev/tty";
+	linkbd_priv *priv;
 
-	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_LIBS("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
+
+	src->module.name = driver;
+	src->module.version = version;
 
 	/* Initialize */
 	if (args && *args) {
 		filename = args;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	/* allocate private stuff */
+	priv = malloc(sizeof(linkbd_priv));
+	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if (GII_keyboard_init(inp, filename) < 0) {
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
+	if (priv->origin == 0) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
+
+	if (GII_keyboard_init(src, filename) < 0) {
 		return GGI_ENODEVICE;
 	}
 
-	/* Make sure the keyboard is reset when the app terminates */
-	ggRegisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
+	if (giiSetNerveReadFD(src, &priv->nerve, priv->fd) < 0) {
+		GII_lin_kbd_close(src);
+		return GGI_ENODEVICE;
+	}
 
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_keyboard_poll;
-	inp->GIIclose = GII_lin_kbd_close;
-
-	inp->targetcan = emKey;
-	inp->GIIseteventmask(inp, inp->targetcan);
-
-	inp->maxfd = LINKBD_PRIV(inp)->fd + 1;
-	FD_SET(LINKBD_PRIV(inp)->fd, &inp->fdset);
-
-	/* Send initial cmdDevInfo event */
-	send_devinfo(inp);
+	src->ops.poll = GII_keyboard_poll;
+	src->ops.close = GII_lin_kbd_close;
 
 	DPRINT_MISC("linux_kbd fully up\n");
 

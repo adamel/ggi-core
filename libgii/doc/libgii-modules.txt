@@ -1,0 +1,386 @@
+LibGII API for input modules
+============================
+
+These functions and structures are intended for writing input modules.
+They are considered semi-internal, in the sens that the application
+developer using LibGII as an input library do not need to know them.
+
+
+General purpose functions
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 giiEventBlank
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-module.h>
+
+  void giiEventBlank(gii_event * evt, size_t size);
+
+
+Description
+-----------
+
+`giiEventBlank` is used to initialize the :p:`evt` event structure
+before filling event specific fields and posting it. The event is
+zeroed according to the :p:`size` argument and the timestamp is set
+from the current time.
+
+See also
+--------
+
+:man:`giiPostEvent(3)`
+
+
+
+Source management
+~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gii_source giiAddDevice giiDelDevice giiPostEvent
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-module.h>
+
+  typedef void (giifunc_src_close)  (struct gii_source *);
+  typedef int  (giifunc_src_poll)   (struct gii_source *);
+  typedef int  (giifunc_src_filter) (struct gii_source *, gii_event *);
+  typedef int  (giifunc_src_event)  (struct gii_source *, gii_event *);
+  typedef int  (giifunc_src_setmask)(struct gii_source *, gii_event_mask);
+  
+  struct gii_source_ops {
+	giifunc_src_close   *close;
+	giifunc_src_poll    *poll;
+	giifunc_src_filter  *filter;
+	giifunc_src_event   *event;
+        giifunc_src_setmask *setmask;
+  };
+
+  struct gii_source {
+
+	uint32_t              origin;
+	gii_event_mask        setmask;
+	gii_event_mask        mask;
+	int                   flags;
+
+	const char            *driver;
+	const char            *version;
+	
+	void                  *priv;
+	struct gii_source_ops ops;
+  }
+
+  uint32_t giiAddDevice(struct gii_source *src,
+			struct gii_cmddata_devinfo *devinfo,
+			struct gii_cmddata_valinfo *valinfo);
+
+  int      giiDelDevice(struct gii_source *src, uint32_t orig);
+
+  int      giiPostEvent(struct gii_source *src, gii_event *evt);
+
+
+Description
+-----------
+
+A source, described by a ``gii_source`` structure, is an instance of a
+module that can be bound to a LibGII input to generate events.  These
+functions are intended for such modules to interact with LibGII.
+Sources themselves are instanciated on demand by LibGII. Initialising
+a source is discussed in the section called `Writing an input module`.
+
+`giiAddDevice` is used to register a new logical device to the source
+:p:`src`.
+
+`giiDelDevice` is used to unregister a device, for example as the
+result of a physical device being unplugged.
+
+`giiPostEvent` is only mean by which a source can push an event
+(:p:`evt`) into the underlying input queue. It is normally called only
+within the poll function of the source. See later for more
+detail. Beofre posting the event, all the relevant fields must be
+filled correctly, especially the :var:``evt.any.origin`` field.  Note
+that the content of the structure at :p:`evt` is copied into an
+internal queue, so the memory may be invalidated after the call.
+
+
+Return values
+-------------
+
+`giiAddDevice` returns the origin of the newly registered device, or 0
+on failure. It may fail for the following reasons:
+- The source is going to be closed, so no new devices can be
+  registered.
+- Too many devices have been registered on that source. There is an
+  implementation limit of 254 devices, which is more than you would ever
+  need.
+- Required memory could not be allocated.
+
+`giiDelDevice` returns ``GGI_OK``, on success or ``GGI_ENOTFOUND`` if
+no device exists with the given origin.
+
+`giiPostEvent` returns ``GII_OK`` on success, or one of the following
+error codes:
+- ``GGI_EARGINVAL``: the event type is incorrect.
+- ``GII_ENOMEM``: memory needed to queue the event could not be allocated.
+- ``GII_EOVERFLOW``: the queue for this event type is full.
+
+
+Writing an input module
+-----------------------
+
+The entry point for an input module is an init function that is used
+to bring a source up. The task of locating that init function and
+calling it is the responsability of the LibGII and LibGG configuration
+and target loading code, so we won't discuss it here.  All you have to
+do is to write a function matching the ``giifunc_src_init``
+signature::
+
+  typedef int (giifunc_src_init) (struct gii_source *src,
+			          const char * target,
+				  const char * params, void * ptrarg);
+
+The :p:`src` argument is a pointer to a pre-allocated ``gii_source``
+structure.  :p:`tgt` is the name of the input module that has been
+required. It usually matches the driver name, but not always.
+:p:`params` is the parameter string that was specified when the target
+was opened. It can be parsed using :man:`ggParseOptions(3)`.
+Finally, :p:`ptrarg` is an opaque pointer to data passed to the driver
+in certain cases, mostly for very specific cases. It can usually be ignored.
+The role of the init function is to fill the necessary
+fields of the structure found at :p:`src`:
+- :p:`src.driver` : the name of the driver
+- :p:`src.version` : the driver version
+- :p:`src.priv` : a pointer to a private data structure that will
+  hold the runtime state of the source.  The driver is responsible for
+  managing that part.
+- :p:`src.ops`: the various interface functions for that source.
+All other fields are considered read only.
+
+We suppose that we want to write an input module named *foo*.  We will
+call the init function ``GIIdl_foo`` to follow LibGII convention. The
+code will look like this::
+
+  #include <ggi/gii-module.h>   /* The semi-internal API for modules */
+
+  int GIIdl_foo(struct gii_source *src, const char *tgt, const char *arg, void *argptr)
+  {
+	/* 
+	... local variable declarations ...
+	*/
+  
+	/*
+	... if needed, check target name, parse option string and check argptr ...
+	*/
+	
+	src->driver = "<driver name>";
+	src->version = "<version code>";
+
+	src->priv = <allocate private structure>;
+
+	/*
+	... setup module specific state in src->priv ...
+	*/
+	
+	/*
+	... register all devices (say device <i>) ...
+	    (the code is simpler if only one device exists)
+	*/
+	priv->origin[i] = giiAddDevice(src, devinfo[i], valinfo[i]);
+	
+	/*
+	... register all lowlevel events that leads to the source being polled ...
+	    Say we have <i> nerves, 
+	*/
+	ggSetNerveFdRead(src, &priv->nerve[i], priv->fd[i]);
+	ggSetNerveTimer(src, &priv->nerve[i+1], 2000 /* msec*/ );
+	
+	/*
+	... set all source ops ...
+	*/
+	src->ops.close   = <close callback>;
+	src->ops.poll    = <poll callback>;
+	src->ops.filter  = <filter callback>;
+	src->ops.event   = <event callback>;
+	src->ops.setmask = <setmask callback>;
+
+	return GGI_OK;
+}
+
+If anything goes wrong, you must cleanup any module specific
+initialization and return an error code. You do not need to care about
+registered devices and nerves though, LibGII will clear them.  The
+initialization function is not supposed to send any event. This is
+also true when closing the source. Only the module-specific state must
+be restored.
+
+Every source op can be set to ``NULL`` if it is a noop. Except for the
+``close`` function that must not fail, they are all supposed to return
+``GII_OP_DONE`` for normal operation. Returning ``GII_OP_CLOSE`` asks
+LibGII to close the source as soon as possible. It is the only way a
+source can actually close itself!  The ``filter`` function can return
+``GII_OP_DISCARD`` to block an event.  The ``poll`` function can
+return ``GII_OP_POLLAGAIN`` to ask LibGII to call the ``poll``
+function again after a short time. This can be useful if the device
+needs to wait a little bit more to know what to do with an event (for
+example to check for a very quick key sequence).  All these functions
+are free to use `giiPostEvent`, `giiSetNerve`, `giiCutNerve`,
+`giiAddDevice` and giiDelDevice`.  This means that all devices and
+nerves a module can have do *not* have to be registered at init time,
+but it can happen later.
+
+Note that none of the above functions is mandatory. They can all be
+left to ``NULL``.  However, it is likely that all source will have a
+close callback.  Moreover, inputs usually generate LibGII events by
+watching lower level system sources, such as file descriptors. So all
+inputs will probably have a ``poll`` function that is called by LibGII
+internal event loop when a lowlevel event, registered through the
+`giiSetNerve` function, occurs.  When called, the ``poll`` function
+does not always have to post an event.  It can simply result in a
+state change that may lead to add or delete devices and nerves.  Some
+LibGII sources are actually filters, the difference with an input is
+that the filter intercepts events posted by other sources. It can
+block, alter or ignore these events, and it can also generate other
+events.  This is done by providing an ``ops.filter`` function. Thus,
+filters do not need to have an ``poll`` function. The difference
+between an input and a filter is not strict; sources can set both
+``ops.poll`` and ``ops.filter``.  Finally, note that the actually ops
+can change at runtime. Under certain circonstances, such as an
+internal state change, a source may want to behave like a filter.
+
+
+See also
+--------
+
+:man:`giiSetNerve(3)`, man:`giiEventBlank(3)`, `ggParseOptions(3)`.
+
+
+Lowlevel event registration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gii_nerve giiSetNerve giiCutNerve
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-module.h>
+
+  #define COMMON int type; uint32_t *nerve;
+  union gii_nerve {
+	struct { COMMON } any;
+	struct { COMMON int fd; int mode;   } fd;
+	struct { COMMON unsigned int delay; } timer;
+	struct { COMMON HANDLE handle;      } handle;
+  };
+  #undef COMMON
+
+  int giiSetNerve(struct gii_source *src, union gii_nerve *nrvspec);
+
+  int giiCutNerve(struct gii_source *src, uint32_t *nrv);
+
+
+  int giiSetNerveFD(struct gii_source *src, uint32_t *nrv, int fd, int mode);
+
+  int giiSetNerveReadFD(struct gii_source *src, uint32_t *nrv, int fd);
+
+  int giiSetNerveTimer(struct gii_source *src, uint32_t *nrv, unsigned int d);
+
+  int giiSetNerveHandle(struct gii_source *src, uint32_t *nrv, HANDLE hndl);
+
+  int giiSetNerveTick(struct gii_source *src, uint32_t *nrv, unsigned int frq);
+
+
+Description
+-----------
+
+The nerve framework is used by LibGII to allow input sources to be
+notified when certain lowlevel events occur. The goal is to have an
+interface that is consistent across different platforms with regard to
+the available events, and that also hides the internal reactor
+implementation. The idea is quite simple~: a source will register
+different lowlevel events to LibGII, specifying an address of an
+uint32_t slot called the nerve. When LibGII sees that events, it will
+increment the value at this address before calling the source poll
+function. Several events can use the same nerve address if they do not
+need to be distinguished.
+
+
+`giiSetNerve` is used by a source to tell LibGII which lowlevel event
+it should watch.  This lowlevel event is described by the :p:`nrvspec`
+structure. The common field and the :var:`nerve` pointer (which must
+to a valid memory location hold by the source) and a `type`. The
+possible types are:
+
+``GII_NERVE_FD``
+	Wait on a POSIX file descriptor. It uses the ``fd`` part of
+	the union with the following fields:
+	- :var:`fd` : the file descriptor
+	- :var:`mode` : the mode, a mask of ``GII_NERVE_FD_READ``,
+		    ``GII_NERVE_FD_WRITE`` and
+		    ``GII_NERVE_FD_EXCEPT``.
+``GII_NERVE_TIMER``
+	Schedule an event. This event uses the ``timer`` part of the
+	union where ``delay`` is the number of millisecond before the
+	timer expires. When this happens, the event is automatically
+	unregistered and the source poll function is called. If
+	needed, it has to be explicitely rescheduled.
+``GII_EVENT_HANDLE``
+	Wait on a Win32 handle. It uses the ``handle`` part of the
+	union with the expected ``handle``.
+	
+``GII_NERVE_TICK``
+	Poll the source at regular interval. It also uses the
+	``timer`` part of the union, where delay is poll interval
+	in milliseconds.  This value is only informative. LibGII
+	decides what poll interval will actually be used.
+
+All these event types are not available on every system. Obviously,
+handles only exists on Win32. Trying to register an unsupported event
+type will fail.
+
+`giiCutNerve` tells LibGII to stop monitoring one or more event(s)
+specified earlier with `giiSetNerve`.  The nerve to cut is identified
+by the :p:`nrv` address that was specified on registration. If several
+event uses the same nerve address, all of them are removed. Note that
+this function is **not** responsible for other lowlevel cleanup, such
+as closing the underlying file descriptor.
+
+The other calls are conveniency inline functions provided for
+registering nerves as a one-line call, instead of filling an
+``gii_nerve`` structure and calling `giiSetNerve`. The arguments are
+straightforward.
+
+
+Return values
+-------------
+
+`giiSetNerve` returns ``GGI_OK`` on success, or one of the following
+negative error code:
+- ``GGI_EBUSY`` if the source for which the nerve is registered
+  is being closed.
+- ``GGI_EARGINVAL`` if one of the specified argument is not correct.
+- ``GGI_ENOFUNC`` if the specified event type is not available by the
+  underlying reactor.
+- ``GGI_ENOMEN`` if some memory could not be allocated internally to
+  register the new event source.
+
+`giiCutNerve` returns ``GGI_OK`` on success, or ``GGI_ENOTFOUND`` if
+no nerve is registered for the specified address.
+
+Other conviniency functions have the same return values as
+`giiSetNerve`.
+
+
+See also
+--------
+
+:man:`gii_source(3)`

@@ -27,14 +27,17 @@
 */
 
 #include "config.h"
+#include <ggi/errors.h>
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+static const char* driver  = "filter-save";
+static const char* version = "1.0.0";
 
 enum outtype { STDOUT,FIL,PIPE };
 
@@ -45,9 +48,9 @@ typedef struct save_state {
 
 
 static int
-GII_save_handler(gii_input *inp, gii_event *event)
+GII_save_handler(struct gii_source *src, gii_event *event)
 {
-	save_priv *priv = inp->priv;
+	save_priv *priv = src->priv;
 	DPRINT_LIBS("filter-save handler,priv=%p file=%p\n",
 		    priv,priv->output);
 	
@@ -57,12 +60,12 @@ GII_save_handler(gii_input *inp, gii_event *event)
 }
 
 
-static int
-GII_save_close(gii_input *inp)
+static void
+GII_save_close(struct gii_source *src)
 {
-	save_priv *priv = inp->priv;
+	save_priv *priv = src->priv;
 
-	DPRINT_LIBS("GII_save_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_save_close(%p) called\n", src);
 
 	fflush(priv->output);
 	
@@ -80,35 +83,54 @@ GII_save_close(gii_input *inp)
 
 	DPRINT_LIBS("GII_save_close done\n");
 
-	return 0;
+	return;
 }
 
 
-EXPORTFUNC int GIIdl_filter_save(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_filter_save(struct gii_source *src,
+				 const char * target,
+				 const char *args,
+				 void *argptr);
 
-int GIIdl_filter_save(gii_input *inp, const char *args, void *argptr)
+int GIIdl_filter_save(struct gii_source *src,
+		      const char * target,
+		      const char *args,
+		      void *argptr)
 {
 	save_priv   *priv;
-
-	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", inp,
+	char * filename;
+	
+	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", src,
 		    args ? args : "");
+	
+	src->module.name  = driver;
+	src->module.version = version;
 
 	priv = malloc(sizeof(save_priv));
 	if (priv == NULL) return GGI_ENOMEM;
 
 	priv->output = stdout;
 	priv->type = STDOUT;
-	
+
 	if (args && *args != '\0') {
-		if (*args=='|') {
+		/* XXX the way options are constructed append a ':' at
+		 *  the end of the option string.  This module, like
+		 *  many others, should use ggParseOptions to get its
+		 *  parameters in a consistent way.
+		 */
+		filename = strdup(args);
+		if (filename[strlen(filename)-1] == ':')
+			filename[strlen(filename)-1] = 0;
+		if (*filename=='|') {
 			fflush(stdout);
 			fflush(stderr);
-			priv->output = popen(args+1, "wb");
+			priv->output = popen(filename+1, "wb");
 			priv->type = PIPE;
 		} else {
-			priv->output = fopen(args, "wb");
+			priv->output = fopen(filename, "wb");
 			priv->type = FIL;
 		}
+		free(filename);
 		if (priv->output == NULL) {
 			fprintf(stderr, "filter-save: unable to open %s\n",
 				args);
@@ -117,9 +139,9 @@ int GIIdl_filter_save(gii_input *inp, const char *args, void *argptr)
 		}
 	}
 
-	inp->priv       = priv;
-	inp->GIIhandler = GII_save_handler;
-	inp->GIIclose   = GII_save_close;
+	src->priv       = priv;
+	src->ops.filter = GII_save_handler;
+	src->ops.close  = GII_save_close;
 	
 	DPRINT_LIBS("filter-save fully up, priv=%p file=%p\n",
 		    priv,priv->output);

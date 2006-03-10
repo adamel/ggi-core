@@ -31,10 +31,9 @@
 #define	_GGI__GII_EVENTS_H
 
 #include <ggi/system.h>
-#include <ggi/gii-keyboard.h>
 
 typedef enum {
-
+	
 	evNothing = 0,	/* event is not valid. (must be zero)	*/
 
 	evCommand,	/* report command/do action		*/
@@ -58,6 +57,7 @@ typedef enum {
 	evLast		/* must be less than 33			*/
 
 }  gii_event_type;
+
 
 #define	EVMASK(x)	em ## x = (1 << ev ## x)
 typedef enum {
@@ -102,12 +102,12 @@ typedef enum {
 #define GII_EV_TARGET_QUEUE	0x80000000	/* Just queue the event */
 
 
-#define	COMMON_DATA  \
-	uint8_t	  size;		/* size of event in bytes	*/\
-	uint8_t	  type;		/* type of this event		*/\
-	int16_t   error;		/* error (for replies)		*/\
-	uint32_t  origin;		/* origin device (etc)		*/\
-	uint32_t  target;		/* target device (etc)		*/\
+#define	GII_EV_COMMON_DATA  \
+	uint8_t	       size;		/* size of event in bytes	*/\
+	uint8_t	       type;		/* type of this event		*/\
+	int16_t        error;		/* error (for replies)		*/\
+	uint32_t       origin;		/* origin device (etc)		*/\
+	uint32_t       target;		/* target device (etc)		*/\
 	struct timeval time	/* timestamp			*/
 
 
@@ -115,9 +115,9 @@ typedef enum {
 **	in a gii_event structure to access these fields.
 */
 typedef struct {
-
-	COMMON_DATA;
-
+	
+	GII_EV_COMMON_DATA;
+	
 } gii_any_event;
 
 
@@ -127,78 +127,161 @@ typedef struct {
 ******************************************************************************
 */
 
-#define GII_CMDFLAG_NODATA	((uint32_t)(1<<31))	/* Event has no data */
-#define GII_CMDFLAG_PRIVATE	((uint32_t)(1<<30))	 /* The code is specific to a certain
-							   inputlib */
-#define GII_CMDFLAG_EXTERNAL	((uint32_t)(1<<29))	/* Event is sent to/from an external
-							   system (like LibGGI) */
-
-
-/*	These are used internally or to/from the application.
-	The same event is used for both Command and Information	events.
-	The recipient must not store references to the data. If	the data
-	information is needed afterwards, copy it!
-*/
+/* commands not defined by libgii must set this flag */
+#define GII_CMDFLAG_PRIVATE     ((uint32_t)(1<<31))
 
 typedef struct {
-
-	COMMON_DATA;
-
-	uint32_t  code;		/* command/request code		*/
-
+	
+	GII_EV_COMMON_DATA;
+	
+	uint32_t	code;	               /* command/request code  */
+	uint32_t        seqnum;
+	
 } gii_cmd_nodata_event;
 
 
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 typedef struct {
-
-	COMMON_DATA;
-
-	uint32_t  code;	        /* command/request code */
-	uint8_t	  data[GII_CMD_DATA_MAX];	/* command related data */
-
+	GII_EV_COMMON_DATA;
+	
+	uint32_t	code;			/* command/request code */
+	uint32_t        seqnum;
+	
+	uint8_t	        data[GII_CMD_DATA_MAX];	/* command related data */
 } gii_cmd_event;
 
+/*
+**  ->  None
+**
+**  <-  Inform that an event was lost due to queue overflow. No data
+*/
+#define GII_CMDCODE_EVENTLOST          0x00001
 
-/* This one is posted, if at least one event has been lost due to queue
-   overflow: */
-#define GII_CMDCODE_EVENTLOST		((uint32_t)0x01 | GII_CMDFLAG_NODATA)
+/*
+**  ->  Tell sources that they should try to generate ABS/REL pointer
+**      events. No data.
+**
+**  <-  None
+*/
+#define GII_CMDCODE_PREFER_ABSPTR      0x00002
+#define GII_CMDCODE_PREFER_RELPTR      0x00003
 
-/* This event tell inputlibs that the application prefer absolute pointer
-   events. */
-#define GII_CMDCODE_PREFER_ABSPTR	((uint32_t)0x02 | GII_CMDFLAG_NODATA)
+/*
+**  ->  Request device information. No data.
+**
+**  <-  Respond to information request, notify new device or device
+**      state change. Data is "gii_cmddata_devinfo"
+*/
+#define GII_CMDCODE_DEVICE_INFO           0x10001
+struct gii_cmddata_devinfo {
 
-/* This event tell inputlibs that the application prefer relative pointer
-   events. */
-#define GII_CMDCODE_PREFER_RELPTR	((uint32_t)0x03 | GII_CMDFLAG_NODATA)
+#       define GII_MAX_DEVNAME   32
+	char            devname[GII_MAX_DEVNAME];
+	
+#       define GII_VENDOR_EXTERNAL  ((uint32_t)(1<<31))
+#       define GII_PRODUCT_EXTERNAL ((uint32_t)(1<<31))
 
-/* This event is sent/received to require/get the capabilities of a device
- * as specified in target/origin.
- * An event stating num_buttons=num_axes=0 says, that the device is inactive,
- * unplugged, whatever. Devices automatically report (detectable) state
- * changes via devinfo. But you need to re-query the valinfo records.
- */
-#define GII_CMDCODE_GETDEVINFO	((uint32_t)0x01)
-typedef struct {
+#define GII_VENDOR_GGI_PROJECT     0
+#define GII_PRODUCT_GGI_PROJECT    0
 
-	char		longname[75];
-	char		shortname[5];
+	uint32_t        vendor_id;
+	uint32_t        product_id;
+	
+	gii_event_mask  can_generate;
 
-	gii_event_mask	can_generate;
+#define	GII_NUM_UNKNOWN 0xffffffff
+	uint32_t        num_registers;
 
-	uint32_t	num_buttons;	/* Maximum number of buttons. */
-	uint32_t	num_axes;	/* Maximum number of axes. */
-} gii_cmddata_getdevinfo;
-#define GII_NUM_MAX		0xfffeffff /* If num_buttons or num_axes is
-					      more than this they should not
-					      be interpreted as absolute
-					      values (see below for what they
-					      mean). */
-#define GII_NUM_UNKNOWN		0xffffffff /* Number is unknown. */
+	uint32_t        num_valuators;
+	uint32_t        num_buttons;
+};
+
+/*
+**  ->  Tell a device to stop operating (forever). No data
+**
+**  <-  Report that a device is not available anymore. No data
+*/
+#define GII_CMDCODE_DEVICE_CLOSE          0x10002
+
+/*
+**  ->  Enable/disable a device. No data. A disabled device
+**      is still there but does not generate event.
+**
+**  <-  Confirm device enabling/disabling. No data.
+*/
+#define GII_CMDCODE_DEVICE_ENABLE         0x10003
+#define GII_CMDCODE_DEVICE_DISABLE        0x10004
+
+/*
+**  ->  Initiate an io operation on a device register.
+**      Data is struct gii_cmddata_ioreg
+**
+**  <-  Notify that the io operation is completed or that an error
+**      occured if ev.any.error is set. Data is struct gii_cmddata_ioreg.
+*/
+#define GII_CMDCODE_SET_REGISTER   0x10005
+#define GII_CMDCODE_GET_REGISTER   0x10006
+struct gii_cmddata_ioreg {
+	
+#       define GIIREG_VENDOR_SPECIFIC  (1<<31)
+#       define GIIREG_PRODUCT_SPECIFIC ((1<<31)|(1<<30))
+	uint32_t   register_id;
+	uint32_t   vendor_id;   /* ignored if the register_id is      */
+	uint32_t   product_id;  /* not vendor/product specific        */
+	
+	/*  for SET_REGISTER, size and address of the buffer
+	 *  containing the new data for this register;
+	 *  for GET_REGISTER, size and address of the buffer
+	 *  where libgii must write the result.
+	 */
+	uint32_t   size;
+	char      *data;
+};
+
+#define GIIREG_DEVICE_LONGNAME  1
+
+/*
+**  ->  Request register information.
+**      Data is struct gii_cmddata_reginfo with only number set.
+**
+**  <-  Notify that the io operation is completed or that an error
+**      occured if ev.any.error is set. Data is struct gii_cmddata_ioreg.
+*/
+#define GII_CMDCODE_REGISTER_INFO  0x10007
+struct gii_cmddata_reginfo {
+	
+	uint32_t  number;    /* Number of the register */
+#       define GII_REG_QUERY_ALL 0xffffffff
+        /*  You may send this to get all registers at once, but is it
+	 *  not recommended, as some events might be lost.  The
+	 *  correct way is to get the number of valuators and query
+	 *  them one by one in a gii loop to avoid overflowing the
+	 *  queue.
+	 */
+	
+	uint32_t   vendor_id;
+	uint32_t   product_id;
+	uint32_t   register_id;
+	
+	/* name of this register */
+#       define GII_MAX_REGNAME   32
+	char       regname[GII_MAX_REGNAME];
+	
+	/*  size in bytes of this register */
+	uint32_t   size;
+	
+	/*  if set, the address of a buffer owned by the device that
+	 *  may be used by the user to read/write this register. The
+	 *  GET/SET command must be used anyway to notify the device
+	 *  of the change.
+	 */
+	char      *data;
+	
+};
 
 
 typedef struct gii_valrange {
-	int32_t		min, center, max;
+	int32_t       	min, center, max;
 } gii_valrange;
 
 typedef enum {
@@ -228,22 +311,31 @@ typedef enum {
 	GGI_PT_LAST
 } gii_phystype;
 
-/* This event is sent/received to require/get detailed data about valuator
- * axis.
- */
-#define GII_CMDCODE_GETVALINFO	((uint32_t)0x02)
-typedef struct {
-
-	uint32_t	number;		/* Number of the valuator */
-/* You may send this to get all valuators at once. Not recommended. */
+/*
+**  ->  Request valuator information.
+**      Data is struct gii_cmddata_valinfo with only the number field set.
+**
+**  <-  Respond to valuator information request.
+**      Data is struct gii_cmddata_valinfo.
+*/
+#define GII_CMDCODE_VALUATOR_INFO    0x10008
+struct gii_cmddata_valinfo {
+	
+	uint32_t       	number;		/* Number of the valuator */
 #define GII_VAL_QUERY_ALL 0xffffffff
-
+        /*  You may send this to get all valuators at once, but is it
+	 *  not recommended, as some events might be lost.  The
+	 *  correct way is to get the number of valuators and query
+	 *  them one by one in a gii loop to avoid overflowing the
+	 *  queue.
+	 */
+	
 	char		longname[75];
 	char		shortname[5];
-
+	
 	gii_valrange	range;
 	gii_phystype	phystype;
-
+	
 	/* The SI value can be computed using the values below
 	 * and the following formula (unless SI_mul is 0, which
 	 * means the device is non-linear or the factor is unknown).
@@ -253,10 +345,10 @@ typedef struct {
 	 *   SI = (float) (SI_add + value[n]) * (float) SI_mul
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
-
-	int32_t	        SI_add,SI_mul,SI_div,SI_shift;
-
-} gii_cmddata_getvalinfo;
+	
+	int32_t 	SI_add,SI_mul,SI_div,SI_shift;
+	
+};
 
 
 /*
@@ -269,7 +361,7 @@ typedef struct {
 */
 typedef struct {
 
-	COMMON_DATA;
+	GII_EV_COMMON_DATA;
 
 	uint32_t	x,y;
 	uint32_t	h,w;
@@ -282,12 +374,12 @@ typedef struct {
 */
 typedef struct {
 
-	COMMON_DATA;
+	GII_EV_COMMON_DATA;
 
-	uint32_t  modifiers;	/* current modifiers in effect */
-	uint32_t  sym;		/* meaning of key	*/
-	uint32_t  label;	/* label on key		*/
-	uint32_t  button;	/* button number	*/
+	uint32_t	modifiers;	/* current modifiers in effect */
+	uint32_t	sym;		/* meaning of key	*/
+	uint32_t        label;		/* label on key		*/
+	uint32_t        button;		/* button number	*/
 
 } gii_key_event;
 
@@ -297,9 +389,9 @@ typedef struct {
 */
 typedef struct {
 
-	COMMON_DATA;
+	GII_EV_COMMON_DATA;
 
-	int32_t  x, y;		/* absolute/relative position	*/
+	int32_t	 x, y;		/* absolute/relative position	*/
 	int32_t  z, wheel;
 
 } gii_pmove_event;
@@ -310,9 +402,9 @@ typedef struct {
 */
 typedef struct {
 
-	COMMON_DATA;
+	GII_EV_COMMON_DATA;
 
-	uint32_t  button;	/* button number. This is a number, NOT a mask */
+	uint32_t	button; /* This is a number, NOT a mask */
 
 } gii_pbutton_event;
 
@@ -338,13 +430,14 @@ typedef struct {
 */
 typedef struct {
 
-	COMMON_DATA;
+	GII_EV_COMMON_DATA;
 
 	uint32_t	first;		/* first valuator reported	*/
 	uint32_t	count;		/* number reported		*/
 	int32_t	        value[32];	/* absolute/relative values	*/
 
 } gii_val_event;
+
 
 typedef union {
 
@@ -360,4 +453,4 @@ typedef union {
 
 } gii_event;
 
-#endif	/* #ifdef _GGI__GII_EVENTS_H */
+#endif	/*  _GGI__GII_EVENTS_H  */

@@ -38,57 +38,15 @@
 
 #define SKIPWHITE(str)	while (isspace((uint8_t)*(str))) (str)++
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"Raw Mouse",	/* long device name */
-	"rmse",		/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
 	4,		/* num_buttons	(no supported device have more) */
 	0		/* num_axes 	(only for valuators) */
 };
-
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	_giiEvQueueAdd(inp, &ev);
-}
-
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
 
 static inline parser_type *match_mtype(char *mtype) {
 	int i, j;
@@ -108,16 +66,32 @@ static inline parser_type *match_mtype(char *mtype) {
 	return NULL;
 }
 
+static const char* driver  = "input-mouse";
+static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_mouse(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int GIIdl_mouse(struct gii_source *src,
+			   const char * target,
+			   const char *args,
+			   void *argptr);
 
-int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
+int GIIdl_mouse(struct gii_source *src,
+		const char * target,
+		const char *args,
+		void *argptr)
 {
 	char *mtype;
 	parser_type *parser;
 	mouse_priv *mpriv;
 	int fd, fallback_parser = 0;
 	
+	DPRINT_LIBS("GIIdl_mouse(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->module.name = driver;
+	src->module.version = version;
+
 	if (! (args && *args
 	  && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args
 	  /* FIXME - we should allow PnP for the mousetype */
@@ -144,28 +118,19 @@ int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
 			}
 		}
 	}
-
 	
-
 	if ((mpriv = malloc(sizeof(mouse_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if((mpriv->origin = giiAddDevice(src,&devinfo,NULL))==0) {
 		free(mpriv);
 		return GGI_ENOMEM;
 	}
-
-	inp->GIIsendevent = GIIsendevent;
-	inp->GIIeventpoll = GII_mouse_poll;
-	inp->GIIclose = NULL;
-
-	inp->targetcan = emPointer | emCommand;
-	inp->curreventmask = emPointer | emCommand;
-
-	inp->maxfd = fd + 1;
-	FD_SET((unsigned)(fd), &inp->fdset);
-
+	
+	src->ops.poll = GII_mouse_poll;
+	src->ops.close = NULL;
+	
 	if (fallback_parser) {
 		mpriv->parser = parser->fbparser->parser;
 	} else {
@@ -174,15 +139,15 @@ int GIIdl_mouse(gii_input *inp, const char *args, void *argptr)
 	mpriv->min_packet_len = parser->min_packet_len;
 	mpriv->fd = fd;
 	mpriv->eof = 0;
-
+	
 	mpriv->parse_state = mpriv->button_state = 0;
 	mpriv->packet_len = 0;
 	mpriv->sent = 0;
 
-	inp->priv = mpriv;
-
-	send_devinfo(inp);
-
+	src->priv = mpriv;
+	
+	giiSetNerveReadFD(src, &mpriv->nerve, mpriv->fd);
+	
 	DPRINT_LIBS("mouse fully up\n");
 
 	return 0;

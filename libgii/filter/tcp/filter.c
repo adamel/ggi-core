@@ -28,7 +28,7 @@
 #include "config.h"
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 #include "libtcp.h"
 
@@ -44,16 +44,16 @@
 #endif
 
 static int
-GII_tcp_handler(gii_input *inp, gii_event *event)
+GII_tcp_handler(struct gii_source *src, gii_event *event)
 {
-	gii_tcp_priv *priv = inp->priv;
+	gii_tcp_priv *priv = src->priv;
 	struct timeval tv = { 0, 0 };
 	gii_event ev;
 	fd_set fds;
 	int cnt;
 
 	DPRINT_EVENTS("GII_tcp_handler(%p) called (fd: %d)\n",
-		      inp, priv->fd);
+		      src, priv->fd);
 
 	if (!priv->state) return 0;
 
@@ -112,12 +112,12 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 }
 
 
-static int
-GII_tcp_close(gii_input *inp)
+static void
+GII_tcp_close(struct gii_source *src)
 {
-	gii_tcp_priv *priv = inp->priv;
+	gii_tcp_priv *priv = src->priv;
 
-	DPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_tcp_close(%p) called\n", src);
 
 	if (priv->fd != -1) _gii_tcp_close(priv->fd);
 	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
@@ -126,24 +126,39 @@ GII_tcp_close(gii_input *inp)
 
 	DPRINT_LIBS("GII_tcp_close done\n");
 
-	return 0;
+	return;
 }
 
 
-#define MAX_HLEN  256
-EXPORTFUNC int GIIdl_filter_tcp(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_filter_tcp(gii_input *inp, const char *args, void *argptr)
+static const char* driver  = "filter-tcp";
+static const char* version = "0.1.0";
+
+EXPORTFUNC int GIIdl_filter_tcp(struct gii_source *src,
+				const char * target,
+				const char *args,
+				void *argptr);
+
+int GIIdl_filter_tcp(struct gii_source *src,
+		     const char * target,
+		     const char *args,
+		     void *argptr)
 {
+#define MAX_HLEN  256
 	char host[MAX_HLEN];
 	const char *portstr;
 	size_t hlen;
 	int port, err;
 	gii_tcp_priv *priv;
 	
-	DPRINT_LIBS("filter-tcp init(%p, \"%s\") called\n", inp,
-		    args ? args : "");
-
+	DPRINT_LIBS("GIIdl_filter_tcp(%p, \"%s\", \"%s\", %p) called\n", src,
+		    target,
+		    args ? args : "",
+		    argptr);
+	
+	src->module.name = driver;
+	src->module.version = version;
+	
 	if (!args || *args == '\0') return GGI_EARGREQ;
 
 	portstr = strchr(args, ':');
@@ -178,10 +193,10 @@ int GIIdl_filter_tcp(gii_input *inp, const char *args, void *argptr)
 	}
 	if (err) return err;
 
-	inp->priv = priv;
+	src->priv = priv;
 
-	inp->GIIhandler   = GII_tcp_handler;
-	inp->GIIclose     = GII_tcp_close;
+	src->ops.filter   = GII_tcp_handler;
+	src->ops.close    = GII_tcp_close;
 	
 	DPRINT_LIBS("filter-tcp fully up\n");
 	

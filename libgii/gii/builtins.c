@@ -27,14 +27,11 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 #include <string.h>
 
-/* XXX in ggi/gii-input.h */
-typedef int (giifunc_dlinit)(struct gii_input *inp,
-			     const char *args, void *argptr,
-			     const char *target);
+#define giifunc_dlinit giifunc_src_init
 
 #ifdef BUILTIN_FILTER_MOUSE
 giifunc_dlinit GIIdl_filter_mouse;
@@ -199,14 +196,14 @@ static struct target _targets[] = {
 };
 
 
-static int GIIdlinit(struct gii_input *inp, const char *args, void *argptr,
-		     const char *target) {
+static int GIIdlinit(struct gii_source *src, const char *target,
+		     const char *args, void *argptr) {
 	struct target * t;
 	
 	for(t = _targets; t->target != NULL; t++) {
 		if(!strcmp(t->target, target)) {
 			DPRINT_LIBS("- try to launch builtin target \"%s\"\n", target);
-			return t->func(inp, args, argptr, target);
+			return t->func(src, target, args, argptr);
 		}
 	}
 	

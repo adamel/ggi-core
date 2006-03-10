@@ -25,8 +25,15 @@
 ******************************************************************************
 */
 #include "config.h"
+#include <ggi/gg.h>
+#include <ggi/gii-module.h>
+#include <ggi/internal/gii_debug.h>
+
 #include "linkey.h"
+
 #include <ctype.h>
+
+
 
 static uint32_t basic_trans(int sym, int islabel, uint32_t *modifiers,
 			    uint32_t label, int keycode)

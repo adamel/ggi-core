@@ -696,4 +696,4 @@
 #define GIIK_DeadTilde			GII_KEY(GII_KT_DEAD, GIIUC_Tilde)
 #define GIIK_DeadMacron			GII_KEY(GII_KT_DEAD, GIIUC_Macron)
 
-#endif /* _GGI__GII_KEYBOARD_H */
+#endif /*  _GGI__GII_KEYBOARD_H  */

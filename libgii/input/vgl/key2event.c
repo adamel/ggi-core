@@ -29,6 +29,7 @@
 #include "config.h"
 #include "input-vgl.h"
 #include "keycodes.h"
+#include <ggi/gii-keyboard.h>
 
 static uint32_t ggi_labels[] = {
 	GIIK_NIL, GIIUC_Escape, GIIUC_1, GIIUC_2, GIIUC_3, GIIUC_4, GIIUC_5,
@@ -377,13 +378,13 @@ GII_vgl_genaction(gii_vgl_priv *priv, int up, int keycode)
 }
 
 gii_event_mask
-GII_vgl_key2event(struct gii_input *inp, int keycode)
+GII_vgl_key2event(struct gii_source *src, int keycode)
 {
-	gii_vgl_priv *priv = VGL_PRIV(inp);
+	gii_vgl_priv *priv = VGL_PRIV(src);
 	gii_event ev;
 	int ret, up, action;
 
-	_giiEventBlank(&ev, sizeof(gii_key_event));
+	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	if ((up = keycode & KBD_KEY_RELEASED)) {
 		ev.any.type = evKeyRelease;
@@ -402,7 +403,7 @@ GII_vgl_key2event(struct gii_input *inp, int keycode)
 	keycode &= ~KBD_KEY_RELEASED;
 
 	ev.any.size = sizeof(gii_key_event);
-	ev.any.origin = inp->origin;
+	ev.any.origin = src->origin;
 
 	/* The scancode is a unique number */
 	ev.key.button = keycode;
@@ -431,7 +432,7 @@ GII_vgl_key2event(struct gii_input *inp, int keycode)
 			((priv->kbd_state & SLKDOWN) ? GII_MOD_SCROLL : 0) |
 			((priv->kbd_state & CLKDOWN) ? GII_MOD_CAPS : 0));
 
-	_giiEvQueueAdd(inp, &ev);
+	giiPostEvent(src, &ev);
 	
 	return ret;
 }

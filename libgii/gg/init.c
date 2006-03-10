@@ -33,6 +33,7 @@
 #include <signal.h>
 
 #include <ggi/internal/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/internal/gg_debug.h>
 
 uint32_t         _ggDebug   = 0;

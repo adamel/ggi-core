@@ -18,6 +18,7 @@
 #include "config.h"
 
 #include <ggi/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/gii.h>
 
 #include "../testsuite.inc.c"
@@ -31,15 +32,15 @@ static void testcase1(const char *desc)
 	if (dontrun) return;
 
 
-	err = giiInit();
+	err = ggInitAPI(libgii);
 	if (err != GGI_OK) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
 		return;
 	}
 
-	err = giiInit();
-	if (err != GGI_OK) {
+	err = ggInitAPI(libgii);
+	if (err != 1) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
 		return;
@@ -59,14 +60,14 @@ static void testcase2(const char *desc)
 	if (dontrun) return;
 
 
-	err = giiExit();
+	err = ggExitAPI(libgii);
 	if (err != 1) {
 		printfailure("expected return value: 1\n"
 			"actual return value: %i\n", err);
 		return;
 	}
 
-	err = giiExit();
+	err = ggExitAPI(libgii);
 	if (err != GGI_OK) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
@@ -82,91 +83,75 @@ static void testcase2(const char *desc)
 static void testcase3(const char *desc)
 {
 	int err;
-	gii_input_t inp;
+	gii_input inp;
+	int success = 1;
 	
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
 
 
-	err = giiInit();
+	err = ggInitAPI(libgii);
 	if (err != GGI_OK) {
 		printfailure("giiInit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
+			     "actual return value: %i\n", err);
+		success = 0;
+		goto do_return;
 	}
-
-	inp = giiOpen(NULL);
-	if (inp == NULL) {
-		printfailure("giiOpen: Couldn\'t open default input.\n");
-		err = giiExit();
-		if (err != GGI_OK) {
-			printfailure("giiExit: expected return value: 0\n"
-				"actual return value: %i\n", err);
-		}
-		return;		
-	}
-
-	err = giiClose(inp);
-	if (err != GGI_OK) {
-		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_OK, err);
-		return;
-	}
-
-	err = giiExit();
-	if (err != GGI_OK) {
-		printfailure("giiExit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
-	}
-
-
-	printsuccess();
-	return;
-}
-
-
-static void testcase4(const char *desc)
-{
-	int err;
 	
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
-	if (dontrun) return;
-
-
-	err = giiClose(NULL);
-	if (err != GGI_EARGINVAL) {
-		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_EARGINVAL, err);
-		return;
+	if ((inp = ggNewStem()) == NULL) {
+		printfailure("ggNewStem: returned NULL\n");
+		success = 0;
+		goto do_exit;
 	}
 
-	err = giiInit();
+	err = ggAttach(libgii, inp);
+	if(err != 0) {
+		printfailure("ggAttach: expected return value: 0\n"
+			     "actual return value: %i\n", err);
+		success = 0;
+		goto do_del_stem;
+	}
+	
+	err = giiOpen(inp, NULL, NULL);
+	if (err <= 0) {
+		printfailure("giiOpen: expected return value > 0\n"
+			     "actual return value: %i\n",
+			     err);
+		success = 0;
+		goto do_detach;
+	}
+	
+	err = giiClose(inp, GII_EV_TARGET_ALL);
 	if (err != GGI_OK) {
-		printfailure("giiInit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
-	}
-
-	err = giiClose(NULL);
-	if (err != GGI_EARGINVAL) {
 		printfailure("giiClose: expected return value: %i\n"
-			"actual return value: %i\n",
-			GGI_EARGINVAL, err);
-		return;
+			     "actual return value: %i\n",
+			     GGI_OK, err);
+		success = 0;
 	}
 
-	err = giiExit();
+ do_detach:
+	err = ggDetach(libgii, inp);
+	if(err != 0) {
+		printfailure("ggDetach: expected return value: 0\n"
+			     "actual return value: %i\n", err);
+		success = 0;
+	}
+	
+ do_del_stem:
+	ggDelStem(inp);
+	
+ do_exit:
+	err = ggExitAPI(libgii);
 	if (err != GGI_OK) {
 		printfailure("giiExit: expected return value: 0\n"
-			"actual return value: %i\n", err);
-		return;
+			     "actual return value: %i\n", err);
+		success = 0;
+		goto do_return;
 	}
-
-
-	printsuccess();
+	
+ do_return:
+	if (success)
+		printsuccess();
 	return;
 }
 
@@ -181,8 +166,7 @@ int main(int argc, char * const argv[])
 	testcase1("Check that giiInit() behaves as documented.");
 	testcase2("Check that giiExit() behaves as documented.");
 	testcase3("Check giiOpen()/giiClose() to open/close a default input.");
-	testcase4("Check giiClose() works correct with an invalid argument.");
-
+	
 	printsummary();
 
 	return 0;

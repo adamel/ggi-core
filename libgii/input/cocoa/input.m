@@ -27,28 +27,31 @@
 
 #include <stdlib.h>
 #include "config.h"
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-keyboard.h>
+#include <ggi/gii-events.h>
+#include <ggi/errors.h>
 
 #include <ggi/input/cocoa.h>
 #include "cocoa.h"
 #include "keysyms.h"
 
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
-	"Cocoa Input Driver",			/* long name */
-	"CID",					/* short name */
-	emKey | emPtrButton | emPtrRelative,	/* targetcan */
-#if 0
-	emAll,					/* targetcan */
-#endif
+	"Cocoa Input Driver",			/* device name */
+	GII_VENDOR_GGI_PROJECT,
+	GII_VENDOR_GGI_PROJECT,
+	emKey | emPtrButton | emPtrRelative,	/* can_generate  */
+	1,                                      /* num registers */
 	256,					/* 256 pseudo-buttons */
 	0					/* num axes */
 };
 
 
-static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
+static gii_event_mask GII_cocoa_handle_key(struct gii_source *src,
+					   gii_event *ge,
 			NSEvent *ev)
 {
 	NSEventType type;
@@ -64,9 +67,9 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 //	sym = keymap[ scancode ];
 	sym = scancode;
 
-	_giiEventBlank(ge, sizeof(gii_key_event));
+	giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
-	ge->any.origin = inp->origin;
+	ge->any.origin = COCOA_PRIV(src)->origin;
 	
 	DPRINT_LIBS("keyboard event, sym: 0x%.8x, label: 0x%.8x, scancode: 0x%.8x, modifier: 0x%.8x\n",
 		    sym, [chars intValue], scancode, modifiers);
@@ -559,14 +562,15 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 		ge->key.sym = GIIK_VOID;
 	}	/* if */
 
-	_giiEvQueueAdd(inp, ge);
+	giiPostEvent(src, ge);
 
 	return (1 << ge->any.type);
 }	/* GII_cocoa_handle_kbd */
 
 
-static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
-					NSEvent *ev)
+static gii_event_mask GII_cocoa_handle_ptr(struct gii_source *src,
+					   gii_event *ge,
+					   NSEvent *ev)
 {
 #if 0
 	NSPoint *point;
@@ -577,7 +581,7 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		fprintf(stderr, "mouse move event\n");
 
-		_giiEventBlank(ge, sizeof(gii_pmove_event));
+		giiEventBlank(ge, sizeof(gii_pmove_event));
 
 #if 0
 		/* This is the code to report absolute
@@ -593,7 +597,7 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		point = [ ev mouseLocation ];
 
-		ge->any.origin = inp->origin;
+		ge->any.origin = COCOA_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pmove_event);
 		ge->pmove.x = (int32_t)point->x;
 		ge->pmove.y = (int32_t)point->y;
@@ -601,31 +605,31 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		ge->any.type = evPtrRelative;
 
-		ge->any.origin = inp->origin;
+		ge->any.origin = COCOA_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pmove_event);
 		ge->pmove.x = (int32_t)[ ev deltaX ];
 		ge->pmove.y = (int32_t)[ ev deltaY ];
 		ge->pmove.z = (int32_t)[ ev deltaZ ];
 
-		_giiEvQueueAdd(inp, ge);
+		giiPostEvent(src, ge);
 		break;
 
 	case NSScrollWheel:
 		/* pointer move event */
-		_giiEventBlank(ge, sizeof(gii_pmove_event));
+		giiEventBlank(ge, sizeof(gii_pmove_event));
 
 		fprintf(stderr, "mouse scrollwheel event\n");
 
 		ge->any.type = evPtrRelative;
 
-		ge->any.origin = inp->origin;
+		ge->any.origin = COCOA_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pmove_event);
 		ge->pmove.x = [ ev deltaX ];
 		ge->pmove.y = [ ev deltaY ];
 		ge->pmove.z = [ ev deltaZ ];
 		ge->pmove.wheel = [ ev deltaZ ];
 
-		_giiEvQueueAdd(inp, ge);
+		giiPostEvent(src, ge);
 		break;
 
 	case NSLeftMouseDown:
@@ -634,14 +638,14 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		fprintf(stderr, "mouse button (%i) down event\n", [ ev buttonNumber]);
 
-		_giiEventBlank(ge, sizeof(gii_pbutton_event));
+		giiEventBlank(ge, sizeof(gii_pbutton_event));
 		ge->any.type = evPtrButtonPress;
 
-		ge->any.origin = inp->origin;
+		ge->any.origin = COCOA_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pbutton_event);
 
 		ge->pbutton.button = [ ev buttonNumber ];
-		_giiEvQueueAdd(inp, ge);
+		giiPostEvent(src, ge);
 		break;
 
 	case NSLeftMouseUp:
@@ -650,14 +654,14 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 		fprintf(stderr, "mouse button (%i) up event\n", [ ev buttonNumber]);
 
-		_giiEventBlank(ge, sizeof(gii_pbutton_event));
+		giiEventBlank(ge, sizeof(gii_pbutton_event));
 		ge->any.type = evPtrButtonRelease;
 
-		ge->any.origin = inp->origin;
+		ge->any.origin = COCOA_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pbutton_event);
 
 		ge->pbutton.button = [ ev buttonNumber ];
-		_giiEvQueueAdd(inp, ge);
+		giiPostEvent(src, ge);
 		break;
 
 	default:
@@ -671,7 +675,7 @@ static gii_event_mask GII_cocoa_handle_ptr(gii_input *inp, gii_event *ge,
 
 
 
-static gii_event_mask GII_cocoa_poll(gii_input *inp, void *arg)
+static int GII_cocoa_poll(struct gii_source *src)
 {
 	cocoa_priv *priv;
 	NSEvent *ev;
@@ -679,7 +683,7 @@ static gii_event_mask GII_cocoa_poll(gii_input *inp, void *arg)
 	gii_event_mask em;
 	gii_event ge;
 
-	priv = COCOA_PRIV(inp);
+	priv = COCOA_PRIV(src);
 
 	em = emZero;
 	for (;;) {
@@ -692,7 +696,7 @@ static gii_event_mask GII_cocoa_poll(gii_input *inp, void *arg)
 		case NSKeyDown:
 		case NSKeyUp:
 		case NSFlagsChanged:
-			em |= GII_cocoa_handle_key(inp, &ge, ev);
+			em |= GII_cocoa_handle_key(src, &ge, ev);
 			break;
 
 		case NSLeftMouseDown:
@@ -706,7 +710,7 @@ static gii_event_mask GII_cocoa_poll(gii_input *inp, void *arg)
 		case NSOtherMouseDragged:
 		case NSMouseMoved:
 		case NSScrollWheel:
-			em |= GII_cocoa_handle_ptr(inp, &ge, ev);
+			em |= GII_cocoa_handle_ptr(src, &ge, ev);
 			break;
 
 		case NSMouseEntered:
@@ -769,69 +773,34 @@ static gii_event_mask GII_cocoa_poll(gii_input *inp, void *arg)
 		}	/* switch */
 	}	/* for */
 
-	return em;
+	return GII_OP_DONE;
 }	/* GII_cocoa_poll */
 
 
-static void send_devinfo(gii_input *inp)
+static void GII_cocoa_close(struct gii_source *src)
 {
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	size_t size;
-
-	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-	
-	_giiEventBlank(&ev, size);
-	
-	ev.any.size = size;
-	ev.any.type = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
-	
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-	
-	_giiEvQueueAdd(inp, &ev);
-}	/* send_devinfo */
-
-
-static int GII_cocoa_send_event(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL)
-	{
-		return GGI_EEVNOTARGET;
-	}	/* if */
-	
-	if (ev->any.type != evCommand) {	
-		return GGI_EEVUNKNOWN;
-	}	/* if */
-	
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {	
-		send_devinfo(inp);
-		return 0;
-	}	/* if */
-	
-	return GGI_EEVUNKNOWN;
-}	/* GII_cocoa_send_event */
-
-
-static int GII_cocoa_close(gii_input *inp)
-{
-	cocoa_priv *priv = COCOA_PRIV(inp);
+	cocoa_priv *priv = COCOA_PRIV(src);
 
 	CocoaExit(priv);
 	free(priv);
 
 	DPRINT_MISC("cocoa: exit OK.\n");
 
-	return 0;
+	return;
 }	/* GII_cocoa_close */
 
 
-EXPORTFUNC int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr);
 
-int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
+
+static const char *driver  = "input-cocoa";
+static const char *version = "0.1.0";
+
+EXPORTFUNC int GIIdl_cocoa(struct gii_source *src, const char *tgt,
+			const char *args, void *argptr);
+
+
+int GIIdl_cocoa(struct gii_source *src, const char *tgt,
+		const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputcocoa_arg *cocoaarg = argptr;
@@ -840,16 +809,22 @@ int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
 	DPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
 		    args, argptr);
 
+	src->module.name = driver;
+	src->module.version = version;
+
 	priv = malloc(sizeof(cocoa_priv));
 	if (priv == NULL) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
+	src->priv = priv;
+
 	priv->GIIApp = cocoaarg->GGIApp;
 	priv->window = cocoaarg->window;
 
-	if (_giiRegisterDevice(inp, &devinfo, NULL) == 0) {
+
+	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		rc = GGI_ENOMEM;
 		goto err1;
 	}	/* if */
@@ -859,21 +834,12 @@ int GIIdl_cocoa(gii_input *inp, const char *args, void *argptr)
 		goto err2;
 	}	/* if */
 
-	inp->GIIsendevent = GII_cocoa_send_event;
-	inp->GIIeventpoll = GII_cocoa_poll;
-	inp->GIIclose     = GII_cocoa_close;
+	src->ops.poll  = GII_cocoa_poll;
+	src->ops.close = GII_cocoa_close;
 
-	inp->targetcan = emKey | emPtrButton | emPtrRelative;
-	inp->curreventmask = emKey | emPtrButton | emPtrRelative;
-
-	inp->maxfd = 0;	/* We poll from an event queue - ouch! */
-	inp->flags |= GII_FLAGS_HASPOLLED;
-	inp->priv = priv;
-
-	inp->GIIseteventmask(inp, inp->targetcan);
-	send_devinfo(inp);
-
-
+	/* Register a tick, as this used to be polled */
+	giiSetNerveTick(src, &priv->nerve, 50 /* mses, but ignored */);
+	
 	if (GGI_OK != CocoaFinishLaunch(priv)) {
 		rc = GGI_ENODEVICE;
 		goto err2;

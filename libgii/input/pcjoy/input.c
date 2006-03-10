@@ -32,8 +32,9 @@
 #include <stdlib.h>
 #include "config.h"
 #include <ggi/internal/gg_replace.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gii-keyboard.h>
 
 #include <string.h>
 
@@ -110,7 +111,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 	for(x=0;x<4;x++)
 		if ((joy->last.button&(1<<x))!=(joy->curr.button&(1<<x)))
 		{
-			_giiEventBlank(&ev, sizeof(gii_key_event));
+			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.key.size=sizeof(gii_key_event);
 			ev.key.type=(joy->curr.button&(1<<x)) ?
 				evKeyPress : evKeyRelease;
@@ -121,12 +122,12 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 			ev.key.modifiers=0;
 			ev.key.sym=ev.key.label=GIIK_VOID;
 			ev.key.button=x;
-			_giiEvQueueAdd(inp,&ev);
+			giiPostEvent(inp,&ev);
 		}
 	for(x=0;x<4;x++)
 		if (joy->last.axis[x]!=joy->curr.axis[x])
 		{
-			_giiEventBlank(&ev, sizeof(gii_val_event));
+			giiEventBlank(&ev, sizeof(gii_val_event));
 			ev.size=sizeof(gii_val_event);
 			DPRINT_MISC("input-pcjoy: read VAL\n");
 			ev.val.type=evValAbsolute;
@@ -143,7 +144,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 				ev.val.changed++;
 			}
 #endif
-			_giiEvQueueAdd(inp,&ev);
+			giiPostEvent(inp,&ev);
 		}
 
 	joy->last=joy->curr;

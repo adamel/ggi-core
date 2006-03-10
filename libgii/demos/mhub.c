@@ -58,7 +58,7 @@ typedef struct {
 } remap;
 
 static char *progname;
-static gii_input_t inp;
+static gii_input inp;
 static int num_dataout = 0;
 static int num_butout = 0;
 static int data_fds[MAX_OUTPUTS];
@@ -383,7 +383,7 @@ static int
 output_msc(int fd, uint32_t butstate, int dx, int dy)
 {
 	uint8_t buf[5] = {0x80, 0x00, 0x00, 0x00, 0x00};
-
+	
 	buf[0] |= 0x07 ^ ( ((butstate&1) << 2) |
 			   ((butstate&2) >> 1) |
 			   ((butstate&4) >> 1)  );
@@ -405,7 +405,7 @@ static int
 output_ps2(int fd, uint32_t butstate, int dx, int dy)
 {
 	uint8_t buf[3] = {0x08, 0x00, 0x00};
-
+	
 	buf[0] |= (butstate & 0x07);
 
 	if (dx < 0) {
@@ -527,12 +527,24 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	if (giiInit() != 0) {
+	if (ggInitAPI(libgii) != 0) {
 		fprintf(stderr, "%s: unable to init LibGII\n", progname);
 		exit(1);
 	}
 
-	if ((inp = giiOpen(NULL)) == NULL) {
+	if ((inp = ggNewStem()) == NULL) {
+		fprintf(stderr, "%s: unable to create a new stem\n",
+			progname);
+		exit(1);
+	}
+	
+	if (ggAttach(libgii, inp) < 0) {
+		fprintf(stderr, "%s: unable to attach LibGII\n",
+			progname);
+		exit(1);
+	}
+		
+	if ((giiOpen(inp, NULL, NULL)) < 0) {
 		fprintf(stderr, "%s: unable to open default GII input\n",
 			progname);
 		exit(1);
@@ -574,9 +586,10 @@ main(int argc, char *argv[])
 			break;
 		}
 	}
-
-	giiClose(inp);
-	giiExit();
-
+	
+	giiClose(inp, GII_EV_TARGET_ALL);
+	ggDelStem(inp);
+	ggExitAPI(libgii);
+	
 	return 0;
 }

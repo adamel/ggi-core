@@ -29,23 +29,27 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-#include "config.h"
-#include <ggi/internal/gii-dl.h>
+#include <ggi/errors.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 
+static const char* driver  = "input-null";
+static const char* version = "1.0.0";
 
-EXPORTFUNC int GIIdl_null(gii_input *inp,const char *args,void *argptr);
+EXPORTFUNC giifunc_src_init GIIdl_null;
 
-int GIIdl_null(gii_input *inp,const char *args,void *argptr)
+int
+GIIdl_null(struct gii_source *src,
+	   const char *target,
+	   const char *args,
+	   void *argptr)
 {
-	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",
-		    args, argptr);
-	inp->targetcan=emAll;		/* This should actually be 0. */
-	inp->GIIseteventmask(inp,emAll);
-	inp->maxfd = 0;
-	inp->flags = 0;
+	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
+
+	src->module.name  = driver;
+	src->module.version = version;
+
 	DPRINT_MISC("input-null fully up\n");
 
-	return 0;
+	return GGI_OK;
 }
