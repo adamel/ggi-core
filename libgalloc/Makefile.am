@@ -7,5 +7,5 @@ DISTCLEANFILES = libgalloc.conf config.lt
 
 EXTRA_DIST = autogen.sh checkversion.sh
 
-MAINTAINERCLEANFILES = Makefile.in config.h.in aclocal.m4 acinclude.m4 \
+MAINTAINERCLEANFILES = Makefile.in config.h.in aclocal.m4 \
 	configure
