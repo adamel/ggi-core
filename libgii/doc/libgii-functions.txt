@@ -387,7 +387,10 @@ input. This call somewhat resembles the Unix :man:`select(2)` call,
 but only for LibGII events and is more portable.  The function returns
 after an event matching the given event mask is available or after the
 amount of time specified by :p:`t` has elapsed, whichever occurs
-first.  If :p:`t` is `NULL`, there is no timeout.
+first.  If :p:`t` is `NULL`, there is no timeout. In this case, the
+function will return immediatly if there is no possibility to retrieve
+an event (the underlying input has no source listening on low-level
+events).
 
 
 The timeout value on return is updated to the time that would have
@@ -416,8 +419,9 @@ Return value
 
 
 `giiEventPoll` returns a mask of available events (constrained by the
-given mask).  It is `0` if no events are available.  On error, an
-negative :man:`gii-error(3)` code is returned.
+given mask).  It is `0` if no events are available. If no timeout
+is given, `0` means that the input has no sources that have a chance
+of producing an event, so it returns instead of looping forever.
 
 
 `giiEventSelect` returns the same values as :man:`select(2)`.  Unlike

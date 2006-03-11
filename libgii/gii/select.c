@@ -55,6 +55,7 @@ struct gii_reaction {
 GG_LIST_HEAD(gii_reactions, gii_reaction);
 
 struct gii_reactor_inp {
+	int    count /* the total number of reaction on this input */
 	struct gii_reactions fds;
 	struct gii_reactions timers;
 	struct gii_reactions ticks;
@@ -417,6 +418,13 @@ select_fds:
 	if (ptv) {
 		DPRINT_REACTOR("- will select() for %i.%06is\n",ptv->tv_sec, ptv->tv_usec);
 	} else {
+		/*
+		  XXX: If no timeout is given and there is no reaction
+		  on the reactor.  then return 0 immediatly, or it
+		  will really poll forever, with no chance to ever see
+		  an event. Use the 'count' field for this.
+		*/
+		
 		DPRINT_REACTOR("- will select() forever.\n");
 	}
 	/* Prepare the file descriptor vectors */
