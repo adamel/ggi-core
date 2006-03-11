@@ -435,8 +435,7 @@ esac
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
 
-AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
-		  Sleep GetSystemTimeAsFileTime)
+AC_CHECK_WINFUNCS(strdup) 
 
 if test "x$ac_cv_func_connect" = "xno"; then
   AC_CHECK_LIB(c, connect, ,
@@ -449,29 +448,6 @@ if test "x$ac_cv_func_gethostbyname" = "xno"; then
     AC_CHECK_LIB(nsl,gethostbyname,NETLIBS="$NETLIBS -lnsl")
   )
 fi
-
-if test "x$ac_cv_func_nanosleep" = "xno"; then
-  AC_CHECK_LIB(rt, nanosleep,
-	GGDLLIBS="$GGDLLIBS -lrt"
-	AC_DEFINE(HAVE_NANOSLEEP, 1,
-		  [Define if you have the `nanosleep' function])
-	,
-	AC_CHECK_LIB(posix4, nanosleep,
-		GGDLLIBS="$GGDLLIBS -lposix4"
-		AC_DEFINE(HAVE_NANOSLEEP, 1,
-			  [Define if you have the `nanosleep' function])
-	)
-  )
-fi
-
-if test "x$ac_cv_func_sched_yield" = "xno"; then
-   AC_CHECK_LIB(posix4, sched_yield,
-	GGDLLIBS="$GGDLLIBS -lposix4"
-	AC_DEFINE(HAVE_SCHED_YIELD, 1,
-		  [Define if you have the sched_yield function])
-)
-fi
-
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
