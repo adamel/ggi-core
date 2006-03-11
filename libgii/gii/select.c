@@ -55,7 +55,7 @@ struct gii_reaction {
 GG_LIST_HEAD(gii_reactions, gii_reaction);
 
 struct gii_reactor_inp {
-	int    count /* the total number of reaction on this input */
+	int    count; /* the total number of reaction on this input */
 	struct gii_reactions fds;
 	struct gii_reactions timers;
 	struct gii_reactions ticks;
