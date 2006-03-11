@@ -134,7 +134,6 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/h3600_ts.h					\
 	termios.h windows.h shlobj.h				\
 	c_asm.h							\
-	ApplicationServices/ApplicationServices.h		\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
