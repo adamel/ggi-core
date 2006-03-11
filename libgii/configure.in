@@ -32,12 +32,10 @@ use_conffile="yes"
 dnl Bleech, select(2) in winsock does not support non-network fds.
 non_network_fd="yes"
 
-GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
 FD_INCLUDE=""
 TOPLEVELSUBDIRS="include gg gii input filter regress demos doc m4 dist"
-GGSUBDIRS=""
 INPUTSUBDIRS=""
 INPUTMODULES=""
 FILTERSUBDIRS=""
@@ -110,12 +108,6 @@ dnl ========================================================================
 dnl Generate libtool
 
 LT_OUTPUT
-
-dnl ========================================================================
-dnl tests for CPU type
-
-GGI_CC_CAN_CPUID
-GGI_CC_CAN_AMASK
 
 dnl ========================================================================
 dnl User selectable options
@@ -203,15 +195,6 @@ AC_ARG_ENABLE(quartz,
 build_quartz_input=$enableval)
 
 
-AC_ARG_ENABLE(mutexes,
-[  --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (builtin, pthread or win32)],
-mutextype="$enableval")
-AC_ARG_ENABLE(debug,
-[  --disable-debug         build without run-time debugging (speed freaks)],
-use_debug=$enableval)
-
-
 AC_ARG_ENABLE(conffile,
 [  --disable-conffile      build with builtin configuration only],
 use_conffile=$enableval
@@ -227,7 +210,6 @@ dnl
 dnl ========================================================================
 dnl Checks for platform specificas
 
-GGI_CHECK_DLOPEN
 GGI_CHECK_STRING_FUNCS
 GGI_CC_CHECK4_OPTION([Wall])
 GGI_CC_CHECK4_OPTION([pedantic])
@@ -347,39 +329,6 @@ if test "x$cross_compiling" = "xyes"; then
 fi
 
 
-GGI_CHECK_TYPES
-
-AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ggi_cv_cc_can_int64" = "no")
-
-
-if test "$ac_cv_header_sys_time_h" = "yes"; then
-  TIMEVAL_INCLUDE='#include <sys/time.h>'
-elif test "$ac_cv_header_time_h" = "yes"; then
-  TIMEVAL_INCLUDE='#include <time.h>'
-elif test "$ac_cv_header_winsock2_h" = "yes"; then
-  TIMEVAL_INCLUDE='#include <winsock2.h>	/* defines struct timeval */'
-elif test "$ac_cv_header_winsock_h" = "yes"; then
-  TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
-fi
-
-if test "$ac_cv_header_c_asm_h" = "yes"; then
-  C_ASM_INCLUDE='#include <c_asm.h> /* for asm, fasm, dasm */'
-fi
-
-if test "x$ac_cv_c_bigendian" = "xyes"; then 
-  GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
-else
-  GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
-fi
-
-if test "$ac_cv_header_inttypes_h" = "yes"; then
-  INTTYPES_INCLUDE='#include <inttypes.h>'
-else
-  INTTYPES_INCLUDE=''
-  AC_DEFINE(GG_NEED_INTTYPES, 1,
-	    [Tell libgg to define integer types for building])
-fi
-
 case "${host}" in
 alpha*)
 	arch_cpu="alpha"
@@ -429,9 +378,6 @@ dnl Checks for library functions.
 AC_FUNC_MEMCMP
 AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
-
-dnl Must undefine select here :-(
-unset ac_cv_func_select
 
 dnl AC_CHECK_LIB works on Cygwin, but not on MinGW32
 dnl
@@ -492,43 +438,6 @@ dnl should go here instead of above.
 AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
 		  Sleep GetSystemTimeAsFileTime)
 
-if test "x$ac_cv_func_usleep" = "xyes"; then
-  AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
-	    [Define to 1 to use `usleep' for ggUSleep/ggUSlumber.])
-  GGI_USLEEP_VOID
-  GGI_USLEEP_999999
-elif test "x$ac_cv_func_Sleep" = "xyes"; then
-  AC_DEFINE(GG_USLEEP_USE_W32SLEEP, 1,
-            [Define to 1 to use win32 `Sleep' for ggUSleep/ggUSlumber.])
-elif test "x$ac_cv_func_select" = "xyes"; then
-  AC_DEFINE(GG_USLEEP_USE_SELECT, 1,
-            [Define to 1 to use `select' for ggUSleep/ggUSlumber.])
-dnl TODO: test select with zero fdset before continuing else produce error
-dnl (maybe this is already tested by autoconf suite?)
-else
-  AC_MSG_ERROR([Could not find a usable sleep/usleep function.])
-fi
-
-if test "x$ac_cv_func_gettimeofday" = "xyes"; then
-  AC_DEFINE(GG_CURTIME_USE_GETTIMEOFDAY, 1,
-            [Define to 1 to use `gettimeofday' for ggCurTime.])
-elif test "x$ac_cv_func_GetSystemTimeAsFileTime" = "xyes"; then
-  AC_DEFINE(GG_CURTIME_USE_GETSYSTEMTIMEASFILETIME, 1,
-            [Define to 1 to use win32 `GetSystemTimeAsFileTime' for ggCurTime.])
-else
-  AC_MSG_ERROR([Could not find a usable function for ggCurTime.])
-fi
-
-if test "x$ac_cv_func_atexit" = "xno"; then
-  if test "x$ac_cv_func_on_exit" = "xyes"; then
-     GG_ATEXIT="#define atexit(f) on_exit((void (*)(int,void*))f,NULL)"
-  else
-     AC_MSG_ERROR(No atexit alternative on this system.)
-  fi
-else
-  GG_ATEXIT=""
-fi
-
 if test "x$ac_cv_func_connect" = "xno"; then
   AC_CHECK_LIB(c, connect, ,
     AC_CHECK_LIB(socket,connect,NETLIBS="$NETLIBS -lsocket")
@@ -562,22 +471,6 @@ if test "x$ac_cv_func_sched_yield" = "xno"; then
 		  [Define if you have the sched_yield function])
 )
 fi
-
-dnl Mutextype autodetection
-GGI_MUTEXTYPE
-
-dnl Add the Threadlib to link against
-GGDLLIBS="$GGDLLIBS $THREADLIBS"
-
-
-AC_MSG_CHECKING(what kind of mutexes to use)
-AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
-AM_CONDITIONAL(WIN32LOCK, test "$mutextype" = "win32")
-AM_CONDITIONAL(BUILTINLOCK, test "$mutextype" = "builtin")
-if test "$mutextype" = "builtin"; then
-	GGSUBDIRS=ggtick
-fi
-AC_MSG_RESULT($mutextype)
 
 
 dnl ========================================================================
@@ -995,10 +888,8 @@ AC_SUBST(GGI_32)
 AC_SUBST(GGI_64)
 AC_SUBST(GGI_DEFINE_INT64)
 AC_SUBST(GGI_ENDIAN)
-AC_SUBST(GG_ATEXIT)
 
 AC_SUBST(TOPLEVELSUBDIRS)
-AC_SUBST(GGSUBDIRS)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(INPUTMODULES)
 AC_SUBST(FILTERSUBDIRS)
@@ -1006,7 +897,6 @@ AC_SUBST(FILTERMODULES)
 AC_SUBST(TCPCONV)
 AC_SUBST(DEMOS)
 
-AC_SUBST(GGDLLIBS)
 AC_SUBST(SELECTLIBS)
 AC_SUBST(NETLIBS)
 AC_SUBST(FD_INCLUDE)
