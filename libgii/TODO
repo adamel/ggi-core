@@ -15,12 +15,18 @@ Due : ???
 
 - add support for non-gcc compilers
 
+  NOTE: how urgent is that? what are the specific issues?
+
 [Common issues]
 
-* enhance config file system: aliases, in-file option strings, wildcards
-  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
+* The new implementation really need extensive testing.
 
-- Implement per-device key/value hash.
+* A win32 specific reactor based on HANDLE would be a very good thing
+  to implement, since it would allow the windows version to be way
+  more effective, by using native wait code, insteading of a poll
+  loop.
+
+* Implement per-device key/value hash.
 
   The problem that started this idea was that device names and other
   information sometimes does not fit in a gii_event.
@@ -52,17 +58,43 @@ Due : ???
   input system like USB when a request to access that device's hash is 
   in-flight.
 
-- Allow an input/filter to destroy/remove itself in response to an 
+  NOTE: The current implementation handle this through the concept of
+  "device registers", think of it as a named memory aperture in input
+  devices.  Read/write operation to this memory is performed
+  asynchroneously (from the programmer perspective). The developer
+  issues an IO request, specifiying the target register and the memory
+  location to read or write. When the operation is completed, an event
+  is sent back to him through the regular event queue. This allows to
+  transparently stream the actual data to/from the actual device via a
+  specialized event channel, or use direct memory mapping when the
+  register actually lives in main memory.
+
+  There is no real implementation for it, but the 'protocol' is
+  described in gii-events.h.
+
+* Allow an input/filter to destroy/remove itself in response to an 
   event, leaving the rest of the inputs in a joined input intact.
   This allows temporary filters that can be inserted to deal with
   a single event, without having to worry about cleaning them up.  It 
   would be used to build things similar to directFB's "reactor" stack.
 
-+ BUGFIX: Input targets that callback to functions in a LibGGI .so should 
+  NOTE: With the new design this is now what happens. Input management
+  has been modified and simplified. All relevent callbacks can now
+  return GII_OP_CLOSE if they wish to be closed.
+
+* BUGFIX: Input targets that callback to functions in a LibGGI .so should 
   be able to sense when the visual has been closed/unloaded, and not call any
   backhooks (thus causing segv's).  They should remain inertly loaded (because 
   they can now be detached via ggiDetachInput and may be closed separately.)  
   Mainly this pertains to input-x/xwin but there are likely others.
+
+  NOTE: With the rewrite, this is no longer necessary. If a visual
+  wants to add a specific input module, it can keep a reference to the
+  newly instanciated module in order to close it when
+  needed. Alternavitely, the input module might want to use the
+  observer framwork to be notifid when the visual is closed.
+  If the issue is really about .so sharing, then it is not a problem
+  because reference counting is handled at the libgg level correctly.
 
 + ISSUE: the devinfo flaw has been fixed, but the problem remains at the
   valuator info level. Valuator info arrays should be copied for each device.
@@ -72,15 +104,21 @@ Due : ???
   takes care of the copy, or assume it's the driver's responsibility to
   copy the array. I like the first one better.
 
-- Remove comment from keyboard.h to make GII_KT_RC keysyms official.
+  NOTE: who fixed that?
+
+* Remove comment from keyboard.h to make GII_KT_RC keysyms official.
   (They were added to support remote control devices, but since they
   constitute an API change they must only become official when an 
   official release is made, so that the LibGII version can be checked
   by the application to see if they are available.)
 
+  NOTE: Apparently, this has already been done.
+
 - Port a lot of programs to use LibGII as their event loop.  This is
   the best sort of demo.  GPM, X, Wine are obvious targets.
 
+  NOTE: I would not make it an issue, since it is not really libgii
+  specific.
 
 [Target specific issues]
 
