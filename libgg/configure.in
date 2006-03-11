@@ -328,7 +328,7 @@ fi
 
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
-	connect gethostbyname popen pclose	\
+	popen pclose	\
 	)
 
 AC_REPLACE_FUNCS(strtoul getopt)
@@ -385,18 +385,6 @@ if test "x$ac_cv_func_atexit" = "xno"; then
   fi
 else
   GG_ATEXIT=""
-fi
-
-if test "x$ac_cv_func_connect" = "xno"; then
-  AC_CHECK_LIB(c, connect, ,
-    AC_CHECK_LIB(socket,connect,NETLIBS="$NETLIBS -lsocket")
-  )
-fi
-
-if test "x$ac_cv_func_gethostbyname" = "xno"; then
-  AC_CHECK_LIB(c, gethostbyname, ,
-    AC_CHECK_LIB(nsl,gethostbyname,NETLIBS="$NETLIBS -lnsl")
-  )
 fi
 
 if test "x$ac_cv_func_nanosleep" = "xno"; then
