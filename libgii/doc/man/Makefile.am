@@ -1,8 +1,6 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
-           gii-error.3 \
-           ggi-error.3 \
            giiInit.3 \
            giiExit.3 \
            giiMTInit.3 \
