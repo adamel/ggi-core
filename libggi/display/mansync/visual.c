@@ -45,7 +45,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	_ggi_opmansync *ops = (_ggi_opmansync *) argptr;
 	
 	if (ops == NULL) {
-		ggiPanic("Target tried to use mansync helper in a wrong way!\n");
+		ggPanic("Target tried to use mansync helper in a wrong way!\n");
 	}
 
 	ops->init   = _GGI_mansync_init;

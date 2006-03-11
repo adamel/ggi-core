@@ -31,7 +31,6 @@
 #define _GGI_INTERNAL_GGI_DL_H
 
 #include <ggi/types.h>
-#include <ggi/internal/gii-dl.h>
 #include <ggi/internal/internal.h>
 #include <ggi/internal/dltypes.h>
 
