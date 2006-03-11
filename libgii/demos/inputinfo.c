@@ -704,9 +704,10 @@ static void show_event(gii_event *ev)
 
 int main(int ac, char** av)
 {
-	int i, n, dump, quit;
+	int i, n, dump, quit, max;
 	gii_event ev;
 	
+	max  = 100;
 	dump = 0;
 	quit = 0;
 	for(i=1;i<ac;i++) {
@@ -749,7 +750,7 @@ int main(int ac, char** av)
 	 * So we just read them here and that's it.
 	 */
 	if (!quit)
-		for (;;) {
+		for (i=0;i<max;i++) {
 			giiEventPoll(inp, emAll, NULL);
 			n = giiEventsQueued(inp, emAll);
 			if (n == 0) break;
