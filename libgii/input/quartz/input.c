@@ -142,6 +142,11 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	DPRINT_MISC("quartz input starting. (args=%s,argptr=%p)\n",
 		args, argptr);
 
+	if (quartzarg == NULL) {
+		rc = GGI_EARGREQ;
+		goto err0;
+	}
+
 	priv = calloc(1, sizeof(quartz_priv));
 	if (priv == NULL) {
 		rc = GGI_ENOMEM;
