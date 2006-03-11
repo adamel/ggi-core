@@ -37,6 +37,20 @@ man_MANS = \
            ggClearPublisher.3 \
            ggstrlcpy.3 \
            ggstrlcat.3 \
+           ggInitAPI.3 \
+           ggExitAPI.3 \
+           ggNewStem.3 \
+           ggDelStem.3 \
+           ggAttach.3 \
+           ggDetach.3 \
+           ggGetAPIByName.3 \
+           ggGetPublisher.3 \
+           gg-types.3 \
+           gg-error.3 \
+           gg_iter.3 \
+           GG_ITER_PREPARE.3 \
+           GG_ITER_FOREACH.3 \
+           GG_ITER_DONE.3 \
            gg-queue.3 \
            GG_SLIST_HEAD.3 \
            GG_SLIST_HEAD_INITIALIZER.3 \
@@ -143,16 +157,6 @@ man_MANS = \
            GG_RB_INIT.3 \
            GG_RB_INSERT.3 \
            GG_RB_REMOVE.3 \
-           ggInitAPI.3 \
-           ggExitAPI.3 \
-           ggNewStem.3 \
-           ggDelStem.3 \
-           ggAttach.3 \
-           ggDetach.3 \
-           ggGetAPIByName.3 \
-           ggGetPublisher.3 \
-           gg-types.3 \
-           gg-error.3 \
            libgg.7
 
 EXTRA_DIST = $(man_MANS)

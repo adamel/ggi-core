@@ -6,6 +6,7 @@ LibGG Documentation
 .. include:: libgg-functions.txt
 .. include:: libgg-api.txt
 .. include:: libgg-types.txt
+.. include:: libgg-utils.txt
 
 LibGG Library
 =============
