@@ -1,4 +1,4 @@
-SUBDIRS = internal
+SUBDIRS = input internal
 
 giiincludedir = ${includedir}/ggi
 giiinclude_HEADERS = events.h \
