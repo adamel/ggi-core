@@ -121,9 +121,6 @@ GGIAPIFUNC int _ggi_physz_figure_size(ggi_mode * mode, int physzflag,
 				      int dpix, int dpiy,
 				      int dsx, int dsy);
 
-/* probe.c */
-GGIAPIFUNC ggi_visual_t _ggiProbeTarget(void);
-
 /* stubs.c */
 GGIAPIFUNC int _ggiInternFlush(struct ggi_visual *vis, int x, int y, int w, int h,
 			       int tryflag);
