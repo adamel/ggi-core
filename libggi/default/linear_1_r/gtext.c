@@ -29,7 +29,7 @@
 #include <ggi/internal/font/8x8>
 
 
-int GGI_lin1r_putc(ggi_visual *vis, int x, int y, char c)
+int GGI_lin1r_putc(struct ggi_visual *vis, int x, int y, char c)
 {
 	int h=8, stride, rev;
 

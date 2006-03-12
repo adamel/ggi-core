@@ -28,7 +28,7 @@
 #include "ati_mach64.h"
 
 
-int GGI_ati_mach64_drawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_ati_mach64_drawhline(struct ggi_visual *vis, int x, int y, int w)
 {
 	struct ati_mach64_priv *priv = ATI_MACH64_PRIV(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);

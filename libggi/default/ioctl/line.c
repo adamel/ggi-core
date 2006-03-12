@@ -36,7 +36,7 @@
 #define SPEED_TRESHOLD 15
 
 
-int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
+int GGIdrawline(struct ggi_visual *vis,int x1,int y1,int x2,int y2)
 {
 	int RC;
 	int result;

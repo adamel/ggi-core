@@ -28,7 +28,7 @@
 #include "ggidirectfb.h"
 
 
-int GGI_directfb_drawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_directfb_drawvline(struct ggi_visual *vis, int x, int y, int h)
 {
 	struct directfb_priv *priv = DIRECTFB_PRIV(vis);
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);

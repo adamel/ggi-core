@@ -28,7 +28,7 @@
 #include "3dlabs_pm2.h"
 
 
-int GGI_3dlabs_pm2_drawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_3dlabs_pm2_drawhline(struct ggi_visual *vis, int x, int y, int w)
 {
 	struct _3dlabs_pm2_priv *priv = PM2_PRIV(vis);
 	volatile uint8_t *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
@@ -61,7 +61,7 @@ int GGI_3dlabs_pm2_drawhline(ggi_visual *vis, int x, int y, int w)
 }
 
 
-int GGI_3dlabs_pm2_puthline(ggi_visual *vis, int x, int y, int w,
+int GGI_3dlabs_pm2_puthline(struct ggi_visual *vis, int x, int y, int w,
 			const void *buf)
 {
 	struct _3dlabs_pm2_priv *priv = PM2_PRIV(vis);

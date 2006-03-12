@@ -28,7 +28,7 @@
 #include "m2164w.h"
 
 
-int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
+int GGI_m2164w_copybox(struct ggi_visual *vis, int x, int y, int w, int h,
 		       int dstx, int dsty)
 {
 	struct m2164w_priv *priv = M2164W_PRIV(vis);

@@ -38,7 +38,7 @@
 /* BitBlt */
 /**********/
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int GGIcopybox(struct ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	int RC;
 	int result;

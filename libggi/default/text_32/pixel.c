@@ -33,14 +33,14 @@
 #define PIXEL_WADDR(vis, x, y)  \
 	((uint32_t *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis)/sizeof(uint32_t) + x)
 
-int GGI_t32_drawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_t32_drawpixel_nc(struct ggi_visual *vis, int x, int y)
 {
 	*PIXEL_WADDR(vis, x, y) = LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
-int GGI_t32_drawpixel(ggi_visual *vis, int x, int y)
+int GGI_t32_drawpixel(struct ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis,x,y);
  
@@ -49,14 +49,14 @@ int GGI_t32_drawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGI_t32_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_t32_putpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	*PIXEL_WADDR(vis, x, y) = col;
 
 	return 0;
 }
 
-int GGI_t32_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_t32_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	CHECKXY(vis,x,y);
 
@@ -65,7 +65,7 @@ int GGI_t32_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_t32_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int GGI_t32_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
 	*pixel = *PIXEL_RADDR(vis, x, y);
 

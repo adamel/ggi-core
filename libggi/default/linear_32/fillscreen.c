@@ -31,7 +31,7 @@
 #include "lin32lib.h"
 
 
-int GGI_lin32_fillscreen(ggi_visual *vis)
+int GGI_lin32_fillscreen(struct ggi_visual *vis)
 {
 	if (LIBGGI_GC(vis)->cliptl.x==0 &&
 	    LIBGGI_GC(vis)->cliptl.y==0 &&

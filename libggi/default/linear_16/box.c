@@ -30,7 +30,7 @@
 #include "lin16lib.h"
 
 
-int GGI_lin16_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
+int GGI_lin16_drawbox(struct ggi_visual *vis, int x, int y, int origw, int h)
 {
 	uint32_t *buf32;
 	uint16_t *buf16;
@@ -70,7 +70,7 @@ int GGI_lin16_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
 }
 
 
-int GGI_lin16_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
+int GGI_lin16_putbox(struct ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
 {
 	const uint16_t *src = buffer;
 	uint8_t *dest;

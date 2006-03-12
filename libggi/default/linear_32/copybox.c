@@ -31,7 +31,7 @@
 
 
 int
-GGI_lin32_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+GGI_lin32_copybox(struct ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	uint8_t *src, *dest;
 	int stride = LIBGGI_FB_W_STRIDE(vis);

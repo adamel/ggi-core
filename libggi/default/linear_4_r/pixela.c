@@ -33,7 +33,7 @@
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGI_lin4r_drawpixela(ggi_visual *vis,int x,int y)
+int GGI_lin4r_drawpixela(struct ggi_visual *vis,int x,int y)
 {
 	uint8_t pel;
 /*	uint8_t clr;*/
@@ -59,7 +59,7 @@ int GGI_lin4r_drawpixela(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGI_lin4r_drawpixel_nca(ggi_visual *vis,int x,int y)
+int GGI_lin4r_drawpixel_nca(struct ggi_visual *vis,int x,int y)
 {
 	uint8_t pel;
 /*	uint8_t clr;*/
@@ -84,7 +84,7 @@ int GGI_lin4r_drawpixel_nca(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGI_lin4r_putpixel_nca(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin4r_putpixel_nca(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8_t pel;
 	uint8_t *fb;
@@ -102,7 +102,7 @@ int GGI_lin4r_putpixel_nca(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin4r_putpixela(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin4r_putpixela(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8_t pel;
 	uint8_t *fb;
@@ -121,7 +121,7 @@ int GGI_lin4r_putpixela(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin4r_getpixela(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGI_lin4r_getpixela(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	int pel;
 	uint8_t xs;

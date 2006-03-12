@@ -28,7 +28,7 @@
 #include "mga_g400.h"
 
 
-int GGI_mga_g400_drawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_mga_g400_drawvline(struct ggi_visual *vis, int x, int y, int h)
 {
 	struct mga_g400_priv *priv = MGA_G400_PRIV(vis);
 	volatile uint8_t *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;

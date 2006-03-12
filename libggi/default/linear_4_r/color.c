@@ -31,7 +31,7 @@
 
 /* Pack the colors into an array
  */
-int GGI_lin4r_packcolors(ggi_visual *vis, void *outbuf, const ggi_color *cols, int len)
+int GGI_lin4r_packcolors(struct ggi_visual *vis, void *outbuf, const ggi_color *cols, int len)
 {
 	uint8_t *obuf = (uint8_t *)outbuf;
 	int i;
@@ -52,7 +52,7 @@ int GGI_lin4r_packcolors(ggi_visual *vis, void *outbuf, const ggi_color *cols, i
 
 /* Unpack into the ggi_color array the values of the pixels
  */
-int GGI_lin4r_unpackpixels(ggi_visual *vis, const void *outbuf, ggi_color *cols, int len)
+int GGI_lin4r_unpackpixels(struct ggi_visual *vis, const void *outbuf, ggi_color *cols, int len)
 {
 	const uint8_t *obuf = (const uint8_t *)outbuf;
 	int i;

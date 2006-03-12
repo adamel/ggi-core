@@ -28,7 +28,7 @@
 #include "ati_mach64.h"
 
 
-void GGI_ati_mach64_gcchanged(struct ggi_visual *vis, int mask)
+void GGI_ati_mach64_gcchanged(struct struct ggi_visual *vis, int mask)
 {
 	struct ggi_gc *gc;
 	struct ati_mach64_priv *priv;

@@ -29,8 +29,8 @@
 
 
 static inline void
-dbblit_32bpp(ggi_visual *src, int sx, int sy, int w, int h, 
-	     ggi_visual *dst, int dx, int dy, uint32_t srcfmt)
+dbblit_32bpp(struct ggi_visual *src, int sx, int sy, int w, int h, 
+	     struct ggi_visual *dst, int dx, int dy, uint32_t srcfmt)
 {
 /*	struct ati_mach64_priv *priv = ati_mach64_PRIV(dst);
 	volatile uint8_t *mmioaddr = FBDEV_PRIV(dst)->mmioaddr;
@@ -119,8 +119,8 @@ dbblit_32bpp(ggi_visual *src, int sx, int sy, int w, int h,
 }
 
 
-int GGI_ati_mach64_crossblit(ggi_visual *src, int sx, int sy, int w, int h, 
-			 ggi_visual *dst, int dx, int dy)
+int GGI_ati_mach64_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h, 
+			 struct ggi_visual *dst, int dx, int dy)
 {
 /*	* Software clip so we don't read/write unused data. *
 	LIBGGICLIP_COPYBOX(dst, sx, sy, w, h, dx, dy);

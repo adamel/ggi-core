@@ -37,7 +37,7 @@
 		(y) * LIBGGI_R_PLAN(vis).next_line) + ((x) >> 4))
 
 
-int GGI_pl_putpixel_nca(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_pl_putpixel_nca(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	uint16_t *dest;
 	uint16_t mask = 0x8000 >> (x & 15);
@@ -63,7 +63,7 @@ int GGI_pl_putpixel_nca(ggi_visual *vis, int x, int y, ggi_pixel col)
 }
 
 
-int GGI_pl_getpixela(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int GGI_pl_getpixela(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	ggi_pixel col = 0;
 	uint16_t *dest;

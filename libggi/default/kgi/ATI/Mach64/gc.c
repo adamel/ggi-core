@@ -27,7 +27,7 @@
 
 #include "mach64_accel.h"
 
-void GGI_kgi_mach64_gcchanged(ggi_visual *vis, int mask)
+void GGI_kgi_mach64_gcchanged(struct ggi_visual *vis, int mask)
 {
 	if(mask & GGI_GCCHANGED_FG){
 		MACH64_CHECK(vis, 2);

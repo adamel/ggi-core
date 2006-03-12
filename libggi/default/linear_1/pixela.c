@@ -37,7 +37,7 @@
 	((uint8_t *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>3))
 
 
-int GGI_lin1_drawpixel_nca(ggi_visual *vis, int x, int y)
+int GGI_lin1_drawpixel_nca(struct ggi_visual *vis, int x, int y)
 {
 	PREPARE_FB(vis);
 
@@ -50,7 +50,7 @@ int GGI_lin1_drawpixel_nca(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGI_lin1_drawpixela(ggi_visual *vis, int x, int y)
+int GGI_lin1_drawpixela(struct ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis, x, y);
 	PREPARE_FB(vis);
@@ -64,7 +64,7 @@ int GGI_lin1_drawpixela(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGI_lin1_putpixel_nca(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_lin1_putpixel_nca(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	PREPARE_FB(vis);
 
@@ -77,7 +77,7 @@ int GGI_lin1_putpixel_nca(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin1_putpixela(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_lin1_putpixela(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis, x, y);
 	PREPARE_FB(vis);
@@ -92,7 +92,7 @@ int GGI_lin1_putpixela(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin1_getpixela(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int GGI_lin1_getpixela(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	PREPARE_FB(vis);
 

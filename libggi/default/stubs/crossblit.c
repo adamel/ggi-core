@@ -32,8 +32,8 @@
 
 /* Cross blitting of a rectangular area.
  */
-int GGI_stubs_crossblit(ggi_visual *src, int sx, int sy, int w, int h, 
-			ggi_visual *dst, int dx, int dy)
+int GGI_stubs_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h, 
+			struct ggi_visual *dst, int dx, int dy)
 {
 	ggi_pixel cur_src;
 	ggi_pixel cur_dst = 0;

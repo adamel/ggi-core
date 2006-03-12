@@ -32,7 +32,7 @@
 /* fill (erase) the (virtual) screen */
 /*************************************/
 
-int GGI_stubs_fillscreen(ggi_visual *vis)
+int GGI_stubs_fillscreen(struct ggi_visual *vis)
 {
 	/* Clipping is simple here */
 	return ggiDrawBox(vis,

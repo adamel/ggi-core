@@ -29,8 +29,8 @@
 
 
 static inline void
-dbblit_32bpp(ggi_visual *src, int sx, int sy, int w, int h, 
-	     ggi_visual *dst, int dx, int dy, uint32_t srcfmt)
+dbblit_32bpp(struct ggi_visual *src, int sx, int sy, int w, int h, 
+	     struct ggi_visual *dst, int dx, int dy, uint32_t srcfmt)
 {
 
   /* Later */
@@ -124,8 +124,8 @@ dbblit_32bpp(ggi_visual *src, int sx, int sy, int w, int h,
 }
 
 
-int GGI_directfb_crossblit(ggi_visual *src, int sx, int sy, int w, int h, 
-			 ggi_visual *dst, int dx, int dy)
+int GGI_directfb_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h, 
+			 struct ggi_visual *dst, int dx, int dy)
 {
 
   /* Later */

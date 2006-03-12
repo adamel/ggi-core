@@ -28,7 +28,7 @@
 #include "mga_g400.h"
 
 
-int GGI_mga_g400_drawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_mga_g400_drawbox(struct ggi_visual *vis, int x, int y, int w, int h)
 {
 	if (w > 0 && h > 0) {	/* 0 width is not OK! */
 		struct mga_g400_priv *priv = MGA_G400_PRIV(vis);
@@ -58,7 +58,7 @@ int GGI_mga_g400_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 }
 
 
-int GGI_mga_g400_fillscreen(ggi_visual *vis)
+int GGI_mga_g400_fillscreen(struct ggi_visual *vis)
 {
 	struct mga_g400_priv *priv = MGA_G400_PRIV(vis);
 	volatile uint8_t *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;

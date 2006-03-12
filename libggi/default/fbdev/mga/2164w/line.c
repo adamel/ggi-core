@@ -28,7 +28,7 @@
 #include "m2164w.h"
 
 
-int GGI_m2164w_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
+int GGI_m2164w_drawline(struct ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	struct m2164w_priv *priv = M2164W_PRIV(vis);
 	volatile uint8_t *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;

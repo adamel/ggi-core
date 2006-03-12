@@ -38,7 +38,7 @@
    run-lengths when they are clipped to get pixel-perfect rasterization.
 */
 
-int GGI_stubs_drawline(ggi_visual *vis, int orig_x1, int orig_y1,
+int GGI_stubs_drawline(struct ggi_visual *vis, int orig_x1, int orig_y1,
 		       int orig_x2, int orig_y2)
 {
 	int orig_dx, orig_dy, sx, sy;

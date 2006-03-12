@@ -28,7 +28,7 @@
 #include "ggidirectfb.h"
 
 
-int GGI_directfb_copybox(ggi_visual *vis, int x, int y, int w, int h,
+int GGI_directfb_copybox(struct ggi_visual *vis, int x, int y, int w, int h,
 		       int dstx, int dsty)
 {
 	struct directfb_priv *priv = DIRECTFB_PRIV(vis);

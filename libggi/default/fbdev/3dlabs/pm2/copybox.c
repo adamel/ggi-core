@@ -28,7 +28,7 @@
 #include "3dlabs_pm2.h"
 
 
-int GGI_3dlabs_pm2_copybox(ggi_visual *vis, int x, int y, int w, int h,
+int GGI_3dlabs_pm2_copybox(struct ggi_visual *vis, int x, int y, int w, int h,
 		       int dstx, int dsty)
 {
 	struct _3dlabs_pm2_priv *priv = PM2_PRIV(vis);
