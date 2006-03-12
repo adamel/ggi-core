@@ -111,6 +111,6 @@ typedef struct {
 
 #define MEMORY_PRIV(vis) ((ggi_memory_priv *)LIBGGI_PRIVATE(vis))
 
-int _GGI_memory_resetmode(ggi_visual *vis);
+int _GGI_memory_resetmode(struct ggi_visual *vis);
 
 #endif /* _GGI_DISPLAY_MEMORY_H */
