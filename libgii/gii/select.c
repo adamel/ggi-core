@@ -55,7 +55,6 @@ struct gii_reaction {
 GG_LIST_HEAD(gii_reactions, gii_reaction);
 
 struct gii_reactor_inp {
-	int    count; /* the total number of reaction on this input */
 	struct gii_reactions fds;
 	struct gii_reactions timers;
 	struct gii_reactions ticks;
@@ -203,7 +202,7 @@ new_fd(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 	rea->_.fd.mode = mode;
 	
 	INPUT_ADD_FD(src->impl.inp, rea);
-	
+
 	return GGI_OK;
 }
 
@@ -418,13 +417,6 @@ select_fds:
 	if (ptv) {
 		DPRINT_REACTOR("- will select() for %i.%06is\n",ptv->tv_sec, ptv->tv_usec);
 	} else {
-		/*
-		  XXX: If no timeout is given and there is no reaction
-		  on the reactor.  then return 0 immediatly, or it
-		  will really poll forever, with no chance to ever see
-		  an event. Use the 'count' field for this.
-		*/
-		
 		DPRINT_REACTOR("- will select() forever.\n");
 	}
 	/* Prepare the file descriptor vectors */
@@ -443,6 +435,18 @@ select_fds:
 			FD_SET(rea->_.fd.fd, &wfds);
 			DPRINT_REACTOR("- select fd %i for writing\n", rea->_.fd.fd);
 		}
+	}
+	
+	if(maxfd == 0 && ptv == NULL) {
+		/*
+		  
+		If there is no timeout, only fds can generate
+		events. So if there is not fds to wait for, return 0
+		immediatly, instead of sleeping forever.
+		
+		*/
+		DPRINT_REACTOR("- hang condition. returning 0.\n");
+		return 0;
 	}
 	
 	ret = select(maxfd, &rfds, &wfds, NULL, ptv);
