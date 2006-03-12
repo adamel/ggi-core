@@ -49,7 +49,7 @@ static inline void _ggi_setup_display(char *display,
 
 
 
-ggi_visual_t _GGI_auto_findOptimalTarget(ggi_auto_priv *priv)
+struct ggi_visual *_GGI_auto_findOptimalTarget(ggi_auto_priv *priv)
 {
 	int i, j;
 	ggi_visual_t vis = NULL;

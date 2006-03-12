@@ -61,7 +61,7 @@ typedef struct {
 
 
 /* probe.c */
-ggi_visual_t _GGI_auto_findOptimalTarget(ggi_auto_priv *priv);
+struct ggi_visual *_GGI_auto_findOptimalTarget(ggi_auto_priv *priv);
 
 
 /* <os>.c */
