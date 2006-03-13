@@ -39,7 +39,8 @@
 #endif
 
 #include <ggi/gg.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
+#include <ggi/gii-events.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/directx.h>
 
@@ -51,7 +52,7 @@
 typedef struct {
 	DWORD			type;
 	DWORD			ofs;
-	gii_cmddata_getvalinfo  valinfo;
+	struct gii_cmddata_valinfo  valinfo;
 	void			*next;
 } gii_di_priv_obj;
 
@@ -60,8 +61,8 @@ typedef struct {
 	DIJOYSTATE		dij;
 	int			dij_filled;
 	gii_di_priv_obj		*objs;
-	gii_cmddata_getdevinfo  devinfo;
-	gii_cmddata_getvalinfo  *allvalinfos;
+	struct gii_cmddata_devinfo  devinfo;
+	struct gii_cmddata_valinfo  *allvalinfos;
 	uint32_t       		origin;
 	int			povs;
 	BYTE			*btn;
@@ -90,9 +91,11 @@ typedef struct {
 	/* Mouse */
 	uint32_t       		originptr;
 	BYTE			ptrbtn[8];
+	uint32_t		nerve;
 } gii_di_priv;
 
 
+void *_gii_dx_CreateWindow(void);
 HRESULT _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hDlg,
 				HINSTANCE hInstance);
 HRESULT _gii_dx_SetAcquire(gii_di_priv *priv);
@@ -106,4 +109,4 @@ HRESULT _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD * dwElements,
 HRESULT _gii_dx_DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);
 void _gii_dx_release(gii_di_priv *priv);
 
-#define DI_PRIV(inp)  ((gii_di_priv *)(inp)->priv)
+#define DI_PRIV(src)  ((gii_di_priv *)(src)->priv)

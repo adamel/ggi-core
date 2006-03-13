@@ -29,6 +29,7 @@
 
 #include "config.h"
 #include <dxinput.h>
+#include <ggi/gii-keyboard.h>
 
 static BOOL CALLBACK
 _gii_dx_dev_axis_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
@@ -56,7 +57,7 @@ _gii_dx_dev_axis_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 		return DIENUM_CONTINUE;
 	(*curr)->type = lpddoi->dwType;
 	(*curr)->ofs = lpddoi->dwOfs;
-	(*curr)->valinfo.number = dev->devinfo.num_axes++;
+	(*curr)->valinfo.number = dev->devinfo.num_valuators++;
 	ggstrlcpy((*curr)->valinfo.longname,
 		lpddoi->tszName,
 		sizeof((*curr)->valinfo.longname));
@@ -85,7 +86,7 @@ _gii_dx_dev_pov_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 		goto fail_next;
 	(*curr)->type = lpddoi->dwType;
 	(*curr)->ofs = lpddoi->dwOfs;
-	(*curr)->valinfo.number = dev->devinfo.num_axes++;
+	(*curr)->valinfo.number = dev->devinfo.num_valuators++;
 	sprintf((*curr)->valinfo.longname, "POV %d (btn %u)",
 		++dev->povs, ++dev->devinfo.num_buttons);
 	if(dev->devinfo.num_buttons < 10)
@@ -178,19 +179,11 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 	if(!*curr)
 		goto fail_release;
 	(*curr)->dev = dev;
-	ggstrlcpy((*curr)->devinfo.longname,
+	ggstrlcpy((*curr)->devinfo.devname,
 		lpddi->tszInstanceName,
-		sizeof((*curr)->devinfo.longname));
-	if(++devnum < 10)
-		sprintf((*curr)->devinfo.shortname, "joy%d", devnum);
-	else if(devnum < 100)
-		sprintf((*curr)->devinfo.shortname, "jo%d", devnum);
-	else if(devnum < 1000)
-		sprintf((*curr)->devinfo.shortname, "j%d", devnum);
-	else
-		goto fail_free;
+		sizeof((*curr)->devinfo.devname));
 	(*curr)->devinfo.num_buttons = dicaps.dwButtons;
-	(*curr)->devinfo.num_axes = 0;
+	(*curr)->devinfo.num_valuators = 0;
 
 	hr = IDirectInputDevice2_EnumObjects(dev, _gii_dx_dev_axis_callback,
 						*curr, DIDFT_ABSAXIS);
@@ -202,7 +195,7 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 	if(FAILED(hr))
 		goto fail_free;
 
-	if(!dicaps.dwButtons && !(*curr)->devinfo.num_axes)
+	if(!dicaps.dwButtons && !(*curr)->devinfo.num_valuators)
 		goto fail_free;
 
 	if(dicaps.dwButtons) {
@@ -211,7 +204,7 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 			goto fail_free;
 		(*curr)->devinfo.can_generate |= emKeyPress | emKeyRelease;
 	}
-	if((*curr)->devinfo.num_axes)
+	if((*curr)->devinfo.num_valuators)
 		(*curr)->devinfo.can_generate |= emValAbsolute;
 
 	return DIENUM_CONTINUE;
@@ -223,6 +216,74 @@ fail_release:
 	IDirectInputDevice2_Release(dev);
 fail_next:
 	return DIENUM_CONTINUE;
+}
+
+typedef struct digii
+{
+	HANDLE hWnd;
+	HINSTANCE hInstance;
+} DIGII, *lpDIGII;		/* End structure */
+
+static LRESULT CALLBACK
+MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	return DefWindowProc(hWnd, message, wParam, lParam);
+}
+
+void *
+_gii_dx_CreateWindow(void)
+{
+	lpDIGII digii;
+        WNDCLASSEX wcx;
+
+	digii = malloc(sizeof(DIGII));
+	if (!digii)
+		return NULL;
+
+	digii->hInstance = GetModuleHandle(NULL);
+
+	// Fill in the window class structure with parameters
+	// that describe the main window.
+
+	wcx.cbSize = sizeof(wcx);          // size of structure
+	wcx.style = CS_HREDRAW |
+		CS_VREDRAW;                // redraw if size changes
+	wcx.lpfnWndProc = MainWndProc;     // points to window procedure
+	wcx.cbClsExtra = 0;                // no extra class memory
+	wcx.cbWndExtra = 0;                // no extra window memory
+	wcx.hInstance = digii->hInstance;  // handle to instance
+	wcx.hIcon = LoadIcon(NULL,
+		IDI_APPLICATION);          // predefined app. icon
+	wcx.hCursor = LoadCursor(NULL,
+		IDC_ARROW);                // predefined arrow
+	wcx.hbrBackground = GetStockObject(
+		WHITE_BRUSH);              // white background brush
+	wcx.lpszMenuName =  "GII-on-DX";   // name of menu resource
+	wcx.lpszClassName = "GII-on-DX";   // name of window class
+	wcx.hIconSm = LoadImage(digii->hInstance, // small class icon
+		MAKEINTRESOURCE(5),
+		IMAGE_ICON,
+		GetSystemMetrics(SM_CXSMICON),
+		GetSystemMetrics(SM_CYSMICON),
+		LR_DEFAULTCOLOR);
+	RegisterClassEx(&wcx);
+
+	digii->hWnd = CreateWindow(
+		"GII-on-DX",         // name of window class
+		"GII-on-DX",         // title-bar string
+		WS_OVERLAPPEDWINDOW, // top-level window
+		CW_USEDEFAULT,       // default horizontal position
+		CW_USEDEFAULT,       // default vertical position
+		CW_USEDEFAULT,       // default width
+		CW_USEDEFAULT,       // default height
+		(HWND) NULL,         // no owner window
+		(HMENU) NULL,        // use class menu
+		digii->hInstance,    // handle to application instance
+		(LPVOID) NULL);      // no window-creation data
+
+	ShowWindow(digii->hWnd, SW_SHOWNORMAL);
+
+	return digii;
 }
 
 HRESULT
@@ -283,11 +344,11 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 
 	hr = IDirectInputDevice2_SetDataFormat(priv->pMouse, &c_dfDIMouse);
 	if (FAILED(hr)) return hr;
-	
+
 	hr = IDirectInputDevice2_SetCooperativeLevel(priv->pMouse, hWnd,
 				  DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
 	if (FAILED(hr)) return hr;
-	
+
 	dipdw_m.diph.dwSize = sizeof(DIPROPDWORD);
 	dipdw_m.diph.dwHeaderSize = sizeof(DIPROPHEADER);
 	dipdw_m.diph.dwObj = 0;
@@ -432,7 +493,7 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 		*dwElements = 0;
 		return DI_OK;
 	}
-	
+
 	do {
 		*dwElements = GII_DX_BUFFER_SIZE;
 		hr = IDirectInputDevice2_GetDeviceData(priv->pMouse,
@@ -489,7 +550,7 @@ _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD *dwElements, DWORD *joy_buff)
 		*dwElements = 0;
 		return DI_OK;
 	}
-	
+
 	do {
 		IDirectInputDevice2_Poll(dev->dev);
 		*dwElements = GII_DX_BUFFER_SIZE;

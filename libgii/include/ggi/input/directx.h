@@ -34,6 +34,6 @@
  * such as the keyboard repeat rate.
  */
 #define GII_CMDCODE_DXSETTINGCHANGE \
-	(0x01 | GII_CMDFLAG_PRIVATE | GII_CMDFLAG_NODATA)
+	(0x01 | GII_CMDFLAG_PRIVATE /*FIXME | GII_CMDFLAG_NODATA*/)
 
 #endif /* _GGI_INPUT_DIRECTX_H */
