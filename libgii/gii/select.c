@@ -306,7 +306,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 			DPRINT_REACTOR("- tick!\n");
 			INPUT_FOREACH_TICK(inp, tmp) {
 				(*tmp->nerve)++;
-
+				timers++;
 				if(SOURCE_REACTOR(tmp->source)->seen++ == 0) {
 					DPRINT("- adding source %p to poll list\n", (void*)tmp->source);
 					GG_LIST_INSERT_HEAD(to_poll, tmp->source, impl.le1);
