@@ -291,8 +291,8 @@ fi
 GGI_CHECK_LIB(gg,ggInit,
 	,
 	AC_MSG_ERROR([libgii is not properly installed on the system.
-		You need libgii for building libggi. Please compile
-		libgii first.])
+		You need libgg for building libgii. Please compile
+		libgg first.])
 )
 
 dnl ========================================================================
