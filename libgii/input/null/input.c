@@ -32,9 +32,19 @@
 #include <ggi/errors.h>
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <string.h>
 
 static const char* driver  = "input-null";
 static const char* version = "1.0.0";
+
+static uint32_t nerve;
+
+static int GII_null_poll(struct gii_source *src) {
+
+	DPRINT_MISC("input-null %p polled\n", (void*)src);
+	
+	return GII_OP_DONE;
+}
 
 EXPORTFUNC giifunc_src_init GIIdl_null;
 
@@ -48,7 +58,12 @@ GIIdl_null(struct gii_source *src,
 
 	src->module.name  = driver;
 	src->module.version = version;
-
+	
+	if(!strcmp(args, "-tick")) {
+		src->ops.poll = GII_null_poll;
+		giiSetNerveTick(src, &nerve, 100);
+	}
+	
 	DPRINT_MISC("input-null fully up\n");
 
 	return GGI_OK;
