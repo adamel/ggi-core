@@ -189,7 +189,7 @@ static inline int giiSetNerveFD(struct gii_source *src, uint32_t *addr, int fd, 
 */
 static inline int giiSetNerveTimer(struct gii_source * src, uint32_t *addr, unsigned int delay) {
 	union gii_nerve nrv;
-	nrv.any.type = GII_NERVE_FD;
+	nrv.any.type = GII_NERVE_TIMER;
 	nrv.any.nerve = addr;
 	nrv.timer.delay = delay;
 	return giiSetNerve(src,&nrv);
@@ -200,7 +200,7 @@ static inline int giiSetNerveTimer(struct gii_source * src, uint32_t *addr, unsi
 */
 static inline int giiSetNerveHandle(struct gii_source *src, uint32_t *addr, HANDLE handle) {
 	union gii_nerve nrv;
-	nrv.any.type = GII_NERVE_FD;
+	nrv.any.type = GII_NERVE_HANDLE;
 	nrv.any.nerve = addr;
 	nrv.handle.handle = handle;
 	return giiSetNerve(src,&nrv);
