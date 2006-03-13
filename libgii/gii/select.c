@@ -542,6 +542,8 @@ poll_candidates:
 			/* Close the source */
 			ggCloseModule((struct gg_module*)src2);
 
+			if(!src)
+				break;
 			goto skip;
 		}
 		DPRINT_REACTOR("! invalid return code %i.\n",src);
