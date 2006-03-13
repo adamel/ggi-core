@@ -218,15 +218,15 @@ static inline void add_timer(struct gii_input *inp,
 	/* XXX: not a nice loop, can probably be improved */
 	INPUT_FOREACH_TIMER(inp, tmp) {
 		if(ggTimeGT(&tmp->_.timer.at,&rea->_.timer.at)) {
-			ADD_BEFORE(rea->source->impl.inp,tmp,rea);
+			ADD_BEFORE(inp,tmp,rea);
 			return;
 		}
 		if(INPUT_NEXT_TIMER(tmp) == NULL) {
-			ADD_AFTER(rea->source->impl.inp,tmp,rea);
+			ADD_AFTER(inp,tmp,rea);
 			return;
 		}
 	}
-	ADD_FIRST(rea->source->impl.inp, rea);
+	ADD_FIRST(inp, rea);
 }
 
 static int
