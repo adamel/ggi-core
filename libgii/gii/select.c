@@ -288,6 +288,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 	struct gii_reaction *rea, *tmp;
 	struct timeval tv;
 	int timers;
+	int reschedule = 0;
 	timers = 0;
 	
 	DPRINT_REACTOR("- checking timers at %i.%06i.\n", now->tv_sec, now->tv_usec);
@@ -300,7 +301,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		 */
 		if (ggTimeGT(now, &rea->_.timer.at))
 			break;
-		
+
 		/* Intercept our tick */
 		if(rea == INPUT_REACTOR(inp)->tick) {
 			DPRINT_REACTOR("- tick!\n");
@@ -314,6 +315,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 			}
 			/* We will reschedule it later if needed */
 			INPUT_REM_TIMER(inp,rea);
+			reschedule = 1;
 			continue;
 		}
 		
@@ -331,7 +333,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		DEL_REACTION(rea);
 	}
 	
-	if (INPUT_HAS_TICK(inp)) {
+	if (reschedule && INPUT_HAS_TICK(inp)) {
 		/* Schedule the next tick */
 		tv.tv_sec = 0;
 		tv.tv_usec = 100000;
@@ -523,7 +525,7 @@ poll_candidates:
 			continue; /* Leave the source in the poll list */
 		}
 		/* We will not poll this source anymore */
-		GG_LIST_REMOVE(src, impl.le1);
+		GG_LIST_REMOVE(src, impl.le1); /* 'next' is still valid */
 		
 		if(ret == GII_OP_DONE) {
 			DPRINT_REACTOR("- normal return code.\n",src);
