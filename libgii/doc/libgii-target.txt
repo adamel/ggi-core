@@ -134,10 +134,13 @@ it mainly consists in removing unnecessary code.
 - The ``gii_cmddata_getdevinfo`` structure has changed to ``struct
   gii_cmddata_devinfo``. It is defined in ``<ggi/gii-events.h>``.
   There is only one device name, additional vendor and product id and
-  a number of registers.
+  a number of registers. The ``num_axes`` member has been renamed to
+  ``num_valuators``.
 
 - The ``gii_cmddata_getvalinfo`` structure has changed to ``struct
   gii_cmddata_valinfo``. It is defined in ``<ggi/gii-events.h>``.
+  Also, the cmd code ``GII_CMDCODE_GETVALINFO`` has been renamed to
+  ``GII_CMDCODE_VALUATOR_INFO``.
 
 - `_giiEventBlank` is renamed to `giiEventBlank`.
 
