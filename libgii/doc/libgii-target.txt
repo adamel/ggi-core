@@ -136,6 +136,9 @@ it mainly consists in removing unnecessary code.
   There is only one device name, additional vendor and product id and
   a number of registers.
 
+- The ``gii_cmddata_getvalinfo`` structure has changed to ``struct
+  gii_cmddata_valinfo``. It is defined in ``<ggi/gii-events.h>``.
+
 - `_giiEventBlank` is renamed to `giiEventBlank`.
 
 - `_giiRegisterDevice` and `_giiUnregisterDevice` have been renamed
