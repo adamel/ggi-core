@@ -246,11 +246,11 @@ dnl Checks for header files.
 AC_PATH_X
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
-	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	sys/param.h unistd.h fcntl.h signal.h sched.h malloc.h 	\
-	limits.h netinet/in.h arpa/inet.h netdb.h 		\
-	asm/sharp_ts.h						\
+AC_CHECK_HEADERS(ggi/gg.h sys/time.h sys/types.h sys/io.h	\
+	sys/kd.h sys/vt.h sys/stat.h sys/ioctl.h sys/un.h 	\
+	sys/socket.h sys/param.h unistd.h fcntl.h signal.h	\
+	sched.h malloc.h limits.h netinet/in.h arpa/inet.h 	\
+	netdb.h asm/sharp_ts.h					\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h					\
@@ -278,6 +278,22 @@ AC_CHECK_HEADERS([vgl.h], [], [],
 	[#ifdef HAVE_SYS_FBIO_H
 	 # include <sys/fbio.h>
 	 #endif])
+
+dnl ========================================================================
+dnl libgg must be there
+
+if test "x$ac_cv_header_ggi_gg_h" != "xyes"; then
+  AC_MSG_ERROR([Either include path is wrong or libgg is
+		not properly installed on the system. You need libgg
+		for building libgii. Please build & install libgg first.])
+fi
+
+GGI_CHECK_LIB(gg,ggInit,
+	,
+	AC_MSG_ERROR([libgii is not properly installed on the system.
+		You need libgii for building libggi. Please compile
+		libgii first.])
+)
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
