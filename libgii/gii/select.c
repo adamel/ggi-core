@@ -304,8 +304,12 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		/* Intercept our tick */
 		if(rea == INPUT_REACTOR(inp)->tick) {
 			DPRINT_REACTOR("- tick!\n");
-			INPUT_FOREACH_TICK(inp, tmp)
-				SOURCE_REACTOR(tmp->source)->seen++;
+			INPUT_FOREACH_TICK(inp, tmp) {
+				if(SOURCE_REACTOR(tmp->source)->seen++ == 0) {
+					DPRINT("- adding source %p to poll list\n", (void*)tmp->source);
+					GG_LIST_INSERT_HEAD(to_poll, tmp->source, impl.le1);
+				}
+			}
 			/* We will reschedule it later if needed */
 			INPUT_REM_TIMER(inp,rea);
 			continue;
