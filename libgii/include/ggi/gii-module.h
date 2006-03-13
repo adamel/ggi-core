@@ -141,7 +141,7 @@ enum {
 };
 
 #ifndef __WIN32__
-#define HANDLE int
+#define HANDLE void *
 #endif
 
 #define COMMON int type; uint32_t *nerve;
