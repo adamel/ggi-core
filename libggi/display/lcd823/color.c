@@ -31,6 +31,7 @@
 #include <sys/ioctl.h>
 
 #include <ggi/display/lcd823.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int
