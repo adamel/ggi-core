@@ -276,7 +276,7 @@ struct ggi_visual {
 	void		*colorpriv;	/* Color library private data */
 
 	/* API */
-	struct gg_stem *stem;
+	struct gg_stem *stem;		/* backpointer to where this visual is attached to */
 };
 
 #define GGI_DL_ERROR		0x80000000
