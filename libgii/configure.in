@@ -112,6 +112,10 @@ LT_OUTPUT
 dnl ========================================================================
 dnl User selectable options
 
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = "xNONE" && prefix=$ac_default_prefix
+test "x$exec_prefix" = "xNONE" && exec_prefix='${prefix}'
+
 GG_INST_PATH
 GG_UNINST_PATH
 
@@ -863,10 +867,6 @@ dnl ========================================================================
 dnl Write output
 
 GGI_RESTORE_USER_VARS
-
-dnl Bah! autoconf hasn't set prefix to it's default value yet!
-test "x$prefix" = "xNONE" && prefix=$ac_default_prefix
-test "x$exec_prefix" = "xNONE" && exec_prefix='${prefix}'
 
 AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
 		[Set to install path])
