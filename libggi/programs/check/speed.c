@@ -32,7 +32,7 @@
 #include <time.h>
 #endif
 #ifndef CLK_TCK
-# define  CLK_TCK	_SC_CLK_TCK
+# define  CLK_TCK	sysconf(_SC_CLK_TCK)
 #endif
 
 static struct {
