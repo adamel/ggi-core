@@ -31,6 +31,7 @@
 #include <unistd.h>
 
 #include <ggi/display/lcd823.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/ggi-auto.inc"
 
