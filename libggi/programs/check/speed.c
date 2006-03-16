@@ -31,6 +31,9 @@
 #ifndef CLK_TCK
 #include <time.h>
 #endif
+#ifndef CLK_TCK
+# define  CLK_TCK	sysconf(_SC_CLK_TCK)
+#endif
 
 static struct {
 	ggi_visual_t vis;
