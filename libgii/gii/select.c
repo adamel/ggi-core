@@ -299,7 +299,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		 * the timer cannot be scheduled earlier than an already 
 		 * exhausted one.
 		 */
-		if (ggTimeGT(now, &rea->_.timer.at))
+		if (!ggTimeGE(now, &rea->_.timer.at))
 			break;
 
 		/* Intercept our tick */
@@ -383,7 +383,7 @@ start_over:
 	
 	/* Then, choose a timeout for the select call */
 	if(evts) {
-		DPRINT_REACTOR("- %i timers exhausted\n");
+		DPRINT_REACTOR("- %i timers exhausted\n", evts);
 		/* At least a timeout occured, so no need to wait. We
 		 * will just poll the fd without timeout.
 		 */
