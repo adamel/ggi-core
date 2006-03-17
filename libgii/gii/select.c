@@ -356,8 +356,11 @@ select_poll(struct gii_input* inp, struct timeval *tv)
 	
 	/* list of sources to poll */
 	struct gii_sources to_poll;
-	
-	DPRINT_REACTOR("- select_poll inp=%p, tv=%p\n",inp, tv);
+
+	if(tv)
+		DPRINT_REACTOR("- select_poll inp=%p, tv=%i.%06is\n",inp, tv->tv_sec, tv->tv_usec);
+	else
+		DPRINT_REACTOR("- select_poll inp=%p, tv=%p\n",inp, tv);
 	
 	GG_LIST_INIT(&to_poll);
 	
@@ -415,9 +418,10 @@ start_over:
 		DPRINT_REACTOR("- using the next scheduled timeout\n");
 		goto select_fds;
 	}
-	if(ggTimeGT(tv, &ttv)) /* Scheduled timer will happen before... */
+	if(ggTimeGT(tv, &ttv)) { /* Scheduled timer will happen before... */
 		DPRINT_REACTOR("- next scheduled timeout will happen before the given one\n");
 		goto select_fds;
+	}
 	DPRINT_REACTOR("- using provided timeout\n");
 	ttv = *tv; /* Use the provided timeout... */
 	
