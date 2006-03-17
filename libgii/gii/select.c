@@ -136,7 +136,7 @@ static inline int ggCmpTime(struct timeval *a, struct timeval *b) {
 	(c)->tv_sec = (a)->tv_sec - (b)->tv_sec;                       \
 	if((b)->tv_usec > (a)->tv_usec) {                              \
 		(c)->tv_usec = 1000000 - (b)->tv_usec + (a)->tv_usec;  \
-		(c)->tv_sec++;                                         \
+		(c)->tv_sec--;                                         \
 	} else {                                                       \
 		(c)->tv_usec = (a)->tv_usec - (b)->tv_usec;            \
 	} } while(0)
