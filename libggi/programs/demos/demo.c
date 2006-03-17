@@ -111,11 +111,9 @@ ggiKbhit(ggi_visual_t vis)
 {
 	struct timeval t={0,0};
 	int res;
-	printf("khbit?\n");
-	res = giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t);
-	printf(res != emZero ? "yes" : "no");
-	
-	return (res != emZero);
+
+	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
+		!= emZero);
 }
 
 int
