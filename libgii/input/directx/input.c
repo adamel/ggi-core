@@ -30,10 +30,10 @@
 #include "config.h"
 #include <ggi/gg.h>
 
-#include <dxinput.h>
 #include <wctype.h>
 #include <ctype.h>
 
+#include "dxinput.h"
 #include "dxinputkb.h"
 
 #define GII_DI_LSHIFT (1<<0)
@@ -45,12 +45,6 @@
 #define GII_DI_SHIFT (GII_DI_LSHIFT | GII_DI_RSHIFT)
 #define GII_DI_CTRL  (GII_DI_LCTRL  | GII_DI_RCTRL)
 #define GII_DI_ALT   (GII_DI_LALT   | GII_DI_RALT)
-
-typedef struct digii
-{
-	HANDLE hWnd;
-	HINSTANCE hInstance;
-} DIGII, *lpDIGII;		/* End structure */
 
 
 static void
@@ -74,6 +68,12 @@ get_system_keyboard_repeat(gii_di_priv *priv)
 	DPRINT("key delay %d us, key repeat %d us.\n",
 	       priv->repeat_delay,
 	       priv->repeat_speed);
+}
+
+static void
+_gii_dx_settings_changed(void *settings_changed_arg)
+{
+	ggUnlock(settings_changed_arg);
 }
 
 /* Caps lock does not seem to work. Why the h*ll not? */
@@ -515,6 +515,9 @@ di_poll(struct gii_source *src)
 	struct timeval now = { 0, 0 };
 	int sent_abs;
 
+	if(!ggTryLock(priv->settings_changed_lock))
+		get_system_keyboard_repeat(priv);
+
 	_gii_dx_GetKBInput(priv, &KB_Elements, (char *) KB_Buffer);
 	if (priv->repeat_key != -1)
 		ggCurTime(&now);
@@ -698,12 +701,14 @@ di_poll(struct gii_source *src)
 
 
 static void
-di_close(struct gii_source *src)
+_di_close(gii_di_priv *priv)
 {
-	gii_di_priv *priv = DI_PRIV(src);
 	gii_di_priv_dev *dev;
 	gii_di_priv_obj *obj;
 	void *tmp;
+
+	if(!priv)
+		return;
 
 	_gii_dx_release(priv);
 	for (dev = priv->devs; dev; dev = tmp) {
@@ -724,6 +729,13 @@ di_close(struct gii_source *src)
 		free(dev);
 	}
 	free(priv);
+}
+
+
+static void
+di_close(struct gii_source *src)
+{
+	_di_close(DI_PRIV(src));
 
 	DPRINT("closed\n");
 }
@@ -839,15 +851,6 @@ FIXME
 			send_valinfo(src, dev->origin, dev, vi->number);
 		return 0;
 	}
-	if (ev->cmd.code == GII_CMDCODE_DXSETTINGCHANGE) {
-		if (ev->any.target == priv->originptr)
-			return GGI_EEVNOTARGET;
-		if (dev)
-			return GGI_EEVNOTARGET;
-		/* keyboard or GII_EV_TARGET_ALL */
-		get_system_keyboard_repeat(priv);
-		return 0;
-	}
 #if 0
 FIXME
 	if (ev->cmd.code == GII_CMDCODE_PREFER_ABSPTR) {
@@ -881,10 +884,10 @@ GIIdl_directx(struct gii_source *src, const char *tgt, const char *args, void *a
 int
 GIIdl_directx(struct gii_source *src, const char *tgt, const char *args, void *argptr)
 {
-	gii_di_priv *priv;
+	gii_di_priv *priv = NULL;
 	gii_di_priv_dev *dev;
-	lpDIGII digii = (lpDIGII) argptr;
-	int local_digii = 0;
+	gii_inputdx_arg *inputdx = (gii_inputdx_arg *)argptr;
+	int own_wnd = 0;
 	int ret;
 	int i;
 
@@ -892,44 +895,57 @@ GIIdl_directx(struct gii_source *src, const char *tgt, const char *args, void *a
 not enabled yet
 	if(!strcasecmp(tgt, "input-directxwin")) {
 		DPRINT("Creating my own window\n");
-		digii = _gii_dx_CreateWindow();
-		if (!digii)
-			return GGI_ENOMEM;
-		local_digii = 1;
+		inputdx = _gii_dx_CreateWindow();
+		if (!inputdx) {
+			ret = GGI_ENOMEM;
+			goto cleanup;
+		}
+		own_wnd = 1;
 	}
 #endif
 
-	if (!digii)
+	if (!inputdx) {
 		return GGI_EARGINVAL;
+		goto cleanup;
+	}
 
-	DPRINT("HWND=%ld hInstance=%ld\n",
-		(long)digii->hWnd, (long)digii->hInstance);
+	DPRINT("HWND=%ld\n", (long)inputdx->hWnd);
 
 	priv = malloc(sizeof(gii_di_priv));
 	if (priv == NULL) {
-		if (local_digii)
-			free(digii);
-		return GGI_ENOMEM;
+		ret = GGI_ENOMEM;
+		goto cleanup;
 	}
+
+	priv->own_wnd = 0;
+
+	priv->settings_changed_lock = ggLockCreate();
+	if (!priv->settings_changed_lock) {
+		ret = GGI_ENOMEM;
+		goto cleanup;
+	}
+	ggLock(priv->settings_changed_lock);
+
+	inputdx->settings_changed = _gii_dx_settings_changed;
+	inputdx->settings_changed_arg = priv->settings_changed_lock; 
+
+	priv->hWnd = inputdx->hWnd;
+	priv->own_wnd = own_wnd;
 
 	priv->originkey = giiAddDevice(src, &di_devinfo_key, NULL);
 	if(priv->originkey == 0) {
-		if (local_digii)
-			free(digii);
-		free(priv);
-		return GGI_ENOMEM;
+		ret = GGI_ENOMEM;
+		goto cleanup;
 	}
 
 	di_devinfo_ptr.num_buttons = GetSystemMetrics(SM_CMOUSEBUTTONS);
 	priv->originptr = giiAddDevice(src, &di_devinfo_ptr, NULL);
 	if(priv->originptr == 0) {
-		if (local_digii)
-			free(digii);
-		free(priv);
-		return GGI_ENOMEM;
+		ret = GGI_ENOMEM;
+		goto cleanup;
 	}
 
-	priv->hWnd = digii->hWnd;
+	priv->hWnd = inputdx->hWnd;
 	priv->devs = NULL;
 	priv->pDI = NULL;
 	priv->pKeyboard = NULL;
@@ -942,14 +958,12 @@ not enabled yet
 		priv->symlabel[i][1] = GIIK_NIL;
 	}
 
-	ret = _gii_dx_InitDirectInput(priv, digii->hWnd, digii->hInstance);
+	ret = _gii_dx_InitDirectInput(priv, inputdx->hWnd);
 	if (ret != 0) {
 		DPRINT("Unable to grab keyboard\n");
-		DPRINT("HWND=%ld rc=%d\n", (long)digii->hWnd, ret);
-		if (local_digii)
-			free(digii);
-		free(priv);
-		return GGI_ENODEVICE;
+		DPRINT("HWND=%ld rc=%d\n", (long)inputdx->hWnd, ret);
+		ret = GGI_ENODEVICE;
+		goto cleanup;
 	}
 
 	for (dev = priv->devs; dev; dev = dev->next) {
@@ -958,8 +972,10 @@ not enabled yet
 		if (dev->objs) {
 			dev->allvalinfos = calloc(dev->devinfo.num_valuators,
 					sizeof(*dev->allvalinfos));
-			if(!dev->allvalinfos)
-				continue;
+			if(!dev->allvalinfos) {
+				ret = GGI_ENOMEM;
+				goto cleanup;
+			}
 		}
 
 		for (i = 0, obj = dev->objs; obj; ++i, obj = obj->next)
@@ -968,10 +984,8 @@ not enabled yet
 		dev->origin = giiAddDevice(src, &dev->devinfo,
 						 dev->allvalinfos);
 		if (dev->origin == 0) {
-			if (dev->allvalinfos)
-				free(dev->allvalinfos);
-			free(priv);
-			return GGI_ENOMEM;
+			ret = GGI_ENOMEM;
+			goto cleanup;
 		}
 	}
 
@@ -987,5 +1001,18 @@ not enabled yet
 
 	giiSetNerveTick(src, &priv->nerve, 10);
 
+	if (own_wnd)
+		free(inputdx);
+
 	return 0;
+
+cleanup:
+	_di_close(priv);
+
+	if (own_wnd) {
+		DestroyWindow(inputdx->hWnd);
+		free(inputdx);
+	}
+
+	return ret;
 }

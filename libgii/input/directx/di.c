@@ -218,12 +218,6 @@ fail_next:
 	return DIENUM_CONTINUE;
 }
 
-typedef struct digii
-{
-	HANDLE hWnd;
-	HINSTANCE hInstance;
-} DIGII, *lpDIGII;		/* End structure */
-
 static LRESULT CALLBACK
 MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -233,14 +227,12 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 void *
 _gii_dx_CreateWindow(void)
 {
-	lpDIGII digii;
+	gii_inputdx_arg *inputdx;
         WNDCLASSEX wcx;
 
-	digii = malloc(sizeof(DIGII));
-	if (!digii)
+	inputdx = malloc(sizeof(gii_inputdx_arg));
+	if (!inputdx)
 		return NULL;
-
-	digii->hInstance = GetModuleHandle(NULL);
 
 	// Fill in the window class structure with parameters
 	// that describe the main window.
@@ -251,7 +243,7 @@ _gii_dx_CreateWindow(void)
 	wcx.lpfnWndProc = MainWndProc;     // points to window procedure
 	wcx.cbClsExtra = 0;                // no extra class memory
 	wcx.cbWndExtra = 0;                // no extra window memory
-	wcx.hInstance = digii->hInstance;  // handle to instance
+	wcx.hInstance = GetModuleHandle(NULL);  // handle to instance
 	wcx.hIcon = LoadIcon(NULL,
 		IDI_APPLICATION);          // predefined app. icon
 	wcx.hCursor = LoadCursor(NULL,
@@ -260,7 +252,7 @@ _gii_dx_CreateWindow(void)
 		WHITE_BRUSH);              // white background brush
 	wcx.lpszMenuName =  "GII-on-DX";   // name of menu resource
 	wcx.lpszClassName = "GII-on-DX";   // name of window class
-	wcx.hIconSm = LoadImage(digii->hInstance, // small class icon
+	wcx.hIconSm = LoadImage(GetModuleHandle(NULL), // small class icon
 		MAKEINTRESOURCE(5),
 		IMAGE_ICON,
 		GetSystemMetrics(SM_CXSMICON),
@@ -268,7 +260,7 @@ _gii_dx_CreateWindow(void)
 		LR_DEFAULTCOLOR);
 	RegisterClassEx(&wcx);
 
-	digii->hWnd = CreateWindow(
+	inputdx->hWnd = CreateWindow(
 		"GII-on-DX",         // name of window class
 		"GII-on-DX",         // title-bar string
 		WS_OVERLAPPEDWINDOW, // top-level window
@@ -278,18 +270,19 @@ _gii_dx_CreateWindow(void)
 		CW_USEDEFAULT,       // default height
 		(HWND) NULL,         // no owner window
 		(HMENU) NULL,        // use class menu
-		digii->hInstance,    // handle to application instance
+		GetModuleHandle(NULL),    // handle to application instance
 		(LPVOID) NULL);      // no window-creation data
 
-	ShowWindow(digii->hWnd, SW_SHOWNORMAL);
+	ShowWindow(inputdx->hWnd, SW_SHOWNORMAL);
 
-	return digii;
+	return inputdx;
 }
 
 HRESULT
-_gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
+_gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd)
 {
 	HRESULT hr;
+	HINSTANCE hInstance;
 	DIPROPDWORD dipdw_k;
 	DIPROPDWORD dipdw_m;
 	IDirectInputDevice *tmpdev;
@@ -299,6 +292,8 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 	hr = CoCreateInstance(&CLSID_DirectInput, NULL, CLSCTX_INPROC_SERVER,
 			      &IID_IDirectInput2, (void**)&priv->pDI);
 	if (FAILED(hr))	return hr;
+
+	hInstance = GetModuleHandle(NULL);
 
 	IDirectInput2_Initialize(priv->pDI, hInstance, DIRECTINPUT_VERSION);
 	if (FAILED(hr))	return hr;

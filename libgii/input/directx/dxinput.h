@@ -71,6 +71,7 @@ typedef struct {
 
 typedef struct {
 	HWND			hWnd;
+	int			own_wnd;
 	IDirectInput2		*pDI;
 	IDirectInputDevice2	*pKeyboard;
 	IDirectInputDevice2	*pMouse;
@@ -92,12 +93,12 @@ typedef struct {
 	uint32_t       		originptr;
 	BYTE			ptrbtn[8];
 	uint32_t		nerve;
+	void			*settings_changed_lock;
 } gii_di_priv;
 
 
 void *_gii_dx_CreateWindow(void);
-HRESULT _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hDlg,
-				HINSTANCE hInstance);
+HRESULT _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hDlg);
 HRESULT _gii_dx_SetAcquire(gii_di_priv *priv);
 HRESULT _gii_dx_FreeDirectInput(gii_di_priv *priv);
 HRESULT _gii_dx_GetKBInput(gii_di_priv *priv, DWORD * dwElements,

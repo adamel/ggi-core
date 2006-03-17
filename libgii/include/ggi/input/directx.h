@@ -30,10 +30,12 @@
 
 #include <ggi/gii-events.h>
 
-/* Send this event to make input-directx reread system parameters
- * such as the keyboard repeat rate.
- */
-#define GII_CMDCODE_DXSETTINGCHANGE \
-	(0x01 | GII_CMDFLAG_PRIVATE /*FIXME | GII_CMDFLAG_NODATA*/)
+typedef void (gii_inputdx_settings_changed)(void *settings_changed_arg);
+
+typedef struct {
+	HANDLE hWnd;
+	gii_inputdx_settings_changed *settings_changed;
+	void *settings_changed_arg;
+} gii_inputdx_arg;
 
 #endif /* _GGI_INPUT_DIRECTX_H */
