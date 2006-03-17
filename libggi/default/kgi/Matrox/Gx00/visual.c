@@ -99,7 +99,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	    maccess |= MACCESS_PWIDTH_PW24;
 	    break;
 	  default:
-	    ggiPanic("Unknown depth size!");
+	    ggPanic("Unknown depth size!");
 	    break;
 	  }
 	  /* TODO: check? -- ortalo: maccess |= MACCESS_NODITHER; */

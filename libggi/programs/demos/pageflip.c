@@ -219,7 +219,7 @@ int main(int argc, char *argv[])
 	j = 0;
 	do {
 		if (ggiSetDisplayFrame(vis, i)) {
-			ggiPanic("Cannot set display frame!\n");
+			ggPanic("Cannot set display frame!\n");
 		}
 		/* Flush command before waiting for input */
 		ggiFlush(vis);

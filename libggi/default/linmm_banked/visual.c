@@ -76,7 +76,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		DPRINT("rfb is this big: %d\n",__localrfb_len);
 		DPRINT("wfb is this big: %d\n",__localwfb_len);
 	} else {
-		ggiPanic("linmm_banked: NULL mode provided...\n");
+		ggPanic("linmm_banked: NULL mode provided...\n");
 		return GGI_ENOFUNC;
 	}
 

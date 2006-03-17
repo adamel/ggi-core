@@ -351,7 +351,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
         }
 	
 	if (__svgalib_tty_fd == GSW_MAGIC) {
-		ggiPanic("SVGAlib target called from the SVGAlib wrapper!"
+		ggPanic("SVGAlib target called from the SVGAlib wrapper!"
 			 " Terminating.\n");
 	}
 	

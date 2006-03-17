@@ -110,7 +110,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		/* Avoid overflowing tables. If someone ever needs more than
 		   256 we'll do dynamic allocation instead. */
 		if (i==MAX_VISUALS) {
-			ggiPanic("display-tile: FIXME: visual limit reached!\n");
+			ggPanic("display-tile: FIXME: visual limit reached!\n");
 		}
 
 		err = GGI_EARGINVAL;

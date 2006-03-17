@@ -129,7 +129,7 @@ static void init_client(client_t * client, ggi_mode * mode,
 	sprintf(text, "display-memory:-input:shmid:%d", client->shmid);
 
 	if ((client->visual = ggiOpen(text, NULL)) == NULL) {
-		ggiPanic("Ouch - can't open the shmem target !");
+		ggPanic("Ouch - can't open the shmem target !");
 	}	/* if */
 
 	mode->frames = 1;

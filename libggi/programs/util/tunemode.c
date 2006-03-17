@@ -99,7 +99,7 @@ void parse_file(char *name)
 	FILE *infile;
 
 	if ((infile = fopen(name, "r")) == NULL)
-		ggiPanic("Can't open input-file !");
+		ggPanic("Can't open input-file !");
 
 	while (!feof(infile)) {
 		fgets(buffer, 1024, infile);
@@ -533,7 +533,7 @@ void download(void)
 	int x;
 
 	if (ggi_ioctl(MONITOR_CLEARPREF, NULL))
-		ggiPanic
+		ggPanic
 		    ("Clear preferred modes failed.Is the timelist-driver loaded ?");
 
 	for (x = 0; x < pref_num; x++) {

@@ -831,7 +831,7 @@ int main(int argc, char **argv)
 		sprintf(text, "display-memory:-input:shmid:%d", shmid[x]);
 
 		if ((memvis[x] = ggiOpen(text, NULL)) == NULL) {
-			ggiPanic("Ouch - can't open the shmem target %d !",
+			ggPanic("Ouch - can't open the shmem target %d !",
 				 x);
 		}
 
@@ -843,7 +843,7 @@ int main(int argc, char **argv)
 
 		/* Check for errors */
 		if (err)
-			ggiPanic
+			ggPanic
 			    ("Ouch - can't setmode on shmem target %d !",
 			     x);
 

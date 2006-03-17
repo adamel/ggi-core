@@ -420,7 +420,7 @@ static int initGGI(void)
 	vis = ggiOpen(NULL, NULL);
 
 	if (vis == NULL) {
-		ggiPanic("Failed to open visual.\n");
+		ggPanic("Failed to open visual.\n");
 	}
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -428,7 +428,7 @@ static int initGGI(void)
 	ggiCheckMode(vis, &vis_mode);
 
 	if (ggiSetMode(vis, &vis_mode) < 0) {
-		ggiPanic("mode refused.\n");
+		ggPanic("mode refused.\n");
 	}
 
 	/* Find the colors "white" and "black". */

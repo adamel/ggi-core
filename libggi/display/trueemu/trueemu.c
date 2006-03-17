@@ -405,7 +405,7 @@ static int lookup_pastel(int r, int g, int b)
 
 	/* Oops, pastel array has a hole in it */
 
-	ggiPanic("Pastel array has a hole in it.\n");
+	ggPanic("Pastel array has a hole in it.\n");
 	return 0;
 }
 

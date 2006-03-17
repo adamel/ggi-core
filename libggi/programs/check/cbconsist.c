@@ -359,7 +359,7 @@ int main(int argc, char **argv)
 		ggiCheckSimpleMode(s.svis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO,
 				   &s.smode);
 		if (ggiSetMode(s.svis, &s.smode) < 0) {
-			ggiPanic("Source Visual: Mode setting failed!\n");
+			ggPanic("Source Visual: Mode setting failed!\n");
 			exit(1);
 		}
 		if (GT_SCHEME(s.smode.graphtype) == GT_PALETTE)
@@ -380,7 +380,7 @@ int main(int argc, char **argv)
 		ggiCheckSimpleMode(s.dvis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO,
 				   &s.dmode);
 		if (ggiSetMode(s.dvis, &s.dmode)) {
-			ggiPanic("Destination Visual: Mode setting failed!\n");
+			ggPanic("Destination Visual: Mode setting failed!\n");
 			exit(1);
 		}
 		if (GT_SCHEME(s.dmode.graphtype) == GT_PALETTE)

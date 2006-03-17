@@ -478,7 +478,7 @@ static int changeresmenu(void)
 			testpattern(vis);	/* clear menu */
 			return (0);
 		default:
-			ggiPanic("Internal error, wrong menu selection");
+			ggPanic("Internal error, wrong menu selection");
 		}
 		/* try mode */
 		if (ggiCheckSimpleMode
@@ -570,7 +570,7 @@ static int mainmenu(void)
 			return 0;
 			break; /* never get here */
 		default:
-			ggiPanic("Internal error, wrong menu selection");
+			ggPanic("Internal error, wrong menu selection");
 		}
 	}
 	return 0; /* never get here */
@@ -599,7 +599,7 @@ int main(int argc, char **argv)
 
 	vis = ggiOpen(NULL);	/* Null gives the default visual */
 	if (vis == NULL) {
-		ggiPanic("unable to open default visual, exiting.\n");
+		ggPanic("unable to open default visual, exiting.\n");
 	}
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -616,7 +616,7 @@ int main(int argc, char **argv)
 	printf("\n");
 
 	if (ggiSetMode(vis, &mo) != 0) {
-		ggiPanic("unable to set any mode at all, exiting!\n");
+		ggPanic("unable to set any mode at all, exiting!\n");
 		return 2;
 	}
 

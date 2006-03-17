@@ -470,7 +470,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	int err;
 
 	if (myargs == NULL) {
-		ggiPanic("Target tried to use linvtsw helper in a wrong way!\n");
+		ggPanic("Target tried to use linvtsw helper in a wrong way!\n");
 	}
 
 	DPRINT_MISC("L/vtswitch: GGIdlinit(%p,...) called\n", vis);

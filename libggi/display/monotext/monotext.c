@@ -485,7 +485,7 @@ int _ggi_monotextOpen(ggi_visual *vis)
 		priv->do_blit = &blitter_4x4;
 
 	} else {
-		ggiPanic("display-monotext: INTERNAL ERROR: "
+		ggPanic("display-monotext: INTERNAL ERROR: "
 			"ACCURACY %dx%d not supported.\n", 
 			priv->accuracy.x, priv->accuracy.y);
 		exit(1);

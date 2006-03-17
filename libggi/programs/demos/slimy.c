@@ -193,7 +193,7 @@ static void InitGraphics(void)
 	}
 
 	if (!(disp = ggiOpen(NULL))) {
-		ggiPanic("Unable to open default visual, exiting.\n");
+		ggPanic("Unable to open default visual, exiting.\n");
 	}
 
 	ggiSetFlags(disp, GGIFLAG_ASYNC);
