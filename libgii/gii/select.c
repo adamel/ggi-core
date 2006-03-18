@@ -350,7 +350,7 @@ select_poll(struct gii_input* inp, struct timeval *tv)
 {
 	struct gii_reaction *rea;
 	struct gii_source *src, *src2;
-	struct timeval ttv, now, *ptv;
+	struct timeval ttv, now, *ptv, start;
 	int ret, evts, maxfd;
 	fd_set rfds, wfds;
 	
@@ -381,8 +381,8 @@ start_over:
 	ptv = &ttv;
 	
 	/* First, collect exhausted timers */
-	ggCurTime(&now);
-	evts = check_timers(inp, &to_poll, &now);
+	ggCurTime(&start);
+	evts = check_timers(inp, &to_poll, &start);
 	
 	/* Then, choose a timeout for the select call */
 	if(evts) {
@@ -413,7 +413,7 @@ start_over:
 	/* Compute the delay until next scheduled timer. a > b holds,
 	 * because otherwise the timer would have been triggered
 	 * already. use it by default. */
-	ggTimeSub(&rea->_.timer.at, &now, &ttv);
+	ggTimeSub(&rea->_.timer.at, &start, &ttv);
 	if(tv == NULL) { /* No timeout given, so use our scheduled timer. */
 		DPRINT_REACTOR("- using the next scheduled timeout\n");
 		goto select_fds;
@@ -431,8 +431,13 @@ select_fds:
 	} else {
 		DPRINT_REACTOR("- will select() forever.\n");
 	}
-	/* Prepare the file descriptor vectors */
+	/*
+
+	Prepare the file descriptor vectors
 	
+	XXX: This can be cached in the input reactor
+	
+	*/
 	maxfd = 0;
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
@@ -466,14 +471,18 @@ select_fds:
 	if(ret < 0) {
 		if (ret == EINTR) {
 			DPRINT_REACTOR("! system call interrupted.\n");
+			/*
+			  
+			XXX: Here we might want to startover. In this case, we must
+			take the ellepased time into account and decrease the original timeout
+			accordingly.
+			
+			goto start_over;
+			*/
+			
 		} else {
 			DPRINT_REACTOR("! error %i in select.\n", ret);
 		}
-		/* XXX: It may be a signal interrupt, in this case we may
-		 * want to startover (becareful of evts count then):
-		 * if (ret == EINTR)
-		 *    goto start_over;
-		 */
 	} else if(ret > 0) {
 		DPRINT_REACTOR("- seen %i fd(s).\n", ret);
 		/* At least one fd is ready. */
@@ -566,7 +575,25 @@ poll_candidates:
 	}
 
 	DPRINT_REACTOR("- poll finished with %i event(s) triggered\n", evts);
+
+	/*
+	 
+	If a timeout was given, adjust it
 	
+	XXX can we do better?
+	
+	*/
+	if(tv) {
+		ggCurTime(&now);
+		/* tv =  max(0, (tv - (now - start)) */
+		ggTimeSub(&now, &start, &ttv);
+		if(ggTimeGT(&ttv, tv)) {
+			tv->tv_sec = tv->tv_usec =  0;
+		} else {
+			ggTimeSub(tv, &ttv, tv);
+		}
+		
+	}
 	return evts;
 }
 
