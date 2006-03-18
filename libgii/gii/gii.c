@@ -1184,7 +1184,7 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 		  it cannot be closed by ggCloseModule.
 		*/
 		src->ops.close = NULL;
-		_giiCloseModule(libgii, src);
+		_giiCloseModule(libgii, (struct gg_module *)src);
 		return GGI_EUNKNOWN;
 	}
 	
