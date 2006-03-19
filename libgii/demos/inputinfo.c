@@ -726,7 +726,7 @@ int main(int ac, char** av)
 		}
 	}
 	
-	if (ggInitAPI(libgii) < 0)
+	if (giiInit() < 0)
 		ggPanic("Couldn't initialize libgii\n");
 	
 	/* open default input */
@@ -762,6 +762,6 @@ int main(int ac, char** av)
 
 	ggDetach(libgii, inp);
 	ggDelStem(inp);
-	ggExitAPI(libgii);
+	giiExit();
 	return 0;
 }

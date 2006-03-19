@@ -527,7 +527,7 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	if (ggInitAPI(libgii) != 0) {
+	if (giiInit() != 0) {
 		fprintf(stderr, "%s: unable to init LibGII\n", progname);
 		exit(1);
 	}
@@ -589,7 +589,7 @@ main(int argc, char *argv[])
 	
 	giiClose(inp, GII_EV_TARGET_ALL);
 	ggDelStem(inp);
-	ggExitAPI(libgii);
+	giiExit();
 	
 	return 0;
 }

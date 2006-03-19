@@ -123,7 +123,7 @@ int main(int argc, char **argv)
 	/* Initialize the GII library. This must be called before any other
 	 * GII function.
 	 */
-	if (ggInitAPI(libgii) != 0) {
+	if (giiInit() != 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		exit(1);
@@ -181,7 +181,7 @@ do_del_stem:
 	ggDelStem(inp);
 do_exit:
 	/* Now close down LibGII. */
-	ggExitAPI(libgii);
+	giiExit();
 
 	/* Terminate the program.*/
 	return 0;
