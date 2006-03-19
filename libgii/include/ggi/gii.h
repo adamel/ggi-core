@@ -70,6 +70,10 @@ typedef struct gg_stem *gii_input;
 ************************************************************************
 */
 
+#define giiInit()	ggInitAPI(libgii)
+#define giiExit()	ggExitAPI(libgii)
+
+
 /*  Add one or more source to an input. return the number of
  *  sources that were added, 0 for none, or an error code.
  */
