@@ -7,7 +7,9 @@ giiEventPoll
 giiEventRead
 giiEventSend
 giiEventsQueued
+giiExit
 giiGetEventMask
+giiInit
 giiOpen
 giiPostEvent
 giiQueryDeviceInfo
