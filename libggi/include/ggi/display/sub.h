@@ -31,7 +31,7 @@
 #include <ggi/internal/ggi-dl.h>
 
 typedef struct {
-	ggi_visual	*parent;
+	struct ggi_visual	*parent;
 	ggi_coord	position;
 	ggi_coord	botright;
 } ggi_sub_priv;
