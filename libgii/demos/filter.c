@@ -138,7 +138,7 @@ int main(int argc, char **argv)
 	}
 	/* Bless that stem with the LibGII API.
 	 */
-	if(ggAttach(libgii, inp) < 0) {
+	if(giiAttach(inp) < 0) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		goto do_del_stem;
@@ -176,7 +176,7 @@ int main(int argc, char **argv)
 	
 	giiClose(inp,  GII_EV_TARGET_ALL);
 do_detach:
-	ggDetach(libgii, inp);
+	giiDetach(inp);
 do_del_stem:
 	ggDelStem(inp);
 do_exit:

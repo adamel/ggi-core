@@ -91,6 +91,16 @@ int giiExit(void)
 	return ggExitAPI(libgii);
 }
 
+int giiAttach(struct gg_stem *s)
+{
+	return ggAttach(libgii, s);
+}
+
+int giiDetach(struct gg_stem *s)
+{
+	return ggDetach(libgii, s);
+}
+
 
 /*
 ******************************************************************************

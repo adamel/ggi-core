@@ -48,10 +48,15 @@ __BEGIN_DECLS
 */
 
 
-/* Enter and leave the library.
+/*  Enter and leave the library.
  */
 GIIAPIFUNC int giiInit(void);
 GIIAPIFUNC int giiExit(void);
+
+/*  
+ */
+GIIAPIFUNC int giiAttach(struct gg_stem*);
+GIIAPIFUNC int giiDetach(struct gg_stem*);
 
 /*  The LibGII interface.
 */

@@ -538,7 +538,7 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 	
-	if (ggAttach(libgii, inp) < 0) {
+	if (giiAttach(inp) < 0) {
 		fprintf(stderr, "%s: unable to attach LibGII\n",
 			progname);
 		exit(1);
@@ -588,6 +588,7 @@ main(int argc, char *argv[])
 	}
 	
 	giiClose(inp, GII_EV_TARGET_ALL);
+	giiDetach(inp);
 	ggDelStem(inp);
 	giiExit();
 	

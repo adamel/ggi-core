@@ -1,7 +1,9 @@
 giiAddDevice
+giiAttach
 giiClose
 giiCutNerve
 giiDelDevice
+giiDetach
 giiEventBlank
 giiEventPoll
 giiEventRead

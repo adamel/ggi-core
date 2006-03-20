@@ -734,7 +734,7 @@ int main(int ac, char** av)
 	if((inp = ggNewStem()) == NULL)
 		ggPanic("Couldn't create new stem\n");
 	
-	if(ggAttach(libgii, inp) < 0)
+	if(giiAttach(inp) < 0)
 		ggPanic("Couldn't attach gii\n");
 		
 	if(giiOpen(inp, NULL, NULL) <= 0)
@@ -760,7 +760,7 @@ int main(int ac, char** av)
 			}
 		}
 
-	ggDetach(libgii, inp);
+	giiDetach(inp);
 	ggDelStem(inp);
 	giiExit();
 	return 0;

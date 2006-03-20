@@ -32,14 +32,14 @@ static void testcase1(const char *desc)
 	if (dontrun) return;
 
 
-	err = ggInitAPI(libgii);
+	err = giiInit();
 	if (err != GGI_OK) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
 		return;
 	}
 
-	err = ggInitAPI(libgii);
+	err = giiInit();
 	if (err != 1) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
@@ -60,14 +60,14 @@ static void testcase2(const char *desc)
 	if (dontrun) return;
 
 
-	err = ggExitAPI(libgii);
+	err = giiExit();
 	if (err != 1) {
 		printfailure("expected return value: 1\n"
 			"actual return value: %i\n", err);
 		return;
 	}
 
-	err = ggExitAPI(libgii);
+	err = giiExit();
 	if (err != GGI_OK) {
 		printfailure("expected return value: 0\n"
 			"actual return value: %i\n", err);
@@ -90,7 +90,7 @@ static void testcase3(const char *desc)
 	if (dontrun) return;
 
 
-	err = ggInitAPI(libgii);
+	err = giiInit();
 	if (err != GGI_OK) {
 		printfailure("giiInit: expected return value: 0\n"
 			     "actual return value: %i\n", err);
@@ -104,9 +104,9 @@ static void testcase3(const char *desc)
 		goto do_exit;
 	}
 
-	err = ggAttach(libgii, inp);
+	err = giiAttach(inp);
 	if(err != 0) {
-		printfailure("ggAttach: expected return value: 0\n"
+		printfailure("giiAttach: expected return value: 0\n"
 			     "actual return value: %i\n", err);
 		success = 0;
 		goto do_del_stem;
@@ -130,9 +130,9 @@ static void testcase3(const char *desc)
 	}
 
  do_detach:
-	err = ggDetach(libgii, inp);
+	err = giiDetach(inp);
 	if(err != 0) {
-		printfailure("ggDetach: expected return value: 0\n"
+		printfailure("giiDetach: expected return value: 0\n"
 			     "actual return value: %i\n", err);
 		success = 0;
 	}
@@ -141,7 +141,7 @@ static void testcase3(const char *desc)
 	ggDelStem(inp);
 	
  do_exit:
-	err = ggExitAPI(libgii);
+	err = giiExit();
 	if (err != GGI_OK) {
 		printfailure("giiExit: expected return value: 0\n"
 			     "actual return value: %i\n", err);
