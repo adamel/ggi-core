@@ -89,6 +89,6 @@ typedef struct
 
 #define IPC_PRIV(vis) ((ggi_ipc_priv *)LIBGGI_PRIVATE(vis))
 
-int _GGI_ipc_resetmode(ggi_visual *vis);
+int _GGI_ipc_resetmode(struct ggi_visual *vis);
 
 #endif /* _GGI_DISPLAY_IPC_H */
