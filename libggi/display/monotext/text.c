@@ -34,14 +34,14 @@
 #undef putc
 
 
-int GGI_monotext_putc(ggi_visual *vis, int x, int y, char c)
+int GGI_monotext_putc(struct ggi_visual *vis, int x, int y, char c)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
 	int char_w, char_h;
 	int err;
 	
-	ggiGetCharSize(vis, &char_w, &char_h);
+	ggiGetCharSize(vis->stem, &char_w, &char_h);
 
 	UPDATE_MOD(priv, x, y, char_w, char_h);
 	

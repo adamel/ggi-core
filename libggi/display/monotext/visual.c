@@ -50,11 +50,11 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_monotext_priv *priv;
-	ggi_visual *parentvis;
+	struct ggi_visual *parentvis;
 	gg_option options[NUM_OPTS];
 	char target[1024] = "";
 	int  val;
@@ -143,7 +143,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	return 0;
 }
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
