@@ -54,7 +54,7 @@
 
 #define UPDATE_SYNC  \
 	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
-		ggiFlush(vis);  \
+		ggiFlush(vis->stem);  \
 	} while (0)
 
 
