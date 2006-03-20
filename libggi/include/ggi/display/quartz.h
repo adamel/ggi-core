@@ -77,7 +77,7 @@ typedef struct {
 	ggi_color	*gammamap;
 	ggi_gammastate	gamma;
 
-	gii_input	*inp;
+	struct gg_module *inp;
 
 	int enableUserResize;
 
