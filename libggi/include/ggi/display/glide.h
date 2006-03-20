@@ -93,7 +93,7 @@ ggifunc_getbox		GGI_glide_getbox;
 ggifunc_putc		GGI_glide16_putc;
 ggifunc_putc		GGI_glide32_putc;
 
-void _GGI_glide_freedbs(ggi_visual *vis);
+void _GGI_glide_freedbs(struct ggi_visual *vis);
 
 #define GLIDE_PRIV(vis) ((glide_priv *)LIBGGI_PRIVATE(vis))
 

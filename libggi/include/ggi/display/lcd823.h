@@ -37,7 +37,7 @@ ggifunc_getapi		GGI_lcd823_getapi;
 ggifunc_setflags	GGI_lcd823_setflags;
 
 ggifunc_setPalette	GGI_lcd823_setPalette;
-size_t GGI_lcd823_getPrivSize(ggi_visual_t);
+size_t GGI_lcd823_getPrivSize(struct ggi_visual_t);
 ggifunc_setorigin	GGI_lcd823_setorigin;
 ggifunc_setdisplayframe	GGI_lcd823_setdisplayframe;
 

@@ -83,7 +83,7 @@ typedef struct multi_vis
 {
 	GG_SLIST_ENTRY(multi_vis) visuals;
 
-	ggi_visual *vis;
+	struct ggi_visual *vis;
 
 	/* ... visual-specific info here */
 

@@ -68,12 +68,12 @@ ggifunc_setwriteframe	GGI_svga_setwriteframe;
 ggifunc_setdisplayframe	GGI_svga_setdisplayframe;
 
 ggifunc_setPalette	GGI_svga_setPalette;
-size_t GGI_svga_getPrivSize(ggi_visual_t);
+size_t GGI_svga_getPrivSize(struct ggi_visual *);
 
 /* We must use a wrapper around vga_setmode() because SVGAlib messes
    with terminal settings. */
 int _ggi_svgalib_setmode(int mode);
-void _GGI_svga_freedbs(ggi_visual *);
+void _GGI_svga_freedbs(struct ggi_visual *);
 
 typedef struct svga_priv {
 	PHYSZ_DATA

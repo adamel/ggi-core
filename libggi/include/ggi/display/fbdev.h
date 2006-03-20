@@ -141,7 +141,7 @@ typedef struct {
 
 /* Multihead safe ioctls */
 #ifdef FBDEV_MH
-static inline int fbdev_doioctl(ggi_visual *vis, unsigned long req, void *arg)
+static inline int fbdev_doioctl(struct ggi_visual *vis, unsigned long req, void *arg)
 {
 	struct fb_con2fbmap conmap;
 	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
@@ -172,7 +172,7 @@ static inline int fbdev_doioctl(ggi_visual *vis, unsigned long req, void *arg)
 	}
 }
 #else
-static inline int fbdev_doioctl(ggi_visual *vis, unsigned long req, void *arg)
+static inline int fbdev_doioctl(struct ggi_visual *vis, unsigned long req, void *arg)
 {
 	return ioctl(LIBGGI_FD(vis), req, arg);
 }

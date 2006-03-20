@@ -136,7 +136,7 @@ ggifunc_setPalette GGI_xf86dga_setPalette;
 ggifunc_drawbox GGI_xf86dga_drawbox;
 ggifunc_copybox GGI_xf86dga_copybox;
 
-void _GGI_xf86dga_freedbs(ggi_visual *);
+void _GGI_xf86dga_freedbs(struct ggi_visual *);
 
 #define DGA_PRIV(vis) ((ggidga_priv *)LIBGGI_PRIVATE(vis))
 

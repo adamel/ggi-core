@@ -75,7 +75,7 @@ typedef struct {
 #define GGIXLIB_PRIV(vis) ((ggi_xlib_priv *)LIBGGI_PRIVATE(vis))
 
 /* Defined in mode.c */
-int _ggi_x_resize (ggi_visual_t vis, int w, int h, ggi_event *ev);
+int _ggi_x_resize (struct ggi_visual *vis, int w, int h, ggi_event *ev);
 
 #define XLIB_DOSYNC(vis) \
 {\
