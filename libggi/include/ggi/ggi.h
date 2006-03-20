@@ -360,6 +360,11 @@ GGIAPIFUNC const char *ggiGetConfDir(void);
 GGIAPIFUNC int  ggiInit(void);
 GGIAPIFUNC int  ggiExit(void);
 
+/*
+ */
+GGIAPIFUNC int  ggiAttach(struct gg_stem *);
+GGIAPIFUNC int  ggiDetach(struct gg_stem *);
+
 #define ggiPanic ggPanic
 
 /* Open a new visual - use display `NULL' for the default visual

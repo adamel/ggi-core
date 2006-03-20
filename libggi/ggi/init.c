@@ -299,6 +299,18 @@ void _ggiExit(struct gg_api *api)
 	DPRINT_CORE("ggiExit: done!\n");
 }
 
+
+int ggiAttach(struct gg_stem *s)
+{
+	return ggAttach(libggi, s);
+}
+
+int ggiDetach(struct gg_stem *s)
+{
+	return ggDetach(libggi, s);
+}
+
+
 /* Opens a visual.
  */
 int ggiOpen(ggi_visual_t stem, const char *driver,...)
