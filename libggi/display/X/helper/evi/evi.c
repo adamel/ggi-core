@@ -30,7 +30,7 @@
 #include <ggi/internal/ggi_debug.h>
 #include <ggi/display/xevi.h>
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_x_priv *xpriv = GGIX_PRIV(vis);
@@ -95,7 +95,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	return GGI_ENOFUNC;
 }
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_x_priv *xpriv = GGIX_PRIV(vis);
 	ggi_xevi_priv *priv = xpriv->evilist;
