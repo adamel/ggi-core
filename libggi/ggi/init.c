@@ -134,10 +134,7 @@ _ggiAttach(struct gg_api* api, struct gg_stem *stem)
 static void
 _ggiDetach(struct gg_api* api, struct gg_stem *stem)
 {
-	struct ggi_visual *vis;
-	vis = GGI_VISUAL(stem);
 	ggiClose(stem);
-	free(vis);
 }
 
 /*
