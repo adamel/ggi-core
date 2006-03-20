@@ -417,7 +417,7 @@ if test "x$do_noswar" = "xyes"; then
 		[Defines for SWAR selection])
 fi
 
-AC_MSG_CHECKING(if LibGII build detected working int64)
+AC_MSG_CHECKING(if LibGG build detected working int64)
 AC_PREPROC_IFELSE([AC_LANG_SOURCE([[
 #include <ggi/system.h>
 #ifdef GG_HAVE_INT64
