@@ -68,7 +68,7 @@ dnl PseudoTargets
 build_multi_target="yes"
 build_tile_target="auto"
 build_palemu_target="auto"
-build_truemu_target="auto"
+build_trueemu_target="auto"
 build_sub_target="auto"
 build_ipc_target="auto"
 build_tele_target="auto"
