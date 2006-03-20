@@ -34,7 +34,7 @@
 #include <ggi/internal/ggi_debug.h>
 
 
-void GGI_quartz_gcchanged(ggi_visual *vis, int mask)
+void GGI_quartz_gcchanged(struct ggi_visual *vis, int mask)
 {
 	ggi_quartz_priv *priv;
 
