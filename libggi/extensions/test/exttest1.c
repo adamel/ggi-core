@@ -57,7 +57,7 @@ main(void)
 	ggiSetSimpleMode(vis1, 320, 400, 1, GT_8BIT);
 	ggiTest1Attach(vis1);
 	ggiTest1PrintLocaldata(vis1);
-//	ggiTest2PrintLocaldata(vis1); /* This is illegal. Should hopefully segfault. */
+/*	ggiTest2PrintLocaldata(vis1); This is illegal. Should hopefully segfault. */
 	ggiTest1SetLocaldata  (vis1,"Localdata1 changed.");
 	ggiTest1PrintLocaldata(vis1);
 	ggiTest1Detach(vis1);
