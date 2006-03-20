@@ -627,8 +627,7 @@ int GIIdl_xwin(struct gii_source *src,
 		return GGI_EARGREQ;
 	}
 
-	if ((xwinarg->win == None)
-	   || (xwinarg->exposearg == NULL)
+	if ((xwinarg->exposearg == NULL)
 	   || (xwinarg->resizearg == NULL))
 	{
 		DPRINT("hmm... do you try to abuse input-xwin as standalone?\n");
