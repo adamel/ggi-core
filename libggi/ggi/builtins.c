@@ -53,7 +53,6 @@ ggifunc_dlinit GGIdl_text_32;
 #endif
 
 #ifdef BUILTIN_DISPLAY
-/* ggifunc_dlinit GGIdl_auto; */
 #endif
 
 #ifdef BUILTIN_DEFAULT_FBDEV_ACCEL
@@ -198,7 +197,6 @@ static struct target _targets[] = {
 #endif
 
 #ifdef BUILTIN_DISPLAY
-/*        { "GGIdl_auto", &GGIdl_auto }, */
 #endif
 
 #ifdef BUILTIN_DEFAULT_FBDEV_ACCEL
