@@ -571,7 +571,19 @@ int main(int argc, char **argv)
 			argv[0]);
 		exit(1);
 	}
-	if ((vis=ggiOpen(NULL)) == NULL) {
+	if ((vis=ggNewStem()) == NULL) {
+		fprintf(stderr,
+			"%s: unable to create stem, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	if (ggiAttach(vis) != 0) {
+		fprintf(stderr,
+			"%s: unable to attach ggi api to stem, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	if (ggiOpen(vis, NULL) != 0) {
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
 			argv[0]);
@@ -588,6 +600,7 @@ int main(int argc, char **argv)
 	}
 
         ggiClose(vis);
+        ggDelStem(vis);
 
         ggiExit();
 
