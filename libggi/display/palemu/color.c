@@ -34,7 +34,7 @@
 #include <string.h>
 
 
-int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_color *colormap)
+int GGI_palemu_setPalette(struct ggi_visual *vis, size_t start, size_t len, const ggi_color *colormap)
 {
 	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	const ggi_color *src  = colormap;
@@ -53,7 +53,7 @@ int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_
 
 	for (; start < end; ++start, ++src) {
 		priv->palette[start] = *src;
-		priv->lookup[start] = ggiMapColor(priv->parent, src);
+		priv->lookup[start] = ggiMapColor(priv->parent->stem, src);
 	}
 	
 	return 0;
