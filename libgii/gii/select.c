@@ -697,6 +697,23 @@ select_transfer(struct gii_source *src, struct gii_input *inp) {
 		case GII_NERVE_TIMER:
 			add_timer(inp, rea);
 			break;
+		case GII_NERVE_TICK:
+			if (INPUT_HAS_TICK(inp) == NULL) {
+				/* We are the first to use ticks, so we need to schedule the
+				 * fake tick reaction (100ms). Freq is not used right now.
+				 */
+				struct gii_reaction *tick;
+				struct timeval tv;
+				tick = INPUT_REACTOR(inp)->tick;
+				tv.tv_sec  = 0;
+				tv.tv_usec = 100000;
+				ggCurTime(&tick->_.timer.at);
+				ggTimeAdd(&tick->_.timer.at, &tv, &tick->_.timer.at);
+				add_timer(inp, tick);
+			}
+
+			INPUT_ADD_TICK(inp, rea);
+			break;
 		default:
 			DPRINT_REACTOR("! unknown reaction type %i\n", rea->type);
 		}
