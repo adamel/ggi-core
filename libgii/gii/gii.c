@@ -810,7 +810,9 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 	src->reqmask = inp1->reqmask;
 	
 	_updateMask(inp1);
-	
+
+	src->impl.inp = inp2;
+
 	return GGI_OK;
 }
 
