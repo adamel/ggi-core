@@ -61,6 +61,7 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 	if (priv->parent != NULL) {
 		ggiClose(priv->parent);
+		ggDelStem(priv->parent);
 	}
 
 	ggLockDestroy(priv->flush_lock);
