@@ -31,7 +31,7 @@
 #include <ggi/internal/ggi_debug.h>
 
 
-int GGI_tile_setdisplayframe_db(ggi_visual *vis, int num)
+int GGI_tile_setdisplayframe_db(struct ggi_visual *vis, int num)
 {
 	ggi_directbuffer *db;
 
@@ -51,7 +51,7 @@ int GGI_tile_setdisplayframe_db(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGI_tile_setdisplayframe(ggi_visual *vis, int num)
+int GGI_tile_setdisplayframe(struct ggi_visual *vis, int num)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
@@ -65,7 +65,7 @@ int GGI_tile_setdisplayframe(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGI_tile_setreadframe(ggi_visual *vis, int num)
+int GGI_tile_setreadframe(struct ggi_visual *vis, int num)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
@@ -79,7 +79,7 @@ int GGI_tile_setreadframe(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGI_tile_setwriteframe(ggi_visual *vis, int num)
+int GGI_tile_setwriteframe(struct ggi_visual *vis, int num)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;

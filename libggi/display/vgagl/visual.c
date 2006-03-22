@@ -33,7 +33,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32_t *dlret)
 {
 	if (args == NULL || strncmp(args, "sVgALIb", 7) != 0) {

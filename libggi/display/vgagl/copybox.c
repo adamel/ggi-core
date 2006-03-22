@@ -31,7 +31,7 @@
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
-int GGI_vgagl_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int GGI_vgagl_copybox(struct ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	int line;
 

@@ -29,7 +29,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-int GGI_vgagl_fillscreen(ggi_visual *vis)
+int GGI_vgagl_fillscreen(struct ggi_visual *vis)
 {
 	if (LIBGGICLIP_FULLSCREEN(vis)) {
 		gl_clearscreen(LIBGGI_GC_FGCOLOR(vis));
