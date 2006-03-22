@@ -183,7 +183,7 @@ struct directfb_priv {
 
 /* Update GC components if needed */
 static inline void
-directfb_gcupdate(ggi_visual_t vis, /* Only used when unmappixel() needed. */
+directfb_gcupdate(struct ggi_visual *vis, /* Only used when unmappixel() needed. */
 		  struct directfb_priv *priv,
 		  ggi_mode *mode, ggi_gc *gc,
 		  int virtx, int yadd, DFBAccelerationMask accel)

@@ -197,6 +197,6 @@ ggifunc_puthline    GGI_kgi_radeon_putvline_3d;
 ggifunc_crossblit   GGI_kgi_radeon_crossblit_3d;
 ggifunc_getcharsize GGI_kgi_radeon_getcharsize;
 
-void GGI_kgi_radeon_clut_ilut_sync(ggi_visual *vis);
+void GGI_kgi_radeon_clut_ilut_sync(struct ggi_visual *vis);
 
 #endif
