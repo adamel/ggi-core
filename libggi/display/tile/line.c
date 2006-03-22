@@ -265,7 +265,7 @@ int GGI_tile_drawline(struct ggi_visual * vis, int _x, int _y, int _xe, int _ye)
 
 		if (_ggi_clip2d(cliptl, clipbr, &x, &y, &xe, &ye)) {
 			/* Clipped */
-			ggiDrawLine(priv->vislist[i].vis,
+			ggiDrawLine(priv->vislist[i].vis->stem,
 				    x - cliptl.x, y - cliptl.y,
 				    xe - cliptl.x, ye - cliptl.y);
 		}
