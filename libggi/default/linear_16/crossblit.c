@@ -131,6 +131,8 @@ cb4to16(struct ggi_visual *src, int sx, int sy, int w, int h,
 			uint8_t  *srcpb = srcp;
 			
 			int i = w / 8;
+			if (w & 0x7)
+				++i;
 			
 			/* Unroll manually. */
 			switch (w & 0x7) {
@@ -165,6 +167,8 @@ cb4to16(struct ggi_visual *src, int sx, int sy, int w, int h,
 			uint8_t  *srcpb = srcp;
 			
 			int i = w / 8;
+			if (w & 0x7)
+				++i;
 
 			/* Unroll manually. */			
 			switch (w & 0x7) {
@@ -226,6 +230,8 @@ cb8to16(struct ggi_visual *src, int sx, int sy, int w, int h,
 		uint16_t *dstpw = (uint16_t*) dstp;
 		uint8_t  *srcpb = (uint8_t*)  srcp;
 		int i = w / 8;
+		if (w & 0x7)
+			++i;
 
 		/* Unroll manually. */
 		switch (w & 0x7) {
