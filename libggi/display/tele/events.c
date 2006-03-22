@@ -225,7 +225,7 @@ gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 /* ---------------------------------------------------------------------- */
 
 
-int tele_receive_reply(ggi_visual *vis, TeleEvent *ev, 
+int tele_receive_reply(struct ggi_visual *vis, TeleEvent *ev, 
 			   long type, long seq)
 {
 	ggi_tele_priv *priv = TELE_PRIV(vis);

@@ -39,7 +39,7 @@
 #define MAX_COLORS  TELE_MAXIMUM_TLONG(TeleCmdSetPaletteData)
 
 
-int GGI_tele_setPalette(ggi_visual_t vis, size_t start, size_t size, const ggi_color *cols)
+int GGI_tele_setPalette(struct ggi_visual *vis, size_t start, size_t size, const ggi_color *cols)
 {
 	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdSetPaletteData *c;

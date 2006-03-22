@@ -63,13 +63,13 @@ extern int _suidtarget_dev_mem;	/* Required as global for the KGI module */
 
 /* Linux_common routines */
 
-int  vtswitch_open(ggi_visual *vis);
-void vtswitch_close(ggi_visual *vis);
+int  vtswitch_open(struct ggi_visual *vis);
+void vtswitch_close(struct ggi_visual *vis);
 
 
 /* Internal stuff */
 
-int GGIdlcleanup(ggi_visual *vis);
+int GGIdlcleanup(struct ggi_visual *vis);
 int graph_ioctl(unsigned int cmd, ...);
 
 

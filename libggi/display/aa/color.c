@@ -31,7 +31,7 @@
 #include <string.h>
 
 
-int GGI_aa_setPalette(ggi_visual_t vis,size_t start,size_t size, const ggi_color *colormap)
+int GGI_aa_setPalette(struct ggi_visual *vis,size_t start,size_t size, const ggi_color *colormap)
 {
 	aa_palette   *pal  = (aa_palette*)(LIBGGI_PAL(vis)->priv);
 	ggi_color    *dest = LIBGGI_PAL(vis)->clut.data + start;

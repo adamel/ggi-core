@@ -31,7 +31,7 @@
 
 
 int
-GGI_glide_setdisplayframe(ggi_visual *vis, int num)
+GGI_glide_setdisplayframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;
@@ -57,7 +57,7 @@ GGI_glide_setdisplayframe(ggi_visual *vis, int num)
 }
 
 int
-GGI_glide_setreadframe(ggi_visual *vis, int num)
+GGI_glide_setreadframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;
@@ -73,7 +73,7 @@ GGI_glide_setreadframe(ggi_visual *vis, int num)
 }
 
 int
-GGI_glide_setwriteframe(ggi_visual *vis, int num)
+GGI_glide_setwriteframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;

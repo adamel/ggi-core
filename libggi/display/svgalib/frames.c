@@ -29,7 +29,7 @@
 #include <ggi/display/svgalib.h>
 
 int
-GGI_svga_setreadframe(ggi_visual *vis, int num)
+GGI_svga_setreadframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;
@@ -40,7 +40,7 @@ GGI_svga_setreadframe(ggi_visual *vis, int num)
 }
 
 int
-GGI_svga_setwriteframe(ggi_visual *vis, int num)
+GGI_svga_setwriteframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;
@@ -51,7 +51,7 @@ GGI_svga_setwriteframe(ggi_visual *vis, int num)
 }
 
 int
-GGI_svga_setdisplayframe(ggi_visual *vis, int num)
+GGI_svga_setdisplayframe(struct ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return GGI_ENOSPACE;
