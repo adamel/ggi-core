@@ -193,7 +193,6 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 				ggGetPublisher(api, priv->parent,
 					GII_PUBLISHER_SOURCE_CHANGE),
 				transfer_gii_src, vis->stem);
-			
 		}
 	}
 	if (ggiOpen(priv->parent, target, NULL) < 0) {
