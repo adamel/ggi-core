@@ -54,6 +54,6 @@ int GGI_palemu_getcharsize(struct ggi_visual *vis, int *width, int *height)
 {
 	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
-	return ggiGetCharSize(priv->parent->stem, width, height);
+	return ggiGetCharSize(priv->parent, width, height);
 }
 #endif

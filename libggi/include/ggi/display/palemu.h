@@ -74,7 +74,7 @@
 typedef struct ggi_palemu_priv {
 	int flags;
 
-	struct ggi_visual *parent;
+	ggi_visual_t parent;
 	ggi_mode mode;
 
 	/* framebuffer */

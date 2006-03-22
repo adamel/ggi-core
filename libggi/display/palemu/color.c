@@ -53,7 +53,7 @@ int GGI_palemu_setPalette(struct ggi_visual *vis, size_t start, size_t len, cons
 
 	for (; start < end; ++start, ++src) {
 		priv->palette[start] = *src;
-		priv->lookup[start] = ggiMapColor(priv->parent->stem, src);
+		priv->lookup[start] = ggiMapColor(priv->parent, src);
 	}
 	
 	return 0;
