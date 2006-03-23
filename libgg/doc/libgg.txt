@@ -3,11 +3,6 @@ LibGG Documentation
 ====================
 
 
-.. include:: libgg-functions.txt
-.. include:: libgg-api.txt
-.. include:: libgg-types.txt
-.. include:: libgg-utils.txt
-
 LibGG Library
 =============
 
@@ -168,3 +163,9 @@ is necessary.
 
 Several features are incomplete, for example, code is still needed 
 to detect SWAR on many of the more obscure architectures.
+
+
+.. include:: libgg-functions.txt
+.. include:: libgg-api.txt
+.. include:: libgg-types.txt
+.. include:: libgg-utils.txt
