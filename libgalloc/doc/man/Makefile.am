@@ -1,6 +1,8 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libgalloc.7 \
+           libgalloc-usage.7 \
            ggiGAInit.3 \
            ggiGAExit.3 \
            ggiGAAttach.3 \
@@ -54,8 +56,6 @@ man_MANS = \
            ggiGA_mode.3 \
            ggiGA_motor_props.3 \
            ggiGA_tank_props.3 \
-           ggiGA_carb_props.3 \
-           libgalloc.7 \
-           libgalloc-usage.7
+           ggiGA_carb_props.3
 
 EXTRA_DIST = $(man_MANS)
