@@ -1,6 +1,8 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libgii.7 \
+           libgii.conf.5 \
            giiInit.3 \
            giiExit.3 \
            giiMTInit.3 \
@@ -35,7 +37,6 @@ man_MANS = \
            gii_cmddata_getvalinfo.3 \
            gii_phystype.3 \
            gii_valrange.3 \
-           libgii.7 \
            filter-key.7 \
            filter-keytrans.7 \
            filter-mouse.7 \
@@ -54,7 +55,6 @@ man_MANS = \
            input-tcp.7 \
            input-x.7 \
            mhub.1 \
-           xsendbut.1 \
-           libgii.conf.5
+           xsendbut.1
 
 EXTRA_DIST = $(man_MANS)
