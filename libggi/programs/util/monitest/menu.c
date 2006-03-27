@@ -16,6 +16,8 @@
 */
 
 #include "config.h"
+#include <ggi/gii.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/ggi.h>
 #include <stdio.h>
 
@@ -179,7 +181,7 @@ int do_menu(struct menu * m , int selected)
 	int i;
 
 	int evmask;
-	ggi_event ev;
+	gii_event ev;
 	struct timeval t={0,0};
 	int oldselection = selected;
 
@@ -226,10 +228,10 @@ int do_menu(struct menu * m , int selected)
 
 		/* get a keypress */
 		evmask = emKey;
-		ggiEventPoll(m->w.vis, evmask, NULL);
-		while (ggiEventPoll(m->w.vis, evmask,&t)){
+		giiEventPoll(m->w.vis, evmask, NULL);
+		while (giiEventPoll(m->w.vis, evmask,&t)){
 			do {
-				ggiEventRead(m->w.vis,&ev, evmask);
+				giiEventRead(m->w.vis,&ev, evmask);
 			} while (!((1<<ev.any.type)&evmask));
 			switch(ev.any.type){
 			case evKeyPress:
