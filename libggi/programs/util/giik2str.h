@@ -29,6 +29,7 @@
 #define _GIIK2STR_H
 
 #include <ggi/gii-events.h>
+#include <ggi/gii-keyboard.h>
 
 const char *giik2str(uint32_t giik, int issym);
 
