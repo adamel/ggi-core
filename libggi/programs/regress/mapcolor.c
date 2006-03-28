@@ -52,8 +52,14 @@ static void testcase1(const char *desc)
 	err = ggiInit();
 	printassert(err == GGI_OK, "ggiInit failed with %i\n", err);
 
-	vis = ggiOpen(NULL);
-	printassert(vis != NULL, "ggiOpen() failed\n");
+	vis = ggNewStem();
+	printassert(vis != NULL, "ggNewStem failed\n");
+
+	err = ggiAttach(vis);
+	printassert(err == GGI_OK, "ggiAttach failed with %i\n", err);
+
+	err = ggiOpen(vis, NULL);
+	printassert(err == GGI_OK, "ggiOpen() failed with %i\n", err);
 
 	err = ggiCheckSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO, &mode);
 
@@ -74,7 +80,7 @@ static void testcase1(const char *desc)
 	ggiUnmapPixel(vis, green_pixel, &green_color2);
 	ggiUnmapPixel(vis, blue_pixel, &blue_color2);
 
-	ggiClose(vis);
+	ggDelStem(vis);
 	ggiExit();
 
 
