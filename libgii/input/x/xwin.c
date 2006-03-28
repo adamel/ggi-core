@@ -62,9 +62,7 @@ typedef struct {
 	int	 alwaysrel;
 	int	 relptr;
 	uint32_t relptr_keymask;
-	gii_inputxwin_exposefunc *exposefunc;
 	void	*exposearg;
-	gii_inputxwin_resizefunc *resizefunc;
 	void	*resizearg;
 	gii_inputxwin_lockfunc *lockfunc;
 	void	*lockarg;
@@ -75,6 +73,8 @@ typedef struct {
 	uint32_t nerve;
 
 	char	 key_vector[32];
+
+	struct gg_publisher observable;
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
@@ -439,59 +439,67 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 			break;
 
 		case Expose:
-			DPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
-			if (priv->exposefunc != NULL) {
-				if (! priv->exposefunc(priv->exposearg,
-						       xev.xexpose.x,
-						       xev.xexpose.y,
-						       xev.xexpose.width,
-						       xev.xexpose.height))
-				{
-					goto dont_queue_this_event;
-				}
-			}
-			giiev.any.size = sizeof(gii_expose_event);
-			giiev.any.type = evExpose;
-			giiev.any.origin = src->origin; /* XXX fix this? */
-			giiev.expose.x = xev.xexpose.x;
-			giiev.expose.y = xev.xexpose.y;
-			giiev.expose.w = xev.xexpose.width;
-			giiev.expose.h = xev.xexpose.height;
+			do {
+				struct gii_cmddata_expose expose;
+
+				DPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
+				expose.x = xev.xexpose.x;
+				expose.y = xev.xexpose.y;
+				expose.w = xev.xexpose.width;
+				expose.h = xev.xexpose.height;
+				expose.arg = priv->exposearg;
+
+				ggNotifyObservers(&priv->observable,
+						GII_CMDCODE_EXPOSE, &expose);	
+
+				giiev.any.size = sizeof(gii_expose_event);
+				giiev.any.type = evExpose;
+				giiev.any.origin = src->origin; /* XXX fix this? */
+				giiev.expose.x = xev.xexpose.x;
+				giiev.expose.y = xev.xexpose.y;
+				giiev.expose.w = xev.xexpose.width;
+				giiev.expose.h = xev.xexpose.height;
+			} while (0);
 			break;
 
 		case GraphicsExpose:
-			DPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
-			if (priv->exposefunc != NULL) {
-				if (! priv->exposefunc(priv->exposearg,
-						     xev.xgraphicsexpose.x,
-						     xev.xgraphicsexpose.y,
-						     xev.xgraphicsexpose.width,
-						     xev.xgraphicsexpose.height
-						     ))
-				{
-					goto dont_queue_this_event;
-				}
-			}
-			giiev.any.size = sizeof(gii_expose_event);
-			giiev.any.type = evExpose;
-			giiev.any.origin = src->origin; /* XXX fix this? */
-			giiev.expose.x = xev.xgraphicsexpose.x;
-			giiev.expose.y = xev.xgraphicsexpose.y;
-			giiev.expose.w = xev.xgraphicsexpose.width;
-			giiev.expose.h = xev.xgraphicsexpose.height;
+			do {
+				struct gii_cmddata_expose expose;
+
+				DPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
+				expose.x = xev.xgraphicsexpose.x;
+				expose.y = xev.xgraphicsexpose.y;
+				expose.w = xev.xgraphicsexpose.width;
+				expose.h = xev.xgraphicsexpose.height;
+				expose.arg = priv->exposearg;
+
+				ggNotifyObservers(&priv->observable,
+						GII_CMDCODE_EXPOSE, &expose);
+
+				giiev.any.size = sizeof(gii_expose_event);
+				giiev.any.type = evExpose;
+				giiev.any.origin = src->origin; /* XXX fix this? */
+				giiev.expose.x = xev.xgraphicsexpose.x;
+				giiev.expose.y = xev.xgraphicsexpose.y;
+				giiev.expose.w = xev.xgraphicsexpose.width;
+				giiev.expose.h = xev.xgraphicsexpose.height;
+			} while (0);
 			break;
 
 		case ResizeRequest:
-			DPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
-			giiev.any.origin = src->origin;  /* XXX fix this? */
-			if (priv->resizefunc != NULL) {
-				if (priv->resizefunc(priv->resizearg,
-						       xev.xresizerequest.width,
-						       xev.xresizerequest.height,
-						       &giiev)) {
-					goto dont_queue_this_event;
-				}
-			}
+			do {
+				struct gii_cmddata_resize resize;
+
+				DPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
+				resize.width = xev.xresizerequest.width;
+				resize.height = xev.xresizerequest.height;
+				resize.arg = priv->resizearg;
+
+				ggNotifyObservers(&priv->observable,
+						GII_CMDCODE_RESIZE, &resize);
+
+				giiev.any.origin = src->origin;	/* XXX fix this? */
+			} while (0);
 			break;
 
 		default: 
@@ -568,22 +576,32 @@ static struct gii_cmddata_devinfo key_devinfo =
 static int GIIsendevent(struct gii_source *src, gii_event *ev)
 {
 	xwin_priv  *priv = XWIN_PRIV(src);
-	gii_xwin_cmddata_setparam data;
 	
 	switch(ev->cmd.code) {
 	case GII_CMDCODE_XWINSETPARAM:
-		/* Assure aligned memory access. Some platforms
-		 * (i.e. NetBSD/sparc64) rely on this.
-		 */
-		memcpy(&data, (gii_xwin_cmddata_setparam *)ev->cmd.data,
-			sizeof(gii_xwin_cmddata_setparam));
+		do {
+			struct gii_xwin_cmddata_setparam data;
 
-		priv->win = data.win;
-		priv->parentwin = data.parentwin;
-		priv->alwaysrel = data.ptralwaysrel;
+			/* Assure aligned memory access. Some platforms
+			 * (i.e. NetBSD/sparc64) rely on this.
+			 */
+			memcpy(&data, (struct gii_xwin_cmddata_setparam *)ev->cmd.data,
+				sizeof(struct gii_xwin_cmddata_setparam));
 
-		update_winparam(priv);
+			priv->win = data.win;
+			priv->parentwin = data.parentwin;
 
+			update_winparam(priv);
+		} while (0);
+		return 0;
+	case GII_CMDCODE_XWINPOINTER:
+		do {
+			struct gii_xwin_cmddata_pointer data;
+
+			memcpy(&data, (struct gii_xwin_cmddata_pointer *)ev->cmd.data,
+				sizeof(struct gii_xwin_cmddata_pointer));
+			priv->alwaysrel = data.ptralwaysrel;
+		} while (0);	
 		return 0;
 	case GII_CMDCODE_PREFER_ABSPTR:
 		if (priv->relptr) do_ungrab(priv);
@@ -611,7 +629,7 @@ int GIIdl_xwin(struct gii_source *src,
 	       void *argptr)
 {
 	XComposeStatus dummyxcs = { NULL, 0 };
-	gii_inputxwin_arg *xwinarg = argptr;
+	struct gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
 	int minkey, maxkey;
 	
@@ -655,12 +673,11 @@ int GIIdl_xwin(struct gii_source *src,
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
-	priv->alwaysrel		= xwinarg->ptralwaysrel;
+	INIT_PUBLISHER(&priv->observable);
+	priv->alwaysrel		= 0;
 	priv->relptr		= 0;
 	priv->relptr_keymask	= RELPTR_KEYINUSE;
-	priv->exposefunc	= xwinarg->exposefunc;
 	priv->exposearg		= xwinarg->exposearg;
-	priv->resizefunc	= xwinarg->resizefunc;
 	priv->resizearg		= xwinarg->resizearg;
 	priv->lockfunc		= xwinarg->lockfunc;
 	priv->lockarg		= xwinarg->lockarg;

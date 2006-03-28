@@ -31,27 +31,16 @@
 #include <X11/Xlib.h>
 
 /* Returns non-zero if we should queue the expose event */
-typedef int (gii_inputxwin_exposefunc)(void *arg, int x, int y, int w, int h);
-typedef int (gii_inputxwin_resizefunc)(void *arg, int w, int h, gii_event *ev);
 typedef int (gii_inputxwin_lockfunc)(void *arg);
 typedef int (gii_inputxwin_unlockfunc)(void *arg);
 
-typedef struct {
+struct gii_inputxwin_arg {
 	Display *disp;		/* Display to use */
 	Window   win;		/* Window to use */
-	int	 ptralwaysrel;	/* Pointer events are always relative */
 	int	 wait;		/* Wait for SETPARAM event before being
 				   usable */
-	gii_inputxwin_exposefunc *exposefunc; /* If this is non-null we call
-				   the specified function to see if we should
-				   send the expose event or not */
-	void	*exposearg;	/* This is the argument we pass to exposefunc*/
-	gii_inputxwin_resizefunc *resizefunc; /* If this is non-null we call
-				   the specified function to fill in a suitable
-				   event to send due to the resize if it returns
-				   0. If it returns non-0, we don't queue any
-				   event. */
-	void	*resizearg;	/* This is the argument we pass to resizefunc*/
+	void *exposearg;
+	void *resizearg;
 	gii_inputxwin_lockfunc *lockfunc; /* If this is non-null we call
 				   the specified function to lock the polling
 				   function */
@@ -60,14 +49,31 @@ typedef struct {
 				   the specified function to unlock the polling
 				   function */
 	void	*unlockarg;	/* This is the argument we pass to unlockfunc*/
-} gii_inputxwin_arg;
+};
 
 /* Send this event to change parameters on the fly */
-#define GII_CMDCODE_XWINSETPARAM (0x01 | GII_CMDFLAG_PRIVATE)
-typedef struct {
+
+#define GII_CMDCODE_RESIZE		0x01
+struct gii_cmddata_resize {
+	int width, height;	/* New width/height */
+	void *arg;
+};
+
+#define GII_CMDCODE_EXPOSE		0x02
+struct gii_cmddata_expose {
+	int x, y, w, h;
+	void *arg;
+};
+
+#define GII_CMDCODE_XWINSETPARAM	(0x04 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_setparam {
 	Window	 win;
-	int	 ptralwaysrel;
 	Window	 parentwin;
-} gii_xwin_cmddata_setparam;
+};
+
+#define GII_CMDCODE_XWINPOINTER		(0x08 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_pointer {
+	int ptralwaysrel;	/* Pointer events are always relative */
+};
 
 #endif /* _GGI_INPUT_XWIN_H */
