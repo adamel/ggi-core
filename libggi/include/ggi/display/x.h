@@ -154,6 +154,7 @@ typedef struct ggi_x_priv {
 	int	 modes_num;			/* number of modes in list.  */
 
 	struct gg_module   *inp;
+	struct gg_observer *observer;
 
 	void	*priv; 		/* for extra handles (dga) */
 
