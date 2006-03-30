@@ -591,6 +591,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 				publisher = giiXwinGetPublisher(inp);
 				observer = ggAddObserver(publisher, GGI_X_listener,
 						vis->stem);
+				priv->publisher = publisher;
 				priv->observer = observer;
 			}
 		}
