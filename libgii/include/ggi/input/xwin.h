@@ -51,6 +51,10 @@ struct gii_inputxwin_arg {
 	void	*unlockarg;	/* This is the argument we pass to unlockfunc*/
 };
 
+
+struct gg_publisher *giiXwinGetPublisher(struct gg_module *);
+
+
 /* Send this event to change parameters on the fly */
 
 #define GII_CMDCODE_RESIZE		0x01
