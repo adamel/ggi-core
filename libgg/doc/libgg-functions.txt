@@ -1704,7 +1704,7 @@ Example
 
   int update(void* o, int f, void *d) {
       printf("update called for observer %p, flag=%i, data=%p\n", o, f ,d);
-      if (o == 1) {
+      if (f == 1) {
 	 return 1; /* unregister */
       }
       return 0;
