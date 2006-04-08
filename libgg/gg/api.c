@@ -90,7 +90,7 @@ ggInitAPI(struct gg_api* api)
 	struct gg_api *tmp;
 	int err;
 	
-	DPRINT_API("ggInitAPI(api=%p)\n", realm, api);
+	DPRINT_API("ggInitAPI(api=%p)\n", api);
 	
 	if (ggInit() < 0) {
 		DPRINT_API("! Could not initialize libgg.\n");
