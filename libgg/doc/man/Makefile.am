@@ -1,6 +1,7 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libgg.7 \
            ggInit.3 \
            ggExit.3 \
            ggPanic.3 \
@@ -156,7 +157,6 @@ man_MANS = \
            GG_RB_FOREACH.3 \
            GG_RB_INIT.3 \
            GG_RB_INSERT.3 \
-           GG_RB_REMOVE.3 \
-           libgg.7
+           GG_RB_REMOVE.3
 
 EXTRA_DIST = $(man_MANS)
