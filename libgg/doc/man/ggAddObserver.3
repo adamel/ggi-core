@@ -1,4 +1,4 @@
-.TH "ggAddObserver" 3 "2006-03-11" "libgg-current" GGI
+.TH "ggAddObserver" 3 "2006-04-08" "libgg-current" GGI
 .SH NAME
 \fBggAddObserver\fR, \fBggDelObserver\fR, \fBggNotifyObservers\fR, \fBggClearPublisher\fR : Simple observer framework
 .SH SYNOPSIS
@@ -76,7 +76,7 @@ caller will keep a reference to it to call if he needs to call
 
 int update(void* o, int f, void *d) {
     printf("update called for observer %p, flag=%i, data=%p\en", o, f ,d);
-    if (o == 1) {
+    if (f == 1) {
        return 1; /* unregister */
     }
     return 0;
