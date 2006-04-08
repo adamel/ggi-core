@@ -52,8 +52,6 @@ struct gii_inputxwin_arg {
 };
 
 
-struct gg_publisher *giiXwinGetPublisher(struct gg_module *);
-
 
 /* Send this event to change parameters on the fly */
 

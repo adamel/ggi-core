@@ -79,7 +79,7 @@ typedef struct {
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
 
-
+#if 0
 struct gg_publisher *giiXwinGetPublisher(struct gg_module *m)
 {
 	struct gii_source *src = (struct gii_source *)m;
@@ -87,6 +87,7 @@ struct gg_publisher *giiXwinGetPublisher(struct gg_module *m)
 
 	return &priv->observable;	
 }
+#endif
 
 /* These functions are only called from one place, and broken out of the
    code for readability. We inline them so we don't loose any performance. */
