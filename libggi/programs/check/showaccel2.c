@@ -48,11 +48,11 @@ TODO: notify on exit (terminate with single keystroke then print final ratio.
 
 static ggi_visual_t vis;
 
-static int myKbhit(ggi_visual_t vis)
+static int myKbhit(ggi_visual_t _vis)
 {
 	struct timeval t={0,0};
 
-	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
+	return (giiEventPoll((gii_input)_vis, emKeyPress | emKeyRepeat, &t)
 		!= emZero);
 }
 

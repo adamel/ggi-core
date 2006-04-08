@@ -30,12 +30,12 @@
 static ggi_visual_t vis;
 
 static int
-myGetc(ggi_visual_t vis)
+myGetc(ggi_visual_t _vis)
 {
 	gii_event ev;
 
 	/* Block until we get a key. */
-	giiEventRead(vis, &ev, emKeyPress | emKeyRepeat);
+	giiEventRead(_vis, &ev, emKeyPress | emKeyRepeat);
 
 	return ev.key.sym;
 }

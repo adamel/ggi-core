@@ -106,22 +106,22 @@ static void usage(const char *prog)
 }
 
 
-int
-ggiKbhit(ggi_visual_t vis)
+static int
+ggiKbhit(ggi_visual_t _vis)
 {
 	struct timeval t={0,0};
 
-	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
+	return (giiEventPoll((gii_input)_vis, emKeyPress | emKeyRepeat, &t)
 		!= emZero);
 }
 
-int
-ggiGetc(ggi_visual_t vis)
+static int
+ggiGetc(ggi_visual_t _vis)
 {
 	gii_event ev;
 
 	/* Block until we get a key. */
-	giiEventRead((gii_input)vis, &ev, emKeyPress | emKeyRepeat);
+	giiEventRead((gii_input)_vis, &ev, emKeyPress | emKeyRepeat);
 
 	return ev.key.sym;
 }
