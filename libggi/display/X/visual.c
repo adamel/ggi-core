@@ -588,11 +588,13 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			if (STEM_HAS_API(vis->stem, gii)) {
 				inp = ggOpenModule(gii, vis->stem,
 					"input-xwin", NULL, &_args);
-				publisher = giiXwinGetPublisher(inp);
+#if 0
+				publisher = ???(inp);
 				observer = ggAddObserver(publisher, GGI_X_listener,
 						vis->stem);
 				priv->publisher = publisher;
 				priv->observer = observer;
+#endif
 			}
 		}
 
