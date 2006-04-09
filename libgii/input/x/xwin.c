@@ -759,7 +759,7 @@ int GIIdl_xwin(struct gii_source *src,
 	
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 	priv->observer = ggAddObserver(priv->observable, _gii_xwin_listener,
-					src->stem);
+					src->module.stem);
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
