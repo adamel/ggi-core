@@ -75,9 +75,10 @@ typedef struct {
 	char	 key_vector[32];
 
 	struct gg_publisher *observable;
+	struct gg_observer *observer;
 } xwin_priv;
 
-#define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
+#define XWIN_PRIV(src)	((xwin_priv*)((src)->priv))
 
 
 /* These functions are only called from one place, and broken out of the
@@ -98,6 +99,47 @@ static inline Cursor make_cursor(Display *disp, Window win)
 	return mycrsr;
 }
 
+static inline void update_winparam(xwin_priv *priv);
+
+static int _gii_xwin_listener(void *arg, int flag, void *data)
+{
+	if (flag & GII_CMDCODE_XWINPOINTER) {
+#if 0
+		struct gii_input *inp = arg;
+		struct gii_source *src = ;
+		xwin_priv *priv = XWIN_PRIV(src); 
+		struct gii_xwin_cmddata_pointer param;
+
+		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_pointer));
+		priv->alwaysrel = param.ptralwaysrel;
+#endif
+		fprintf(stderr, "input-xwin: received xwinpointer event\n");
+	}
+
+	if (flag & GII_CMDCODE_XWINSETPARAM) {
+#if 0
+		struct gii_input *inp = arg;
+		struct gii_source *src = ;
+		xwin_priv *priv = XWIN_PRIV(src);
+		struct gii_xwin_cmddata_setparam param;
+
+		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_setparam));
+		priv->win = param.win;
+		priv->parentwin = param.parentwin;
+		update_winparam(priv);
+#endif
+		fprintf(stderr, "input-xwin: received xwinsetparam event\n");
+	}
+
+	if (flag & GII_CMDCODE_RESIZE) {
+		fprintf(stderr, "input-xwin: received resize event\n");
+	}
+
+	if (flag & GII_CMDCODE_EXPOSE) {
+		fprintf(stderr, "input-xwin: received expose event\n");
+	}
+	return 0;
+}
 
 static void do_grab(xwin_priv *priv)
 {
@@ -632,7 +674,6 @@ int GIIdl_xwin(struct gii_source *src,
 	struct gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
 	int minkey, maxkey;
-	struct gg_api *gii;
 	
 	DPRINT_LIBS("GIIdl_xwin(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -665,8 +706,8 @@ int GIIdl_xwin(struct gii_source *src,
 	 * been set up by libggi's X-target.
 	 */
 	priv->disp = xwinarg->disp;
-	priv->win  = xwinarg->win;
-	priv->parentwin  = xwinarg->win;
+	priv->win  = None;
+	priv->parentwin  = None;
 	priv->compose_status = dummyxcs;
 	priv->xim = NULL;
 	priv->xic = NULL;
@@ -674,8 +715,8 @@ int GIIdl_xwin(struct gii_source *src,
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
-	gii = ggGetAPIByName("gii");
-	priv->observable = ggGetPublisher(gii, src->stem, GII_PUBLISHER_SOURCE_CHANGE); 
+	priv->observable = ggGetPublisher(src->module.api, src->module.stem,
+			GII_PUBLISHER_SOURCE_CHANGE); 
 	priv->alwaysrel		= 0;
 	priv->relptr		= 0;
 	priv->relptr_keymask	= RELPTR_KEYINUSE;
@@ -717,6 +758,8 @@ int GIIdl_xwin(struct gii_source *src,
 	/* XXX add another device for expose events */
 	
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
+	priv->observer = ggAddObserver(priv->observable, _gii_xwin_listener,
+					src->stem);
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
