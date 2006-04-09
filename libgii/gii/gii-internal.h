@@ -147,12 +147,6 @@ struct gii_source_internal {
 #define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
 #define source_REM_DEVICE(src,v)     GG_LIST_REMOVE(v,devices)
 
-/* This is missing from gg-queue.h. Maybe we should use openbsd header
- */
-#define	GG_SLIST_FOREACH_PREVPTR(var, varp, head, field)	       	\
-	for ((varp) = &SLIST_FIRST((head));				\
-	    ((var) = *(varp)) != SLIST_END(head);			\
-	    (varp) = &SLIST_NEXT((var), field))
 
 /*
 ************************************************************************
