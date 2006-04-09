@@ -92,6 +92,7 @@ struct gii_source {
 	/**  A source is a module  **/
 	
 	struct gg_module      module;
+	struct gg_stem        *stem;	/* Backpointer */
 	
 	/**  These must not be changed by the module code itself.  **/
 	
