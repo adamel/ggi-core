@@ -1156,7 +1156,6 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 		src->ops.close(src);
 
 	/* remove the source from the input */
-	src->stem = NULL;
 	input_REM_SOURCE(inp, src);
 
 	/* free the module */
@@ -1188,7 +1187,6 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	}
 	
 	source_INIT_DEVICES(src);
-	src->stem = spec->stem;
 	src->devmask = emNothing;
 	src->reqmask = inp->reqmask;
 	src->impl.inp = inp;
