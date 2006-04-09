@@ -74,20 +74,11 @@ typedef struct {
 
 	char	 key_vector[32];
 
-	struct gg_publisher observable;
+	struct gg_publisher *observable;
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
 
-#if 0
-struct gg_publisher *giiXwinGetPublisher(struct gg_module *m)
-{
-	struct gii_source *src = (struct gii_source *)m;
-	xwin_priv *priv = XWIN_PRIV(src);
-
-	return &priv->observable;	
-}
-#endif
 
 /* These functions are only called from one place, and broken out of the
    code for readability. We inline them so we don't loose any performance. */
@@ -458,7 +449,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggNotifyObservers(&priv->observable,
+				ggNotifyObservers(priv->observable,
 						GII_CMDCODE_EXPOSE, &expose);	
 
 				giiev.any.size = sizeof(gii_expose_event);
@@ -482,7 +473,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xgraphicsexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggNotifyObservers(&priv->observable,
+				ggNotifyObservers(priv->observable,
 						GII_CMDCODE_EXPOSE, &expose);
 
 				giiev.any.size = sizeof(gii_expose_event);
@@ -504,7 +495,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				resize.height = xev.xresizerequest.height;
 				resize.arg = priv->resizearg;
 
-				ggNotifyObservers(&priv->observable,
+				ggNotifyObservers(priv->observable,
 						GII_CMDCODE_RESIZE, &resize);
 
 				giiev.any.origin = src->origin;	/* XXX fix this? */
@@ -641,6 +632,7 @@ int GIIdl_xwin(struct gii_source *src,
 	struct gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
 	int minkey, maxkey;
+	struct gg_api *gii;
 	
 	DPRINT_LIBS("GIIdl_xwin(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -682,7 +674,8 @@ int GIIdl_xwin(struct gii_source *src,
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
-	INIT_PUBLISHER(&priv->observable);
+	gii = ggGetAPIByName("gii");
+	priv->observable = ggGetPublisher(gii, src->stem, GII_PUBLISHER_SOURCE_CHANGE); 
 	priv->alwaysrel		= 0;
 	priv->relptr		= 0;
 	priv->relptr_keymask	= RELPTR_KEYINUSE;
