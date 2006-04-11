@@ -131,7 +131,6 @@ static void _ggi_xshm_free_ximage(struct ggi_visual *vis) {
 
 	if (priv->slave) {
 		ggiClose(priv->slave->stem);
-		ggDelStem(priv->slave->stem);
 	}
 	priv->slave = NULL;
 
