@@ -34,8 +34,7 @@
 
 int GGI_X_listener(void *arg, int flag, void *data)
 {
-	ggi_visual_t stem = arg;
-	struct ggi_visual *vis = GGI_VISUAL(stem);
+	struct ggi_visual *vis = arg;
 	ggi_x_priv *priv = GGIX_PRIV(vis);
 
 	if (flag & GII_CMDCODE_RESIZE) {
