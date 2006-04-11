@@ -103,32 +103,25 @@ static inline void update_winparam(xwin_priv *priv);
 
 static int _gii_xwin_listener(void *arg, int flag, void *data)
 {
+	struct gii_source *src = arg;
+	xwin_priv *priv = XWIN_PRIV(src);
+
 	if (flag & GII_CMDCODE_XWINPOINTER) {
-#if 0
-		struct gii_input *inp = arg;
-		struct gii_source *src = ;
-		xwin_priv *priv = XWIN_PRIV(src); 
 		struct gii_xwin_cmddata_pointer param;
 
+		fprintf(stderr, "input-xwin: received xwinpointer event\n");
 		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_pointer));
 		priv->alwaysrel = param.ptralwaysrel;
-#endif
-		fprintf(stderr, "input-xwin: received xwinpointer event\n");
 	}
 
 	if (flag & GII_CMDCODE_XWINSETPARAM) {
-#if 0
-		struct gii_input *inp = arg;
-		struct gii_source *src = ;
-		xwin_priv *priv = XWIN_PRIV(src);
 		struct gii_xwin_cmddata_setparam param;
 
+		fprintf(stderr, "input-xwin: received xwinsetparam event\n");
 		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_setparam));
 		priv->win = param.win;
 		priv->parentwin = param.parentwin;
 		update_winparam(priv);
-#endif
-		fprintf(stderr, "input-xwin: received xwinsetparam event\n");
 	}
 
 	if (flag & GII_CMDCODE_RESIZE) {
@@ -759,7 +752,7 @@ int GIIdl_xwin(struct gii_source *src,
 	
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 	priv->observer = ggAddObserver(priv->observable, _gii_xwin_listener,
-					src->module.stem);
+					src);
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
