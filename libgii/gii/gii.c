@@ -1193,6 +1193,8 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
 	src->flags = GII_SRCFLAG_OPENING;
+	src->module.api = api;
+	src->module.stem = spec->stem;
 	
 	if(reactor->bind(src) < 0) {
 		DPRINT_CORE("! could not bind reactor to source\n");
