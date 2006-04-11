@@ -709,7 +709,7 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 		}
 		data.parentwin = priv->parentwin;
 		ggNotifyObservers(priv->publisher, GII_CMDCODE_XWINSETPARAM,
-				vis->stem);
+				&data);
 
 #if 0
 FIXME
