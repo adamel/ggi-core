@@ -78,6 +78,8 @@ typedef struct {
 	ggi_gammastate	gamma;
 
 	struct gg_module *inp;
+	struct gg_publisher *publisher;
+	struct gg_observer *observer;
 
 	int enableUserResize;
 
