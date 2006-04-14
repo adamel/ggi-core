@@ -112,7 +112,7 @@ typedef struct {
 	int ismapped;
 	ggi_linvtsw_func *doswitch;
 	int inputs;
-	gii_input *inp;
+	struct gg_module *inp;
 
 	/* Acceleration */
 	int	iskgi;
