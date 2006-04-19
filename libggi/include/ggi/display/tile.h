@@ -89,7 +89,7 @@ typedef struct {
 
 	int numvis;
 	struct {
-		struct ggi_visual *vis;
+		ggi_visual_t vis;
 		ggi_coord origin;	/* Start of tile. Also clip area topleft. */
 		ggi_coord clipbr;	/* Clip area bottom right. */
 		ggi_coord size;		/* Dimensions of tile. */
