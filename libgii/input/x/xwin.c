@@ -106,18 +106,16 @@ static int _gii_xwin_listener(void *arg, int flag, void *data)
 	struct gii_source *src = arg;
 	xwin_priv *priv = XWIN_PRIV(src);
 
-	if (flag & GII_CMDCODE_XWINPOINTER) {
+	if ((flag & GII_CMDCODE_XWINPOINTER) == GII_CMDCODE_XWINPOINTER) {
 		struct gii_xwin_cmddata_pointer param;
 
-		fprintf(stderr, "input-xwin: received xwinpointer event\n");
 		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_pointer));
 		priv->alwaysrel = param.ptralwaysrel;
 	}
 
-	if (flag & GII_CMDCODE_XWINSETPARAM) {
+	if ((flag & GII_CMDCODE_XWINSETPARAM) == GII_CMDCODE_XWINSETPARAM) {
 		struct gii_xwin_cmddata_setparam param;
 
-		fprintf(stderr, "input-xwin: received xwinsetparam event\n");
 		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_setparam));
 		priv->win = param.win;
 		priv->parentwin = param.parentwin;
