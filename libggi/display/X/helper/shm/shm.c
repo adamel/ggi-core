@@ -372,7 +372,6 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 	if (priv->slave) {
 		ggiClose(priv->slave->stem);
-		ggDelStem(priv->slave->stem);
 	}
 	priv->slave = NULL;
 
