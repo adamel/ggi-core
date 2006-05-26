@@ -466,9 +466,9 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 {
 	struct _gg_config *res;
 	struct _gg_config *tmp;
-	char **array;
-	char *string;
 	int ret;
+
+	void *ptr;
 
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
 	
@@ -492,10 +492,10 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 	tmp->parser_flags = IGNORE_DYNOBJ;
 #endif
 
-	if (sscanf(filename, "array@%p", (void **)&array) == 1)
-		ret = _doLoadFromArray(array, tmp, "", 0);
-	else if (sscanf(filename, "string@%p", (void **)&string) == 1)
-		ret = _doLoadFromString(string, tmp, "", 0);
+	if (sscanf(filename, "array@%p", &ptr) == 1) 
+		ret = _doLoadFromArray((char**)ptr, tmp, "", 0);
+	else if (sscanf(filename, "string@%p", &ptr) == 1)
+		ret = _doLoadFromString((char*)ptr, tmp, "", 0);
 	else
 		ret = _doLoadFromFile(filename, tmp, "", 0);
 	/* _dumpConfig(res); */

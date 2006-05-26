@@ -93,22 +93,22 @@ int main(void)
 
 	Hlo.pticks = 2;
 	Hlo.ncalls = 3;
-	Hlo.hook = (void *)tstr[0];
+	Hlo.hook = (void *)(uintptr_t)tstr[0];
 	Hlo.cb = str_task;
 
 	el.pticks = 1;
 	el.ncalls = 3;
-	el.hook = (void *)tstr[1];
+	el.hook = (void *)(uintptr_t)tstr[1];
 	el.cb = str_task;
 
 	space.pticks = 7;
 	space.ncalls = 1;
-	space.hook = (void *)tstr[2];
+	space.hook = (void *)(uintptr_t)tstr[2];
 	space.cb = str_task;
 
 	World.pticks = 1;
 	World.ncalls = 13;
-	World.hook = (void *)tstr[3];
+	World.hook = (void *)(uintptr_t)tstr[3];
 	World.cb = str_task;
 
 	ggAddTask(&Hlo);

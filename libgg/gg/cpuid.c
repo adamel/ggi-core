@@ -33,7 +33,6 @@
 
 #ifdef HAVE_NO_SWARTYPE_IMPLEMENTATION
 /* State of CPU detection/selection is kept here. */
-static int cpuid_tested = 0;
 gg_swartype swars_detected = 0;
 gg_swartype swars_enabled = GG_SWAR_ALL;
 
