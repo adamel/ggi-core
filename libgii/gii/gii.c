@@ -1204,7 +1204,7 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	
 	input_ADD_SOURCE(inp, src);
 
-	if(((giifunc_src_init*)(spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
+	if(((giifunc_src_init*)((uintptr_t)spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
 		DPRINT_CORE("! init failed\n");
 		/*
 		  if init failed, close must not be called,

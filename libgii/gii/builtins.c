@@ -213,7 +213,7 @@ static int GIIdlinit(struct gii_source *src, const char *target,
 
 static void * _builtins_get(void * _, const char *symbol) {
 	if(!strcmp(symbol, GII_DLINIT_SYM))
-		return (void *)GIIdlinit;
+		return (void *)((uintptr_t)GIIdlinit);
 	DPRINT_LIBS("! builtin symbol '%s' not found\n",symbol);
 	return NULL;
 }

@@ -374,9 +374,11 @@ select_poll(struct gii_input* inp, struct timeval *tv)
 	  
 	  2. Poll all sources that have been added in to the poll list.
 	*/
-	
+	/*
+	  XXX see comments line 481	
 start_over:
-	
+	*/
+
 	/* By default, we will be using our timeval */
 	ptv = &ttv;
 	
