@@ -42,7 +42,7 @@ ggifunc_getapi 		GGI_aa_getapi;
 ggifunc_setflags	GGI_aa_setflags;
 
 ggifunc_setPalette	GGI_aa_setPalette;
-size_t GGI_aa_getPrivSize(struct ggi_visual_t);
+size_t GGI_aa_getPrivSize(struct ggi_visual *vis);
 
 giifunc_eventpoll	GII_aa_poll;
 /*
