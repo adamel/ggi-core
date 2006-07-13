@@ -454,8 +454,7 @@ static int GGIopen_multi(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdisplay->getapi = GGI_tile_getapi;
 	vis->opdisplay->flush = GGI_tile_flush;
 
-	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR
-		| GGI_DL_OPDRAW | GGI_DL_OPGC;
+	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
 
   out_freeall:
