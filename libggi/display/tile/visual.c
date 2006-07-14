@@ -400,8 +400,8 @@ static int GGIopen_multi(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 				err = GGI_ENODEVICE;
 				goto out_freeall;
 			}
-			xfer.dst = mvis->vis;
 			xfer.src = mvis->vis;
+			xfer.dst = vis->stem;
 			obs = ggAddObserver(ggGetPublisher(api, mvis->vis,
 						GII_PUBLISHER_SOURCE_CHANGE),
 					transfer_gii_src, &xfer);
