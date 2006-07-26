@@ -32,6 +32,7 @@
 #include <unistd.h>
 
 #include "config.h"
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/glide.h>
 #include "../../default/color/color.h"
