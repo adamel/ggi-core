@@ -41,7 +41,8 @@ int GGI_tile_flush(struct ggi_visual *vis, int x, int y, int w, int h, int tryfl
 	struct multi_vis *elm;
 
 	tile_FOREACH(priv, elm) {
-		ggiFlushRegion(elm->vis, x, y, w, h);
+		struct ggi_visual *sub = GGI_VISUAL(elm->vis);
+		_ggiInternFlush(sub, 0, 0, LIBGGI_VIRTX(sub), LIBGGI_VIRTY(sub), tryflag);
 	}
 
 	return 0;

@@ -449,7 +449,7 @@ static int GGIopen_multi(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	vis->opdisplay->getmode = GGI_tile_getmode;
 	vis->opdisplay->setmode = GGI_tile_setmode;
-	vis->opdisplay->checkmode = GGI_tile_checkmode;
+	vis->opdisplay->checkmode = GGI_tile_checkmode_multi;
 	vis->opdisplay->setflags = GGI_tile_setflags;
 	vis->opdisplay->getapi = GGI_tile_getapi;
 	vis->opdisplay->flush = GGI_tile_flush;
