@@ -266,14 +266,15 @@ int main(int argc, char *argv[])
 		if (ggiSetDisplayFrame(vis, i)) {
 			ggPanic("Cannot set display frame!\n");
 		}
-		/* Flush command before waiting for input */
-		ggiFlush(vis);
 
 		/* Wait */
 		c = GIIK_VOID;
 		do {
 			struct timeval tv = { 0, 0 };
 			int key;
+
+			/* Flush command before waiting for input */
+			ggiFlush(vis);
 
 			key = giiEventPoll(vis, emKeyPress, &tv);
 			if (key & emKeyPress)
