@@ -102,7 +102,7 @@ void GGI_tile_gcchanged(struct ggi_visual *vis, int mask)
 		gc->version++;
 #endif
 
-		if ((!priv->multi_mode) && (currvis->opgc->gcchanged))
+		if (currvis->opgc->gcchanged)
 			currvis->opgc->gcchanged(currvis, mask);
 	}
 }
