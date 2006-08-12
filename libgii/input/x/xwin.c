@@ -71,6 +71,7 @@ typedef struct {
 
 	uint32_t origin[XWIN_DEV_MAX];
 	uint32_t nerve;
+	uint32_t nerve_tick;
 
 	char	 key_vector[32];
 
@@ -749,6 +750,7 @@ int GIIdl_xwin(struct gii_source *src,
 	/* XXX add another device for expose events */
 	
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
+	giiSetNerveTick(src, &priv->nerve_tick, 100);
 	priv->observer = ggAddObserver(priv->observable, _gii_xwin_listener,
 					src);
 
