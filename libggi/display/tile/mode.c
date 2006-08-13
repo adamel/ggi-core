@@ -222,6 +222,7 @@ static int _GGIdomode(struct ggi_visual *vis)
 
 	vis->opcolor->mapcolor=GGI_tile_mapcolor;
 	vis->opcolor->unmappixel=GGI_tile_unmappixel;
+	vis->opcolor->packcolors=GGI_tile_packcolors;
 	vis->opcolor->setpalvec=GGI_tile_setpalvec;
 	vis->opcolor->getpalvec=GGI_tile_getpalvec;
 	

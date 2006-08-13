@@ -80,6 +80,7 @@ ggifunc_setorigin	GGI_tile_setorigin_multi;
 
 ggifunc_mapcolor	GGI_tile_mapcolor;
 ggifunc_unmappixel	GGI_tile_unmappixel;
+ggifunc_packcolors	GGI_tile_packcolors;
 
 ggifunc_setpalvec	GGI_tile_setpalvec;
 ggifunc_getpalvec	GGI_tile_getpalvec;

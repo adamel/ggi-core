@@ -44,6 +44,14 @@ int GGI_tile_unmappixel(struct ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 	return ggiUnmapPixel(first->vis, pixel, col);
 }
 
+int GGI_tile_packcolors(struct ggi_visual *vis,void *buf,const ggi_color *cols,int len)
+{
+	ggi_tile_priv *priv = TILE_PRIV(vis);
+	struct multi_vis *first = tile_FIRST(priv);
+
+	return ggiPackColors(first->vis, buf, cols, len);
+}
+
 int GGI_tile_setpalvec(struct ggi_visual *vis,int start,int len,const ggi_color *colormap)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
