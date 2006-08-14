@@ -45,9 +45,9 @@ int GGI_tile_flush(struct ggi_visual *vis, int x, int y, int w, int h, int tryfl
 		int nx, ny, nw, nh;
 
 		nx = x - elm->origin.x;
-		nw = w - elm->origin.x;
+		nw = w;
 		ny = y - elm->origin.y;
-		nh = h - elm->origin.y;
+		nh = h;
 		if (nx < 0) nx = 0;
 		else if (nx > LIBGGI_X(sub)) continue;
 		if (ny < 0) ny = 0;
