@@ -139,7 +139,7 @@ cb4to32(ggi_visual *src, int sx, int sy, int w, int h,
 	    		uint32_t *dstpw = (uint32_t*) dstp;
 			uint8_t  *srcpb = srcp;
 			
-			int i = w / 8;
+			int i = (w + 7) / 8;
 			
 			/* Unroll manually. */
 			switch (w & 0x7) {
@@ -173,7 +173,7 @@ cb4to32(ggi_visual *src, int sx, int sy, int w, int h,
 			uint32_t *dstpw = (uint32_t*) dstp;
 			uint8_t  *srcpb = srcp;
 			
-			int i = w / 8;
+			int i = (w + 7) / 8;
 
 			/* Unroll manually. */			
 			switch (w & 0x7) {
@@ -235,7 +235,7 @@ cb8to32(ggi_visual *src, int sx, int sy, int w, int h,
 	for (; h > 0; h--) {
 		uint32_t *dstpw = (uint32_t*) dstp;
 		uint8_t  *srcpb = (uint8_t*)  srcp;
-		int i = w / 8;
+		int i = (w + 7) / 8;
 
 		/* We don't believe in the optimizing capabilities of the
 		 * compiler hence unroll manually.

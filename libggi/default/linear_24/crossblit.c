@@ -142,7 +142,7 @@ cb4to24(ggi_visual *src, int sx, int sy, int w, int h,
 		for (; h > 0; h--) {
 			uint8_t  *srcpb = srcp;
 			
-			int i = w / 8;
+			int i = (w + 7) / 8;
 
 			/* Unroll manually. */
 			switch (w & 0x7) {
@@ -187,8 +187,7 @@ cb4to24(ggi_visual *src, int sx, int sy, int w, int h,
 		for (; h > 0; h--) {
 			uint8_t *srcpb = srcp;
 			
-			int i = w / 8;
-
+			int i = (w + 7) / 8;
 
 			/* Unroll manually. */			
 			switch (w & 0x7) {
@@ -263,7 +262,7 @@ cb8to24(ggi_visual *src, int sx, int sy, int w, int h,
 	dststride -= w*3;
 
 	for (; h > 0; h--) {
-		int i = w / 8;
+		int i = (w + 7) / 8;
 
 		/* We don't believe in the optimizing capabilities of the
 		 * compiler hence unroll manually.
