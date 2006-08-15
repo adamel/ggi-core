@@ -100,9 +100,10 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 #endif
 
 		nx = x - priv->vislist[i].origin.x;
-		nw = w - priv->vislist[i].origin.x;
+		nw = w;
 		ny = y - priv->vislist[i].origin.y;
-		nh = h - priv->vislist[i].origin.y;
+		nh = h;
+
 		if (nx < 0) nx = 0;
 		else if (nx > LIBGGI_X(currvis)) continue;
 		if (ny < 0) ny = 0;
