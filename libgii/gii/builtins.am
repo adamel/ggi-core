@@ -85,6 +85,10 @@ if BUILTIN_INPUT_LK201
 builtins_libs += ${inputdir}/lk201/liblk201.la
 endif
 
+if BUILTIN_INPUT_VNC
+builtins_libs += ${inputdir}/vnc/libvnc.la
+endif
+
 
 
 #
