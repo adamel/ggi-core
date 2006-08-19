@@ -49,7 +49,6 @@ struct gii_inputxwin_arg {
 				   the specified function to unlock the polling
 				   function */
 	void	*unlockarg;	/* This is the argument we pass to unlockfunc*/
-	int flushfd;
 };
 
 
