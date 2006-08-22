@@ -59,6 +59,7 @@ typedef struct {
 	int           passwd;
 	unsigned long cooked_key[32];
 	uint8_t       challenge[16];
+	unsigned long randomizer[32];
 } ggi_vnc_priv;
 
 
