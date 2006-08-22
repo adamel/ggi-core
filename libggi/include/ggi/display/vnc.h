@@ -66,6 +66,8 @@ typedef struct {
 gii_vnc_new_client		GGI_vnc_new_client;
 gii_vnc_client_data		GGI_vnc_client_data;
 
+void GGI_vnc_new_client_finish(struct ggi_visual *vis);
+
 
 #define VNC_PRIV(vis)	((ggi_vnc_priv *) LIBGGI_PRIVATE(vis))
 
