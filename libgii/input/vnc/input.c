@@ -132,6 +132,9 @@ GII_vnc_poll(struct gii_source *src)
 	}
 
 server:
+	if (priv->sfd == -1)
+		goto out;
+
 	FD_ZERO(&rfds);
 	FD_SET(priv->sfd, &rfds);
 	tv.tv_sec = tv.tv_usec = 0;
@@ -140,6 +143,7 @@ server:
 
 	DPRINT("poll(%p) exit\n", src);
 
+out:
 	return GGI_OK;
 }
 
@@ -217,7 +221,8 @@ GIIdl_vnc(struct gii_source *src,
 	src->ops.poll  = GII_vnc_poll;
 	src->ops.close = GII_vnc_close;
 
-	giiSetNerveReadFD(src, &priv->server_nerve, priv->sfd);
+	if (priv->sfd != -1)
+		giiSetNerveReadFD(src, &priv->server_nerve, priv->sfd);
 
 	DPRINT_MISC("input-vnc fully up\n");
 
