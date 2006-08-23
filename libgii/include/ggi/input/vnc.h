@@ -35,6 +35,7 @@ typedef void (gii_vnc_client_data)(void *arg, int cfd);
 typedef void (gii_vnc_add_cfd)(void *arg, int cfd);
 typedef void (gii_vnc_del_cfd)(void *arg, int cfd);
 typedef void (gii_vnc_key)(void *arg, int down, uint32_t key);
+typedef void (gii_vnc_pointer)(void *arg, uint8_t mask, uint16_t x, uint16_t y);
 
 typedef struct {
 	int	sfd;
@@ -46,6 +47,7 @@ typedef struct {
 	gii_vnc_add_cfd *add_cfd;
 	gii_vnc_del_cfd *del_cfd;
 	gii_vnc_key     *key;
+	gii_vnc_pointer *pointer;
 	void *gii_ctx;
 } gii_vnc_arg;
 

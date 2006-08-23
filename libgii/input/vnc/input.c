@@ -59,6 +59,8 @@ typedef struct vnc_hook
 	uint32_t origin;
 	uint32_t server_nerve;
 	uint32_t client_nerve;
+
+	uint8_t buttons;
 } vnc_priv;
 
 #define VNC_PRIV(inp)  ((vnc_priv *) inp->priv)
@@ -112,6 +114,39 @@ GII_vnc_key(void *arg, int down, uint32_t key)
 	giiPostEvent(src, &ev);
 }
 
+static void
+GII_vnc_pointer(void *arg, uint8_t mask, uint16_t x, uint16_t y)
+{
+	struct gii_source *src = arg;
+	vnc_priv *priv = VNC_PRIV(src);
+	gii_event ev;
+	uint8_t same = ~(mask ^ priv->buttons);
+	int btn;
+
+	giiEventBlank(&ev, sizeof(gii_pmove_event));
+
+	ev.any.size       = sizeof(gii_pmove_event);
+	ev.any.type       = evPtrAbsolute;
+	ev.any.origin     = priv->origin;
+	ev.pmove.x        = x;
+	ev.pmove.y        = y;
+	giiPostEvent(src, &ev);
+
+	for (btn = 0; btn < 8; ++btn) {
+		if (same & (1 << btn))
+			continue;
+
+		giiEventBlank(&ev, sizeof(gii_pbutton_event));
+
+		ev.any.size       = sizeof(gii_pbutton_event);
+		ev.any.type       = (mask & (1 << btn)) ?
+			evPtrButtonPress : evPtrButtonRelease;
+		ev.any.origin     = priv->origin;
+		ev.pbutton.button = btn;
+		giiPostEvent(src, &ev);
+	}
+}
+
 static int
 GII_vnc_poll(struct gii_source *src)
 {
@@ -162,7 +197,7 @@ static struct gii_cmddata_devinfo devinfo =
 	"VNC Input",				/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKeyPress | emKeyRelease,			/* kdb event */
+	emKeyPress | emKeyRelease | emPtrRelative | emPtrButton,
 	1,
 	0,		/* all valuators */
 	256,		/* buttons */
@@ -214,6 +249,7 @@ GIIdl_vnc(struct gii_source *src,
 	vncarg->add_cfd = GII_vnc_add_cfd;
 	vncarg->del_cfd = GII_vnc_del_cfd;
 	vncarg->key     = GII_vnc_key;
+	vncarg->pointer = GII_vnc_pointer;
 	vncarg->gii_ctx = src;
 
 	src->priv = priv;
