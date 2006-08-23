@@ -142,9 +142,11 @@ GII_vnc_pointer(void *arg, uint8_t mask, uint16_t x, uint16_t y)
 		ev.any.type       = (mask & (1 << btn)) ?
 			evPtrButtonPress : evPtrButtonRelease;
 		ev.any.origin     = priv->origin;
-		ev.pbutton.button = btn;
+		ev.pbutton.button = btn + 1;
 		giiPostEvent(src, &ev);
 	}
+
+	priv->buttons = mask;
 }
 
 static int
