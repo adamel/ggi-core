@@ -46,6 +46,7 @@ typedef struct {
 	gii_vnc_add_cfd *add_cfd;
 	gii_vnc_del_cfd *del_cfd;
 	gii_vnc_key     *key;
+	gii_vnc_pointer *pointer;
 	void *gii_ctx;
 
 	unsigned char buf[256];

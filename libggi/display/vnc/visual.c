@@ -204,6 +204,7 @@ GGIopen(struct ggi_visual *vis,
 	priv->add_cfd     = iargs.add_cfd;
 	priv->del_cfd     = iargs.del_cfd;
 	priv->key         = iargs.key;
+	priv->pointer     = iargs.pointer;
 	priv->gii_ctx     = iargs.gii_ctx;
 
 	if (options[OPT_CLIENT].result[0] != '\0') {
