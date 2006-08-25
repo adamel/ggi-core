@@ -41,6 +41,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/vnc.h>
 
@@ -95,12 +96,55 @@ GII_vnc_del_cfd(void *arg, int cfd)
 	giiCutNerve(src, &priv->client_nerve);
 }
 
+static uint32_t map_key(uint32_t key)
+{
+	switch (key) {
+	case 0xff08:   key = GIIUC_BackSpace;                          break;
+	case 0xff09:   key = GIIUC_Tab;                                break;
+	case 0xff0d:   key = GIIUC_Return;                             break;
+	case 0xff1b:   key = GIIUC_Escape;                             break;
+	case 0xff63:   key = GIIK_Insert;                              break;
+	case 0xffff:   key = GIIUC_Delete;                             break;
+	case 0xff50:   key = GIIK_Home;                                break;
+	case 0xff57:   key = GIIK_End;                                 break;
+	case 0xff55:   key = GIIK_PageUp;                              break;
+	case 0xff56:   key = GIIK_PageDown;                            break;
+	case 0xff51:   key = GIIK_Left;                                break;
+	case 0xff52:   key = GIIK_Up;                                  break;
+	case 0xff53:   key = GIIK_Right;                               break;
+	case 0xff54:   key = GIIK_Down;                                break;
+	case 0xffbe:   key = GIIK_F1;                                  break;
+	case 0xffbf:   key = GIIK_F2;                                  break;
+	case 0xffc0:   key = GIIK_F3;                                  break;
+	case 0xffc1:   key = GIIK_F4;                                  break;
+	case 0xffc2:   key = GIIK_F5;                                  break;
+	case 0xffc3:   key = GIIK_F6;                                  break;
+	case 0xffc4:   key = GIIK_F7;                                  break;
+	case 0xffc5:   key = GIIK_F8;                                  break;
+	case 0xffc6:   key = GIIK_F9;                                  break;
+	case 0xffc7:   key = GIIK_F10;                                 break;
+	case 0xffc8:   key = GIIK_F11;                                 break;
+	case 0xffc9:   key = GIIK_F12;                                 break;
+	case 0xffe1:   key = GIIK_ShiftL;                              break;
+	case 0xffe2:   key = GIIK_ShiftR;                              break;
+	case 0xffe3:   key = GIIK_CtrlL;                               break;
+	case 0xffe4:   key = GIIK_CtrlR;                               break;
+	case 0xffe7:   key = GIIK_MetaL;                               break;
+	case 0xffe8:   key = GIIK_MetaR;                               break;
+	case 0xffe9:   key = GIIK_AltL;                                break;
+	case 0xffea:   key = GIIK_AltR;                                break;
+	}
+
+	return key;
+}
+
 static void
 GII_vnc_key(void *arg, int down, uint32_t key)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
 	gii_event ev;
+	uint32_t remapped_key = map_key(key);
 	
 	giiEventBlank(&ev, sizeof(gii_key_event));
 
@@ -108,9 +152,9 @@ GII_vnc_key(void *arg, int down, uint32_t key)
 	ev.any.type      = down ? evKeyPress : evKeyRelease;
 	ev.any.origin    = priv->origin;
 	ev.key.modifiers = 0;
-	ev.key.sym       = key;
-	ev.key.label     = key;
-	ev.key.button    = key;
+	ev.key.sym       = remapped_key;
+	ev.key.label     = remapped_key;
+	ev.key.button    = remapped_key;
 	giiPostEvent(src, &ev);
 }
 
