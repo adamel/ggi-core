@@ -44,8 +44,9 @@ typedef struct {
 
 	EventHandlerRef windowHandler;
 	EventHandlerRef applicationHandler;
-	int (*resizefunc)(WindowRef theWindow, Rect orig, Rect prev, Rect cur);
 
+	struct gg_publisher *publisher;
+	struct gg_observer *observer;
 	uint32_t nerve;
 } quartz_priv;
 

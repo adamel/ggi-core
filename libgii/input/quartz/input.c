@@ -42,8 +42,8 @@ static struct gii_cmddata_devinfo mouse_devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	emPointer,				/* can_generate (targetcan) */
 	1,					/* num registers */
-	5,					/* num_buttons  (filled in runtime) */
-	0					/* num_axes     (only for valuators) */
+	0,					/* num_axes     (only for valuators) */
+	3					/* num_buttons  (filled in runtime) */
 };
 
 static struct gii_cmddata_devinfo key_devinfo =
@@ -53,9 +53,10 @@ static struct gii_cmddata_devinfo key_devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	emKey,			/* can_generate (targetcan) */
 	1,					/* num registers */
-	100,			/* num_buttons (filled in runtime) */
-	0			/* num_axes    (only for valuators) */
+	0,			/* num_axes    (only for valuators) */
+	100			/* num_buttons (filled in runtime) */
 };
+
 
 
 static int update_winparam(struct gii_source *src)
@@ -65,6 +66,28 @@ static int update_winparam(struct gii_source *src)
 
 	return GGI_OK;
 }	/* update_winparam */
+
+
+static int _gii_quartz_listener(void *arg, int flag, void *data)
+{
+	struct gii_source *src = arg;
+	quartz_priv *priv = QUARTZ_PRIV(src);
+
+	if ((flag & GII_CMDCODE_QZSETPARAM) == GII_CMDCODE_QZSETPARAM) {
+		struct gii_quartz_cmddata_setparam param;
+		fprintf(stderr, "input-quartz: received setparam event\n");
+
+		memcpy(&param, data, sizeof(struct gii_quartz_cmddata_setparam));
+		priv->theWindow = param.theWindow;
+		update_winparam(src);
+	}
+
+	if (flag & GII_CMDCODE_RESIZE) {
+		fprintf(stderr, "input-quartz: received resize event\n");
+	}
+
+	return 0;	
+}
 
 
 static int GII_quartz_send_event(struct gii_source *src, gii_event *ev)
@@ -86,19 +109,14 @@ static int GII_quartz_send_event(struct gii_source *src, gii_event *ev)
 	case GII_CMDCODE_QZSETPARAM:
 		do {
 			int err = GGI_OK;
-			gii_quartz_cmddata_setparam data;
+			struct gii_quartz_cmddata_setparam data;
 
 			/* Assure aligned memory access. */
-			memcpy(&data, (gii_quartz_cmddata_setparam *)ev->cmd.data,
-				sizeof(gii_quartz_cmddata_setparam));
+			memcpy(&data, (struct gii_quartz_cmddata_setparam *)ev->cmd.data,
+				sizeof(struct gii_quartz_cmddata_setparam));
 
-			if (data.flags & GII_QZFLAG_UPDATE_WINDOW) {
-				priv->theWindow = data.theWindow;
-
-				err = update_winparam(src);
-			} else if (data.flags & GII_QZFLAG_UPDATE_RESIZEFUNC) {
-				priv->resizefunc = data.resizefunc;
-			}
+			priv->theWindow = data.theWindow;
+			err = update_winparam(src);
 			return err;
 		} while(0);
 		break;
@@ -164,6 +182,9 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	LIB_ASSERT(priv->theWindow != NULL, "quartzarg->theWindow is NULL\n");
 #endif
 
+	priv->publisher = ggGetPublisher(src->module.api, src->module.stem,
+				GII_PUBLISHER_SOURCE_CHANGE);
+
 
 	if (0 == (priv->origin[QZ_DEV_KEY] =
 		giiAddDevice(src, &key_devinfo, NULL)))
@@ -194,6 +215,8 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 
 	/* Register a tic, as this used to be polled */
 	giiSetNerveReadFD(src, &priv->nerve, 50 /* msec, but ignored */);
+	priv->observer = ggAddObserver(priv->publisher, _gii_quartz_listener,
+				src);
 
 	if (GGI_OK != QuartzFinishLaunch(src)) {
 		rc = GGI_ENODEVICE;

@@ -30,7 +30,7 @@
 #include <ggi/gii-keyboard.h>
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
-
+#include <ggi/input/quartz.h>
 
 #include "quartz.h"
 #include "keysyms.h"
@@ -296,6 +296,7 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 			EventRef event, void *userData)
 {
+	gii_event giiev;
 	OSStatus result = noErr;
 	uint32_t eventClass = GetEventClass(event);
 	uint32_t eventKind = GetEventKind(event);
@@ -303,43 +304,44 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 	quartz_priv *priv = QUARTZ_PRIV(src);
 
 	result = CallNextEventHandler(nextHandler, event);
+	giiEventBlank(&giiev, sizeof(gii_event));
 
 	switch (eventClass) {
 	case kEventClassWindow:
 		switch (eventKind) {
 		case kEventWindowClosed:
 			do {
-				WindowRef window;
+				struct gii_quartz_cmddata_winclose param;
 
-				DPRINT("Received kEventClassWindow::kEventWindowClosed\n");
+				DPRINT_EVENTS("Received kEventClassWindow::kEventWindowClosed\n");
 
 				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
-					NULL, sizeof(WindowRef), NULL, &window);
+					NULL, sizeof(WindowRef), NULL, &param.theWindow);
 
+				ggNotifyObservers(priv->publisher,
+						GII_CMDCODE_QZWINCLOSE, &param);
 			} while (0);
 			break;
 
 		case kEventWindowBoundsChanging:
 		case kEventWindowBoundsChanged:
 			do {
-				WindowRef window;
-				Rect origRect, prevRect, curRect;
+				struct gii_cmddata_resize resize;
 
-				DPRINT("Received kEventClassWindow::kEventWindowBoundsChanging\n");
-
-				if (priv->resizefunc == NULL) break;
+				DPRINT_EVENTS("Received kEventClassWindow::kEventWindowBoundsChanging\n");
 
 				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
-					NULL, sizeof(WindowRef), NULL, &window);
+					NULL, sizeof(WindowRef), NULL, &resize.window);
 
 				GetEventParameter(event, kEventParamOriginalBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &origRect);
+					NULL, sizeof(Rect), NULL, &resize.origRect);
 				GetEventParameter(event, kEventParamPreviousBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &prevRect);
+					NULL, sizeof(Rect), NULL, &resize.prevRect);
 				GetEventParameter(event, kEventParamCurrentBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &curRect);
+					NULL, sizeof(Rect), NULL, &resize.curRect);
 
-				priv->resizefunc(window, origRect, prevRect, curRect);
+				ggNotifyObservers(priv->publisher,
+						GII_CMDCODE_RESIZE, &resize);
 			} while (0);
 			break;
 
@@ -358,6 +360,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 		break;
 	}	/* switch */
 
+	if (giiev.any.type) giiPostEvent(src, &giiev);
+
 	return result;
 }	/* DefaultWindowEventHandler */
 
@@ -374,6 +378,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 	static int ignore_mouse = 0;
 
 	result = CallNextEventHandler(nextHandler, event);
+	giiEventBlank(&ev, sizeof(gii_event));
 
 	switch (eventClass) {
 	case kEventClassMouse:

@@ -36,17 +36,26 @@ typedef struct {
 	void *gglock;		/* locking mutex */
 } gii_inputquartz_arg;
 
-/* Send this event to change parameters on the fly */
-#define GII_CMDCODE_QZSETPARAM	(0x01 | GII_CMDFLAG_PRIVATE)
-typedef struct {
+
+#define GII_CMDCODE_RESIZE		0x01
+struct gii_cmddata_resize {
+	WindowRef window;
+	Rect origRect;		/* Original Bounds */
+	Rect prevRect;		/* Previous Bounds */
+	Rect curRect;		/* Current Bounds */
+	void *arg;
+};
+
+#define GII_CMDCODE_QZSETPARAM		(0x04 | GII_CMDFLAG_PRIVATE)
+struct gii_quartz_cmddata_setparam {
 	WindowRef theWindow;
-	int (*resizefunc)(WindowRef theWindow, Rect orig, Rect prev, Rect cur);
+};
 
-	unsigned int flags;
-} gii_quartz_cmddata_setparam;
+#define GII_CMDCODE_QZWINCLOSE		(0x08 | GII_CMDFLAG_PRIVATE)
+struct gii_quartz_cmddata_winclose {
+	WindowRef theWindow;
+};
 
-#define GII_QZFLAG_UPDATE_WINDOW	1
-#define GII_QZFLAG_UPDATE_RESIZEFUNC	2
 
 #endif /* _GGI_INPUT_QUARTZ_H */
 
