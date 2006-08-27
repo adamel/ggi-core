@@ -641,10 +641,9 @@ static int GGI_quartz_setmode_windowed(struct ggi_visual *vis, ggi_mode *mode)
 			/* Install event handler */
 			DPRINT_MODE("Do not install event handler\n");
 		} else {
-			gii_quartz_cmddata_setparam data;
+			struct gii_quartz_cmddata_setparam data;
 
 			data.theWindow = priv->theWindow;
-			data.flags = GII_QZFLAG_UPDATE_WINDOW;
 
 			ggNotifyObservers(priv->publisher, GII_CMDCODE_QZSETPARAM,
 					&data);

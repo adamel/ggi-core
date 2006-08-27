@@ -102,6 +102,10 @@ typedef struct {
 #define GGI_FULLSCREEN_TITLEBORDER	0
 #define GGI_WINDOW_TITLEBORDER		15
 
+
+/* listener.c prototype */
+int GGI_quartz_listener(void *arg, int flag, void *data);
+
 /* functions for use of extensions */
 #define GGI_quartz_updateWindowContext(vis, refresh)	\
 		QUARTZ_PRIV(vis)->updateWindowContext(vis, refresh)
