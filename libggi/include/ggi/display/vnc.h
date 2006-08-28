@@ -60,6 +60,7 @@ typedef struct {
 	int buf_size;
 	int write_pending;
 	ggi_vnc_client_action *client_action;
+	uint16_t encoding_count;
 
 	struct ggi_visual *client_vis;
 	int palette_dirty;
