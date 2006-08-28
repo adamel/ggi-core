@@ -31,9 +31,12 @@
 #include <ggi/gii-events.h>
 
 typedef void (gii_vnc_new_client)(void *arg);
-typedef void (gii_vnc_client_data)(void *arg, int cfd);
-typedef void (gii_vnc_add_cfd)(void *arg, int cfd);
-typedef void (gii_vnc_del_cfd)(void *arg, int cfd);
+typedef void (gii_vnc_client_data)(void *arg, int fd);
+typedef void (gii_vnc_write_client)(void *arg, int fd);
+typedef void (gii_vnc_add_cfd)(void *arg, int fd);
+typedef void (gii_vnc_del_cfd)(void *arg, int fd);
+typedef void (gii_vnc_add_cwfd)(void *arg, int fd);
+typedef void (gii_vnc_del_cwfd)(void *arg, int fd);
 typedef void (gii_vnc_key)(void *arg, int down, uint32_t key);
 typedef void (gii_vnc_pointer)(void *arg, uint8_t mask, uint16_t x, uint16_t y);
 
@@ -42,12 +45,15 @@ typedef struct {
 
 	gii_vnc_new_client *new_client;
 	gii_vnc_client_data *client_data;
+	gii_vnc_write_client *write_client;
 	void *usr_ctx;
 
-	gii_vnc_add_cfd *add_cfd;
-	gii_vnc_del_cfd *del_cfd;
-	gii_vnc_key     *key;
-	gii_vnc_pointer *pointer;
+	gii_vnc_add_cfd  *add_cfd;
+	gii_vnc_del_cfd  *del_cfd;
+	gii_vnc_add_cwfd *add_cwfd;
+	gii_vnc_del_cwfd *del_cwfd;
+	gii_vnc_key      *key;
+	gii_vnc_pointer  *pointer;
 	void *gii_ctx;
 } gii_vnc_arg;
 
