@@ -314,6 +314,9 @@ GGIclose(struct ggi_visual *vis,
 		close(priv->sfd);
 	priv->cfd = -1;
 
+	if (priv->wbuf.buf)
+		free(priv->wbuf.buf);
+
 	if (priv->fb) {
 		tmp_stem = priv->fb->stem;
 		ggiClose(tmp_stem);

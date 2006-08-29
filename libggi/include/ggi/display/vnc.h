@@ -40,6 +40,13 @@ typedef struct {
 } ggi_rect;
 
 typedef struct {
+	unsigned char *buf;
+	int pos;
+	int size;
+	int limit;
+} ggi_vnc_buf;
+
+typedef struct {
 	int	display;
 	int	sfd;
 	int	cfd;
@@ -58,6 +65,7 @@ typedef struct {
 
 	unsigned char buf[256];
 	int buf_size;
+	ggi_vnc_buf wbuf;
 	int write_pending;
 	ggi_vnc_client_action *client_action;
 	uint16_t encoding_count;
