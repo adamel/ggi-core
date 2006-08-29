@@ -643,6 +643,9 @@ pending_client_update(struct ggi_visual *vis)
 	ggi_vnc_priv *priv = VNC_PRIV(vis);
 	ggi_rect update;
 
+	if (priv->write_pending)
+		return;
+
 	update = priv->update;
 	ggi_rect_intersect(&update, &priv->dirty);
 
