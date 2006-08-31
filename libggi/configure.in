@@ -586,6 +586,14 @@ if test "x$ac_cv_func_gethostbyname" = "xno"; then
   )
 fi
 
+AC_CHECK_LIB(z, deflate,
+	AC_CHECK_HEADER(zlib.h,
+	[AC_DEFINE(HAVE_ZLIB, 1, [Define to 1 if you have zlib.])],
+	[], [AC_INCLUDES_DEFAULT]))
+AM_CONDITIONAL(HAVE_ZLIB,
+		test "x$ac_cv_lib_z_deflate" = "xyes" -a \
+			"x$ac_cv_header_zlib_h" = "xyes")
+
 
 TESTSUBDIRS=""
 DISPLAYSUBDIRS=""
