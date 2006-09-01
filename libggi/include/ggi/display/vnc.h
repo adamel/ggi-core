@@ -73,6 +73,7 @@ typedef struct {
 	uint16_t encoding_count;
 	ggi_vnc_encode *encode;
 
+	int zrle_level;
 	void *zrle_ctx;
 
 	struct ggi_visual *client_vis;
