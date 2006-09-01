@@ -59,7 +59,7 @@ zip(ggi_vnc_priv *priv, uint8_t *src, int len)
 	int start = priv->wbuf.size;
 	int avail;
 	uint32_t *zlen;
-	int done = 0;
+	uint32_t done = 0;
 
 	ctx->zstr.next_in = src;
 	ctx->zstr.avail_in = len;
