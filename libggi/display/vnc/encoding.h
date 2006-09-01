@@ -39,22 +39,15 @@ ggi_vnc_encode GGI_vnc_raw;
 
 #ifdef HAVE_ZLIB
 
-typedef struct {
-	z_stream zstr;
-	ggi_vnc_buf wbuf;
-} zlib_ctx_t;
-
+struct zlib_ctx_t;
 ggi_vnc_encode GGI_vnc_zlib;
-zlib_ctx_t *GGI_vnc_zlib_open(int level);
-void GGI_vnc_zlib_close(zlib_ctx_t *ctx);
+struct zlib_ctx_t *GGI_vnc_zlib_open(int level);
+void GGI_vnc_zlib_close(struct zlib_ctx_t *ctx);
 
-typedef struct {
-	z_stream zstr;
-} zrle_ctx_t;
-
+struct zrle_ctx_t;
 ggi_vnc_encode GGI_vnc_zrle;
-zrle_ctx_t *GGI_vnc_zrle_open(int level);
-void GGI_vnc_zrle_close(zrle_ctx_t *ctx);
+struct zrle_ctx_t *GGI_vnc_zrle_open(int level);
+void GGI_vnc_zrle_close(struct zrle_ctx_t *ctx);
 
 #endif /* HAVE_ZLIB */
 
