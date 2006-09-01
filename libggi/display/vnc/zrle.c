@@ -83,7 +83,7 @@ zip(ggi_vnc_priv *priv, uint8_t *src, int len)
 	*zlen = GGI_HTONL(done);
 	priv->wbuf.size += done;
 
-	DPRINT_MISC("raw %d z %d %d%%\n", len, done, done * 100 / len);
+	DPRINT_MISC("rle %d z %d %d%%\n", len, done, done * 100 / len);
 }
 
 static void
