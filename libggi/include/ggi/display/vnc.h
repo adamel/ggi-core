@@ -73,6 +73,9 @@ typedef struct {
 	uint16_t encoding_count;
 	ggi_vnc_encode *encode;
 
+	int zlib_level;
+	void *zlib_ctx;
+
 	int zrle_level;
 	void *zrle_ctx;
 
