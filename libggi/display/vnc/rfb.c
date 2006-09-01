@@ -142,6 +142,11 @@ close_client(ggi_vnc_priv *priv, int cfd)
 	priv->update.tl.x = priv->update.br.x = 0;
 
 #ifdef HAVE_ZLIB
+	if (priv->zlib_ctx) {
+		GGI_vnc_zlib_close(priv->zlib_ctx);
+		priv->zlib_ctx = NULL;
+	}
+
 	if (priv->zrle_ctx) {
 		GGI_vnc_zrle_close(priv->zrle_ctx);
 		priv->zrle_ctx = NULL;
