@@ -84,9 +84,6 @@ static int _ggi_domode(struct ggi_visual *vis)
 
 	DPRINT("_ggi_domode: zapped\n");
 
-	priv->dirty.tl.x = priv->dirty.tl.y = 0;
-	priv->dirty.br = priv->dirty.tl;
-
 	ggiSetMode(priv->fb->stem, LIBGGI_MODE(vis));
 
 	/* set up pixel format */
