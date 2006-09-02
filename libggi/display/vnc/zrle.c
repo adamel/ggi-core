@@ -275,7 +275,7 @@ select_subencoding(int xs, int ys, int cbpp,
 	}
 
 	/* plain rle */
-	bytes = (1 + cbpp) * single + (9 + 4 * cbpp) * multi / 4;
+	bytes = (1 + cbpp) * single + cbpp * multi + 9 * multi / 4;
 	if (bytes < *best) {
 		*best = bytes;
 		subencoding = 128;
