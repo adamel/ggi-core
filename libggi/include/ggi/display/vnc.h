@@ -94,6 +94,8 @@ typedef struct {
 	int zlib_level;
 	int zrle_level;
 
+	char title[80];
+
 	ggi_vnc_client *client;
 } ggi_vnc_priv;
 
