@@ -281,7 +281,7 @@ select_subencoding(int xs, int ys, int cbpp,
 		subencoding = 128;
 	}
 
-	/* packet palette */
+	/* packed palette */
 	bytes = *best + 1;
 	if (colors == 2)
 		bytes = cbpp * colors + (xs + 7) / 8 * ys;
