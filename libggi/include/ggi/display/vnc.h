@@ -56,14 +56,14 @@ typedef struct {
 	int buf_size;
 	ggi_vnc_buf wbuf;
 	int write_pending;
-	ggi_vnc_client_action *client_action;
+	ggi_vnc_client_action *action;
 	uint16_t encoding_count;
 	ggi_vnc_encode *encode;
 
 	void *zlib_ctx;
 	void *zrle_ctx;
 
-	struct ggi_visual *client_vis;
+	struct ggi_visual *vis;
 	int palette_dirty;
 	int reverse_endian;
 	ggi_rect dirty;

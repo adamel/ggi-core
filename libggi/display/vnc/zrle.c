@@ -1299,10 +1299,10 @@ GGI_vnc_zrle(struct ggi_visual *vis, ggi_rect *update)
 		client->dirty.tl.x, client->dirty.tl.y,
 		client->dirty.br.x, client->dirty.br.y);
 
-	if (!client->client_vis)
+	if (!client->vis)
 		cvis = priv->fb;
 	else {
-		cvis = client->client_vis;
+		cvis = client->vis;
 		_ggiCrossBlit(priv->fb,
 			update->tl.x, update->tl.y,
 			update->br.x - update->tl.x,
