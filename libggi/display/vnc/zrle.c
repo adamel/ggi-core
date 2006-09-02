@@ -122,7 +122,7 @@ select_subencoding(int xs, int ys, int cbpp,
 	}
 
 	/* raw */
-	*best = xs * ys;
+	*best = xs * ys * cbpp;
 	subencoding = ZRLE_RAW;
 
 	/* palette rle */
