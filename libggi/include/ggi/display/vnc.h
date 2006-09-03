@@ -67,6 +67,7 @@ typedef struct {
 	int palette_dirty;
 	int reverse_endian;
 	ggi_rect dirty;
+	ggi_rect fdirty;
 	ggi_rect update;
 
 	uint8_t challenge[16];
