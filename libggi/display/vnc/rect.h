@@ -152,4 +152,31 @@ ggi_rect_subtract(ggi_rect *r1, ggi_rect *r2)
 	}
 }
 
+static inline void
+ggi_rect_shift_xy(ggi_rect *r, int x, int y)
+{
+	r->tl.x += x;
+	r->tl.y += y;
+	r->br.x += x;
+	r->br.y += y;
+}
+
+static inline void
+ggi_rect_shift(ggi_rect *r, ggi_coord *c)
+{
+	ggi_rect_shift_xy(r, c->x, c->y);
+}
+
+static inline int
+ggi_rect_width(ggi_rect *r)
+{
+	return r->br.x - r->tl.x;
+}
+
+static inline int
+ggi_rect_height(ggi_rect *r)
+{
+	return r->br.y - r->tl.y;
+}
+
 #endif /* _GGI_RECT_H */
