@@ -25,6 +25,7 @@ input-kii			input/kii.@DLLEXT@:GIIdl_kii
 input-cocoa			input/cocoa.@DLLEXT@:GIIdl_cocoa
 input-quartz			input/quartz.@DLLEXT@:GIIdl_quartz
 input-xf86dga			input/x.@DLLEXT@:GIIdl_xf86dga
+input-ipc			input/ipc.@DLLEXT@:GIIdl_ipc
 input-vnc			input/vnc.@DLLEXT@:GIIdl_vnc
 
 # Aliases
@@ -50,6 +51,7 @@ alias	kii		input-kii
 alias	cocoa		input-cocoa
 alias	quartz		input-quartz
 alias	xf86dga		input-xf86dga
+alias	ipc		input-ipc
 alias	vnc		input-vnc
 
 #

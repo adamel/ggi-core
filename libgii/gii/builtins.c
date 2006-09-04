@@ -109,6 +109,9 @@ giifunc_dlinit GIIdl_cocoa;
 #ifdef BUILTIN_INPUT_QUARTZ
 giifunc_dlinit GIIdl_quartz;
 #endif
+#ifdef BUILTIN_INPUT_IPC
+giifunc_dlinit GIIdl_ipc;
+#endif
 #ifdef BUILTIN_INPUT_VNC
 giifunc_dlinit GIIdl_vnc;
 #endif
@@ -194,6 +197,9 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_INPUT_QUARTZ
 	{ "input-quartz",             &GIIdl_quartz },
+#endif
+#ifdef BUILTIN_INPUT_IPC
+	{ "input-ipc",                &GIIdl_ipc },
 #endif
 #ifdef BUILTIN_INPUT_VNC
 	{ "input-vnc",                &GIIdl_vnc },

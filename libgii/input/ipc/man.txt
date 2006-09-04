@@ -1,0 +1,38 @@
+IPC input
+~~~~~~~~~~
+
+.. manpage:: 7 input-ipc
+
+Synopsis
+--------
+
+::
+
+  input-ipc: [<file>]
+
+ 
+Description
+-----------
+
+Reads and generates events from an other process via
+inter-process communication. It is standalone usable and also
+used by libggi's :man:`display-ipc(7)`.
+
+
+Options
+-------
+
+:p:`file`
+    The file events are read from. The standard input is used by
+    default.
+
+:p:`cmd`
+    If the file name starts with a ``|``, it is interpreted as a
+    command which is run. The process stdout is used as input file
+    for `input-file`.
+
+
+See Also
+--------
+
+:man:`filter-save(7)`

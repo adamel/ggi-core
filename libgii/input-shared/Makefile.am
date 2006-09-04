@@ -4,7 +4,7 @@ inputlibdir = ${libdir}/${ggi_subdir}/input
 EXTRA_LTLIBRARIES = null.la file.la ipaq_touchscreen.la zaurus.la \
 	tcp.la stdin.la x.la mouse.la linux_mouse.la linux_joy.la linux_kbd.la \
 	linux_evdev.la spaceorb.la vgl.la dxinput.la pcjoy.la lk201.la \
-	kii.la cocoa.la quartz.la vnc.la
+	kii.la cocoa.la quartz.la ipc.la vnc.la
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
 libgii = ${top_builddir}/gii/libgii.la
@@ -128,6 +128,12 @@ quartz_la_SOURCES =
 quartz_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/quartz/EXPSYMS
+
+ipc_la_LIBADD = ${top_builddir}/input/ipc/libipc.la ${libgii}
+ipc_la_SOURCES =
+ipc_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/ipc/EXPSYMS
 
 vnc_la_LIBADD = ${top_builddir}/input/vnc/libvnc.la ${libgii}
 vnc_la_SOURCES =
