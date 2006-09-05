@@ -79,12 +79,16 @@ typedef struct
 {
 	PHYSZ_DATA
 
+	struct gg_module *inp;
+
+#if 1
 	void *memptr;
 	inpbuffer *inputbuffer;
 	int inputoffset;
 	int sockfd;
 	int semid;
 	int shmid;
+#endif
 } ggi_ipc_priv;
 
 #define IPC_PRIV(vis) ((ggi_ipc_priv *)LIBGGI_PRIVATE(vis))
