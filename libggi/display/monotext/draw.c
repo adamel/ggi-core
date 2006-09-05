@@ -291,7 +291,7 @@ int GGI_monotext_setorigin(struct ggi_visual *vis, int x, int y)
 
 	int err;
 	
-	if ((err = ggiSetOrigin(priv->parent->stem, x, y)) != 0)
+	if ((err = ggiSetOrigin(priv->parent, x, y)) != 0)
 		return err;
 
 	vis->origin_x=x;

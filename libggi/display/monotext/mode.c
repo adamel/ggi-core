@@ -368,5 +368,5 @@ GGI_monotext_flush(struct ggi_visual *vis, int x, int y, int w, int h, int tryfl
 		return err;
 	}
 
-	return _ggiInternFlush(priv->parent, x, y, w, h, tryflag);
+	return _ggiInternFlush(GGI_VISUAL(priv->parent), x, y, w, h, tryflag);
 }

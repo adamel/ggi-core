@@ -95,7 +95,7 @@ ggifunc_setorigin	GGI_monotext_setorigin;
 ggifunc_setPalette	GGI_monotext_setPalette;
 
 typedef struct ggi_monotext_priv {
-	struct ggi_visual *parent;
+	ggi_visual_t parent;
 
 	int flags;
 	int parent_gt;
