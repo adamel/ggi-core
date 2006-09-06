@@ -458,7 +458,7 @@ int _ggi_monotextOpen(struct ggi_visual *vis)
 	/* set the parent mode */
 	rc = ggiSetTextMode(priv->parent, child_size.x, child_size.y, 
 		child_size.x, child_size.y, GGI_AUTO, GGI_AUTO,
-		(unsigned)(priv->parent_gt));
+		priv->parent_gt.graphtype);
 	if (rc < 0) {
 		DPRINT("Couldn't set child graphic mode.\n");
 		return rc;
