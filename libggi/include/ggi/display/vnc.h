@@ -60,6 +60,7 @@ typedef struct {
 	uint16_t encoding_count;
 	ggi_vnc_encode *encode;
 
+	int copy_rect;
 	void *zlib_ctx;
 	void *zrle_ctx;
 
@@ -69,6 +70,7 @@ typedef struct {
 	ggi_rect dirty;
 	ggi_rect fdirty;
 	ggi_rect update;
+	ggi_coord origin;
 
 	uint8_t challenge[16];
 } ggi_vnc_client;
