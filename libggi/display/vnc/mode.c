@@ -121,10 +121,6 @@ GGI_vnc_flush(struct ggi_visual *vis,
 
 	int res = _ggiFlushRegion(priv->fb, x, y, w, h);
 
-	if (vis->d_frame_num != vis->w_frame_num)
-		/* flushing invisible frame, who cares... */
-		return res;
-
 	if (!client)
 		return res;
 
