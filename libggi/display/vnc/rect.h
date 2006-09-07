@@ -171,6 +171,12 @@ ggi_rect_shift(ggi_rect *r, ggi_coord *c)
 	ggi_rect_shift_xy(r, c->x, c->y);
 }
 
+static inline void
+ggi_rect_antishift(ggi_rect *r, ggi_coord *c)
+{
+	ggi_rect_shift_xy(r, -c->x, -c->y);
+}
+
 static inline int
 ggi_rect_width(ggi_rect *r)
 {
