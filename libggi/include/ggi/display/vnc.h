@@ -39,7 +39,7 @@ typedef struct {
 	ggi_coord br;
 } ggi_rect;
 
-typedef void (ggi_vnc_encode)(struct ggi_visual *vis, ggi_rect *update);
+typedef int (ggi_vnc_encode)(struct ggi_visual *vis, ggi_rect *update);
 
 typedef struct {
 	unsigned char *buf;
