@@ -48,11 +48,17 @@
 static const char* driver  = "input-vnc";
 static const char* version = "0.1.0";
 
+typedef struct client_t {
+	GG_LIST_ENTRY(client_t) others;
+	int fd;
+	uint32_t nerve;
+	uint32_t wnerve;
+} vnc_client;
+
 typedef struct vnc_hook
 {
 	int sfd;
-	int cfd;
-	int cwfd;
+	GG_LIST_HEAD(clients, client_t) clients;
 
 	gii_vnc_new_client *new_client;
 	gii_vnc_client_data *client_data;
@@ -61,8 +67,6 @@ typedef struct vnc_hook
 
 	uint32_t origin;
 	uint32_t server_nerve;
-	uint32_t client_nerve;
-	uint32_t client_wnerve;
 
 	uint8_t buttons;
 } vnc_priv;
@@ -74,14 +78,15 @@ GII_vnc_add_cfd(void *arg, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
+	vnc_client *client;
 
 	DPRINT("add_cfd(%d)\n", fd);
 
-	if (priv->cfd != -1)
-		return;
-
-	priv->cfd = fd;
-	giiSetNerveReadFD(src, &priv->client_nerve, fd);
+	client = malloc(sizeof(*client));
+	client->fd = fd;
+	client->wnerve = 0;
+	GG_LIST_INSERT_HEAD(&priv->clients, client, others);
+	giiSetNerveReadFD(src, &client->nerve, fd);
 }
 
 static void
@@ -89,14 +94,21 @@ GII_vnc_del_cfd(void *arg, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
+	vnc_client *client;
 
 	DPRINT("del_cfd(%d)\n", fd);
 
-	if (priv->cfd == -1)
+	GG_LIST_FOREACH(client, &priv->clients, others) {
+		if (client->fd == fd)
+			break;
+	}
+	if (!client)
 		return;
 
-	priv->cfd = -1;
-	giiCutNerve(src, &priv->client_nerve);
+	giiCutNerve(src, &client->nerve);
+	giiCutNerve(src, &client->wnerve);
+	GG_LIST_REMOVE(client, others);
+	free(client);
 }
 
 static void
@@ -104,14 +116,18 @@ GII_vnc_add_cwfd(void *arg, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
+	vnc_client *client;
 
 	DPRINT("add_cwfd(%d)\n", fd);
 
-	if (priv->cwfd != -1)
+	GG_LIST_FOREACH(client, &priv->clients, others) {
+		if (client->fd == fd)
+			break;
+	}
+	if (!client)
 		return;
 
-	priv->cwfd = fd;
-	giiSetNerveFD(src, &priv->client_wnerve, fd, GII_NERVE_FD_WRITE);
+	giiSetNerveFD(src, &client->wnerve, fd, GII_NERVE_FD_WRITE);
 }
 
 static void
@@ -119,14 +135,19 @@ GII_vnc_del_cwfd(void *arg, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
+	vnc_client *client;
 
 	DPRINT("del_cwfd(%d)\n", fd);
 
-	if (priv->cwfd == -1)
+	GG_LIST_FOREACH(client, &priv->clients, others) {
+		if (client->fd == fd)
+			break;
+	}
+	if (!client)
 		return;
 
-	priv->cwfd = -1;
-	giiCutNerve(src, &priv->client_wnerve);
+	giiCutNerve(src, &client->wnerve);
+	client->wnerve = 0;
 }
 
 static uint32_t map_key(uint32_t key)
@@ -230,38 +251,21 @@ static int
 GII_vnc_poll(struct gii_source *src)
 {
 	vnc_priv *priv = VNC_PRIV(src);
-	fd_set fds;
-	struct timeval tv;
+	vnc_client *client;
 
 	DPRINT("poll(%p)\n", src);
 
-	if (priv->cwfd == -1)
-		goto check_read;
+	GG_LIST_FOREACH(client, &priv->clients, others) {
+		if (client->wnerve)
+			priv->write_client(priv->usr_ctx, client->fd);
+		if (client->nerve)
+			priv->client_data(priv->usr_ctx, client->fd);
+	}
 
-	FD_ZERO(&fds);
-	FD_SET(priv->cwfd, &fds);
-	tv.tv_sec = tv.tv_usec = 0;
-	if (select(priv->cwfd + 1, NULL, &fds, NULL, &tv) == 1)
-		priv->write_client(priv->usr_ctx, priv->cwfd);
-
-check_read:
-	if (priv->cfd == -1)
-		goto check_server;
-
-	FD_ZERO(&fds);
-	FD_SET(priv->cfd, &fds);
-	tv.tv_sec = tv.tv_usec = 0;
-	if (select(priv->cfd + 1, &fds, NULL, NULL, &tv) == 1)
-		priv->client_data(priv->usr_ctx, priv->cfd);
-
-check_server:
 	if (priv->sfd == -1)
 		goto out;
 
-	FD_ZERO(&fds);
-	FD_SET(priv->sfd, &fds);
-	tv.tv_sec = tv.tv_usec = 0;
-	if (select(priv->sfd + 1, &fds, NULL, NULL, &tv) == 1)
+	if (priv->server_nerve)
 		priv->new_client(priv->usr_ctx);
 
 out:
@@ -327,8 +331,7 @@ GIIdl_vnc(struct gii_source *src,
 	}
 
 	priv->sfd          = vncarg->sfd;
-	priv->cfd          = -1;
-	priv->cwfd         = -1;
+	GG_LIST_INIT(&priv->clients);
 
 	priv->new_client   = vncarg->new_client;
 	priv->client_data  = vncarg->client_data;
