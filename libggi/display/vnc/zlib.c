@@ -145,8 +145,7 @@ GGI_vnc_zlib_open(int level)
 void
 GGI_vnc_zlib_close(struct zlib_ctx_t *ctx)
 {
-	if (ctx->wbuf.buf)
-		free(ctx->wbuf.buf);
+	free(ctx->wbuf.buf);
 	deflateEnd(&ctx->zstr);
 	free(ctx);
 }
