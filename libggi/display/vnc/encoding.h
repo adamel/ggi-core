@@ -37,6 +37,11 @@ int GGI_vnc_buf_reserve(ggi_vnc_buf *buf, int limit);
 
 ggi_vnc_encode GGI_vnc_raw;
 ggi_vnc_encode GGI_vnc_copyrect_pan;
+ggi_vnc_encode GGI_vnc_hextile;
+
+struct hextile_ctx_t;
+struct hextile_ctx_t *GGI_vnc_hextile_open(void);
+void GGI_vnc_hextile_close(struct hextile_ctx_t *ctx);
 
 #ifdef HAVE_ZLIB
 

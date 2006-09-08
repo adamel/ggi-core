@@ -61,6 +61,7 @@ typedef struct {
 	ggi_vnc_encode *encode;
 
 	int copy_rect;
+	void *hextile_ctx;
 	void *zlib_ctx;
 	void *zrle_ctx;
 
