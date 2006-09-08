@@ -39,6 +39,7 @@
  **
  **************************************************/
 
+
 #ifndef MIN
 #define MIN(a, b)  ((a) < (b) ? (a) : (b))
 #endif
@@ -69,6 +70,7 @@
  **  MonoText private data
  **
  ****************************************************/
+
 
 typedef struct ggi_monotext_priv {
 	int flags;
