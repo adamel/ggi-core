@@ -108,10 +108,8 @@ ggifunc_dlinit GGIdl_mansync;
 #ifdef BUILTIN_DISPLAY_MEMORY
 ggifunc_dlinit GGIdl_memory;
 #endif
-#ifdef BUILTIN_DISPLAY_MONOTEXT
-ggifunc_dlinit GGIdl_monotext;
-#endif
 #ifdef BUILTIN_DISPLAY_PALEMU
+ggifunc_dlinit GGIdl_monotext;
 ggifunc_dlinit GGIdl_palemu;
 #endif
 #ifdef BUILTIN_DISPLAY_QUARTZ
@@ -253,10 +251,8 @@ static struct target _targets[] = {
 #ifdef BUILTIN_DISPLAY_MEMORY
         { "GGIdl_memory", &GGIdl_memory },
 #endif
-#ifdef BUILTIN_DISPLAY_MONOTEXT
-        { "GGIdl_monotext", &GGIdl_monotext },
-#endif
 #ifdef BUILTIN_DISPLAY_PALEMU
+        { "GGIdl_monotext", &GGIdl_monotext },
         { "GGIdl_palemu", &GGIdl_palemu },
 #endif
 #ifdef BUILTIN_DISPLAY_QUARTZ

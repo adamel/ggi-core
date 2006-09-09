@@ -298,3 +298,32 @@ int GGIdl_palemu(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
+
+EXPORTFUNC
+int GGIdl_monotext(int func, void **funcptr);
+
+int GGIdl_monotext(int func, void **funcptr)
+{
+	ggifunc_open **openptr;
+	ggifunc_exit **exitptr;
+	ggifunc_close **closeptr;
+
+	switch (func) {
+	case GGIFUNC_open:
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		exitptr = (ggifunc_exit **)funcptr;
+		*exitptr = GGIexit;
+		return 0;
+	case GGIFUNC_close:
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
