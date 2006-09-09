@@ -75,7 +75,11 @@ typedef struct ggi_palemu_priv {
 	int flags;
 
 	ggi_visual_t parent;
-	ggi_mode mode;
+	ggi_mode parent_mode;
+
+	ggi_coord size;
+	ggi_coord accuracy;
+	ggi_coord squish;
 
 	/* framebuffer */
 	void *fb_ptr;
