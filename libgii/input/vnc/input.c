@@ -72,6 +72,12 @@ typedef struct vnc_hook
 } vnc_priv;
 
 #define VNC_PRIV(inp)  ((vnc_priv *) inp->priv)
+#define client_FOREACH(client, priv) \
+	GG_LIST_FOREACH(client, &(priv)->clients, others)
+#define client_INSERT(priv, client) \
+	GG_LIST_INSERT_HEAD(&(priv)->clients, client, others)
+#define client_REMOVE(client) \
+	GG_LIST_REMOVE(client, others)
 
 static void
 GII_vnc_add_cfd(void *arg, int fd)
@@ -85,7 +91,7 @@ GII_vnc_add_cfd(void *arg, int fd)
 	client = malloc(sizeof(*client));
 	client->fd = fd;
 	client->wnerve = 0;
-	GG_LIST_INSERT_HEAD(&priv->clients, client, others);
+	client_INSERT(priv, client);
 	giiSetNerveReadFD(src, &client->nerve, fd);
 }
 
@@ -98,7 +104,7 @@ GII_vnc_del_cfd(void *arg, int fd)
 
 	DPRINT("del_cfd(%d)\n", fd);
 
-	GG_LIST_FOREACH(client, &priv->clients, others) {
+	client_FOREACH(client, priv) {
 		if (client->fd == fd)
 			break;
 	}
@@ -107,7 +113,7 @@ GII_vnc_del_cfd(void *arg, int fd)
 
 	giiCutNerve(src, &client->nerve);
 	giiCutNerve(src, &client->wnerve);
-	GG_LIST_REMOVE(client, others);
+	client_REMOVE(client);
 	free(client);
 }
 
@@ -120,7 +126,7 @@ GII_vnc_add_cwfd(void *arg, int fd)
 
 	DPRINT("add_cwfd(%d)\n", fd);
 
-	GG_LIST_FOREACH(client, &priv->clients, others) {
+	client_FOREACH(client, priv) {
 		if (client->fd == fd)
 			break;
 	}
@@ -139,7 +145,7 @@ GII_vnc_del_cwfd(void *arg, int fd)
 
 	DPRINT("del_cwfd(%d)\n", fd);
 
-	GG_LIST_FOREACH(client, &priv->clients, others) {
+	client_FOREACH(client, priv) {
 		if (client->fd == fd)
 			break;
 	}
@@ -255,20 +261,16 @@ GII_vnc_poll(struct gii_source *src)
 
 	DPRINT("poll(%p)\n", src);
 
-	GG_LIST_FOREACH(client, &priv->clients, others) {
+	client_FOREACH(client, priv) {
 		if (client->wnerve)
 			priv->write_client(priv->usr_ctx, client->fd);
 		if (client->nerve)
 			priv->client_data(priv->usr_ctx, client->fd);
 	}
 
-	if (priv->sfd == -1)
-		goto out;
-
-	if (priv->server_nerve)
+	if (priv->sfd != -1 && priv->server_nerve)
 		priv->new_client(priv->usr_ctx);
 
-out:
 	DPRINT("poll(%p) exit\n", src);
 	return GGI_OK;
 }
