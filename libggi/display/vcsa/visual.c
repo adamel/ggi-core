@@ -265,6 +265,10 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	return 0;
 
   out_closefd:
+	if (priv->kbd_inp != NULL)
+		ggCloseModule(priv->kbd_inp);
+	if (priv->ms_inp != NULL)
+		ggCloseModule(priv->ms_inp);
 	close(LIBGGI_FD(vis));
   out_freegc:
 	free(LIBGGI_GC(vis));
