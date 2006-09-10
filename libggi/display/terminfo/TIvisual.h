@@ -58,8 +58,8 @@ struct TIhooks {
 	chtype color16_table[256];
 	chtype charmap[256];
 	struct ggi_visual *vis;
-	int physzflags;
-	ggi_coord physz;
+
+	PHYSZ_DATA
 };
 
 #define TERMINFO_PRIV(vis)	((struct TIhooks *)LIBGGI_PRIVATE(vis))
