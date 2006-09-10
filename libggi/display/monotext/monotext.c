@@ -368,7 +368,7 @@ static inline void get_source_lines(struct ggi_visual *vis, int x, int y, int w,
 	}
 }
 
-int _ggi_monotextUpdate(struct ggi_visual *vis, int x, int y, int w, int h)
+int _ggi_monotext_update(struct ggi_visual *vis, int x, int y, int w, int h)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
@@ -406,7 +406,7 @@ int _ggi_monotextUpdate(struct ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int _ggi_monotextFlush(struct ggi_visual *vis)
+int _ggi_monotext_flush(struct ggi_visual *vis)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
@@ -432,7 +432,7 @@ int _ggi_monotextFlush(struct ggi_visual *vis)
 	return 0;
 }
 
-int _ggi_monotextOpen(struct ggi_visual *vis)
+int _ggi_monotext_open(struct ggi_visual *vis)
 {
 	int rc;
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
@@ -498,7 +498,7 @@ int _ggi_monotextOpen(struct ggi_visual *vis)
 	 * long delays at startup.
 	 */
 
-	 memset(greyblock_to_ascii, 255, sizeof(greyblock_to_ascii));
+	memset(greyblock_to_ascii, 255, sizeof(greyblock_to_ascii));
 
 
 	/* clear the 'dirty region' */
@@ -511,7 +511,7 @@ int _ggi_monotextOpen(struct ggi_visual *vis)
 	return 0;
 }
 
-int _ggi_monotextClose(struct ggi_visual *vis)
+int _ggi_monotext_close(struct ggi_visual *vis)
 {
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
