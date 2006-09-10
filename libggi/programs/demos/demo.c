@@ -468,6 +468,7 @@ int main(int argc, char **argv)
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
 			prog);
+		ggDelStem(vis);
 		ggiExit();
 		exit(1);
 	}
