@@ -101,6 +101,8 @@ typedef struct {
 	unsigned long cooked_key[32];
 	unsigned long randomizer[32];
 
+	int copyrect;
+	int hextile;
 	int zlib_level;
 	int zrle_level;
 
