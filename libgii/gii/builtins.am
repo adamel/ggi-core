@@ -93,6 +93,9 @@ if BUILTIN_INPUT_VNC
 builtins_libs += ${inputdir}/vnc/libvnc.la
 endif
 
+if BUILTIN_INPUT_TERMINFO
+builtins_libs += ${inputdir}/terminfo/libterminfo.la
+endif
 
 
 #

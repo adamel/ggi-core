@@ -4,7 +4,7 @@ inputlibdir = ${libdir}/${ggi_subdir}/input
 EXTRA_LTLIBRARIES = null.la file.la ipaq_touchscreen.la zaurus.la \
 	tcp.la stdin.la x.la mouse.la linux_mouse.la linux_joy.la linux_kbd.la \
 	linux_evdev.la spaceorb.la vgl.la dxinput.la pcjoy.la lk201.la \
-	kii.la cocoa.la quartz.la ipc.la vnc.la
+	kii.la cocoa.la quartz.la ipc.la vnc.la terminfo.la
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
 libgii = ${top_builddir}/gii/libgii.la
@@ -141,6 +141,11 @@ vnc_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/vnc/EXPSYMS
 
+terminfo_la_LIBADD = ${top_builddir}/input/terminfo/libterminfo.la ${libgii}
+terminfo_la_SOURCES =
+terminfo_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/terminfo/EXPSYMS
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

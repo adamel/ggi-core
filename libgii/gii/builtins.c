@@ -115,6 +115,9 @@ giifunc_dlinit GIIdl_ipc;
 #ifdef BUILTIN_INPUT_VNC
 giifunc_dlinit GIIdl_vnc;
 #endif
+#ifdef BUILTIN_INPUT_TERMINFO
+giifunc_dlinit GIIdl_terminfo;
+#endif
 
 struct target { 
 	const char     *target;
@@ -203,6 +206,9 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_INPUT_VNC
 	{ "input-vnc",                &GIIdl_vnc },
+#endif
+#ifdef BUILTIN_INPUT_TERMINFO
+	{ "input-terminfo",           &GIIdl_terminfo },
 #endif
 	{ NULL, NULL }
 };

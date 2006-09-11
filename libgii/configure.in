@@ -47,13 +47,14 @@ DEMOS=""
 dnl Common usable Targets
 build_file_input="auto"
 build_kii_input="auto"
+build_ipc_input="auto"
 build_mouse_input="auto"
 build_null_input="auto"
 build_stdin_input="auto"
 build_tcp_input="auto"
+build_terminfo_input="auto"
 build_vnc_input="auto"
 build_x_input="auto"
-build_ipc_input="auto"
 
 
 dnl FreeBSD specific Targets
@@ -154,6 +155,9 @@ build_zaurus_ts_input=$enableval)
 AC_ARG_ENABLE(tcp,
 [  --disable-tcp           don't build the tcp inputlib],
 build_tcp_input=$enableval)
+AC_ARG_ENABLE(terminfo,
+[  --disable-terminfo      don't build the terminfo inputlib],
+build_terminfo_input=$enableval)
 AC_ARG_ENABLE(stdin,
 [  --disable-stdin         don't build the stdin inputlib],
 build_stdin_input=$enableval)
@@ -337,6 +341,33 @@ if test "$ac_cv_header_sys_socket_h" = "yes"; then
 			[Define if socklen_t type is supported.])],[AC_MSG_RESULT(no)])
 fi
 
+if test "x$build_terminfo_input" != "xno"; then
+  curseslib=""
+  AC_CHECK_HEADER(ncurses.h,
+	[AC_DEFINE([HAVE_NCURSES_H], [1],
+		[Define if you have the <ncurses.h> header file])
+	curseslib="ncurses"],[
+  AC_CHECK_HEADER(ncurses/ncurses.h,
+	[AC_DEFINE([HAVE_NCURSES_NCURSES_H], [1],
+		[Define if you have the <ncurses/ncurses.h> header file])
+	curseslib="ncurses"],[
+  AC_CHECK_HEADER(curses.h,
+	[AC_DEFINE([HAVE_CURSES_H], [1],
+		[Define if you have the <curses.h> header file])
+	curseslib="curses"],[
+	build_terminfo_input="no"])])])
+  if test -n "$curseslib"; then
+	terminfolibs=""
+	AC_CHECK_LIB($curseslib, set_term,
+		terminfolibs="-l$curseslib",
+		build_terminfo_input="no")
+	AC_CHECK_LIB($curseslib, mvwaddchnstr,
+		foo=bar, build_terminfo_input="no")
+	AC_SUBST(terminfolibs)
+  else
+	build_terminfo_input="no"
+  fi
+fi
 
 dnl Hack for cross-compiling to win32
 if test "$CC" = "i386-mingw32-gcc"; then
@@ -761,6 +792,11 @@ GGI_CHECK_TARGET(input-tcp, build_tcp_input,
 		BUILTIN_INPUT_TCP, [], [TCPCONV="libtcpconv.la"])
 
 
+GGI_CHECK_TARGET(input-terminfo, build_terminfo_input,
+		INPUTSUBDIRS, INPUTMODULES, terminfo, terminfo.la,
+		BUILTIN_INPUT_TERMINFO)
+
+
 GGI_CHECK_TARGET(input-vgl, build_vgl_input,
 		INPUTSUBDIRS, INPUTMODULES, vgl, vgl.la,
 		BUILTIN_INPUT_VGL)
@@ -1002,6 +1038,7 @@ input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/linux_evdev/Makefile
 input/ipaq_touchscreen/Makefile
+input/terminfo/Makefile
 input/touchscreen/Makefile
 input/spaceorb/Makefile
 input/vgl/Makefile
