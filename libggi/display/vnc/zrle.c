@@ -1161,7 +1161,7 @@ tile_32(uint8_t **buf, uint8_t *src8, int xs, int ys, int stride, int rev)
 		/* raw */
 		if (!rev) {
 			for (y = 0; y < ys; ++y) {
-				memcpy(dst, src, xs * 2);
+				memcpy(dst, src, xs * 4);
 				src += stride + xs;
 				dst += xs * 4;
 			}
