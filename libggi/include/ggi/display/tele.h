@@ -44,7 +44,7 @@ typedef struct {
 	long wait_type;
 	long wait_sequence;
 
-	gii_input *input;
+	struct gg_module *input;
 
 	int width, height;  /* for generating evExpose events */
 } ggi_tele_priv;
