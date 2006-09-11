@@ -134,7 +134,7 @@ static int _GGI_terminfo_loadstubs(struct ggi_visual *vis)
 		}
 	}
 
-	ggiIndicateChange(vis, GGI_CHG_APILIST);
+	ggiIndicateChange(vis->stem, GGI_CHG_APILIST);
 
 	return 0;
 }
