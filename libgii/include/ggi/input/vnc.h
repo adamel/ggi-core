@@ -33,10 +33,10 @@
 typedef void (gii_vnc_new_client)(void *arg);
 typedef void (gii_vnc_client_data)(void *arg, int fd);
 typedef void (gii_vnc_write_client)(void *arg, int fd);
-typedef void (gii_vnc_add_cfd)(void *arg, int fd);
-typedef void (gii_vnc_del_cfd)(void *arg, int fd);
-typedef void (gii_vnc_add_cwfd)(void *arg, int fd);
-typedef void (gii_vnc_del_cwfd)(void *arg, int fd);
+typedef void (gii_vnc_add_cfd)(void *arg, void *ctx, int fd);
+typedef void (gii_vnc_del_cfd)(void *arg, void *ctx, int fd);
+typedef void (gii_vnc_add_cwfd)(void *arg, void *ctx, int fd);
+typedef void (gii_vnc_del_cwfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_key)(void *arg, int down, uint32_t key);
 typedef void (gii_vnc_pointer)(void *arg, uint8_t mask, uint16_t x, uint16_t y);
 

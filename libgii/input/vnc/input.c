@@ -50,7 +50,9 @@ static const char* version = "0.1.0";
 
 typedef struct client_t {
 	GG_LIST_ENTRY(client_t) others;
+	void *ctx;
 	int fd;
+	int wfd;
 	uint32_t nerve;
 	uint32_t wnerve;
 } vnc_client;
@@ -80,7 +82,7 @@ typedef struct vnc_hook
 	GG_LIST_REMOVE(client, others)
 
 static void
-GII_vnc_add_cfd(void *arg, int fd)
+GII_vnc_add_cfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
@@ -89,6 +91,7 @@ GII_vnc_add_cfd(void *arg, int fd)
 	DPRINT("add_cfd(%d)\n", fd);
 
 	client = malloc(sizeof(*client));
+	client->ctx = ctx;
 	client->fd = fd;
 	client->wnerve = 0;
 	client_INSERT(priv, client);
@@ -96,7 +99,7 @@ GII_vnc_add_cfd(void *arg, int fd)
 }
 
 static void
-GII_vnc_del_cfd(void *arg, int fd)
+GII_vnc_del_cfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
@@ -105,7 +108,7 @@ GII_vnc_del_cfd(void *arg, int fd)
 	DPRINT("del_cfd(%d)\n", fd);
 
 	client_FOREACH(client, priv) {
-		if (client->fd == fd)
+		if (client->ctx == ctx)
 			break;
 	}
 	if (!client)
@@ -118,7 +121,7 @@ GII_vnc_del_cfd(void *arg, int fd)
 }
 
 static void
-GII_vnc_add_cwfd(void *arg, int fd)
+GII_vnc_add_cwfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
@@ -127,17 +130,18 @@ GII_vnc_add_cwfd(void *arg, int fd)
 	DPRINT("add_cwfd(%d)\n", fd);
 
 	client_FOREACH(client, priv) {
-		if (client->fd == fd)
+		if (client->ctx == ctx)
 			break;
 	}
 	if (!client)
 		return;
 
+	client->wfd = fd;
 	giiSetNerveFD(src, &client->wnerve, fd, GII_NERVE_FD_WRITE);
 }
 
 static void
-GII_vnc_del_cwfd(void *arg, int fd)
+GII_vnc_del_cwfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
@@ -146,7 +150,7 @@ GII_vnc_del_cwfd(void *arg, int fd)
 	DPRINT("del_cwfd(%d)\n", fd);
 
 	client_FOREACH(client, priv) {
-		if (client->fd == fd)
+		if (client->ctx == ctx)
 			break;
 	}
 	if (!client)
@@ -263,9 +267,9 @@ GII_vnc_poll(struct gii_source *src)
 
 	client_FOREACH(client, priv) {
 		if (client->wnerve)
-			priv->write_client(priv->usr_ctx, client->fd);
+			priv->write_client(client->ctx, client->wfd);
 		if (client->nerve)
-			priv->client_data(priv->usr_ctx, client->fd);
+			priv->client_data(client->ctx, client->fd);
 	}
 
 	if (priv->sfd != -1 && priv->server_nerve)
