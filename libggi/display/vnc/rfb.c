@@ -1251,6 +1251,11 @@ GGI_vnc_new_client_finish(struct ggi_visual *vis, int cfd, int cwfd)
 	flags = fcntl(client->cfd, F_GETFL);
 	fcntl(client->cfd, F_SETFL, flags | O_NONBLOCK);
 
+	if (cfd != cwfd) {
+		flags = fcntl(client->cwfd, F_GETFL);
+		fcntl(client->cwfd, F_SETFL, flags | O_NONBLOCK);
+	}
+
 	client->action = vnc_client_version;
 
 	/* Support max protocol version 3.8 */
