@@ -76,6 +76,10 @@ typedef struct vnc_hook
 #define VNC_PRIV(inp)  ((vnc_priv *) inp->priv)
 #define client_FOREACH(client, priv) \
 	GG_LIST_FOREACH(client, &(priv)->clients, others)
+#define client_FIRST(priv) \
+	GG_LIST_FIRST(&(priv)->clients)
+#define client_NEXT(client) \
+	GG_LIST_NEXT(client, others)
 #define client_INSERT(priv, client) \
 	GG_LIST_INSERT_HEAD(&(priv)->clients, client, others)
 #define client_REMOVE(client) \
@@ -262,12 +266,17 @@ GII_vnc_poll(struct gii_source *src)
 {
 	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
+	vnc_client *next;
 
 	DPRINT("poll(%p)\n", src);
 
-	client_FOREACH(client, priv) {
-		if (client->wnerve)
-			priv->write_client(client->ctx, client->wfd);
+	for (client = client_FIRST(priv); client; client = next) {
+		next = client_NEXT(client);
+		if (client->wnerve) {
+			if (priv->write_client(client->ctx, client->wfd))
+				/* client has been closed, don't touch */
+				continue;
+		}
 		if (client->nerve)
 			priv->client_data(client->ctx, client->fd);
 	}
