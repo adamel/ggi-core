@@ -182,7 +182,7 @@ write_client(ggi_vnc_client *client, ggi_vnc_buf *buf)
 	}
 
 again:
-	res = write(client->cfd, buf->buf + buf->pos, buf->size - buf->pos);
+	res = write(client->cwfd, buf->buf + buf->pos, buf->size - buf->pos);
 
 	if (res == buf->size - buf->pos) {
 		/* DPRINT("complete write\n"); */
