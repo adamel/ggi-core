@@ -215,8 +215,8 @@ GGIopen(struct ggi_visual *vis,
 		goto out_delstem;
 	priv->fb = STEM_API_DATA(stem, libggi, struct ggi_visual *);
 
-	if (options[OPT_client].result[0] == '\0' || 
-	    options[OPT_stdio].result[0] != 'n') {
+	if (options[OPT_client].result[0] == '\0' &&
+	    options[OPT_stdio].result[0] == 'n') {
 		priv->sfd = socket(PF_INET, SOCK_STREAM, IPPROTO_IP);
 		if (priv->sfd == -1) {
 			err = GGI_ENODEVICE;
