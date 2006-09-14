@@ -278,7 +278,13 @@ GII_vnc_poll(struct gii_source *src)
 				continue;
 		}
 		if (client->nerve)
-			priv->client_data(client->ctx, client->fd);
+			if (priv->client_data(client->ctx, client->fd))
+				/* client has been closed, don't touch */
+				continue;
+		/* client still here, but other clients might have
+		 * disappeared. Reevaluate next just in case...
+		 */
+		next = client_NEXT(client);
 	}
 
 	if (priv->sfd != -1 && priv->server_nerve)
