@@ -166,6 +166,11 @@ close_client(ggi_vnc_client *client)
 	GG_LIST_REMOVE(client, siblings);
 
 	free(client);
+
+	if (priv->kill_on_last_disconnect) {
+		if (GG_LIST_EMPTY(&priv->clients))
+			ggPanic("No VNC clients, exiting...\n");
+	}
 }
 
 static int

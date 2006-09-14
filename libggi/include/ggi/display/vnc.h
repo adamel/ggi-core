@@ -102,6 +102,8 @@ typedef struct {
 	unsigned long cooked_key[32];
 	unsigned long randomizer[32];
 
+	int kill_on_last_disconnect;
+
 	int copyrect;
 	int hextile;
 	int zlib_level;
