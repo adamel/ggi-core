@@ -879,7 +879,6 @@ int
 giiSetEventMask(gii_input stem, gii_event_mask evm)
 {
 	struct gii_source *src;
-	int rc = -1;
 	int i;
 	struct gii_input  *inp;
 	
@@ -917,7 +916,7 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	if (_gii_threadsafe)
 		ggUnlock(inp->queue.mutex);
 	
-	return rc;
+	return GGI_OK;
 }
 
 gii_event_mask
