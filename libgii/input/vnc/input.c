@@ -266,25 +266,38 @@ GII_vnc_poll(struct gii_source *src)
 {
 	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
-	vnc_client *next;
 
 	DPRINT("poll(%p)\n", src);
 
-	for (client = client_FIRST(priv); client; client = next) {
-		next = client_NEXT(client);
+	/* Be very careful when iterating over the clients.
+	 * Calling write_client and client_data might remove
+	 * this client and/or other clients from the list.
+	 * When the current client has been removed, there
+	 * is no record of if the next client has also been
+	 * removed. So, be defensive and restart the whole
+	 * iteration when the current client has been closed.
+	 * Zero out nerves as we go along, so that an active
+	 * nerve is only handled once when this happens.
+	 */
+	client = client_FIRST(priv);
+	while (client) {
 		if (client->wnerve) {
-			if (priv->write_client(client->ctx, client->wfd))
+			client->wnerve = 0;
+			if (priv->write_client(client->ctx, client->wfd)) {
 				/* client has been closed, don't touch */
+				client = client_FIRST(priv);
 				continue;
+			}
 		}
-		if (client->nerve)
-			if (priv->client_data(client->ctx, client->fd))
+		if (client->nerve) {
+			client->nerve = 0;
+			if (priv->client_data(client->ctx, client->fd)) {
 				/* client has been closed, don't touch */
+				client = client_FIRST(priv);
 				continue;
-		/* client still here, but other clients might have
-		 * disappeared. Reevaluate next just in case...
-		 */
-		next = client_NEXT(client);
+			}
+		}
+		client = client_NEXT(client);
 	}
 
 	if (priv->sfd != -1 && priv->server_nerve)
