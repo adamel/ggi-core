@@ -925,6 +925,7 @@ int main(int argc, char **argv)
 		ggiFlush(vis);
 	} while (! quit);
 
+	ggiClose(vis);
 	ggDelStem(vis);
 	ggiExit();
 	giiExit();
