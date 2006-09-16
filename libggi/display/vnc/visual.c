@@ -61,6 +61,7 @@
 	VNC_OPTION(hextile,  "")           \
 	VNC_OPTION(kold,     "no")         \
 	VNC_OPTION(passwd,   "")           \
+	VNC_OPTION(physz,    "0,0")         \
 	VNC_OPTION(server,   "default")    \
 	VNC_OPTION(stdio,    "no")         \
 	VNC_OPTION(title,    "GGI on vnc") \
@@ -97,6 +98,7 @@ GGIopen(struct ggi_visual *vis,
 	struct gg_stem *stem;
 	struct gg_module *inp = NULL;
 	struct gg_api *gii;
+	char *display_memory;
 
 	DPRINT_MISC("coming up (args='%s').\n", args);
 
@@ -217,7 +219,17 @@ GGIopen(struct ggi_visual *vis,
 	err = ggiAttach(stem);
 	if (err != GGI_OK)
 		goto out_delstem;
-	err = ggiOpen(stem, "display-memory");
+
+	display_memory = malloc(22 + strlen(options[OPT_physz].result) + 1);
+	if (!display_memory) {
+		err = GGI_ENOMEM;
+		goto out_delstem;
+	}
+	strcpy(display_memory, "display-memory:-physz=");
+	strcat(display_memory, options[OPT_physz].result);
+
+	err = ggiOpen(stem, display_memory);
+	free(display_memory);
 	if (err != GGI_OK)
 		goto out_delstem;
 	priv->fb = STEM_API_DATA(stem, libggi, struct ggi_visual *);
