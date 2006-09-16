@@ -781,6 +781,7 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 {
 	struct gii_input  *inp1, *inp2;
 	struct gii_source *src;
+	struct gii_device *dev;
 	int res;
 	
 	DPRINT_MISC("giiTransfer(%p, %p, 0x%x)\n", s1, s2, target);
@@ -812,6 +813,9 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 	_updateMask(inp1);
 
 	src->impl.inp = inp2;
+
+	source_FOREACH_DEVICE(src, dev)
+		_giiSendDevInfo(src, dev);
 
 	return GGI_OK;
 }
