@@ -575,7 +575,7 @@ static int GII_keyboard_poll(struct gii_source *src)
 		perror("Linux-kbd: Error reading keyboard");
 	}
 
-	return (result == 0) ? GII_OP_DONE : GII_OP_POLLAGAIN;
+	return GII_OP_DONE;
 }
 
 
