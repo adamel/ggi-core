@@ -465,14 +465,14 @@ int GGIdl_fbdev_mach64(int func, void **funcptr)
 
 	switch (func) {
 	case GGIFUNC_open:
-		openptr = (ggifunc_open **)openptr;
+		openptr = (ggifunc_open **)funcptr;
 		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)closeptr;
+		closeptr = (ggifunc_close **)funcptr;
 		*closeptr = GGIclose;
 		return 0;
 	default:
