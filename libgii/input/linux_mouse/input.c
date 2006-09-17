@@ -295,10 +295,10 @@ static const char *parse_field(char *dst, int max, const char *src)
 static int
 _ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 {
+	int i;
 	char line[MAX_LINELEN];
 
 	while (fgets(line, MAX_LINELEN, fp) != NULL) {
-		int i;
 		for (i = 0; optnames[i] != NULL; i++) {
 			char *tmpptr, *endptr, *lineptr = line;
 			size_t len = strlen(optnames[i]);
@@ -330,11 +330,14 @@ _ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 				return GGI_ENOMEM;
 			}
 
+			DPRINT_MISC("_ggGetFileOpt: found option: %s = %s\n",
+				optnames[i], lineptr);
 			ggstrlcpy(results[i], lineptr, MAX_LINELEN);
 			return i;
 		}
 	}
 
+	DPRINT_MISC("_ggGetFileOpt: no option found\n");
 	return GGI_ENOTFOUND;
 }
 
@@ -345,7 +348,10 @@ static int get_from_file(const char *fname, char *protname, char *mdev)
 	char *optres[2];
 	
 	*protname = '\0';
+	DPRINT_MISC("get_from_file: trying to read user config file '%s'\n",
+		fname);
 	if ((fp = fopen(fname, "r")) == NULL) {
+		DPRINT_MISC("get_from_file: '%s' does not exist\n", fname);
 		return GGI_ENOFILE;
 	}
 	optres[0] = protname;
@@ -354,7 +360,7 @@ static int get_from_file(const char *fname, char *protname, char *mdev)
 	
 	fclose(fp);
 
-	return (*protname=='\0');
+	return (*protname == '\0');
 }
 
 
@@ -517,12 +523,16 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 			const char appendstr[] = "/input/linux-mouse";
 
 			dirname = ggGetUserDir();
-			snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
-			if (get_from_file(fname, protname, _devname) == 0) return;
+			snprintf(fname, sizeof(fname), "%s%s",
+				dirname, appendstr);
+			if (get_from_file(fname, protname, _devname) == 0)
+				return;
 
 			dirname = ggGetEnv(libgii, "CONFDIR");
-			snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
-			if (get_from_file(fname, protname, _devname) == 0) return;
+			snprintf(fname, sizeof(fname), "%s%s",
+				dirname, appendstr);
+			if (get_from_file(fname, protname, _devname) == 0)
+				return;
 		} while (0);
 
 		if (strncmp(_devname, "/dev/gpm", 8) == 0) {
