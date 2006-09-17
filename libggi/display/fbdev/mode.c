@@ -77,11 +77,11 @@ static void _GGI_free_dbs(struct ggi_visual *vis)
 
 static void clear_fbmem(void *mem, unsigned long len)
 {
-	unsigned long *memptr = mem;
-	long i = len / sizeof(long);
+	uint32_t *memptr = mem;
+	uint32_t i = len / sizeof(uint32_t);
 
 	while (i--) {
-		*memptr = 0;
+		*memptr++ = 0;
 	}
 }
 
