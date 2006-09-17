@@ -635,7 +635,7 @@ parser_type *_gii_mouse_parsers[] = {
 	NULL	/* Terminator */
 };
 
-static int do_parse_packet(struct gii_source*src)
+static int do_parse_packet(struct gii_source *src)
 {
 	mouse_priv *mpriv = MOUSE_PRIV(src);
 
@@ -666,7 +666,7 @@ static int do_parse_packet(struct gii_source*src)
 }
 
 
-int GII_mouse_poll(struct gii_source*src)
+int GII_mouse_poll(struct gii_source *src)
 {
 	mouse_priv *mpriv = MOUSE_PRIV(src);
 	int read_len;
@@ -682,12 +682,11 @@ int GII_mouse_poll(struct gii_source*src)
 	read_len = read(mpriv->fd, mpriv->packet_buf + mpriv->packet_len, 
 			(unsigned)read_len);
 	
-	
 	if (read_len == 0) {
 		DPRINT_EVENTS("! Mouse: EOF occured on fd: %d\n", mpriv->fd);
 		return GII_OP_CLOSE;
 	}
-	
+
 	if (errno == EAGAIN) {
 		/* Error, we try again next time */
 		return GII_OP_DONE;
