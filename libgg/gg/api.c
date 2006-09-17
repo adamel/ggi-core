@@ -542,13 +542,21 @@ ggCloseModule(struct gg_module * module)
 	
 	scope = module->scope;
 	
+	if (module->api == NULL) {
+		/* This happens, when a libggi default renderer gets
+		 * closed after the libggi display, for example.
+		 */
+		DPRINT("ggCloseModule: api == NULL\n");
+		return;
+	}
+
 	/*
 	  Only delete the scope if close returns OK.  There are cases
 	  where closing a module must fail (for example to avoid
 	  recursive call to ggCloseModule), in which case libgg must
 	  not do anything.
 	*/
-	if(module->api->ops.close(module->api, module) == GGI_OK) {
+	if (module->api->ops.close(module->api, module) == GGI_OK) {
 		
 		/* XXX publish? */
 		
