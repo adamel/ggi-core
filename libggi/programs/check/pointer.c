@@ -228,6 +228,7 @@ main(int argc, char **argv)
 	}
 
 out:
+	ggiClose(vis);
 	if (vis)
 		ggDelStem(vis);
 	ggiExit();
