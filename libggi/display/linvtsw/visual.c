@@ -466,7 +466,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		ggPanic("Target tried to use linvtsw helper in a wrong way!\n");
 	}
 
-	DPRINT_MISC("L/vtswitch: GGIdlinit(%p,...) called\n", vis);
+	DPRINT_MISC("L/vtswitch: GGIopen(%p,...) called\n", vis);
 
 	myargs->vtnum = -1;
 

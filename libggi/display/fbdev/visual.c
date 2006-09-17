@@ -546,7 +546,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggi_fbdev_priv *priv;
 	struct gg_api *gii, *ggi;
 
-	DPRINT("display-fbdev: GGIdlinit start.\n");
+	DPRINT("display-fbdev: GGIopen start.\n");
 
 	memcpy(options, optlist, sizeof(options));
 
@@ -863,7 +863,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
-	DPRINT("display-fbdev: GGIdlinit success.\n");
+	DPRINT("display-fbdev: GGIopen success.\n");
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
