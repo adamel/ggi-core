@@ -79,16 +79,15 @@ int ggLockDestroy(void *lock) {
 	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
 	int ct;
 	int dummy;
+	int ret = 0;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
-	if (pthread_mutex_destroy(l) != 0) goto busy;
-	if (pthread_cond_destroy(c) != 0) goto busy;
-	free(lock);
+	if ((pthread_mutex_destroy(l) == 0) && (pthread_cond_destroy(c) == 0))
+		free(lock);
+	else
+		ret = GGI_EBUSY;
 	pthread_setcanceltype(ct, &dummy);
-	return 0;
-busy:
-	pthread_setcanceltype(ct, &dummy);
-	return GGI_EBUSY;
+	return ret;
 }
 
 /* Cleanup handler to decrement lock->users if cancelled when waiting. */
