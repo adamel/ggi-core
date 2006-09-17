@@ -26,7 +26,6 @@ gii_conffile="libgii.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
-use_memdebug="no"
 use_conffile="yes"
 
 dnl Bleech, select(2) in winsock does not support non-network fds.
@@ -121,10 +120,6 @@ test "x$exec_prefix" = "xNONE" && exec_prefix='${prefix}'
 
 GG_INST_PATH
 GG_UNINST_PATH
-
-AC_ARG_ENABLE(memdebug,
-[  --enable-memdebug       include memory usage debugging code in LibGG],
-use_memdebug=$enableval)
 
 AC_ARG_ENABLE(filter_mouse,
 [  --disable-filter-mouse  don't build the mouse filterlib],
@@ -846,15 +841,6 @@ dnl System specific things
 if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
   AC_DEFINE(SYMBOL_UNDERSCORE, 1,
 	    [Define if symbols are prefixed with underscore])
-fi
-
-AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
-if test "$use_memdebug" = "yes"; then
-  AC_CHECK_LIB(c, __malloc_hook, 
-	       AC_DEFINE(HAVE_MALLOC_HOOK, 1,
-			 [Define if your libc has a __malloc_hook for debug])
-	       )
-  AC_DEFINE(GG_MEMDEBUG, 1, [Define if you want memory usage debugging code])
 fi
 
 

@@ -54,8 +54,6 @@ configure.
 
 On the contrary, you can slow down your machine if you think it's too fast
 
-  --enable-memdebug       include memory usage debugging code in LibGG
-
 In case you do not want some input libraries to be built, or want to force
 experimental or wrongly undetected inputlibs to be build, you can use:
 
