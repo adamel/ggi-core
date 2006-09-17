@@ -359,6 +359,7 @@ struct gii_cmddata_valinfo {
 
 /*	Exposure events give rectangles that need to be refreshed.
 */
+#define GII_CMDCODE_EXPOSE	0x20001
 typedef struct {
 
 	GII_EV_COMMON_DATA;
