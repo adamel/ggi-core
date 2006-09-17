@@ -228,9 +228,10 @@ main(int argc, char **argv)
 	}
 
 out:
-	ggiClose(vis);
-	if (vis)
+	if (vis) {
+		ggiClose(vis);
 		ggDelStem(vis);
+	}
 	ggiExit();
 	giiExit();
 
