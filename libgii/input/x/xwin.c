@@ -127,7 +127,7 @@ static int _gii_xwin_listener(void *arg, int flag, void *data)
 		fprintf(stderr, "input-xwin: received resize event\n");
 	}
 
-	if (flag & GII_CMDCODE_EXPOSE) {
+	if (flag & GII_CMDCODE_XWINEXPOSE) {
 		fprintf(stderr, "input-xwin: received expose event\n");
 	}
 	return 0;
@@ -484,7 +484,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.arg = priv->exposearg;
 
 				ggNotifyObservers(priv->observable,
-						GII_CMDCODE_EXPOSE, &expose);	
+					GII_CMDCODE_XWINEXPOSE, &expose);	
 
 				giiev.any.size = sizeof(gii_expose_event);
 				giiev.any.type = evExpose;
@@ -508,7 +508,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.arg = priv->exposearg;
 
 				ggNotifyObservers(priv->observable,
-						GII_CMDCODE_EXPOSE, &expose);
+					GII_CMDCODE_XWINEXPOSE, &expose);
 
 				giiev.any.size = sizeof(gii_expose_event);
 				giiev.any.type = evExpose;

@@ -61,7 +61,7 @@ struct gii_cmddata_resize {
 	void *arg;
 };
 
-#define GII_CMDCODE_EXPOSE		0x02
+#define GII_CMDCODE_XWINEXPOSE		(0x02 | GII_CMDFLAG_PRIVATE)
 struct gii_cmddata_expose {
 	int x, y, w, h;
 	void *arg;
