@@ -166,7 +166,7 @@ static const char *serialfailstr =
 "         Your mouse may not work as expected.\n";
 
 
-static int do_mouse_open(struct gii_source *src, char *filename,
+static int do_mouse_open(struct gii_source *src, const char *filename,
 			 int dtr, int rts, int baud)
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(src);
@@ -514,25 +514,15 @@ static void parse_mouse_specifier(const char *spec, char *protname,
 		do {
 			const char *dirname;
 			char fname[2048];
-			char appendstr[] = "/input/linux-mouse";
+			const char appendstr[] = "/input/linux-mouse";
 
 			dirname = ggGetUserDir();
-			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
-				if (get_from_file(fname, protname, _devname)
-				    == 0) {
-					return;
-				}
-			}
+			snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
+			if (get_from_file(fname, protname, _devname) == 0) return;
 
 			dirname = ggGetEnv(libgii, "CONFDIR");
-			if (strlen(dirname) + sizeof(appendstr) < 2048) {
-				snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
-				if (get_from_file(fname, protname, _devname)
-				    == 0) {
-					return;
-				}
-			}
+			snprintf(fname, sizeof(fname), "%s%s", dirname, appendstr);
+			if (get_from_file(fname, protname, _devname) == 0) return;
 		} while (0);
 
 		if (strncmp(_devname, "/dev/gpm", 8) == 0) {
