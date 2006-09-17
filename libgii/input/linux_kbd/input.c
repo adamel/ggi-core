@@ -570,14 +570,7 @@ static int GII_keyboard_poll(struct gii_source *src)
 		if (readlen != 256) break;
 	}
 
-	if (readlen == 0) {
-		/* End-of-file occured */
-		if (errno != EINTR) {
-			priv->eof = 1;
-		}
-		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
-				 priv->fd);
-	} else if (readlen < 0) {
+	if (readlen < 0) {
 		/* Error, we try again next time */
 		perror("Linux-kbd: Error reading keyboard");
 	}
