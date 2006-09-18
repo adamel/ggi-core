@@ -60,6 +60,12 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 	if (priv->memvis != NULL) {
 		ggiClose(priv->memvis->stem);
 		free(priv->fb);
+		priv->memvis = NULL;
+	}
+
+	if (priv->inp) {
+		ggCloseModule(priv->inp);
+		priv->inp = NULL;
 	}
 
 	/* Restore original screen resolution/bpp */
