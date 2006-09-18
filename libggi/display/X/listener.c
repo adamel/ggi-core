@@ -48,7 +48,7 @@ int GGI_X_listener(void *arg, int flag, void *data)
 		 */
 	}
 
-	if (flag & GII_CMDCODE_XWINEXPOSE) {
+	if ((flag & GII_CMDCODE_XWINEXPOSE) == GII_CMDCODE_XWINEXPOSE) {
 		struct gii_cmddata_expose *expose;
 
 		expose = (struct gii_cmddata_expose *)data;
