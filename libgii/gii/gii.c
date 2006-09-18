@@ -1127,7 +1127,7 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	DPRINT_CORE("_giiCloseModule(%p)\n",src);
 
 	if(src->flags & GII_SRCFLAG_CLOSING) {
-		DPRINT_CORE("! source is aleardy being closed.\n");
+		DPRINT_CORE("! source is already being closed.\n");
 		return GGI_EBUSY;
 	}
 	
