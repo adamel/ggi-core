@@ -307,7 +307,7 @@ int ggiDetach(struct gg_stem *s)
 int ggiOpen(ggi_visual_t stem, const char *driver,...)
 {
 	va_list drivers;
-	int  success = 0;
+	int  success;
 	void *argptr = NULL;
 	struct gg_target_iter match;
 	struct ggi_visual *vis;
