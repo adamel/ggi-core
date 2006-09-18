@@ -71,7 +71,9 @@ typedef struct ggi_vnc_client_t {
 	void *hextile_ctx;
 	void *zlib_ctx;
 	void *zrle_ctx;
+	void *tight_ctx;
 
+	ggi_pixelformat pixfmt;
 	struct ggi_visual *vis;
 	int palette_dirty;
 	int reverse_endian;
@@ -108,6 +110,7 @@ typedef struct {
 	int hextile;
 	int zlib_level;
 	int zrle_level;
+	int tight;
 
 	char title[80];
 

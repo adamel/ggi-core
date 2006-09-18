@@ -64,6 +64,7 @@
 	VNC_OPTION(physz,    "0,0")         \
 	VNC_OPTION(server,   "default")    \
 	VNC_OPTION(stdio,    "no")         \
+	VNC_OPTION(tight,    "no")         \
 	VNC_OPTION(title,    "GGI on vnc") \
 	VNC_OPTION(zlib,     "")           \
 	VNC_OPTION(zrle,     "")
@@ -181,6 +182,11 @@ GGIopen(struct ggi_visual *vis,
 	}
 	else
 		priv->passwd = 0;
+
+	if (options[OPT_tight].result[0] == 'n') /* no */
+		priv->tight = 0;
+	else
+		priv->tight = 1;
 
 	ggstrlcpy(priv->title,
 		options[OPT_title].result, sizeof(priv->title));
