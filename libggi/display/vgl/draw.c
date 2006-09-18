@@ -39,7 +39,7 @@ GGI_vgl_putbox(struct ggi_visual *vis, int x, int y, int w, int h, const void *b
 	LIBGGICLIP_PUTBOX(vis, x, y, w, h, buf, rowadd, * pixelsize);
 
 	while (h--) {
-		ggiPutHLine(vis, x, y, w, buf);
+		ggiPutHLine(vis->stem, x, y, w, buf);
 		y++;
 		buf += rowadd;
 	}
