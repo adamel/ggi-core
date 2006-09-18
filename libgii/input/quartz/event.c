@@ -64,7 +64,7 @@ int GII_quartz_eventpoll(struct gii_source *src)
 		ReleaseEvent(theEvent);
 	}	/* if */
 
-	return (int)mask;
+	return GII_OP_DONE;
 }	/* GII_quartz_eventpoll */
 
 

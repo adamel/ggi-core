@@ -214,7 +214,8 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	src->ops.close = GII_quartz_close;
 
 	/* Register a tic, as this used to be polled */
-	giiSetNerveReadFD(src, &priv->nerve, 50 /* msec, but ignored */);
+//	giiSetNerveHandle(src, &priv->nerve, GetEventDispatcherTarget());
+	giiSetNerveTick(src, &priv->nerve, 10 /* msec, but ignored */);
 	priv->observer = ggAddObserver(priv->publisher, _gii_quartz_listener,
 				src);
 
