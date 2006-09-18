@@ -139,21 +139,22 @@ struct gg_observer * ggAddObserver(struct gg_publisher *publisher,
 		DPRINT_MISC("! can not alloc mem for publisher.\n");
 		return NULL;
 	}
-	
+
 	observer->arg = arg;
 	observer->update = cb;
 	GG_LIST_INSERT_HEAD(&(publisher->observers), observer, _others);
-	
+
 	return observer;
 }
 
 
 void ggDelObserver(struct gg_observer *observer)
 {
-	
 	DPRINT_MISC("ggDelObserver(observer=%p)\n", observer);
-	
+
 	GG_LIST_REMOVE(observer, _others);
+	observer->update = NULL;
+	observer->arg = NULL;
 	free(observer);
 }
 
@@ -161,16 +162,16 @@ void ggDelObserver(struct gg_observer *observer)
 void ggNotifyObservers(struct gg_publisher *publisher, int flag, void *data)
 {
 	struct gg_observer *curr, *next;
-	
-	DPRINT_MISC("ggNotifyObservers(publisher=%p, flag=0x%x, data=%p)\n", flag, publisher, data);
-	
+
+	DPRINT_MISC("ggNotifyObservers(publisher=%p, flag=0x%x, data=%p)\n",
+		publisher, flag, data);
+
 	for (curr = GG_LIST_FIRST(&(publisher->observers));
 	     curr != NULL;
 	     curr = next) {
 		next = GG_LIST_NEXT(curr, _others);
-		if(curr->update(curr->arg, flag, data)) {
-			GG_LIST_REMOVE(curr, _others);
-			free(curr);
+		if (curr->update(curr->arg, flag, data)) {
+			ggDelObserver(curr);
 		}
 	}
 }
@@ -186,8 +187,11 @@ void ggClearPublisher(struct gg_publisher *publisher)
 	     curr != NULL;
 	     curr = next) {
 		next = GG_LIST_NEXT(curr, _others);
-		DPRINT_MISC("! observer update=%p, arg=%p still registered\n",curr->update,curr->arg);
+		DPRINT_MISC("! observer update=%p, arg=%p still registered\n",
+			curr->update,curr->arg);
 		GG_LIST_REMOVE(curr, _others);
+		curr->update = NULL;
+		curr->arg = NULL;
 		free(curr);
 	}
 }
