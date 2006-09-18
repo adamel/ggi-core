@@ -123,11 +123,11 @@ static int _gii_xwin_listener(void *arg, int flag, void *data)
 		update_winparam(priv);
 	}
 
-	if (flag & GII_CMDCODE_RESIZE) {
+	if ((flag & GII_CMDCODE_RESIZE) == GII_CMDCODE_RESIZE) {
 		fprintf(stderr, "input-xwin: received resize event\n");
 	}
 
-	if (flag & GII_CMDCODE_XWINEXPOSE) {
+	if ((flag & GII_CMDCODE_XWINEXPOSE) == GII_CMDCODE_XWINEXPOSE) {
 		fprintf(stderr, "input-xwin: received expose event\n");
 	}
 	return 0;
