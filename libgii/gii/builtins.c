@@ -45,6 +45,9 @@ giifunc_dlinit GIIdl_filter_save;
 #ifdef BUILTIN_FILTER_TCP
 giifunc_dlinit GIIdl_filter_tcp;
 #endif
+#ifdef BUILTIN_INPUT_AA
+giifunc_dlinit GIIdl_aa;
+#endif
 #ifdef BUILTIN_INPUT_NULL
 giifunc_dlinit GIIdl_null;
 #endif
@@ -136,6 +139,9 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_FILTER_TCP
 	{ "filter-tcp",               &GIIdl_filter_tcp },
+#endif
+#ifdef BUILTIN_INPUT_AA
+	{ "input-aa",                 &GIIdl_aa },
 #endif
 #ifdef BUILTIN_INPUT_NULL
 	{ "input-null",               &GIIdl_null },

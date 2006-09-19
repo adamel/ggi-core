@@ -4,6 +4,7 @@
 #
 # Target name 			location
 # -----------			--------
+input-aa			input/aa.@DLLEXT@:GIIdl_aa
 input-null			input/null.@DLLEXT@:GIIdl_null
 input-file			input/file.@DLLEXT@:GIIdl_file
 input-stdin			input/stdin.@DLLEXT@:GIIdl_stdin
@@ -31,6 +32,7 @@ input-terminfo			input/terminfo.@DLLEXT@:GIIdl_terminfo
 
 # Aliases
 # -------
+alias	aa		input-aa
 alias	null		input-null
 alias	file		input-file
 alias	stdin		input-stdin

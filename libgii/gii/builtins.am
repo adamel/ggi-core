@@ -5,6 +5,10 @@ inputdir=$(top_builddir)/input
 #
 # inputs
 #
+if BUILTIN_INPUT_AA
+builtins_libs += ${inputdir}/aa/libaa.la
+endif
+
 if BUILTIN_INPUT_NULL
 builtins_libs += ${inputdir}/null/libnull.la
 endif
