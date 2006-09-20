@@ -44,7 +44,7 @@ GII_aa_poll(struct gii_source *src)
 	/* XXX Move polling code from display-aa */
 
 
-	return GGI_OP_DONE;
+	return GII_OP_DONE;
 }
 
 static void
