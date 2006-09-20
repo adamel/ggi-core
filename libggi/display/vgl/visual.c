@@ -86,7 +86,7 @@ switching(void *arg)
 	struct ggi_visual *vis = arg;
 	vgl_priv *priv = VGL_PRIV(vis);
 
-	DPRINT_MISC(switching(%p) called\n", vis);
+	DPRINT_MISC("switching(%p) called\n", vis);
 
 	priv->ismapped = 0;
 	priv->switchpending = 0;
