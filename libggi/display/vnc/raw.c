@@ -39,6 +39,7 @@
 #include <ggi/internal/ggi_debug.h>
 #include "rect.h"
 #include "encoding.h"
+#include "common.h"
 
 int
 GGI_vnc_raw(ggi_vnc_client *client, ggi_rect *update)

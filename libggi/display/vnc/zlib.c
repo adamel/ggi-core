@@ -40,6 +40,7 @@
 #include <ggi/display/vnc.h>
 #include <ggi/internal/ggi_debug.h>
 #include "encoding.h"
+#include "common.h"
 
 #ifdef GGI_BIG_ENDIAN
 #define GGI_HTONL(x) (x)
