@@ -64,7 +64,7 @@
 	VNC_OPTION(physz,    "0,0")        \
 	VNC_OPTION(server,   "default")    \
 	VNC_OPTION(stdio,    "no")         \
-	VNC_OPTION(tight,    "no")         \
+	VNC_OPTION(tight,    "")           \
 	VNC_OPTION(title,    "GGI on vnc") \
 	VNC_OPTION(zlib,     "")           \
 	VNC_OPTION(zrle,     "")
