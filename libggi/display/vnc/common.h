@@ -33,7 +33,7 @@
 #include <ggi/display/vnc.h>
 #include "rect.h"
 
-static inline uint8_t
+static inline int
 palette_match_8(uint8_t *palette, int colors, uint8_t color)
 {
 	int c;
@@ -46,7 +46,7 @@ palette_match_8(uint8_t *palette, int colors, uint8_t color)
 	return c;
 }
 
-static inline uint8_t
+static inline int
 palette_match_16(uint16_t *palette, int colors, uint16_t color)
 {
 	int c;
@@ -59,7 +59,7 @@ palette_match_16(uint16_t *palette, int colors, uint16_t color)
 	return c;
 }
 
-static inline uint8_t
+static inline int
 palette_match_32(uint32_t *palette, int colors, uint32_t color)
 {
 	int c;
