@@ -56,6 +56,7 @@ void GGI_vnc_zrle_close(struct zrle_ctx_t *ctx);
 ggi_vnc_encode GGI_vnc_tight;
 struct tight_ctx_t *GGI_vnc_tight_open(void);
 void GGI_vnc_tight_close(struct tight_ctx_t *ctx);
+void GGI_vnc_tight_quality(struct tight_ctx_t *ctx, int quality);
 #endif /* HAVE_JPEG */
 
 #endif /* HAVE_ZLIB */
