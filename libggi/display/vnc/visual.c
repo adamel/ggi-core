@@ -61,7 +61,7 @@
 	VNC_OPTION(hextile,  "")           \
 	VNC_OPTION(kold,     "no")         \
 	VNC_OPTION(passwd,   "")           \
-	VNC_OPTION(physz,    "0,0")         \
+	VNC_OPTION(physz,    "0,0")        \
 	VNC_OPTION(server,   "default")    \
 	VNC_OPTION(stdio,    "no")         \
 	VNC_OPTION(tight,    "no")         \
