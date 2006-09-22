@@ -102,9 +102,8 @@ GGI_vnc_buf_reserve(ggi_vnc_buf *buf, int limit)
 	if (buf->limit >= limit)
 		return 0;
 
-	if (!buf->size) {
-		if (buf->buf != NULL)
-			free(buf->buf);
+	if (!buf->limit) {
+		free(buf->buf);
 		buf->buf = malloc(limit);
 	}
 	else {
