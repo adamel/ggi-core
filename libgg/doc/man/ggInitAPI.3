@@ -1,4 +1,4 @@
-.TH "ggInitAPI" 3 "2006-03-10" "libgg-current" GGI
+.TH "ggInitAPI" 3 "2006-09-23" "libgg-current" GGI
 .SH NAME
 \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR, \fBggGetPublisher\fR : Dynamic Interface Management
 .SH SYNOPSIS
@@ -12,7 +12,7 @@ int ggExitAPI(struct gg_api *);
 
 struct gg_api* ggGetAPIByName(const char *);
 
-struct gg_stem* ggNewStem();
+struct gg_stem* ggNewStem(struct gg_api *, ...);
 
 void ggDelStem(struct gg_stem *);
 
@@ -75,10 +75,19 @@ the use count.
 \fBggGetAPIByName\fR is used to retreive an installed interface by its
 well-known name.  The name is supposed to be unique by design.
 
-\fBggNewStem\fR and \fBggDelStem\fR are used to create and destroy stem
-objects.  When created, a stem does not provide any functionnality,
-besides the ones defined in this framework.  Upon deletion, all
-interfaces still attached on it will be cleanly detached.
+\fBggNewStem\fR is used to create new stem objects.  When created, a stem
+does not provide any functionnality, besides the ones defined in this
+framework, until one or more APIs are attached on it.  As a shortcut,
+this function takes a NULL-terminated list of APIs that should be
+attached to this stem when it is created.  These APIs will be
+initialized and attached on the new stem.  If any of the above step
+fails for any reason the stem creation is completly aborted.  If
+fine-grained control and error reporting is needed, the user must
+explicitely attach the requested APIs via the \fBggAttach\fR function.
+
+\fBggDelStem\fR frees a stem previously allocated with ggNewStem.  Upon
+deletion, all interfaces still attached on it will be cleanly
+detached.
 
 \fBggAttach\fR and \fBggDetach\fR are used to attach and detach an
 interface on a stem respectively. An attachment count is kept
