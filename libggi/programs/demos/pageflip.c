@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	vis = ggNewStem();
+	vis = ggNewStem(NULL);
 	if (!vis) {
 		fprintf(stderr, "Cannot open create stem!\n");
 		ggiExit();

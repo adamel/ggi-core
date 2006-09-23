@@ -35,7 +35,7 @@ static void testcase1(const char *desc)
 	err = ggiInit();
 	printassert(err == GGI_OK, "ggiInit failed with %i\n", err);
 
-	vis = ggNewStem();
+	vis = ggNewStem(NULL);
 	printassert(vis != NULL, "ggNewStem() failed\n");
 
 	err = ggiAttach(vis);

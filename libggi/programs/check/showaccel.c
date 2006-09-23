@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
 			argv[0]);
 		exit(1);
 	}
-	if ((vis=ggNewStem()) == NULL) {
+	if ((vis=ggNewStem(NULL)) == NULL) {
 		fprintf(stderr,
 			"%s: unable to create stem, exiting.\n",
 			argv[0]);

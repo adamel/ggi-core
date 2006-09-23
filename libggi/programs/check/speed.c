@@ -515,7 +515,7 @@ static int setup_mode(void)
 	ggi_color map[256];
 	ggi_mode gmode;
 
-	if ((mode.vis=ggNewStem()) == NULL) {
+	if ((mode.vis=ggNewStem(NULL)) == NULL) {
 		fprintf(stderr,
 			"unable to create stem, exiting.\n");
 		exit(1);

@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
 			argv[0]);
 		exit(1);
 	}
-	if ((vis=ggNewStem()) == NULL) {
+	if ((vis=ggNewStem(NULL)) == NULL) {
 		ggiExit();
 		giiExit();
 		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",

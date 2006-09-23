@@ -41,7 +41,7 @@ main(void)
 	ggi_visual_t vis1,vis2;
 	int temp;
 	ggInit();
-	vis1 = ggNewStem();
+	vis1 = ggNewStem(NULL);
 	ggiInit();
 	ggiAttach(vis1);
 	printf("O.K.\n");
@@ -64,7 +64,7 @@ main(void)
 	ggiTest1Detach(vis1);
 	ggiTest1Detach(vis1);
 
-	vis2 = ggNewStem();
+	vis2 = ggNewStem(NULL);
 	temp=ggiTest2Init();printf("Init2 : %i\n",temp);
 
 	ggiAttach(vis2);

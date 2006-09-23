@@ -232,7 +232,7 @@ int main(int argc, char **argv)
 				fail("Error initializing LibGII.\n");
 				break;
 			}
-			if (!(disp = ggNewStem())) {
+			if (!(disp = ggNewStem(NULL))) {
 				ggiExit();
 				giiExit();
 				fail("Error creating stem.\n");

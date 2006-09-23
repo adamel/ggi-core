@@ -467,7 +467,7 @@ int main(int argc, char **argv)
 		exit(EXIT_FAILURE);
 	}
 
-        vis = ggNewStem();
+        vis = ggNewStem(NULL);
 
         if (vis == NULL) {
                 ggPanic("Failed to open visual.\n");

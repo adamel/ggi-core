@@ -478,7 +478,7 @@ static void blank_screen2(int interactive)
 	int c;
 	char hlpbuf[128];
 
-	if ((visual = ggNewStem()) == NULL) {
+	if ((visual = ggNewStem(NULL)) == NULL) {
 		fprintf(stderr, "cannot create stem.\n");
 		exit(1);
 	}
@@ -614,7 +614,7 @@ int main(int argc, char *argv[])
 			if ((ic2 = getic()) == ic) {
 				if (++cnt >= timeout) {
 					if ((visual =
-					     ggNewStem()) == NULL) {
+					     ggNewStem(NULL)) == NULL) {
 						ggPanic
 						    ("cannot create stem.\n");
 					}

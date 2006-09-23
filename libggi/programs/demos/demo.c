@@ -421,7 +421,7 @@ int main(int argc, char **argv)
 
 	/* Create a new stem
 	 */
-	if((vis = ggNewStem()) == NULL) {
+	if((vis = ggNewStem(NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to create new stem, exiting.\n",
 			argv[0]);
 		exit(1);
@@ -718,7 +718,7 @@ int main(int argc, char **argv)
 	 * in memory. You can draw on it as you would on a screen.
 	 * Nifty for preparing things in the background.
 	 */
-	if ((memvis = ggNewStem()) == NULL)
+	if ((memvis = ggNewStem(NULL)) == NULL)
 		goto no_mem_targ;
 
 	/* Bless that stem with the LibGGI API.

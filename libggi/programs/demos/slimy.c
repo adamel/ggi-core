@@ -222,7 +222,7 @@ static void InitGraphics(void)
 		exit(1);
 	}
 
-	if (!(disp = ggNewStem())) {
+	if (!(disp = ggNewStem(NULL))) {
 		ggPanic("Unable to create stem, exiting.\n");
 	}
 

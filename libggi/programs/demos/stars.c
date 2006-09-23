@@ -278,7 +278,7 @@ ggi_visual_t InitVisual(const char *visname)
 {
 	ggi_visual_t newvis;
 
-	if ((newvis = ggNewStem()) == NULL) {
+	if ((newvis = ggNewStem(NULL)) == NULL) {
 		return NULL;
 	}
 	if (giiAttach(newvis) < 0) {

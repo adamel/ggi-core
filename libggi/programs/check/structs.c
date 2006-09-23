@@ -177,7 +177,7 @@ static int setup_mode(void)
 	const ggi_directbuffer *buf;
 	ggi_mode gmode;
 
-	if ((visual=ggNewStem()) == NULL) {
+	if ((visual=ggNewStem(NULL)) == NULL) {
 		fprintf(stderr,
 			"unable to create stem, exiting.\n");
 		return -1;

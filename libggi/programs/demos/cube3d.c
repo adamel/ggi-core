@@ -742,7 +742,7 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-	vis = ggNewStem();
+	vis = ggNewStem(NULL);
 
 	if (vis == NULL) {
 		fprintf(stderr,
@@ -867,7 +867,7 @@ int main(int argc, char **argv)
 		 */
 		sprintf(text, "display-memory:-input:shmid:%d", shmid[x]);
 
-		if ((memvis[x] = ggNewStem()) == NULL) {
+		if ((memvis[x] = ggNewStem(NULL)) == NULL) {
 			ggPanic("Ouch - can't create shmem stem %d !",
 				 x);
 		}
