@@ -131,7 +131,7 @@ int main(int argc, char **argv)
 	
 	/* Create a new stem
 	 */
-	if((inp = ggNewStem()) == NULL) {
+	if((inp = ggNewStem(NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
 			argv[0]);
 		goto do_exit;

@@ -731,7 +731,7 @@ int main(int ac, char** av)
 	
 	/* open default input */
 	
-	if((inp = ggNewStem()) == NULL)
+	if((inp = ggNewStem(NULL)) == NULL)
 		ggPanic("Couldn't create new stem\n");
 	
 	if(giiAttach(inp) < 0)

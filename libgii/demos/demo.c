@@ -124,7 +124,7 @@ int main(int argc, char **argv)
 	
 	/* Create a new stem
 	 */
-	if((inp = ggNewStem()) == NULL) {
+	if((inp = ggNewStem(NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to create new stem, exiting.\n",
 			argv[0]);
 		goto do_exit;

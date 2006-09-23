@@ -98,7 +98,7 @@ static void testcase3(const char *desc)
 		goto do_return;
 	}
 	
-	if ((inp = ggNewStem()) == NULL) {
+	if ((inp = ggNewStem(NULL)) == NULL) {
 		printfailure("ggNewStem: returned NULL\n");
 		success = 0;
 		goto do_exit;

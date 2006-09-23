@@ -532,7 +532,7 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	if ((inp = ggNewStem()) == NULL) {
+	if ((inp = ggNewStem(NULL)) == NULL) {
 		fprintf(stderr, "%s: unable to create a new stem\n",
 			progname);
 		exit(1);
