@@ -55,12 +55,11 @@ int main (int argc, char **argv) {
 	if (errno) goto usage;
 	if (parm < 10) goto usage;
 	if (parm > 1000000) goto usage;
-	
+
 	usecs = (int)parm;
 
 	parm = strtoul(argv[2], NULL, 10);
 	if (errno) goto usage;
-	if (parm < 0) goto usage;
 
 	sig = (int)parm;
 
@@ -74,6 +73,19 @@ int main (int argc, char **argv) {
 		if (kill(parent, sig)) {
 			fprintf(stderr, "Failed to kill(%i,%i) (error %i).\n", 
 				(int)parent, sig, errno);
+			if (errno == EINVAL) {
+				goto usage;
+			}
+			if (errno == ESRCH) {
+				/* Abort if the target process does
+				   not exist.  This prevents an
+				   orphaned ggtick process to keep
+				   running if the parent process died
+				   without having killed this one (for
+				   example when gdb exits whle running
+				   a libgg program) */
+				goto finish;
+			}
 		}
 	}
 
@@ -84,5 +96,6 @@ int main (int argc, char **argv) {
 	fprintf(stderr, "signal -- integer value of signal to send\n");
 	fprintf(stderr, "\n");
 	fprintf(stderr, "WARNING: this program kill()s its parent!\n");
+ finish:
 	exit (-1);
 }
