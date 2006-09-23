@@ -101,7 +101,7 @@ int main(int ac, char **av) {
 	
 	ggInitAPI(&listen);
 	
-	o1 = ggNewStem();
+	o1 = ggNewStem(NULL);
 	
 	obs = ggAddObserver(ggGetPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
 			    &_apiChange,

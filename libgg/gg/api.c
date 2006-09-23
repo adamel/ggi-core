@@ -282,20 +282,17 @@ ggDetach(struct gg_api *api, struct gg_stem *stem)
 }
 
 
-
-struct gg_stem *
-ggNewStem(void)
+static struct gg_stem *
+alloc_stem(void)
 {
 	struct gg_realm *realm = NULL;
 	struct gg_stem *stem;
-	
-	DPRINT_API("ggNewStem()\n");
 	
 	if (realm == NULL)
 		realm = &_realm;
 	
 	if ((stem = calloc(1, sizeof(*stem) + realm->_stem_alloc)) == NULL) {
-		DPRINT_API("! could no alloc stem\n");
+		DPRINT_API("! could not alloc stem\n");
 		return NULL;
 	}
 	
@@ -314,6 +311,46 @@ ggNewStem(void)
 	return stem;
 }
 
+
+struct gg_stem *
+ggNewStem(struct gg_api *api, ...)
+{
+       va_list apis;
+       struct gg_stem *stem;
+       struct gg_api *start = api;
+       struct gg_api *end;
+
+       DPRINT_API("ggNewStem(...)\n");
+       
+       stem = alloc_stem();
+       if (!stem)
+               return NULL;
+
+       for (va_start(apis, api); api; api = va_arg(apis, void *)) {
+               if (ggInitAPI(api) < 0)
+                       break;
+               if (ggAttach(api, stem) < 0) {
+                       ggExitAPI(api);
+                       break;
+               }
+       }
+       va_end(apis);
+
+       if (!api)
+               return stem;
+
+       /* An error happend, cleanup */
+       end = api;
+       api = start;
+       for (va_start(apis, api); api != end; api = va_arg(apis, void *)) {
+               ggDetach(api, stem);
+               ggExitAPI(api);
+       }
+       va_end(apis);
+
+       ggDelStem(stem);
+       return NULL;
+}
 
 void
 ggDelStem(struct gg_stem *stem)

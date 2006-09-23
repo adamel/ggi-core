@@ -17,7 +17,7 @@ Synopsis
   
   struct gg_api* ggGetAPIByName(const char *);
 
-  struct gg_stem* ggNewStem();
+  struct gg_stem* ggNewStem(struct gg_api *, ...);
   
   void ggDelStem(struct gg_stem *);
 
@@ -85,10 +85,19 @@ the use count.
 `ggGetAPIByName` is used to retreive an installed interface by its
 well-known name.  The name is supposed to be unique by design.
 
-`ggNewStem` and `ggDelStem` are used to create and destroy stem
-objects.  When created, a stem does not provide any functionnality,
-besides the ones defined in this framework.  Upon deletion, all
-interfaces still attached on it will be cleanly detached.
+`ggNewStem` is used to create new stem objects.  When created, a stem
+does not provide any functionnality, besides the ones defined in this
+framework, until one or more APIs are attached on it.  As a shortcut,
+this function takes a NULL-terminated list of APIs that should be
+attached to this stem when it is created.  These APIs will be
+initialized and attached on the new stem.  If any of the above step
+fails for any reason the stem creation is completly aborted.  If
+fine-grained control and error reporting is needed, the user must
+explicitely attach the requested APIs via the `ggAttach` function.
+
+`ggDelStem` frees a stem previously allocated with ggNewStem.  Upon
+deletion, all interfaces still attached on it will be cleanly
+detached.
 
 `ggAttach` and `ggDetach` are used to attach and detach an
 interface on a stem respectively. An attachment count is kept

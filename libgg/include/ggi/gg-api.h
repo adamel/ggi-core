@@ -387,7 +387,7 @@ int ggExitAPI(struct gg_api *);
 
 struct gg_api* ggGetAPIByName(const char *);
 
-struct gg_stem* ggNewStem(void);
+struct gg_stem* ggNewStem(struct gg_api *, ...);
 
 void ggDelStem(struct gg_stem *);
 
