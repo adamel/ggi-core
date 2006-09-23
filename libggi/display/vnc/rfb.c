@@ -322,7 +322,7 @@ change_pixfmt(ggi_vnc_client *client)
 	else
 		i = snprintf(target, GGI_MAX_APILEN, "display-memory");
 
-	stem = ggNewStem();
+	stem = ggNewStem(NULL);
 	if (stem == NULL) {
 		DPRINT("ggNewStem failed\n");
 		err = -1;

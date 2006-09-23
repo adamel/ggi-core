@@ -217,7 +217,7 @@ GGIopen(struct ggi_visual *vis,
 			priv->zrle_level = 9;
 	}
 
-	stem = ggNewStem();
+	stem = ggNewStem(NULL);
 	if (!stem) {
 		err = GGI_ENOMEM;
 		goto out_freegc;
