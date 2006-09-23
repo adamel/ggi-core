@@ -267,15 +267,9 @@ change_pixfmt(ggi_vnc_client *client)
 		    ((client->pixfmt.blue_mask << client->pixfmt.blue_shift)
 			== 0xff000000))
 		{
-#ifdef GGI_BIG_ENDIAN
-			client->pixfmt.red_mask    = 0x00ff0000;
-			client->pixfmt.green_mask  = 0x0000ff00;
-			client->pixfmt.blue_mask   = 0x000000ff;
-#else
 			client->pixfmt.red_mask    = 0x000000ff;
 			client->pixfmt.green_mask  = 0x0000ff00;
 			client->pixfmt.blue_mask   = 0x00ff0000;
-#endif
 			client->pixfmt.size  = 24;
 			client->pixfmt.depth = 24;
 			_ggi_build_pixfmt(&client->pixfmt);
