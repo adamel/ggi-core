@@ -99,8 +99,6 @@ int main(int ac, char **av) {
 	struct gg_stem *o1;
 	struct gg_observer *obs;
 	
-	ggInitAPI(&listen);
-	
 	o1 = ggNewStem(NULL);
 	
 	obs = ggAddObserver(ggGetPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
@@ -108,22 +106,24 @@ int main(int ac, char **av) {
 			    NULL);
 	
 	ggAttach(&listen, o1);
-	
 	listenMusic(o1, "Bauhaus");
 	listenMusic(o1, NULL);
 	changeTaste(o1, "Front Line Assembly");
 	listenMusic(o1, NULL);
-	
-	/* should fail */
-	ggExitAPI(&listen);
-	
-	ggAttach(&listen, o1);
 	ggDetach(&listen, o1);
-	
+	ggDelObserver(obs);
 	ggDelStem(o1);
 	
-	/* should */
-	ggExitAPI(&listen);
+	o1 = ggNewStem(&listen, NULL);
+	changeTaste(o1, "Nick Cave");
+	ggDelStem(o1);
 	
+	o1 = ggNewStem(&listen, NULL);
+	ggAttach(&listen, o1);
+	changeTaste(o1, "Nick Cave");
+	/*  should complain about listen remaining */
+	ggDelStem(o1);
+	
+
 	return 0;
 }

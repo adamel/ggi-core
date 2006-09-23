@@ -60,6 +60,12 @@ struct gg_realm;
 */
 struct gg_api_slot {
 	/*
+	**  If non-zero, it means that the API was attached implicitly
+	**  when the stem was allocated.  The value is the its rank.
+	*/
+	int    _order;
+
+	/*
 	**  Tell if this slot is used. This correspond to the number
 	**  of times ggAttachAPI(thisstem, thisapi) as been called.
 	**  If an API requires another to

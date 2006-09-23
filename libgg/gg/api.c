@@ -82,6 +82,23 @@ ggGetAPIByName(const char *name)
 	return api;
 }
 
+static struct gg_api *
+ggGetAPIByID(int id)
+{
+	struct gg_realm *realm = NULL;
+	struct gg_api *api;
+
+	if (realm == NULL)
+		realm = &_realm;
+	
+	FOREACH_API(realm, api)
+		if(api->id == id)
+			break;
+	
+	return api;
+}
+
+
 
 int
 ggInitAPI(struct gg_api* api)
@@ -92,29 +109,30 @@ ggInitAPI(struct gg_api* api)
 	
 	DPRINT_API("ggInitAPI(api=%p)\n", api);
 	
-	if (ggInit() < 0) {
-		DPRINT_API("! Could not initialize libgg.\n");
-		return GGI_EUNKNOWN;
-	}
-	
 	if (realm == NULL)
 		realm = &_realm;
 	
 	if (api->_realm != NULL) {
 		if (api->_realm == realm)
+			/* This API is already installed */
 			goto skip;
 		DPRINT_API("! api \"%s\" already bound to realm %p.\n",
 			   api->name, api->_realm);
-		ggExit();
 		return GGI_EBUSY;
 	}
 	
 	FOREACH_API(realm, tmp)
 		if(!strcmp(tmp->name, api->name)) {
 			DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
-			ggExit();
 			return GGI_EBUSY;
 		}
+	
+	/* When an API is initialized for the first time, it claims a
+	   reference to libgg */
+	if (ggInit() < 0) {
+		DPRINT_API("! Could not initialize libgg.\n");
+		return GGI_EUNKNOWN;
+	}
 	
 	api->id = realm->_api_ids++;
 	api->_stemcount = 0;
@@ -133,6 +151,7 @@ ggInitAPI(struct gg_api* api)
 				realm->_api_ids--;
 			REMOVE_API(realm, api);
 			api->_realm = NULL;
+			/*  Release our reference to libgg.  */
 			ggExit();
 			return GGI_EUNKNOWN;
 		}
@@ -167,7 +186,6 @@ ggExitAPI(struct gg_api *api)
 	left = --api->_initcount;
 	if (left) {
 		DPRINT_API("- api \"%s\" has %i invication left.\n", api->name, left);
-		ggExit();
 		return left;
 	}
 	
@@ -179,6 +197,8 @@ ggExitAPI(struct gg_api *api)
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
 	
+	/*  Release our reference to libgg as we are really shutting
+	    down  */
 	ggExit();
 	return GGI_OK;
 }
@@ -189,11 +209,21 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 {
 	struct gg_api_slot * slot;
 	struct gg_api_change msg;
-	
+	int err;
+
 	DPRINT_API("ggAttach(api=%p, stem=%p)\n", api, stem);
+
+	/* Make sure the api is properly is initialized.
+	   and claim a reference to the api.
+	*/
+	if ((err = ggInitAPI(api)) < 0) {
+		DPRINT_API("! could not initialize api.\n");
+		return err;
+	}
 
 	if(api->_realm != stem->_realm) {
 	      DPRINT_API("! api and stem do not belong to the same realm.\n");
+	      ggExitAPI(api);
 	      return GGI_ENOMATCH;
 	}
 
@@ -209,6 +239,7 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 		
 		if (slot == NULL) {
 			DPRINT_API("! could not expand api slots.\n");
+			ggExitAPI(api);
 			return GGI_ENOMEM;
 		}
 		memset(slot + stem->_api_num, 0,
@@ -224,10 +255,12 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 	
 	DPRINT_API("- attaching for the first time.\n");
 	slot->_attachcount = 0;
-	
+	slot->_order = 0;
+
 	if(api->ops.attach) {
 		if(api->ops.attach(api, stem)) { /* OUT */
 			DPRINT_API("! api attach callback failed.\n");
+			ggExitAPI(api);
 			return GGI_EUNKNOWN;
 		}
 	}
@@ -278,6 +311,8 @@ ggDetach(struct gg_api *api, struct gg_stem *stem)
 	api->_stemcount--;
 
  skip:	
+	/*  Always release a reference to the api. */
+	ggExitAPI(api);
 	return slot->_attachcount;
 }
 
@@ -319,6 +354,7 @@ ggNewStem(struct gg_api *api, ...)
        struct gg_stem *stem;
        struct gg_api *start = api;
        struct gg_api *end;
+       int n;
 
        DPRINT_API("ggNewStem(...)\n");
        
@@ -326,13 +362,13 @@ ggNewStem(struct gg_api *api, ...)
        if (!stem)
                return NULL;
 
+       n = 1;
        for (va_start(apis, api); api; api = va_arg(apis, void *)) {
-               if (ggInitAPI(api) < 0)
-                       break;
                if (ggAttach(api, stem) < 0) {
-                       ggExitAPI(api);
-                       break;
+		       break;
                }
+	       /* needed in ggDelStem. */
+	       (stem->_api_slots + api->id)->_order = n;
        }
        va_end(apis);
 
@@ -344,7 +380,6 @@ ggNewStem(struct gg_api *api, ...)
        api = start;
        for (va_start(apis, api); api != end; api = va_arg(apis, void *)) {
                ggDetach(api, stem);
-               ggExitAPI(api);
        }
        va_end(apis);
 
@@ -357,33 +392,65 @@ ggDelStem(struct gg_stem *stem)
 {
 	struct gg_realm *realm;
 	struct gg_api *api;
-	int i;
+	struct gg_api_slot * slot;
+	int i, latest;
 	
 	DPRINT_API("ggDelStem(stem=%p)\n", stem);
 	
 	realm = stem->_realm;
 	
+	/*
+
+	Here we must correctly detach all APIs still attached on this
+	stem.  If the user or any other lib called ggAttach, we can
+	consider that they are also responsible for calling ggDetach
+	before deleting the stem.  So we assume that all APIs still
+	attached on this stem were attached in ggNewStem(), directly
+	or indirectly.
+
+	So the cleanup strategy is to detach the APIs that were given
+	to ggNewStem in the reverse order.  If they internally
+	attached other APIs, then detaching them should (provided that
+	they were written correctly) mechanically detach the inderect
+	ones, in the right order.
+	
+	*/
+	
+	/*  find the latest implicitly attached API  */
+	latest = -1;
 	for(i = 0; i < stem->_api_num; i++)
 		if (STEM_HAS_APIID(stem, i)) {
-			FOREACH_API(realm, api)
-				if (api->id == i)
-					break;
-			DPRINT_API("- detaching api \"%s\".\n", api->name);
-			/* XXX: this may be a problem, since some
-			   library may depend on one another, so
-			   cleanup is expected to occur in a specific
-			   order, (depth-first tranversal of the
-			   dependency graph). A better solution would
-			   be to iterate over the installed api, find
-			   the first one with only one (or the least)
-			   attachement count, uninstall it (it may
-			   release reference to other api), then start
-			   all over until no api are left.  Take
-			   coercitive action if nothing changed in one
-			   step.
-			*/
-			while(ggDetach(api, stem));
+			slot = stem->_api_slots + i;
+			if (slot->_order && slot->_order > latest)
+				latest = i;
 		}
+	
+	/*  now detach all APIs in the reverse order  */
+	while(latest > 0) {
+		for(i = 0; i < stem->_api_num; i++) {
+			if (STEM_HAS_APIID(stem, i)) {
+				slot = stem->_api_slots + i;
+				if (slot->_order == latest) {
+					api = ggGetAPIByID(i);
+					ggDetach(api, stem);
+					goto next;
+				}
+			}
+		}
+		DPRINT_API("! no API found with order \"%i\".\n", latest);
+	next:
+		latest--;
+	}
+	
+	if(stem->_api_num) {
+		DPRINT_API("! at least one API remaining:\n");
+		for(i = 0; i < stem->_api_num; i++) {
+			if (STEM_HAS_APIID(stem, i)) {
+				api = ggGetAPIByID(i);
+				DPRINT_API("! incriminated: %s (%i bounds left)\n", api->name, i);
+			}
+		}
+	}
 	
 	/* At this point, no observer should be left, at least if they
 	 * were installed by an api. */
