@@ -213,7 +213,7 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 		execl(GGTICK, "ggtick", usecs, sig, (void *)NULL);
 
 		DPRINT_CORE("! ggtick exec failed!\n");
-		goto bail2;
+		exit(-1);
 	}
 	if (_gg_task_sig.pid < 0) {
 		DPRINT_CORE("! scheduler fork failed!\n");
