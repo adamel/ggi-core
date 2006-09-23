@@ -378,4 +378,4 @@ is probably useless if there is no way to attach it to a stem::
 See also
 --------
 
-man:`ggAddObserver(3)`, man:`ggDelObserver(3)`
+:man:`ggAddObserver(3)`, :man:`ggDelObserver(3)`
