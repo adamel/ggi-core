@@ -120,28 +120,12 @@ int main(int argc, char **argv)
 
  	gii_input inp;
 	
-	/* Initialize the GII library. This must be called before any other
-	 * GII function.
-	 */
-	if (giiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
-			argv[0]);
-		exit(1);
-	}
-	
 	/* Create a new stem
 	 */
-	if((inp = ggNewStem(NULL)) == NULL) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
+	if((inp = ggNewStem(libgii, NULL)) == NULL) {
+		fprintf(stderr, "%s: unable to create new stem with libgii, exiting.\n",
 			argv[0]);
 		goto do_exit;
-	}
-	/* Bless that stem with the LibGII API.
-	 */
-	if(giiAttach(inp) < 0) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
-			argv[0]);
-		goto do_del_stem;
 	}
 
 	/* Open some input.
@@ -149,7 +133,7 @@ int main(int argc, char **argv)
 	if(giiOpen(inp, "input-stdin", NULL) <= 0) {
 		fprintf(stderr, "%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
-		goto do_detach;
+		goto do_del_stem;
 	}
 	
 	printf("Doing test of input-stdin.\n");
@@ -175,8 +159,6 @@ int main(int argc, char **argv)
 	}
 	
 	giiClose(inp,  GII_EV_TARGET_ALL);
-do_detach:
-	giiDetach(inp);
 do_del_stem:
 	ggDelStem(inp);
 do_exit:

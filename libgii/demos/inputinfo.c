@@ -726,16 +726,10 @@ int main(int ac, char** av)
 		}
 	}
 	
-	if (giiInit() < 0)
-		ggPanic("Couldn't initialize libgii\n");
-	
 	/* open default input */
 	
-	if((inp = ggNewStem(NULL)) == NULL)
-		ggPanic("Couldn't create new stem\n");
-	
-	if(giiAttach(inp) < 0)
-		ggPanic("Couldn't attach gii\n");
+	if((inp = ggNewStem(libgii, NULL)) == NULL)
+		ggPanic("Couldn't create new stem with libgii\n");
 		
 	if(giiOpen(inp, NULL, NULL) <= 0)
 		ggPanic("Couldn't open default input\n");
@@ -760,7 +754,6 @@ int main(int ac, char** av)
 			}
 		}
 
-	giiDetach(inp);
 	ggDelStem(inp);
 	giiExit();
 	return 0;

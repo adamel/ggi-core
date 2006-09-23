@@ -113,37 +113,19 @@ int main(int argc, char **argv)
 	gii_input       inp;
 	gii_event	event;
 
-	/* Initialize the GII library. This must be called before any other
-	 * GII function.
-	 */
-	if (giiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libgii, exiting.\n",
-			argv[0]);
-		exit(1);
-	}
-	
-	/* Create a new stem
-	 */
-	if((inp = ggNewStem(NULL)) == NULL) {
-		fprintf(stderr, "%s: unable to create new stem, exiting.\n",
+	if((inp = ggNewStem(libgii, NULL)) == NULL) {
+		fprintf(stderr, "%s: unable to create new stem with libgii, exiting.\n",
 			argv[0]);
 		goto do_exit;
 	}
-	/* Bless that stem with the LibGII API.
-	 */
-	if(giiAttach(inp) < 0) {
-		fprintf(stderr, "%s: unable to attach libgii, exiting.\n",
-			argv[0]);
-		goto do_del_stem;
-	}
-	
+
         /* First test the nulldevice ...
 	 */
 	if (giiOpen(inp, "input-null", NULL) <= 0) {
 		fprintf(stderr,
 			"%s: unable to open null-source, exiting.\n",
 			argv[0]);
-		goto do_detach;
+		goto do_del_stem;
 	}
 	
 	printf("Doing test of input-null.\n");
@@ -261,8 +243,6 @@ int main(int argc, char **argv)
 
 do_close:
 	giiClose(inp,  GII_EV_TARGET_ALL);
-do_detach:
-	giiDetach(inp);
 do_del_stem:
 	ggDelStem(inp);
 do_exit:

@@ -527,19 +527,8 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	if (giiInit() != 0) {
-		fprintf(stderr, "%s: unable to init LibGII\n", progname);
-		exit(1);
-	}
-
-	if ((inp = ggNewStem(NULL)) == NULL) {
-		fprintf(stderr, "%s: unable to create a new stem\n",
-			progname);
-		exit(1);
-	}
-	
-	if (giiAttach(inp) < 0) {
-		fprintf(stderr, "%s: unable to attach LibGII\n",
+	if ((inp = ggNewStem(libgii, NULL)) == NULL) {
+		fprintf(stderr, "%s: unable to create a new stem with libgii\n",
 			progname);
 		exit(1);
 	}
@@ -588,7 +577,6 @@ main(int argc, char *argv[])
 	}
 	
 	giiClose(inp, GII_EV_TARGET_ALL);
-	giiDetach(inp);
 	ggDelStem(inp);
 	giiExit();
 	
