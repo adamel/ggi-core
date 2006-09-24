@@ -138,7 +138,8 @@ GGI_vnc_raw(ggi_vnc_client *client, ggi_rect *update)
 	}
 	else {
 		memcpy(buf, 
-			(uint8_t *)db->read + GT_ByPPP(LIBGGI_VIRTX(cvis) * vupdate.tl.y, gt),
+			(uint8_t *)db->read + GT_ByPPP(LIBGGI_VIRTX(cvis), gt)
+				* vupdate.tl.y,
 			count * bpp);
 	}
 
