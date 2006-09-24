@@ -184,8 +184,8 @@ int _GGI_quartz_updateWindowContext(struct ggi_visual *vis, int manualrefresh)
 	mode.visible.x = width;
 	mode.visible.y = height;
 
-	fb_size = GT_ByPPP(mode.visible.x * mode.visible.y * mode.frames,
-			mode.graphtype);
+	fb_size = GT_ByPPP(mode.visible.x, mode.graphtype)
+			* mode.visible.y * mode.frames;
 
 	if (manualrefresh) {
 		fb = realloc(priv->fb, fb_size);
