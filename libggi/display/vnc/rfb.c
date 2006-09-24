@@ -255,7 +255,6 @@ change_pixfmt(ggi_vnc_client *client)
 		stem = client->vis->stem;
 		ggiClose(stem);
 		ggDelStem(stem);
-		ggiExit();
 		client->vis = NULL;
 	}
 
@@ -348,7 +347,6 @@ close_vis:
 	ggiClose(stem);
 del_stem:
 	ggDelStem(stem);
-	ggiExit();
 out:
 	client->vis = NULL;
 	return err;

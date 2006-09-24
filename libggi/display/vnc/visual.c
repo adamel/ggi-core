@@ -366,7 +366,6 @@ out_closefb:
 	ggiClose(priv->fb->stem);
 out_delstem:
 	ggDelStem(stem);
-	ggiExit();
 out_freegc:
 	free(LIBGGI_GC(vis));
 out_freepriv:
@@ -411,7 +410,6 @@ GGIclose(struct ggi_visual *vis,
 		stem = priv->fb->stem;
 		ggiClose(stem);
 		ggDelStem(stem);
-		ggiExit();
 	}
 
 	free(priv);
