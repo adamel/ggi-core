@@ -101,6 +101,9 @@ if BUILTIN_INPUT_TERMINFO
 builtins_libs += ${inputdir}/terminfo/libterminfo.la
 endif
 
+if BUILTIN_INPUT_TELE
+builtins_libs += ${inputdir}/tele/libtele.la
+endif
 
 #
 # filters

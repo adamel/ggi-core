@@ -63,6 +63,9 @@ giifunc_dlinit GIIdl_zaurus;
 #ifdef BUILTIN_INPUT_TCP
 giifunc_dlinit GIIdl_tcp;
 #endif
+#ifdef BUILTIN_INPUT_TELE
+giifunc_dlinit GIIdl_tele;
+#endif
 #ifdef BUILTIN_INPUT_STDIN
 giifunc_dlinit GIIdl_stdin;
 #endif

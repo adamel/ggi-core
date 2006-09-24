@@ -29,6 +29,7 @@ input-xf86dga			input/x.@DLLEXT@:GIIdl_xf86dga
 input-ipc			input/ipc.@DLLEXT@:GIIdl_ipc
 input-vnc			input/vnc.@DLLEXT@:GIIdl_vnc
 input-terminfo			input/terminfo.@DLLEXT@:GIIdl_terminfo
+input-tele			input/tele.@DLLEXT@:GIIdl_tele
 
 # Aliases
 # -------

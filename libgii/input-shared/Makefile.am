@@ -2,9 +2,9 @@ inputdir=$(top_builddir)/input
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_LTLIBRARIES = aa.la cocoa.la dxinput.la file.la ipaq_touchscreen.la \
-	ipc.la kii.la linux_evdev.la linux_joy.la linux_kbd.la linux_mouse.la \ 
-	lk201.la mouse.la null.la pcjoy.la quartz.la spaceorb.la stdin.la \ 
-	tcp.la terminfo.la vgl.la vnc.la x.la zaurus.la
+	ipc.la kii.la linux_evdev.la linux_joy.la linux_kbd.la linux_mouse.la \
+	lk201.la mouse.la null.la pcjoy.la quartz.la spaceorb.la stdin.la \
+	tcp.la tele.la terminfo.la vgl.la vnc.la x.la zaurus.la
 
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
@@ -123,6 +123,12 @@ tcp_la_SOURCES =
 tcp_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/tcp/EXPSYMS
+
+tele_la_LIBADD = ${top_builddir}/input/tele/libtele.la ${libgii}
+tele_la_SOURCES =
+tele_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/tele/EXPSYMS
 
 terminfo_la_LIBADD = ${top_builddir}/input/terminfo/libterminfo.la ${libgii}
 terminfo_la_SOURCES =
