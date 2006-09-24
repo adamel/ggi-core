@@ -367,12 +367,11 @@ ggNewStem(struct gg_api *api, ...)
 		       if (STEM_HAS_APIID(stem, api->id)) {
 			       /* The API is already registered and
 				  attached on the stem, either because
-				  it is found multiple time in the
+				  it is found multiple times in the
 				  va_list, or because it was
 				  indirectly attached by another API.
 				  In the former case, we simply ignore
-				  it.  attached in this function, we
-				  ignore it. */
+				  it.  */
 			       if((stem->_api_slots + api->id)->_order)
 				       continue;
 		       }
