@@ -33,31 +33,21 @@ input-tele			input/tele.@DLLEXT@:GIIdl_tele
 
 # Aliases
 # -------
-alias	aa		input-aa
 alias	null		input-null
 alias	file		input-file
 alias	stdin		input-stdin
 alias	x		input-x
-alias	xwin		input-xwin
 alias	mouse		input-mouse
 alias	linux-mouse	input-linux-mouse
 alias	linux-kbd	input-linux-kbd
 alias	linux-joy	input-linux-joy
 alias	linux-evdev	input-linux-evdev
-alias	vgl		input-vgl
 alias	spaceorb	input-spaceorb
 alias	tcp		input-tcp
-alias	directx		input-directx
 alias	pcjoy		input-pcjoy
 alias	ipaq-ts		input-ipaq-touchscreen
 alias	zaurus-ts	input-zaurus-touchscreen
 alias	kii		input-kii
-alias	cocoa		input-cocoa
-alias	quartz		input-quartz
-alias	xf86dga		input-xf86dga
-alias	ipc		input-ipc
-alias	vnc		input-vnc
-alias	terminfo	input-terminfo
 
 #
 # Filter libs
