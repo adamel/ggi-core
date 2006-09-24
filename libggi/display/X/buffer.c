@@ -199,10 +199,8 @@ int _ggi_x_createfb(struct ggi_visual *vis)
 
 	_ggi_x_freefb(vis);
 
-	priv->fb = malloc(GT_ByPPP(
-				LIBGGI_VIRTX(vis)*
-				LIBGGI_VIRTY(vis)*
-				LIBGGI_MODE(vis)->frames,LIBGGI_GT(vis)));
+	priv->fb = malloc(GT_ByPPP(LIBGGI_VIRTX(vis),LIBGGI_GT(vis))
+			* LIBGGI_VIRTY(vis) * LIBGGI_MODE(vis)->frames);
 	if (priv->fb == NULL) return GGI_ENOMEM;
 
 	/* We assume LIBGGI_MODE(vis) structure has already been filled out */
