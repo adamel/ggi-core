@@ -362,13 +362,26 @@ ggNewStem(struct gg_api *api, ...)
        if (!stem)
                return NULL;
 
-       n = 1;
-       for (va_start(apis, api); api; api = va_arg(apis, void *)) {
+       for (n = 0, va_start(apis, api); api; api = va_arg(apis, void *)) {
+	       if (api->_realm == stem->_realm) {
+		       if (STEM_HAS_APIID(stem, api->id)) {
+			       /* The API is already registered and
+				  attached on the stem, either because
+				  it is found multiple time in the
+				  va_list, or because it was
+				  indirectly attached by another API.
+				  In the former case, we simply ignore
+				  it.  attached in this function, we
+				  ignore it. */
+			       if((stem->_api_slots + api->id)->_order)
+				       continue;
+		       }
+	       }
                if (ggAttach(api, stem) < 0) {
 		       break;
                }
 	       /* needed in ggDelStem. */
-	       (stem->_api_slots + api->id)->_order = n;
+	       (stem->_api_slots + api->id)->_order = ++n;
        }
        va_end(apis);
 
@@ -411,12 +424,12 @@ ggDelStem(struct gg_stem *stem)
 	So the cleanup strategy is to detach the APIs that were given
 	to ggNewStem in the reverse order.  If they internally
 	attached other APIs, then detaching them should (provided that
-	they were written correctly) mechanically detach the inderect
+	they were written correctly) mechanically detach the indirect
 	ones, in the right order.
 	
 	*/
 	
-	/*  find the latest implicitly attached API  */
+	/*  find the latest API attached by ggNewStem  */
 	latest = -1;
 	for(i = 0; i < stem->_api_num; i++)
 		if (STEM_HAS_APIID(stem, i)) {
