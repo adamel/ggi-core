@@ -1,10 +1,11 @@
 inputdir=$(top_builddir)/input
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_LTLIBRARIES = null.la file.la ipaq_touchscreen.la zaurus.la \
-	tcp.la stdin.la x.la mouse.la linux_mouse.la linux_joy.la linux_kbd.la \
-	linux_evdev.la spaceorb.la vgl.la dxinput.la pcjoy.la lk201.la \
-	kii.la cocoa.la quartz.la ipc.la vnc.la terminfo.la aa.la
+EXTRA_LTLIBRARIES = aa.la cocoa.la dxinput.la file.la ipaq_touchscreen.la \
+	ipc.la kii.la linux_evdev.la linux_joy.la linux_kbd.la linux_mouse.la \ 
+	lk201.la mouse.la null.la pcjoy.la quartz.la spaceorb.la stdin.la \ 
+	tcp.la terminfo.la vgl.la vnc.la x.la zaurus.la
+
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
 libgii = ${top_builddir}/gii/libgii.la
