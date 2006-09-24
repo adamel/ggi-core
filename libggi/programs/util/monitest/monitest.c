@@ -618,17 +618,9 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-	vis = ggNewStem();
+	vis = ggNewStem(libgii, libggi, NULL);
 	if (vis == NULL) {
 		ggPanic("unable to create stem, exiting.\n");
-	}
-
-	if (giiAttach(vis) < 0) {
-		ggPanic("unable to attach LibGII, exiting.\n");
-	}
-
-	if (ggiAttach(vis) < 0) {
-		ggPanic("unable to attach LibGGI, exiting.\n");
 	}
 
 	if (ggiOpen(vis, NULL) < 0) { /* Null gives the default visual */
