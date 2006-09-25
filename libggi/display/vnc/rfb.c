@@ -1210,7 +1210,7 @@ vnc_client_security(ggi_vnc_client *client)
 	struct ggi_visual *vis = client->owner;
 	ggi_vnc_priv *priv = VNC_PRIV(vis);
 	unsigned int security_type;
-	int i;
+	unsigned int i;
 	struct timeval now;
 
 	if (client->write_pending)
