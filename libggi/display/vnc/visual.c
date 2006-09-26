@@ -158,12 +158,12 @@ GGIopen(struct ggi_visual *vis,
 		priv->kill_on_last_disconnect = 1;
 
 	if (options[OPT_passwd].result[0] != '\0') {
-		unsigned char passwd[8];
+		unsigned char passwd[9];
 		int i;
 
 		priv->passwd = 1;
 		memset(passwd, 0, sizeof(passwd));
-		strncpy(passwd, options[OPT_passwd].result, sizeof(passwd));
+		ggstrlcpy(passwd, options[OPT_passwd].result, sizeof(passwd));
 
 		/* Should apparently bitreverse the password bytes.
 		 * I just love undocumented quirks to standard algorithms...
