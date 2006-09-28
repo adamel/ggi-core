@@ -91,6 +91,8 @@ typedef struct {
 	int	display;
 	int	sfd;
 
+	int	view_only;
+
 	struct ggi_visual *fb;
 	struct gg_module *inp;
 
