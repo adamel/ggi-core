@@ -38,14 +38,21 @@ struct gg_realm;
 /*
 **   [ ---------- HIDDEN ---------- ]
 **   
-**   marks the start of the structure part that is reserved to internal
-**   management code. No code should ever need to access these fields
-**   directly. As a visual clue, they are prefixed with _.
+**   marks the start of the structure part that is reserved to
+**   internal management code. No code should ever need to access
+**   these fields directly. As a visual clue, they are prefixed with
+**   "_".  Of course, there are a few exceptions to this rule.  Some
+**   fields are accessed through the provided macros, which make them
+**   only partially internal.  Furthermore, there might be a few cases
+**   when an API (or a module) wants to do a bit of introspection on
+**   stems.  If an introspection pattern appears to be very useful, it
+**   will be made into a set of macros or functions.
+**
 */
 
 /*
 ************************************************************************
-**  Stem definition
+**  Stem
 ************************************************************************
 */
 
@@ -133,12 +140,19 @@ struct gg_stem {
 
 /*
 ************************************************************************
-**  API definition
+**  Modules
 ************************************************************************
 */
 
+/*
+**  This structure represents an abstract module instance,
+**  created by an API and installed on a stem.  A gg_module
+**  structure is never allocated by libgg itself, but always
+**  subclassed (in the C sense). APIs define their own
+**  specific module structures that must wrap this one.
+*/
 struct gg_module {
-	/* An instance of a module  */
+	
 	struct gg_api            *api;
 	struct gg_stem           *stem;
 	gg_scope                 scope;
@@ -146,7 +160,17 @@ struct gg_module {
 	const char               *version;
 };
 
+
+/*
+**  This structure holds all information involved when opening
+**  a module.  There are three different kinds of field: end
+**  user parameters (module name and initialization
+**  arguments), internal management fields set by libgg, and a
+**  placeholder for the resulting module instance, set by the
+**  module init function on success.
+*/
 struct gg_module_spec {
+	
 	/* requested by caller */
 	const char      *name;
 	const char      *argstr;
@@ -161,6 +185,14 @@ struct gg_module_spec {
 	/* set by the api open hook on success */
 	struct gg_module *result;
 };
+
+
+/*
+************************************************************************
+**  APIs
+************************************************************************
+*/
+
 
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
@@ -351,8 +383,20 @@ struct gg_api {
 
 /*
 ************************************************************************
-**  Realm definition
+**  Realms
 ************************************************************************
+*/
+
+
+/*
+**  A realm is a central authority managing APIs and stems.  Like a
+**  stem, an API can only be bound to one realm.  The idea was to
+**  allow different APIs to be belong to different realms, so that
+**  they become completely orthogonal.  This would also allow a realm
+**  to use a specific allocator for extended stems with specific
+**  application data or "statically" attached APIs.  Currently this is
+**  completely transparent for the user and api writers. There is only
+**  one realm internally.
 */
 
 typedef int  (ggfunc_stem_init)(struct gg_stem*);
@@ -408,20 +452,20 @@ void ggCloseModule(struct gg_module *);
 
 /*
 ************************************************************************
-**  Observer pattern
+**  Observers
 ************************************************************************
 */
 
 /*
-**  Observer pattern is used by API that want to inform potential
-**  listeners (other API) that a specific event occured or to notify a
-**  state change on the stem, without libraries depending strictly on
-**  one another. For example, mode setting in libggi should be
+**  Observer pattern is used by APIs that want to inform potential
+**  listeners (other APIs) that a specific event occured or to notify
+**  a state change on the stem, without libraries depending strictly
+**  on one another. For example, mode setting in libggi should be
 **  observable.
 **
 **  The rule for the observer pattern is the observer callback should
-**  'act' on the publisher or alter its state in a way that may lead
-**  it to fire the event again.  In case this observer relation
+**  **not** 'act' on the publisher or alter its state in a way that may
+**  lead it to fire the event again.  In case this observer relation
 **  between two libraries is not one-way, extra care should be taken
 **  to ensure that no cycle occurs.
 */
@@ -447,6 +491,7 @@ void ggCloseModule(struct gg_module *);
 struct gg_publisher *
 ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
 
+
 /*
 ************************************************************************
 **  Misc API functions
@@ -463,36 +508,6 @@ const char * ggGetEnv(struct gg_api *, const char *);
 */
 void ggDumpStem(struct gg_api *, struct gg_stem *);
 
-/*
-************************************************************************
-**  Modules
-************************************************************************
-*/
-
-/*
-  Just a few notes at the moment.
-  
-  A module is a piece of code that:
-
-  - is known by a canonical name
-  - has one (or more?) hook function that is found as a symbol
-    in a scope. This function is used to 'init' the module.
-  - is related to an API, so it applies can apply to stems...
-  
-  The configuration is where mappings between canonical names and
-  locations are specified.
-  
-  A module can provide implementation (or part of it) to an api
-  attached on a stem.
-  
-  A generic bind function signature:
-  
-  int bindModule(void * thing,
-                 const char * featureCanonicalName,
-		 const char * argString,
-		 void * argPointer);
-		 
-*/
 
 
 #endif /* _GGI_GG_API_H */
