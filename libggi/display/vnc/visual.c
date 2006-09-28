@@ -66,6 +66,7 @@
 	VNC_OPTION(stdio,    "no")         \
 	VNC_OPTION(tight,    "")           \
 	VNC_OPTION(title,    "GGI on vnc") \
+	VNC_OPTION(viewonly, "no")         \
 	VNC_OPTION(viewpw,   "")           \
 	VNC_OPTION(zlib,     "")           \
 	VNC_OPTION(zrle,     "")
@@ -183,6 +184,11 @@ GGIopen(struct ggi_visual *vis,
 	}
 	else
 		priv->passwd = 0;
+
+	if (options[OPT_viewonly].result[0] == 'n') /* no */
+		priv->view_only = 0;
+	else
+		priv->view_only = 1;
 
 	if (options[OPT_viewpw].result[0] != '\0') {
 		unsigned char viewpw[9];
