@@ -47,6 +47,11 @@ ggi_vnc_encode GGI_vnc_zlib;
 struct zlib_ctx_t *GGI_vnc_zlib_open(int level);
 void GGI_vnc_zlib_close(struct zlib_ctx_t *ctx);
 
+struct zlibhex_ctx_t;
+ggi_vnc_encode GGI_vnc_zlibhex;
+struct zlibhex_ctx_t *GGI_vnc_zlibhex_open(int level);
+void GGI_vnc_zlibhex_close(struct zlibhex_ctx_t *ctx);
+
 struct zrle_ctx_t;
 ggi_vnc_encode GGI_vnc_zrle;
 struct zrle_ctx_t *GGI_vnc_zrle_open(int level);

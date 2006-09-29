@@ -72,6 +72,7 @@ typedef struct ggi_vnc_client_t {
 	int copy_rect;
 	void *hextile_ctx;
 	void *zlib_ctx;
+	void *zlibhex_ctx;
 	void *zrle_ctx;
 	void *tight_ctx;
 
@@ -115,6 +116,7 @@ typedef struct {
 	int copyrect;
 	int hextile;
 	int zlib_level;
+	int zlibhex_level;
 	int zrle_level;
 	int tight;
 
