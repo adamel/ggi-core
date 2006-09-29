@@ -65,8 +65,6 @@ int GGI_tele_resetmode(struct ggi_visual *vis);
 
 int tele_receive_reply(struct ggi_visual *vis, TeleEvent *ev, long type, long seq);
 
-giifunc_eventpoll GII_tele_poll;
-
 
 /* Prototypes
  */
