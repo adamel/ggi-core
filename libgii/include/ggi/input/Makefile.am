@@ -1,5 +1,5 @@
 inputincludedir = $(includedir)/ggi/input
 inputinclude_HEADERS = cocoa.h directx.h lin_kbd.h quartz.h \
-	terminfo.h vnc.h xwin.h xf86dga.h
+	tele.h terminfo.h vnc.h xf86dga.h xwin.h
 
 MAINTAINERCLEANFILES = Makefile.in

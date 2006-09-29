@@ -33,8 +33,9 @@
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
-//#include <ggi/input/tele.h>
+
 #include "libtele.h"
+#include <ggi/input/tele.h>
 
 static const char* driver  = "input-tele";
 static const char* version = "0.1.0";
@@ -43,8 +44,10 @@ static const char* version = "0.1.0";
 typedef struct gii_tele_priv {
 	TeleClient *client;
 
+	tele_tclient_poll *tclient_poll;
+	tele_tclient_read *tclient_read;
+
 	int connected;
-	int mode_up;
 
 	TeleEvent *wait_event;
 
@@ -52,10 +55,13 @@ typedef struct gii_tele_priv {
 	long wait_sequence;
 
 	int width; /* for generating evExpose events */
-	int hight;
+	int height;
 
 	uint32_t origin;
 	uint32_t nerve;
+
+	struct gg_publisher *publisher;
+	struct gg_observer *observer;
 } gii_tele_priv;
 
 #define TELE_PRIV(inp)	((gii_tele_priv *) inp->priv)
@@ -67,6 +73,25 @@ typedef struct gii_tele_priv {
 	} while (0);
 
 
+
+static int
+GII_tele_listener(void *arg, int flag, void *data)
+{
+	struct gii_source *src = arg;
+	gii_tele_priv *priv = TELE_PRIV(src);
+
+	if ((flag & GII_CMDCODE_TELE_CONNECT) == GII_CMDCODE_TELE_CONNECT) {
+		struct gii_cmddata_connect *connect;
+
+		connect = (struct gii_cmddata_connect *)data;
+
+		priv->connected = connect->connected;
+		priv->width = connect->width;
+		priv->height = connect->height;
+	}
+
+	return 0;
+}
 
 
 static void handle_telecmd_event(gii_tele_priv *priv, TeleEvent *ev)
@@ -188,7 +213,7 @@ translate_to_gii(struct gii_source *src, gii_event *ev, TeleEvent *tv)
 			ev->expose.x = 0;
 			ev->expose.y = 0;
 			ev->expose.w = priv->width;
-			ev->expose.h = priv->hight;
+			ev->expose.h = priv->height;
 
 			return 0;
 		} while (0);
@@ -215,9 +240,9 @@ GII_tele_poll(struct gii_source *src)
 	if (! priv->connected)
 		return 0;
 
-	if (tclient_poll(priv->client)) {
+	if (priv->tclient_poll(priv->client)) {
 
-		err = tclient_read(priv->client, &th_ev);
+		err = priv->tclient_read(priv->client, &th_ev);
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;
 
@@ -245,8 +270,9 @@ GII_tele_poll(struct gii_source *src)
 static void
 GII_tele_close(struct gii_source *src)
 {
+	gii_tele_priv *priv = TELE_PRIV(src);
 
-	/* XXX Close input-tele properly here */
+	free(priv);
 
 	DPRINT_MISC("input-tele: closed\n");
 }
@@ -276,6 +302,7 @@ GIIdl_tele(struct gii_source *src,
 	  void *argptr)
 {
 	gii_tele_priv *priv;
+	gii_tele_arg *telearg = argptr;
 
 	DPRINT_LIBS("GIIdl_tele(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -285,8 +312,11 @@ GIIdl_tele(struct gii_source *src,
 	src->module.name = driver;
 	src->module.version = version;
 
+	if (!telearg)
+		return GGI_EARGREQ;
+
 	/* allocate private stuff */
-	if ((priv = malloc(sizeof(gii_tele_priv))) == NULL)
+	if ((priv = calloc(1, sizeof(gii_tele_priv))) == NULL)
 		return GGI_ENOMEM;
 
 	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
@@ -294,14 +324,24 @@ GIIdl_tele(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
+	priv->publisher = ggGetPublisher(src->module.api, src->module.stem,
+				GII_PUBLISHER_SOURCE_CHANGE);
+
+	priv->client = telearg->client;
+	priv->tclient_poll = telearg->tclient_poll;
+	priv->tclient_read = telearg->tclient_read;
+
+	priv->connected = 0;
+
 	src->priv = priv;
 
 	src->ops.poll  = GII_tele_poll;
 	src->ops.close = GII_tele_close;
 
+	priv->observer = ggAddObserver(priv->publisher,
+				GII_tele_listener, src);
 
-	/* XXX Set nerve here */
-
+	giiSetNerveTick(src, &priv->nerve, 10);
 	DPRINT_MISC("input-tele fully up\n");
 
 	return 0;
