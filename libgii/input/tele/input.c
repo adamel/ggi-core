@@ -34,15 +34,210 @@
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 //#include <ggi/input/tele.h>
+#include "libtele.h"
 
 static const char* driver  = "input-tele";
 static const char* version = "0.1.0";
 
+
+typedef struct gii_tele_priv {
+	TeleClient *client;
+
+	int connected;
+	int mode_up;
+
+	TeleEvent *wait_event;
+
+	long wait_type;
+	long wait_sequence;
+
+	int width; /* for generating evExpose events */
+	int hight;
+
+	uint32_t origin;
+	uint32_t nerve;
+} gii_tele_priv;
+
+#define TELE_PRIV(inp)	((gii_tele_priv *) inp->priv)
+
+#define TELE_HANDLE_SHUTDOWN	\
+	do {	\
+		fprintf(stderr, "display-tele: Server GONE !\n"); \
+		exit(2); \
+	} while (0);
+
+
+
+
+static void handle_telecmd_event(gii_tele_priv *priv, TeleEvent *ev)
+{
+	/* handle TELE_CMD_CLOSE ??? */
+
+	if ((priv->wait_event == NULL) ||
+	    (priv->wait_type != ev->type) ||
+	    (priv->wait_sequence != ev->sequence))
+	{
+		DPRINT_MISC("UNEXPECTED CMD EVENT "
+			"(type=0x%08x seq=0x%08x)\n",
+			ev->type, ev->sequence);
+		return;
+	}
+
+	DPRINT_EVENTS("GOT REPLY (type = 0x%08lx "
+		"seq = 0x%08lx)\n", ev->type, ev->sequence);
+
+	memcpy(priv->wait_event, ev, ev->size * sizeof(long));
+}
+
+
+static int
+translate_to_gii(struct gii_source *src, gii_event *ev, TeleEvent *tv)
+{
+	gii_tele_priv *priv = TELE_PRIV(src);
+
+	if ((tv->type & TELE_EVENT_TYPE_MASK) != TELE_INP_BASE) {
+		DPRINT_MISC("unrecognised event from "
+			"server (0x%08x).\n", tv->type);
+		return GGI_EEVUNKNOWN;
+	}
+
+	giiEventBlank(ev, sizeof(gii_event));
+	ev->any.time.tv_sec  = tv->time.sec;
+	ev->any.time.tv_usec = tv->time.nsec / 1000;
+	ev->any.origin = tv->device;
+
+	switch (tv->type) {
+	case TELE_INP_KEY:
+	case TELE_INP_KEYUP:
+		do {
+			TeleInpKeyData *d = (void *) tv->data;
+
+			ev->any.size = sizeof(gii_key_event);
+			ev->any.type = (tv->type == TELE_INP_KEY) ?
+				evKeyPress : evKeyRelease;
+
+			ev->key.modifiers = d->modifiers;
+
+			ev->key.sym    = d->key;
+			ev->key.label  = d->label;
+			ev->key.button = d->button;
+
+			return 0;
+		} while (0);
+
+	case TELE_INP_BUTTON:
+	case TELE_INP_BUTTONUP:
+		do {
+			TeleInpButtonData *d = (void *) tv->data;
+
+			ev->any.size = sizeof(gii_pbutton_event);
+			ev->any.type = (tv->type == TELE_INP_BUTTON) ?
+				evPtrButtonPress : evPtrButtonRelease;
+
+			ev->pbutton.button = d->button;
+
+			return 0;
+		} while (0);
+
+	case TELE_INP_MOUSE:
+	case TELE_INP_TABLET:
+		do {
+			TeleInpAxisData *d = (void *) tv->data;
+
+			ev->any.size = sizeof(gii_pmove_event);
+			ev->any.type = (tv->type == TELE_INP_MOUSE) ?
+				evPtrRelative : evPtrAbsolute;
+
+			ev->pmove.x     = (d->count >= 1) ? d->axes[0] : 0;
+			ev->pmove.y     = (d->count >= 2) ? d->axes[1] : 0;
+			ev->pmove.z     = (d->count >= 3) ? d->axes[2] : 0;
+			ev->pmove.wheel = (d->count >= 4) ? d->axes[3] : 0;
+
+			return 0;
+		} while (0);
+
+	case TELE_INP_JOYSTICK:
+		do {
+			TeleInpAxisData *d = (void *) tv->data;
+			int i;
+
+			if (d->count > 32) {
+				return GGI_ENOSPACE;
+			}
+
+			ev->any.size = sizeof(gii_val_event);
+			ev->any.type = evValAbsolute;
+
+			ev->val.first = 0;
+			ev->val.count = d->count;
+
+			for (i = 0; i < d->count; i++) {
+				ev->val.value[i] = d->axes[i];
+			}
+
+			return 0;
+		} while (0);
+
+	case TELE_INP_EXPOSE:
+		do {
+			ev->any.size = sizeof(gii_expose_event);
+			ev->any.type = evExpose;
+
+			/* the whole screen */
+
+			ev->expose.x = 0;
+			ev->expose.y = 0;
+			ev->expose.w = priv->width;
+			ev->expose.h = priv->hight;
+
+			return 0;
+		} while (0);
+	}
+
+	DPRINT_MISC("unknown input event (0x%08x).\n", tv->type);
+	return GGI_EEVUNKNOWN;
+}
+
+
 static int
 GII_tele_poll(struct gii_source *src)
 {
-	/* XXX Move polling code from display-tele */
+	gii_tele_priv *priv = TELE_PRIV(src);
 
+	gii_event_mask evmask = 0;
+	gii_event ev;
+
+	TeleEvent th_ev;
+	int err;
+
+	DPRINT_EVENTS("poll event.\n");
+
+	if (! priv->connected)
+		return 0;
+
+	if (tclient_poll(priv->client)) {
+
+		err = tclient_read(priv->client, &th_ev);
+		if (err == TELE_ERROR_SHUTDOWN) {
+			TELE_HANDLE_SHUTDOWN;
+
+		} else if (err < 0) {
+			DPRINT_EVENTS("tclient_read: ZERO\n");
+			return 0;
+		}
+
+		DPRINT_EVENTS("got event (type=0x%08x "
+			"seq=0x%08x)\n", (int) th_ev.type,
+			(int) th_ev.sequence);
+
+		if ((th_ev.type & TELE_EVENT_TYPE_MASK) == TELE_CMD_BASE) {
+			handle_telecmd_event(priv, &th_ev);
+
+		} else if (translate_to_gii(src, &ev, &th_ev) == 0) {
+			evmask |= (1 << ev.any.type);
+			giiPostEvent(src, &ev);
+		}
+	}
 
 	return GII_OP_DONE;
 }
@@ -80,6 +275,7 @@ GIIdl_tele(struct gii_source *src,
 	  const char *args,
 	  void *argptr)
 {
+	gii_tele_priv *priv;
 
 	DPRINT_LIBS("GIIdl_tele(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -89,18 +285,17 @@ GIIdl_tele(struct gii_source *src,
 	src->module.name = driver;
 	src->module.version = version;
 
-#if 0
 	/* allocate private stuff */
-	if ((priv = malloc(sizeof(tele_priv))) == NULL)
+	if ((priv = malloc(sizeof(gii_tele_priv))) == NULL)
 		return GGI_ENOMEM;
 
-	ifi ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
+	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
 	src->priv = priv;
-#endif
+
 	src->ops.poll  = GII_tele_poll;
 	src->ops.close = GII_tele_close;
 
