@@ -215,6 +215,8 @@ translate_to_gii(struct gii_source *src, gii_event *ev, TeleEvent *tv)
 			ev->expose.w = priv->width;
 			ev->expose.h = priv->height;
 
+			ggNotifyObservers(priv->publisher, GII_CMDCODE_EXPOSE, ev);
+
 			return 0;
 		} while (0);
 	}
