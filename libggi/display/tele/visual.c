@@ -115,7 +115,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		goto out_close;
 	}
 
-
+	iargs.client = priv->client;
 	iargs.tclient_poll = tclient_poll;
 	iargs.tclient_read = tclient_read;
 

@@ -39,11 +39,6 @@ typedef struct {
 	int connected;
 	int mode_up;
 
-	TeleEvent *wait_event;
-
-	long wait_type;
-	long wait_sequence;
-
 	struct gg_module *input;
 
 	int width, height;  /* for generating evExpose events */
