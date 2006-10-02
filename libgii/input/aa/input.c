@@ -238,6 +238,9 @@ GII_aa_poll(struct gii_source *src)
 static void
 GII_aa_close(struct gii_source *src)
 {
+	gii_aa_priv *priv = AA_PRIV(src);
+
+	free(priv);
 
 	DPRINT("input-aa closed\n");
 }
