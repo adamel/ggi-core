@@ -34,7 +34,8 @@ static struct menu _defaultmenu = {
 #else
 	{NULL },   /* Window */
 #endif
-	1,{{"firstentry"}},
+	1,
+	{{"firstentry"}},
 	{0xffff,0xffff,0x0000}, /* entry */
 
 	{0x0000,0x0000,0xffff}, /* selected fg */
