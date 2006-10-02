@@ -36,6 +36,7 @@
 #include "libtele.h"
 #include <ggi/input/tele.h>
 #include <ggi/display/tele.h>
+#include <ggi/gii.h>
 
 
 static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
