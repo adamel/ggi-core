@@ -32,29 +32,216 @@
 
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
 //#include <ggi/input/aa.h>
+
+#include <aalib.h>
 
 static const char* driver  = "input-aa";
 static const char* version = "0.1.0";
 
+
+typedef struct gii_aa_priv {
+	aa_context *context;
+
+	int lx, ly, lb;
+	unsigned int lastkey, lastkeyticks;
+	int haverelease;
+
+	uint32_t origin;
+	uint32_t nerve;
+} gii_aa_priv;
+
+#define AA_PRIV(inp) ((gii_aa_priv *)inp->priv)
+
+/* Multiply screen coordinates by this to get image coordinates */
+#define AA_SCRMULT_X	2
+#define AA_SCRMULT_Y	2
+
+
+static void add_key_event(struct gii_source *src, unsigned int key,
+			gii_event_mask type)
+{
+	gii_event giiev;
+
+	giiEventBlank(&giiev, sizeof(gii_key_event));
+
+	if (type == evKeyRelease) key &= ~AA_RELEASE;
+
+	switch (key) {
+	case AA_UP:
+		key = GIIK_Up;
+		break;
+	case AA_DOWN:
+		key = GIIK_Down;
+		break;
+	case AA_LEFT:
+		key = GIIK_Left;
+		break;
+	case AA_RIGHT:
+		key = GIIK_Right;
+		break;
+	case AA_BACKSPACE:
+		key = GIIUC_BackSpace;
+		break;
+	case AA_ESC:
+		key = GIIUC_Escape;
+		break;
+	default:
+#if 0
+		key = LATIN_KEY(key);
+#endif
+		break;
+	}
+
+	giiev.any.size = sizeof(gii_key_event);
+	giiev.any.type = type;
+	giiev.any.origin = src->origin;
+
+	giiev.key.sym = giiev.key.label = giiev.key.button = key;
+
+	giiPostEvent(src, &giiev);
+}
+
+
+static inline gii_event_mask
+do_mouse(struct gii_source *src, gii_aa_priv *priv)
+{
+	gii_event_mask ret = 0;
+	gii_event giiev;
+	int x, y, buttons;
+
+	aa_getmouse(priv->context, &x, &y, &buttons);
+
+	/* Mouse movement is in screen coordinates;
+	 * we assume one screen pixel : four image pixels */
+	x *= AA_SCRMULT_X;
+	y *= AA_SCRMULT_Y;
+
+	if (x != priv->lx || y != priv->ly) {
+		giiEventBlank(&giiev, sizeof(gii_pmove_event));
+		giiev.any.size = sizeof(gii_pmove_event);
+		giiev.any.type = evPtrAbsolute;
+		giiev.any.origin = src->origin;
+
+		giiev.pmove.x = x;
+		giiev.pmove.y = y;
+
+		ret |= emPtrAbsolute;
+		giiPostEvent(src, &giiev);
+
+		priv->lx = x;
+		priv->ly = y;
+	}
+
+	/* Now check the buttons */
+	if (buttons != priv->lb) {
+		int change = buttons ^ priv->lb;
+		int i;
+
+		for (i = 0; i < 3; i++) {
+			int diff = change & (1 << i);
+
+			if (!diff) continue;
+
+			giiEventBlank(&giiev, sizeof(gii_pbutton_event));
+			giiev.any.size = sizeof(gii_pbutton_event);
+			giiev.any.origin = src->origin;
+
+			if ((diff & buttons)) {
+				giiev.any.type = evPtrButtonPress;
+				ret |= emPtrButtonPress;
+			} else {
+				giiev.any.type = evPtrButtonRelease;
+				ret |= emPtrButtonRelease;
+			}
+			giiev.pbutton.button = i + 1;
+
+			giiPostEvent(src, &giiev);
+		}
+
+		priv->lb = buttons;
+	}
+
+	return ret;	
+}
+
+
 static int
 GII_aa_poll(struct gii_source *src)
 {
-	/* XXX Move polling code from display-aa */
+	gii_aa_priv *priv = AA_PRIV(src);
+	gii_event_mask evmask = 0;
+	unsigned int aatype;
 
+	DPRINT_EVENTS("GII_aa_poll started\n");
+
+	if (!priv->context) return 0;
+
+	while ((aatype = aa_getevent(priv->context, 0)) != AA_NONE) {
+		DPRINT_EVENTS("got event 0x%x\n", aatype);
+
+		if (aatype == AA_MOUSE) {
+			evmask |= do_mouse(src, priv);
+		} else if (aatype >= 1 && aatype <= AA_RELEASE) {
+			if (priv->lastkey == 0) {
+				/* First hit */
+				evmask |= emKeyPress;
+				add_key_event(src, aatype, evKeyPress);
+			} else if (priv->lastkey == aatype) {
+				/* Repeated keypress */
+				evmask |= emKeyRepeat;
+				add_key_event(src, aatype, evKeyRepeat);
+			} else {
+				if (!priv->haverelease) {
+					/* Whoops, different key! We send a
+					 * release for the lastkey first.
+					 */
+					evmask |= emKeyRelease;
+					add_key_event(src, priv->lastkey,
+							evKeyRelease);
+				}
+				evmask |= emKeyPress;
+				add_key_event(src, aatype, evKeyPress);
+			}
+			priv->lastkey = aatype;
+		} else if (aatype > AA_RELEASE) {
+			/* Release given key.  It should match lastkey, but
+			 * if it doesn't, tough luck, we clear it anyway.
+			 */
+			evmask |= emKeyRelease;
+			add_key_event(src, aatype, evKeyRelease);
+			priv->lastkey = 0;
+			priv->haverelease = 1;
+		} else if (aatype == AA_RESIZE) {
+	
+			DPRINT("handle resize event\n");
+
+		} else if (aatype == AA_UNKNOWN) {
+
+			DPRINT("unknown event\n");
+		}
+	}
+
+	if (!priv->haverelease && priv->lastkey) {
+		/* No more events. If priv->lastkey != 0, we release that key. */
+		evmask |= emKeyRelease;
+		add_key_event(src, priv->lastkey, evKeyRelease);
+		priv->lastkey = 0;
+	}
 
 	return GII_OP_DONE;
 }
+
 
 static void
 GII_aa_close(struct gii_source *src)
 {
 
-	/* XXX Close input-aa properly here */
-
-	DPRINT_MISC("input-aa: closed\n");
+	DPRINT("input-aa closed\n");
 }
+
 
 static struct gii_cmddata_devinfo devinfo =
 {
@@ -80,6 +267,7 @@ GIIdl_aa(struct gii_source *src,
 	  const char *args,
 	  void *argptr)
 {
+	gii_aa_priv *priv;
 
 	DPRINT_LIBS("GIIdl_aa(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -89,23 +277,22 @@ GIIdl_aa(struct gii_source *src,
 	src->module.name = driver;
 	src->module.version = version;
 
-#if 0
 	/* allocate private stuff */
-	if ((priv = malloc(sizeof(aa_priv))) == NULL)
+	if ((priv = calloc(1, sizeof(gii_aa_priv))) == NULL)
 		return GGI_ENOMEM;
 
-	ifi ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
+	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
 	src->priv = priv;
-#endif
+
 	src->ops.poll  = GII_aa_poll;
 	src->ops.close = GII_aa_close;
 
 
-	/* XXX Set nerve here */
+	giiSetNerveTick(src, &priv->nerve, 10);
 
 	DPRINT_MISC("input-aa fully up\n");
 
