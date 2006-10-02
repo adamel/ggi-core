@@ -49,8 +49,8 @@ typedef struct gii_tele_priv {
 
 	int connected;
 
-	TeleEvent *wait_event;
-
+	int wait4event;
+	TeleEvent wait_event;
 	long wait_type;
 	long wait_sequence;
 
@@ -90,6 +90,17 @@ GII_tele_listener(void *arg, int flag, void *data)
 		priv->height = connect->height;
 	}
 
+	if ((flag & GII_CMDCODE_TELE_WAIT4EVENT) == GII_CMDCODE_TELE_WAIT4EVENT) {
+		struct gii_cmddata_tele_event *w4ev;
+
+		w4ev = (struct gii_cmddata_tele_event *)data;
+
+		priv->wait_event = w4ev->ev;
+		priv->wait_type = w4ev->type;
+		priv->wait_sequence = w4ev->sequence;
+		priv->wait4event = 1;
+	}
+
 	return 0;
 }
 
@@ -98,7 +109,7 @@ static void handle_telecmd_event(gii_tele_priv *priv, TeleEvent *ev)
 {
 	/* handle TELE_CMD_CLOSE ??? */
 
-	if ((priv->wait_event == NULL) ||
+	if ((priv->wait4event == 0) ||
 	    (priv->wait_type != ev->type) ||
 	    (priv->wait_sequence != ev->sequence))
 	{
@@ -111,7 +122,19 @@ static void handle_telecmd_event(gii_tele_priv *priv, TeleEvent *ev)
 	DPRINT_EVENTS("GOT REPLY (type = 0x%08lx "
 		"seq = 0x%08lx)\n", ev->type, ev->sequence);
 
-	memcpy(priv->wait_event, ev, ev->size * sizeof(long));
+	memcpy(&priv->wait_event, ev, ev->size * sizeof(long));
+
+	do {
+		struct gii_cmddata_tele_event reply;
+
+		priv->wait4event = 0;
+		memcpy(&reply.ev, &priv->wait_event, sizeof(reply.ev));
+		reply.type = ev->type;
+		reply.sequence = ev->sequence;
+
+		ggNotifyObservers(priv->publisher, GII_CMDCODE_TELE_UNLOCK,
+			&reply);
+	} while (0);
 }
 
 
@@ -334,6 +357,7 @@ GIIdl_tele(struct gii_source *src,
 	priv->tclient_read = telearg->tclient_read;
 
 	priv->connected = 0;
+	priv->wait4event = 0;
 
 	src->priv = priv;
 

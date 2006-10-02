@@ -30,8 +30,8 @@
 
 #include <ggi/gii-events.h>
 
-typedef int  (tele_tclient_poll)(TeleClient *c);
-typedef int  (tele_tclient_read)(TeleClient *c, TeleEvent *event);
+typedef int (tele_tclient_poll)(TeleClient *c);
+typedef int (tele_tclient_read)(TeleClient *c, TeleEvent *event);
 
 typedef struct {
 	TeleClient *client;
@@ -48,5 +48,13 @@ struct gii_cmddata_connect {
 	int width, height;
 };
 
+
+#define GII_CMDCODE_TELE_WAIT4EVENT	(0x02)
+#define GII_CMDCODE_TELE_UNLOCK		(0x04)
+struct gii_cmddata_tele_event {
+	TeleEvent ev;
+	long type;
+	long sequence;
+};
 
 #endif /* _GGI_INPUT_TELE_H */
