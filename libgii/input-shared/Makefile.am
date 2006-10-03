@@ -10,7 +10,7 @@ inputlib_LTLIBRARIES = @INPUTMODULES@
 
 libgii = ${top_builddir}/gii/libgii.la
 
-aa_la_LIBADD = ${top_builddir}/input/aa/libaa.la ${libgii}
+aa_la_LIBADD = ${top_builddir}/input/aa/libgaa.la ${libgii}
 aa_la_SOURCES =
 aa_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
