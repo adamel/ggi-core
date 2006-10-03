@@ -30,11 +30,12 @@
 
 #include <ggi/gii-events.h>
 #include <ggi/gii-defs.h>
+#include <ggi/gg.h>
 
 
 __BEGIN_DECLS
 /* Wait for filedescriptors and LibGII events the the same time */
-GIIAPIFUNC int giiEventSelect(gii_input_t inp, gii_event_mask *mask, int n,
+GIIAPIFUNC int giiEventSelect(struct gg_stem *inp, gii_event_mask *mask, int n,
 			      fd_set *readfds, fd_set *writefds,
 			      fd_set *exceptfds, struct timeval *timeout);
 __END_DECLS
