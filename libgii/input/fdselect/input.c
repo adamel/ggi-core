@@ -1,10 +1,11 @@
 /* $Id$
 ******************************************************************************
 
-   fdselect inputlib - send information when filedescriptors become
+   fdselect inputlib - send information when filedescriptors become ready
 
    Copyright (C) 1999 Alexander Peuchert	[peuc@comnets.rwth-aachen.de]
    Copyright (C) 1999 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 2006 Peter Rosin		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,8 +33,11 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/gii-dl.h>
+#include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+
+static const char* driver  = "input-fdselect";
+static const char* version = "0.1.0";
 
 #define FD_OPTIONS  3
 
@@ -46,27 +50,27 @@ static gg_option fd_options[] =
 
 typedef struct fd_hook
 {
-	int    maxread,maxwrite,maxexcept;
-        fd_set readfds,writefds,exceptfds;
-        int    maxfd;
+	int      maxread,maxwrite,maxexcept;
+	fd_set   readfds,writefds,exceptfds;
+	int      maxfd;
+	uint32_t origin;
+	uint32_t nerve;
 } fd_priv;
 
-#define FD_PRIV(inp)  ((fd_priv *) inp->priv)
+#define FD_PRIV(src)  ((fd_priv *) src->priv)
 
 /* ---------------------------------------------------------------------- */
 
-static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
+static int
+GII_fd_poll(struct gii_source *src)
 {
-	fd_priv	*priv = FD_PRIV(inp);
-	struct timeval	t={0,0};
+	fd_priv	*priv = FD_PRIV(src);
 	gii_event ev;
-	
-	DPRINT_EVENTS("input-fdselect: poll(%p);\n",inp);
-	
-	if (select(priv->maxfd, &priv->readfds, &priv->writefds, 
-		   &priv->exceptfds, &t) <= 0) {
-		return 0;
-	}
+
+	DPRINT_EVENTS("poll(%p);\n",src);
+
+	if (!priv->nerve)
+		return GGI_OK;
 
 	/* at least one of the fds is readable -> send information event */
 
@@ -74,79 +78,43 @@ static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
 
 	ev.any.size=sizeof(gii_cmd_nodata_event);
 	ev.any.type=evInformation;
-	ev.any.origin=inp->origin;
+	ev.any.origin=priv->origin;
 	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
 	/* fixme - be more precise ! */
-	giiPostEvent(inp, &ev);
+	giiPostEvent(src, &ev);
 
-	return evInformation;
+	return GGI_OK;
 }
 
 
-static int GII_fd_close(gii_input *inp)
+static void
+GII_fd_close(struct gii_source *src)
 {
-	fd_priv *priv = FD_PRIV(inp);
+	fd_priv *priv = FD_PRIV(src);
 
 	free(priv);
 
-	DPRINT_MISC("input-fdselect: closed\n");
+	DPRINT_MISC("closed\n");
 
-	return 0;
+	return;
 }
 
 
-static gii_cmddata_getdevinfo devinfo =
+static struct gii_cmddata_devinfo devinfo =
 {
 	"File descriptor input",	/* long device name */
-	"fd",				/* shorthand */
+	GII_VENDOR_GGI_PROJECT,
+	GII_PRODUCT_GGI_PROJECT,
 	emInformation,	                /* can_generate */
+	0,				/* no registers */
 	0,				/* no buttons */
 	0				/* no valuators */
 };
 
-static void send_devinfo(gii_input *inp)
-{
-	gii_event ev;
-	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
-	giiEventBlank(&ev, size);
-	
-	ev.any.size   = size;
-	ev.any.type   = evCommand;
-	ev.any.origin = inp->origin;
-	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
-
-	giiPostEvent(inp, &ev);
-}
-
-
-static int GII_fd_sendevent(gii_input *inp, gii_event *ev)
-{
-	if (ev->any.target != inp->origin && ev->any.target
-	    != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
-
-	if (ev->any.type != evCommand) {
-	        /* don't understand */
-	        return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;	/* Unknown command */
-}
-
 #define SKIPNONNUM(str)	while(!isdigit((uint8_t)(*str)) && (*str) != '\0'){str++;}
-static int dosetup(const char *result,fd_set *fdset,int *maxfd)
+static int
+dosetup(struct gii_source *src, int mode, uint32_t *nerve,
+	const char *result, fd_set *fdset, int *maxfd)
 {
 	SKIPNONNUM(result);
 
@@ -163,6 +131,8 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 		FD_SET(curfd,fdset);
 		if (curfd+1 > *maxfd) *maxfd = curfd+1;
 
+		giiSetNerveFD(src, nerve, curfd, mode);
+
 		result = remain;
 		SKIPNONNUM(result);
 	}
@@ -171,18 +141,29 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 }
 
 
-EXPORTFUNC int GIIdl_fdselect(gii_input *inp, const char *args, void *argptr);
+EXPORTFUNC int
+GIIdl_fdselect(struct gii_source *src,
+	       const char *target,
+	       const char *args,
+	       void *argptr);
 
-int GIIdl_fdselect(gii_input *inp, const char *args, void *argptr)
+int
+GIIdl_fdselect(struct gii_source *src,
+	       const char *target,
+	       const char *args,
+	       void *argptr)
 {
 	fd_priv *priv;
 
-	DPRINT_MISC("input-fdselect starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 	
+	src->module.name = driver;
+	src->module.version = version;
+
 	/* handle args */
 	if (args) {
-		args = ggParseOptions((char *)args, fd_options, FD_OPTIONS);
+		args = ggParseOptions(args, fd_options, FD_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "input-fdselect: error in arguments.\n");
 			return GGI_EARGINVAL;
@@ -194,52 +175,47 @@ int GIIdl_fdselect(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 	
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
-	inp->priv = priv;
 	priv->maxread = priv->maxwrite = priv->maxexcept = priv->maxfd = 0;
         FD_ZERO(&priv->readfds);
         FD_ZERO(&priv->writefds);
         FD_ZERO(&priv->exceptfds);
 
-	if (dosetup(fd_options[0].result, &priv->readfds, &priv->maxread)) {
-		DPRINT_MISC("input-fdselect: error parsing -read arguments\n");
+	if (dosetup(src, GII_NERVE_FD_READ, &priv->nerve,
+		fd_options[0].result, &priv->readfds, &priv->maxread))
+	{
+		DPRINT_MISC("error parsing -read arguments\n");
 	}
 	if (priv->maxread > priv->maxfd) priv->maxfd = priv->maxread;
-	if (dosetup(fd_options[1].result, &priv->writefds, &priv->maxwrite)) {
-		DPRINT_MISC("input-fdselect: error parsing -write arguments\n");
+	if (dosetup(src, GII_NERVE_FD_WRITE, &priv->nerve,
+		fd_options[1].result, &priv->writefds, &priv->maxwrite))
+	{
+		DPRINT_MISC("error parsing -write arguments\n");
 	}
 	if (priv->maxwrite > priv->maxfd) priv->maxfd = priv->maxwrite;
-	if (dosetup(fd_options[2].result, &priv->exceptfds,&priv->maxexcept)) {
-		DPRINT_MISC("input-fdselect: error parsing -except arguments\n");
+	if (dosetup(src, GII_NERVE_FD_EXCEPT, &priv->nerve,
+		fd_options[2].result, &priv->exceptfds,&priv->maxexcept))
+	{
+		DPRINT_MISC("error parsing -except arguments\n");
 	}
 	if (priv->maxexcept > priv->maxfd) priv->maxfd = priv->maxexcept;
 
 	if (priv->maxfd < 1) {
-		DPRINT_MISC("input-fdselect: no argument[s] given\n");
+		DPRINT_MISC("no argument[s] given\n");
 		free(priv);
 		return GGI_EARGREQ;
 	}
 
-	inp->curreventmask = inp->targetcan = emInformation;
-	dosetup(fd_options[0].result, &(inp->fdset), &inp->maxfd);
-	/* Add read fds */
+	src->priv = priv;
 
-	if (priv->maxwrite || priv->maxexcept) {
-		/* Oh - we have non-read FDs. Then we must poll. */
-		inp->flags |= GII_FLAGS_HASPOLLED;
-	}
+	src->ops.poll  = GII_fd_poll;
+	src->ops.close = GII_fd_close;
 
-	inp->GIIsendevent = GII_fd_sendevent;
-	inp->GIIeventpoll = GII_fd_poll;
-	inp->GIIclose = GII_fd_close;
-
-	send_devinfo(inp);
-
-	DPRINT_MISC("input-fdselect fully up\n");
+	DPRINT_MISC("fully up\n");
 
 	return 0;
 }
