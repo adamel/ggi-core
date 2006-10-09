@@ -6,6 +6,7 @@
 # -----------			--------
 input-aa			input/aa.@DLLEXT@:GIIdl_aa
 input-null			input/null.@DLLEXT@:GIIdl_null
+input-fdselect			input/fdselect.@DLLEXT@:GIIdl_fdselect
 input-file			input/file.@DLLEXT@:GIIdl_file
 input-stdin			input/stdin.@DLLEXT@:GIIdl_stdin
 input-x				input/x.@DLLEXT@:GIIdl_x
@@ -34,6 +35,7 @@ input-tele			input/tele.@DLLEXT@:GIIdl_tele
 # Aliases
 # -------
 alias	null		input-null
+alias	fdselect	input-fdselect
 alias	file		input-file
 alias	stdin		input-stdin
 alias	x		input-x

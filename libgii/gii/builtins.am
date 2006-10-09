@@ -13,6 +13,10 @@ if BUILTIN_INPUT_NULL
 builtins_libs += ${inputdir}/null/libnull.la
 endif
 
+if BUILTIN_INPUT_FDSELECT
+builtins_libs += ${inputdir}/fdselect/libfdselect.la
+endif
+
 if BUILTIN_INPUT_FILE
 builtins_libs += ${inputdir}/file/libfile.la
 endif

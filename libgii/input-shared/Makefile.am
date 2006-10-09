@@ -1,10 +1,33 @@
 inputdir=$(top_builddir)/input
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_LTLIBRARIES = aa.la cocoa.la dxinput.la file.la ipaq_touchscreen.la \
-	ipc.la kii.la linux_evdev.la linux_joy.la linux_kbd.la linux_mouse.la \
-	lk201.la mouse.la null.la pcjoy.la quartz.la spaceorb.la stdin.la \
-	tcp.la tele.la terminfo.la vgl.la vnc.la x.la zaurus.la
+EXTRA_LTLIBRARIES = \
+	aa.la \
+	cocoa.la \
+	dxinput.la \
+	fdselect.la \
+	file.la \
+	ipaq_touchscreen.la \
+	ipc.la \
+	kii.la \
+	linux_evdev.la \
+	linux_joy.la \
+	linux_kbd.la \
+	linux_mouse.la \
+	lk201.la \
+	mouse.la \
+	null.la \
+	pcjoy.la \
+	quartz.la \
+	spaceorb.la \
+	stdin.la \
+	tcp.la \
+	tele.la \
+	terminfo.la \
+	vgl.la \
+	vnc.la \
+	x.la \
+	zaurus.la
 
 inputlib_LTLIBRARIES = @INPUTMODULES@
 
@@ -27,6 +50,12 @@ dxinput_la_SOURCES =
 dxinput_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/directx/EXPSYMS
+
+fdselect_la_LIBADD = ${top_builddir}/input/fdselect/libfdselect.la ${libgii}
+fdselect_la_SOURCES =
+fdselect_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/fdselect/EXPSYMS
 
 file_la_LIBADD = ${top_builddir}/input/file/libfile.la ${libgii}
 file_la_SOURCES =

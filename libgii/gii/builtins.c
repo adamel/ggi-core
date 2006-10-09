@@ -51,6 +51,9 @@ giifunc_dlinit GIIdl_aa;
 #ifdef BUILTIN_INPUT_NULL
 giifunc_dlinit GIIdl_null;
 #endif
+#ifdef BUILTIN_INPUT_FDSELECT
+giifunc_dlinit GIIdl_fdselect;
+#endif
 #ifdef BUILTIN_INPUT_FILE
 giifunc_dlinit GIIdl_file;
 #endif
@@ -148,6 +151,9 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_INPUT_NULL
 	{ "input-null",               &GIIdl_null },
+#endif
+#ifdef BUILTIN_INPUT_FDSELECT
+	{ "input-fdselect",           &GIIdl_fdselect },
 #endif
 #ifdef BUILTIN_INPUT_FILE
 	{ "input-file",               &GIIdl_file },
