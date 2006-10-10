@@ -185,7 +185,7 @@ ggExitAPI(struct gg_api *api)
 	
 	left = --api->_initcount;
 	if (left) {
-		DPRINT_API("- api \"%s\" has %i invication left.\n", api->name, left);
+		DPRINT_API("- api \"%s\" has %i invocation left.\n", api->name, left);
 		return left;
 	}
 	
