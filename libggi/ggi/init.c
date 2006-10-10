@@ -314,7 +314,11 @@ int ggiOpen(ggi_visual_t stem, const char *driver,...)
 	struct ggi_visual *vis;
 
 	DPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
-	
+
+	if (GGI_PRIV(stem))
+		/* anther visual is already opened on this stem */
+		return GGI_EBUSY;
+
 	if((vis = _ggiNewVisual()) == NULL) {
 		return GGI_ENOMEM;
 	}
