@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   This is a regression-test and for LibGGI clipping operations.
+   This is a database for regression-tests of the LibGGI clipping operations.
 
    Written in 2004 by Peter Ekberg
 
