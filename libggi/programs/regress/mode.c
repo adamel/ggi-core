@@ -314,7 +314,7 @@ static void testcase6(const char *desc)
 	if (dontrun) return;
 
 	err = ggiInit();
-	printassert(err == GGI_OK, "ggiInit failed with %i\n", err);
+	printassert(err >= 0, "ggiInit failed with %i\n", err);
 
 	vis = ggNewStem(libggi, NULL);
 	printassert(vis != NULL, "ggNewStem failed\n");
