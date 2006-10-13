@@ -288,7 +288,7 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 	
 	msg.api = api;
 	msg.stem = stem;
-	ggBroadcast(stem->channel, GG_NOTIFY_API_ATTACHED, &msg);
+	ggBroadcast(stem->channel, GG_OBSERVE_API_ATTACHED, &msg);
 skip:
 	return slot->_attachcount++;
 }
@@ -321,7 +321,7 @@ ggDetach(struct gg_api *api, struct gg_stem *stem)
 	
 	msg.api = api;
 	msg.stem = stem;
-	ggBroadcast(stem->channel, GG_NOTIFY_API_DETACHED, &msg);
+	ggBroadcast(stem->channel, GG_OBSERVE_API_DETACHED, &msg);
 	
 	if(api->ops.detach) {
 		api->ops.detach(api, stem); /* OUT */

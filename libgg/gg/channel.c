@@ -49,7 +49,8 @@ struct gg_channel {
 };
 
 
-static void ggClearChannel(struct gg_channel *channel)
+static void
+ggClearChannel(struct gg_channel *channel)
 {
   	struct gg_observer *curr, *next;
 
@@ -69,7 +70,8 @@ static void ggClearChannel(struct gg_channel *channel)
 }
 
 
-struct gg_channel *ggNewChannel(void *arg, ggfunc_channel_control_cb *cb)
+struct gg_channel*
+ggNewChannel(void *arg, ggfunc_channel_control_cb *cb)
 {
 	struct gg_channel *channel;
 	
@@ -87,14 +89,16 @@ struct gg_channel *ggNewChannel(void *arg, ggfunc_channel_control_cb *cb)
 }
 
 
-void ggDelChannel(struct gg_channel *channel)
+void
+ggDelChannel(struct gg_channel *channel)
 {
 	ggClearChannel(channel);
 	free(channel);	
 }
 
 
-int ggSetChannelController(struct gg_channel *channel, ggfunc_channel_control_cb *cb)
+int
+ggSetController(struct gg_channel *channel, ggfunc_channel_control_cb *cb)
 {
 	
 	channel->handler[1] = cb;
@@ -103,9 +107,8 @@ int ggSetChannelController(struct gg_channel *channel, ggfunc_channel_control_cb
 }
 
 
-struct gg_observer * ggObserve(struct gg_channel *channel,
-			       ggfunc_channel_observe_cb *cb,
-			       void *arg)
+struct gg_observer *
+ggObserve(struct gg_channel *channel, ggfunc_channel_observe_cb *cb, void *arg)
 {
 	struct gg_observer * observer;
 	
@@ -124,7 +127,8 @@ struct gg_observer * ggObserve(struct gg_channel *channel,
 }
 
 
-void ggDelObserver(struct gg_observer *observer)
+void
+ggDelObserver(struct gg_observer *observer)
 {
 	DPRINT_MISC("ggDelObserver(observer=%p)\n", observer);
 
@@ -135,7 +139,8 @@ void ggDelObserver(struct gg_observer *observer)
 }
 
 
-void ggBroadcast(struct gg_channel *channel, int flag, void *data)
+void
+ggBroadcast(struct gg_channel *channel, int flag, void *data)
 {
 	struct gg_observer *curr, *next;
 
@@ -153,7 +158,8 @@ void ggBroadcast(struct gg_channel *channel, int flag, void *data)
 }
 
 
-int ggControl(struct gg_channel *channel, int flag, void *data)
+int
+ggControl(struct gg_channel *channel, int flag, void *data)
 {
 	int err, i;
 	

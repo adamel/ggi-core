@@ -39,7 +39,7 @@ ggPanic
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
-ggSetChannelController
+ggSetController
 ggTimeBase
 ggTryLock
 ggUSleep

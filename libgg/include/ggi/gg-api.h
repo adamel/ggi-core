@@ -102,6 +102,8 @@ struct gg_api_slot {
 	GG_LIST_HEAD(gg_module_list,  gg_module_bind)  _modules;
 };
 
+#define GG_STEM_API_CHANNEL(s, a) ((s)->_api_slots[(a)->id].channel)
+
 /*
 **  This could also be gg_monad, gg_atom, gg_particle.  It is an empty
 **  object on which apis are attached to give them a specific
@@ -131,6 +133,17 @@ struct gg_stem {
 	
 	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
+};
+
+/*
+**  Notification of a change on the stem at the api level.
+**  Anybody can know when an API is attached/detached from a stem.
+*/
+#define GG_OBSERVE_API_ATTACHED 0
+#define GG_OBSERVE_API_DETACHED 1
+struct gg_api_change {
+	struct gg_api  *api;
+	struct gg_stem *stem;
 };
 
 
@@ -170,7 +183,6 @@ struct gg_module {
 	struct gg_channel *channel;	
 
 };
-
 
 /*
 **  This structure holds all information involved when opening
@@ -215,17 +227,6 @@ typedef int (ggfunc_api_op_open)(struct gg_api *,
 				 struct gg_module_spec *);
 typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
 
-/*
-**  Notification of a change on the stem at the api level.
-**  Any body can now when an API is attached/detached from a stem.
-*/
-#define GG_PUBLISHER_API_CHANGE 0
-#define GG_NOTIFY_API_ATTACHED 0
-#define GG_NOTIFY_API_DETACHED 1
-struct gg_api_change {
-	struct gg_api  *api;
-	struct gg_stem *stem;
-};
 
 struct gg_api_ops {
 	/*

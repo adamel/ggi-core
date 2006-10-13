@@ -196,7 +196,7 @@ GGAPIFUNC struct gg_channel * ggNewChannel(void *, ggfunc_channel_control_cb*);
 
 GGAPIFUNC void ggDelChannel(struct gg_channel *);
 
-GGAPIFUNC int ggSetChannelController(struct gg_channel *, ggfunc_channel_control_cb*);
+GGAPIFUNC int ggSetController(struct gg_channel *, ggfunc_channel_control_cb*);
 
 GGAPIFUNC struct gg_observer * ggObserve(struct gg_channel *,
 					 ggfunc_channel_observe_cb *,
