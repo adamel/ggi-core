@@ -1,4 +1,4 @@
-.TH "ggInitAPI" 3 "2006-09-23" "libgg-current" GGI
+.TH "ggInitAPI" 3 "2006-10-13" "libgg-current" GGI
 .SH NAME
 \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR, \fBggGetPublisher\fR : Dynamic Interface Management
 .SH SYNOPSIS
@@ -24,11 +24,6 @@ struct gg_module* ggOpenModule(struct gg_api *, struct gg_stem *,
                                const char *, const char *, void *);
 
 void ggCloseModule(struct gg_module *);
-
-struct gg_publisher *
-       ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
-
-const char * ggGetEnv(struct gg_api *, const char *);
 .fi
 
 .SH OVERVIEW
@@ -103,24 +98,6 @@ explanation on modules.
 
 \fBggCloseModule\fR asks the API to shutdown the given module. The handle
 is invalidated after the call returns.
-
-\fBggGetPublisher\fR allows independent library or user application to
-retreive event publishers defined (as part of their API) by
-interfaces.  \fIapi\fR is the api that defines the publisher. if
-\f(CWNULL\fR is given, then it targets a libgg API infrastucture
-publisher. If \fIstem\fR is not \f(CWNULL\fR it designates a publisher
-associated to a specific stem, otherwise it is an interface-wide
-publisher. \fIcode\fR is the interface-defined publisher identifier,
-that must be documented with the interface.  Note that the messages
-that will be passed to the observers are also library-specific.  The
-idea is that if you know the publisher you want to observe, then you
-must know what messages it sends.  See later for a list of publisher
-defiend by LibGG.
-
-\fBggGetEnv\fR is used to retreive specific configuration values for
-the library, independently of the underlying configuration scheme.
-For example, values can be hardcoded and possibly overriden by
-environment variables, or stored in the Windows registry.
 .SH RETURN VALUE
 \fBggInitAPI\fR returns the number of time this interface is already
 registered (0 means first time) or a negative error code:
@@ -166,21 +143,21 @@ same realm.
 \fBGGI_ENOTALLOC\fR if the interface is not attached on that stem.
 .PP
 \fBggOpenModule\fR returns the new module instance, or \f(CWNULL\fR on error.
+.SH STANDARD CHANNELS
+The API framework relies on the channel infrastucture as a generic
+message passing mechanism between various elements that must
+communicate at runtime, without knowing each other at compile time.  A
+default channel is defined for the following structures: \fBgg_module\fR,
+\fBgg_api\fR, \fBgg_stem\fR, \fBgg_api_slot\fR.
 
-\fBggGetPublisher\fR returns a pointer to the requested publisher or
-\f(CWNULL\fR if not found.
+The channel installed on every stem has the following observable
+events:
 
-\fBggGetEnv\fR returns the value for the chosen key as a \*fBconstant*\fR
-string or \f(CWNULL\fR if the value is not defined.
-.SH STANDARD PUBLISHERS
-These publishers are retreived by passing \f(CWNULL\fR as the interface
-argument.
-.TP
-\fBGG_PUBLISHER_API_CHANGE\fR
-Defined on every stem. This publisher will be triggered when an
-interface is attached (flag \fBGG_NOTIFY_API_ATTACHED\fR) or detached
-(flag \fBGG_NOTIFY_API_DETACHED\fR). Message carries the interface
-and the stem:
+\fBGG_OBSERVE_API_ATTACHED\fR, \fBGG_OBSERVE_API_DETACHED\fR
+.RS
+These events will be triggered respectively when a API is
+successfully attached on that stem for the first time, and before
+it is detached completely.  The data structure is:
 
 .nb
 .nf
@@ -190,8 +167,10 @@ struct gg_api_change {
 };
 .fi
 
+.RE
+Currently, there is no control defined on this channel.
 
-.PP
+TODO: describe other channels.
 .SH MODULE MANAGEMENT
 The term \f(CWmodule\fR refers to pluggable code that can be requested
 dynamically at runtime. This code is found in a \fBgg_scope\fR that
