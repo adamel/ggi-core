@@ -133,6 +133,12 @@ ggInitAPI(struct gg_api* api)
 		DPRINT_API("! Could not initialize libgg.\n");
 		return GGI_EUNKNOWN;
 	}
+
+	if((api->channel = ggNewChannel(api, NULL)) == NULL) {
+		DPRINT_API("! Could not alloc channel.\n");
+		ggExit();
+		return GGI_ENOMEM;
+	}
 	
 	api->id = realm->_api_ids++;
 	api->_stemcount = 0;
@@ -193,6 +199,9 @@ ggExitAPI(struct gg_api *api)
 	
 	if (api->ops.exit)
 		(api->ops.exit(api)); /* OUT */
+
+	ggDelChannel(api->channel);
+	api->channel = NULL;
 	
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
@@ -254,6 +263,16 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 		goto skip;
 	
 	DPRINT_API("- attaching for the first time.\n");
+
+	/* XXX actually we probably want slot->priv instead, but we
+	   don't have it yet and we can't guarantee that it will not
+	   change... */
+	if((slot->channel = ggNewChannel(stem, NULL)) == NULL) {
+		DPRINT_API("! cannot alloc channel.\n");
+		ggExitAPI(api);
+		return GGI_ENOMEM;
+	}
+	
 	slot->_attachcount = 0;
 	slot->_order = 0;
 
@@ -269,7 +288,7 @@ ggAttach(struct gg_api *api, struct gg_stem *stem)
 	
 	msg.api = api;
 	msg.stem = stem;
-	ggNotifyObservers(&stem->_api_change, GG_NOTIFY_API_ATTACHED, &msg);
+	ggBroadcast(stem->channel, GG_NOTIFY_API_ATTACHED, &msg);
 skip:
 	return slot->_attachcount++;
 }
@@ -302,12 +321,15 @@ ggDetach(struct gg_api *api, struct gg_stem *stem)
 	
 	msg.api = api;
 	msg.stem = stem;
-	ggNotifyObservers(&stem->_api_change, GG_NOTIFY_API_DETACHED, &msg);
+	ggBroadcast(stem->channel, GG_NOTIFY_API_DETACHED, &msg);
 	
 	if(api->ops.detach) {
 		api->ops.detach(api, stem); /* OUT */
 	}
 	
+	ggDelChannel(slot->channel);
+	slot->channel = NULL;
+
 	api->_stemcount--;
 
  skip:	
@@ -331,12 +353,16 @@ alloc_stem(void)
 		return NULL;
 	}
 	
-	INIT_PUBLISHER(&stem->_api_change);
+	if ((stem->channel = ggNewChannel(stem, NULL)) == NULL) {
+		DPRINT_API("! cannot create channel.\n");
+		free(stem);
+	}
 	
 	stem->_realm = realm;
 	if(realm->_stem_init) {
 		if(realm->_stem_init(stem)) { /* OUT */
 			DPRINT_API("! init callback failed.\n");
+			ggDelChannel(stem->channel);
 			free(stem);
 			return NULL;
 		}
@@ -466,7 +492,7 @@ ggDelStem(struct gg_stem *stem)
 	
 	/* At this point, no observer should be left, at least if they
 	 * were installed by an api. */
-	ggClearPublisher(&stem->_api_change);
+	ggDelChannel(stem->channel);
 	
 	REMOVE_STEM(realm, stem);
 	
@@ -512,43 +538,6 @@ ggDumpStem(struct gg_api *api, struct gg_stem *stem)
 	}
 }
 
-
-struct gg_publisher *
-ggGetPublisher(struct gg_api * api, struct gg_stem * stem, int code)
-{
-	struct gg_publisher * obs;
-	
-	DPRINT_API("ggGetPublisher(api=%p, stem=%p, code=%i)\n", api, stem, code);
-	
-	if (api == NULL) {
-		if (stem)
-			switch(code) {
-			case GG_PUBLISHER_API_CHANGE:
-				return &stem->_api_change;
-			default:
-				DPRINT_API("! unknown generic stem publisher %i\n", code);
-				return NULL;
-			}
-		
-		switch(code) {
-			/* generic publisher goes there */
-		default:
-			DPRINT_API("! unknown generic publisher %i\n", code);
-		}
-		return NULL;
-	}
-	
-	if (api->ops.publisher == NULL) {
-		DPRINT_API("! api \"%s\" has no known publishers.\n", api->name);
-		return NULL;
-	}
-	
-	if((obs = api->ops.publisher(api, stem, code)) == NULL) {
-		DPRINT_API("! no publisher with code %i on api \"%s\".\n",
-		       code, api->name);
-	}
-	return obs;
-}
 
 const char *
 ggGetEnv(struct gg_api * api, const char *var)

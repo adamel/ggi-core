@@ -101,9 +101,7 @@ int main(int ac, char **av) {
 	
 	o1 = ggNewStem(NULL);
 	
-	obs = ggAddObserver(ggGetPublisher(NULL,o1,GG_PUBLISHER_API_CHANGE),
-			    &_apiChange,
-			    NULL);
+	obs = ggObserve(o1->channel, &_apiChange, NULL);
 	
 	ggAttach(&listen, o1);
 	listenMusic(o1, "Bauhaus");

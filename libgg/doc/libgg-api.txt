@@ -30,11 +30,6 @@ Synopsis
 
   void ggCloseModule(struct gg_module *);
 
-  struct gg_publisher *
-	 ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
-
-  const char * ggGetEnv(struct gg_api *, const char *);
-
 
 Overview
 --------
@@ -114,24 +109,6 @@ explanation on modules.
 `ggCloseModule` asks the API to shutdown the given module. The handle
 is invalidated after the call returns.
 
-`ggGetPublisher` allows independent library or user application to
-retreive event publishers defined (as part of their API) by
-interfaces.  :p:`api` is the api that defines the publisher. if
-``NULL`` is given, then it targets a libgg API infrastucture
-publisher. If :p:`stem` is not ``NULL`` it designates a publisher
-associated to a specific stem, otherwise it is an interface-wide
-publisher. :p:`code` is the interface-defined publisher identifier,
-that must be documented with the interface.  Note that the messages
-that will be passed to the observers are also library-specific.  The
-idea is that if you know the publisher you want to observe, then you
-must know what messages it sends.  See later for a list of publisher
-defiend by LibGG.
-
-`ggGetEnv` is used to retreive specific configuration values for
-the library, independently of the underlying configuration scheme.
-For example, values can be hardcoded and possibly overriden by
-environment variables, or stored in the Windows registry.
-
 
 Return value
 ------------
@@ -182,30 +159,33 @@ error code:
 `ggOpenModule` returns the new module instance, or ``NULL`` on error.
 
 
-`ggGetPublisher` returns a pointer to the requested publisher or
-``NULL`` if not found.
+Standard channels
+-----------------
 
+The API framework relies on the channel infrastucture as a generic
+message passing mechanism between various elements that must
+communicate at runtime, without knowing each other at compile time.  A
+default channel is defined for the following structures: `gg_module`,
+`gg_api`, `gg_stem`, `gg_api_slot`.
 
-`ggGetEnv` returns the value for the chosen key as a **constant**
-string or ``NULL`` if the value is not defined.
+The channel installed on every stem has the following observable
+events:
 
+`GG_OBSERVE_API_ATTACHED`, `GG_OBSERVE_API_DETACHED`
 
-Standard publishers
--------------------
-
-These publishers are retreived by passing ``NULL`` as the interface
-argument.
-
-`GG_PUBLISHER_API_CHANGE`
-    Defined on every stem. This publisher will be triggered when an
-    interface is attached (flag `GG_NOTIFY_API_ATTACHED`) or detached
-    (flag `GG_NOTIFY_API_DETACHED`). Message carries the interface
-    and the stem::
+    These events will be triggered respectively when a API is
+    successfully attached on that stem for the first time, and before
+    it is detached completely.  The data structure is::
 
       struct gg_api_change {
 	  struct gg_api  *api;
 	  struct gg_stem *stem;
       };
+
+Currently, there is no control defined on this channel.
+
+
+TODO: describe other channels.
 
 
 Module management

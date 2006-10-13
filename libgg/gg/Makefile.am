@@ -67,7 +67,7 @@ extra_src =
 endif # NEED_QUAD
 
 libgg_la_SOURCES = $(cleanup_src) $(cpuid_src) conf.c debug.c dl.c \
-		init.c misc.c parse.c string.c time.c api.c \
+		init.c misc.c parse.c string.c time.c channel.c api.c \
 		$(extra_src) $(dl_src) $(memdebug_src) $(mutex_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 1:1:0 -no-undefined \

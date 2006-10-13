@@ -185,32 +185,28 @@ struct gg_iter {
 
 #include <ggi/gg-queue.h>
 
-/*
-**  return non zero to delete this observer form the callback.
-*/
-typedef int (ggfunc_observer_update)(void *arg, int flag, void *data);
+struct gg_channel;
 
-struct gg_observer {
-	ggfunc_observer_update     *update;
-	void                       *arg;
-	GG_LIST_ENTRY(gg_observer) _others;
-};
+typedef int (ggfunc_channel_control_cb)(void *arg, int flag, void *data);
 
-struct gg_publisher {
-	GG_LIST_HEAD(gg_observer_list,  gg_observer)  observers;
-};
+typedef int (ggfunc_channel_observe_cb)(void *arg, int flag, void *data);
 
-#define INIT_PUBLISHER(pub) GG_LIST_INIT(&((pub)->observers))
 
-GGAPIFUNC struct gg_observer * ggAddObserver(struct gg_publisher *,
-					     ggfunc_observer_update *, void *);
+GGAPIFUNC struct gg_channel * ggNewChannel(void *, ggfunc_channel_control_cb*);
+
+GGAPIFUNC void ggDelChannel(struct gg_channel *);
+
+GGAPIFUNC int ggSetChannelController(struct gg_channel *, ggfunc_channel_control_cb*);
+
+GGAPIFUNC struct gg_observer * ggObserve(struct gg_channel *,
+					 ggfunc_channel_observe_cb *,
+					 void *);
 
 GGAPIFUNC void ggDelObserver(struct gg_observer *);
 
-GGAPIFUNC void ggNotifyObservers(struct gg_publisher *, int, void *);
+GGAPIFUNC void ggBroadcast(struct gg_channel *, int, void *);
 
-GGAPIFUNC void ggClearPublisher(struct gg_publisher *);
-
+GGAPIFUNC int ggControl(struct gg_channel *, int, void *);
 
 
 /*

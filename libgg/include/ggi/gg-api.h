@@ -31,6 +31,7 @@
 #include <ggi/gg.h>
 #include <ggi/gg-queue.h>
 
+
 struct gg_stem;
 struct gg_api;
 struct gg_realm;
@@ -66,6 +67,12 @@ struct gg_realm;
 **  function.)
 */
 struct gg_api_slot {
+	
+	/*
+	**  
+	*/
+	struct gg_channel *channel;
+
 	/*
 	**  If non-zero, it means that the API was attached implicitly
 	**  when the stem was allocated.  The value is the its rank.
@@ -101,6 +108,10 @@ struct gg_api_slot {
 **  behavior.
 */
 struct gg_stem {
+	/*
+	**  
+	*/
+	struct gg_channel *channel;
 	
 	/*
 	**  Not yet clear when that is used.
@@ -117,8 +128,6 @@ struct gg_stem {
 	struct gg_api_slot     *_api_slots;
 	/* Size of the array       */
 	int                    _api_num;
-	
-	struct gg_publisher    _api_change;
 	
 	struct gg_realm        *_realm;
 	GG_LIST_ENTRY(gg_stem) _others;
@@ -152,12 +161,14 @@ struct gg_stem {
 **  specific module structures that must wrap this one.
 */
 struct gg_module {
-	
-	struct gg_api            *api;
-	struct gg_stem           *stem;
-	gg_scope                 scope;
-	const char               *name;    /* canonical module name */
-	const char               *version;
+
+	const char      *name;  /* canonical module name */
+	const char      *version;
+	struct gg_api   *api;
+	struct gg_stem  *stem;
+	gg_scope        scope;
+	struct gg_channel *channel;	
+
 };
 
 
@@ -200,9 +211,6 @@ typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
 typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
-typedef struct gg_publisher* (ggfunc_api_op_publisher)(struct gg_api *,
-						       struct gg_stem *,
-						       int);
 typedef int (ggfunc_api_op_open)(struct gg_api *,
 				 struct gg_module_spec *);
 typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
@@ -260,11 +268,6 @@ struct gg_api_ops {
 	ggfunc_api_op_env  *env;
 
 	/*
-	**  Function to retreive api-specific publishers.
-	*/
-	ggfunc_api_op_publisher *publisher;
-	
-	/*
 	**  API specific debugging information.
 	*/
 	ggfunc_api_op_dump *dump;
@@ -288,7 +291,7 @@ struct gg_api_ops {
 };
 
 #define GG_API_INIT(init) \
-        { init, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
+        { init, NULL, NULL, NULL, NULL, NULL, NULL, NULL }
 
 /*
 **  Describe a software version.
@@ -325,6 +328,11 @@ struct gg_api {
 	*/
 	struct gg_version  version;
 
+	/*
+	**
+	*/
+	struct gg_channel *channel;	
+	
         /*
 	**  Standard api ops (see above). These ops must be filled
 	**  by the implementation code after registration succeeded,
@@ -371,6 +379,7 @@ struct gg_api {
 	0,                                               \
 	name,                                            \
 	version,                                         \
+        NULL,                                            \
         GG_API_INIT(init),                               \
 	0,                                               \
         NULL,                                            \
@@ -449,48 +458,6 @@ struct gg_module * ggOpenModule(struct gg_api *, struct gg_stem *,
 				const char *, const char *, void*);
 
 void ggCloseModule(struct gg_module *);
-
-/*
-************************************************************************
-**  Observers
-************************************************************************
-*/
-
-/*
-**  Observer pattern is used by APIs that want to inform potential
-**  listeners (other APIs) that a specific event occured or to notify
-**  a state change on the stem, without libraries depending strictly
-**  on one another. For example, mode setting in libggi should be
-**  observable.
-**
-**  The rule for the observer pattern is the observer callback should
-**  **not** 'act' on the publisher or alter its state in a way that may
-**  lead it to fire the event again.  In case this observer relation
-**  between two libraries is not one-way, extra care should be taken
-**  to ensure that no cycle occurs.
-*/
-
-
-/*
-**  This function is used to retreive a particular publisher for a
-**  stem.
-**
-**  Examples:
-**
-**  1) Retreive the publisher that tells when API are attached
-**  or detached from a stem.
-**
-**  ggGetPublisher(NULL, this, GG_PUBLISHER_API_CHANGE);
-**
-**  2) Retreive the publisher that is triggered when the ggi mode is
-**  changed on a visual.
-**
-**  ggGetPublisher(ggi_api, visual, GGI_PUBLISHER_MODE_CHANGE);
-**
-*/
-struct gg_publisher *
-ggGetPublisher(struct gg_api *, struct gg_stem *, int code);
-
 
 /*
 ************************************************************************
