@@ -71,9 +71,8 @@ typedef struct gg_stem *gii_input;
 
 /*  Issued after a source join or leave an input
 */
-#define GII_PUBLISHER_SOURCE_CHANGE  0
-#define GII_PUBLISH_SOURCE_OPENED 0
-#define GII_PUBLISH_SOURCE_CLOSED 1
+#define GII_OBSERVE_SOURCE_OPENED 0
+#define GII_OBSERVE_SOURCE_CLOSED 1
 
 /*
 ************************************************************************

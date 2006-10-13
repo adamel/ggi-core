@@ -66,8 +66,6 @@ static struct gii_reactor * reactor = NULL;
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
 
-static struct gg_publisher pub_src_change;
-
 static int _giiInit(struct gg_api *);
 static struct gg_api _libgii = GG_API("gii", GG_VERSION(3,0,0,0), _giiInit);
 struct gg_api * libgii = &_libgii;
@@ -471,8 +469,6 @@ _giiAttach(struct gg_api* api, struct gg_stem *stem)
 	GII_PRIV(stem) = inp;
 	
 	input_INIT_SOURCES(inp);
-	
-	INIT_PUBLISHER(&(inp->pub_src_change));
 	
 	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
 		DPRINT_CORE("! could not create input queue mutex.\n");
@@ -1020,8 +1016,6 @@ _giiExit(struct gg_api* api)
 {
 	DPRINT_CORE("- really destroying.\n");
 
-	ggClearPublisher(&pub_src_change);
-	
 	_giiExitReactor(reactor);
 	
 	_giiExitBuiltins();
@@ -1084,25 +1078,6 @@ _giiDump(struct gg_api *api, struct gg_stem *stem) {
 	_giiShowInput(GII_INPUT(stem));
 }
 
-static struct gg_publisher*
-_giiGetPublisher(struct gg_api * api, struct gg_stem * stem, int code) {
-	if (stem) {
-		switch(code) {
-		case GII_PUBLISHER_SOURCE_CHANGE:
-			return &(GII_INPUT(stem)->pub_src_change);
-		default:
-			return NULL;
-		}
-	}
-
-	switch(code) {
-	case GII_PUBLISHER_SOURCE_CHANGE:
-		return &pub_src_change;
-	default:
-		return NULL;
-	}
-}
-
 static const char *
 _giiGetEnv(struct gg_api * api, const char *var)
 {
@@ -1113,6 +1088,30 @@ _giiGetEnv(struct gg_api * api, const char *var)
 		return "GIIdlinit";
 	}
 	return NULL;
+}
+
+
+static int
+_giiController(void *arg, int cmd, void *data)
+{
+	struct gg_api * api = arg;
+	/* XXX Finish this. */
+	/*
+	switch(cmd) {
+		
+		
+	case GII_CTL_DUMP:
+		break;
+	case GII_CTL_GETENV:
+		break;
+		
+	default:
+		return GGI_ENOFUNC;
+	}
+	
+	return 0;
+	*/
+	return GGI_ENOFUNC;
 }
 
 
@@ -1135,10 +1134,8 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	src->flags |= GII_SRCFLAG_CLOSING;
 	
 	/* notify the observers */
-	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
-	ggNotifyObservers(&src->impl.inp->pub_src_change, GII_PUBLISH_SOURCE_CLOSED, src);
-	
-	ggClearPublisher(&src->impl.inp->pub_src_change);
+	ggBroadcast(api->channel, GII_OBSERVE_SOURCE_CLOSED, src);
+	ggBroadcast(src->module.channel, GII_OBSERVE_SOURCE_CLOSED, src);
 	
 	/* free all devices */
 	while((dev = source_FIRST_DEVICE(src))) {
@@ -1157,7 +1154,9 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	
 	if(src->ops.close)
 		src->ops.close(src);
-
+	
+	ggDelChannel(src->module.channel);
+	
 	/* remove the source from the input */
 	input_REM_SOURCE(inp, src);
 
@@ -1198,9 +1197,15 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	src->flags = GII_SRCFLAG_OPENING;
 	src->module.api = api;
 	src->module.stem = spec->stem;
+	if((src->module.channel = ggNewChannel(src, NULL)) == NULL) {
+		DPRINT_CORE("! could not alloc channel\n");
+		free(src);
+		return GGI_ENOMEM;
+	}
 	
 	if(reactor->bind(src) < 0) {
 		DPRINT_CORE("! could not bind reactor to source\n");
+		ggDelChannel(src->module.channel);
 		free(src);
 		return GGI_EUNKNOWN;
 	}
@@ -1234,8 +1239,9 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	src->flags &= ~GII_SRCFLAG_OPENING;
 		
 	/* notify the observers */
-	ggNotifyObservers(&pub_src_change, GII_PUBLISH_SOURCE_OPENED, src);
-	ggNotifyObservers(&inp->pub_src_change, GII_PUBLISH_SOURCE_OPENED,src);
+	ggBroadcast(api->channel, GII_OBSERVE_SOURCE_OPENED, src);
+	ggBroadcast(GG_STEM_API_CHANNEL(spec->stem, api),
+	    GII_OBSERVE_SOURCE_OPENED, src);
 	
 	spec->result = (struct gg_module*)src;
 	
@@ -1255,9 +1261,7 @@ _giiInit(struct gg_api* api)
 	api->ops.open   = _giiOpenModule;
 	api->ops.close  = _giiCloseModule;
 	
-	api->ops.env = _giiGetEnv;
-	api->ops.publisher = _giiGetPublisher;
-	api->ops.dump = _giiDump;
+	ggSetController(api->channel, _giiController);
 	
 	str = getenv("GII_DEBUGSYNC");
 	if (str != NULL)
@@ -1315,8 +1319,6 @@ have_config:
 		return GGI_EUNKNOWN;
 	}
 	
-	INIT_PUBLISHER(&pub_src_change);
-
 	_giiInitBuiltins();
 	
 	return GGI_OK;

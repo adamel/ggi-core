@@ -95,9 +95,6 @@ struct gii_input {
 	gii_event_mask          canmask;   /* possible events        */
 	struct gii_sources      sources;   /* list of opened sources */
 	void *                  reactor;   /* reactor specific data  */
-	
-	/* publishers */
-	struct gg_publisher     pub_src_change;
 };
 
 #define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
