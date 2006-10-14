@@ -1092,7 +1092,7 @@ _giiGetEnv(struct gg_api * api, const char *var)
 
 
 static int
-_giiController(void *arg, int cmd, void *data)
+_giiController(void *arg, uint32_t cmd, void *data)
 {
 	struct gg_api * api = arg;
 	/* XXX Finish this. */
@@ -1155,7 +1155,7 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	if(src->ops.close)
 		src->ops.close(src);
 	
-	ggDelChannel(src->module.channel);
+	ggDelChannel(&src->module.channel);
 	
 	/* remove the source from the input */
 	input_REM_SOURCE(inp, src);
@@ -1205,7 +1205,7 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	
 	if(reactor->bind(src) < 0) {
 		DPRINT_CORE("! could not bind reactor to source\n");
-		ggDelChannel(src->module.channel);
+		ggDelChannel(&src->module.channel);
 		free(src);
 		return GGI_EUNKNOWN;
 	}
