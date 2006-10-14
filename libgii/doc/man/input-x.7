@@ -29,7 +29,7 @@ on keyboard focus, where \fIfocus\fR is a 'window' and \fIrevert_to\fR is 'Rever
 .PP
 .SH CONTROLS
 An \fBinput-x\fR module understands the following command codes sent by
-\fBggControl\fR:
+\fBggControl(3)\fR:
 .TP
 \fBGII_CMDCODE_XWINPOINTER\fR
 Data:
@@ -55,36 +55,10 @@ struct gii_xwin_cmddata_setparam {
 .fi
 
 
-.TP
-\fBGII_CMDCODE_RESIZE\fR
-Data:
-
-.nb
-.nf
-struct gii_cmddata_resize {
-       int width, height;       /* New width/height */
-       void *arg;
-};
-.fi
-
-
-.TP
-\fBGII_CMDCODE_XWINEXPOSE\fR
-Data:
-
-.nb
-.nf
-struct gii_cmddata_expose {
-       int x, y, w, h;
-       void *arg;
-};
-.fi
-
-
 .PP
 .SH NOTIFICATIONS
 An \fBinput-x\fR module will report the following events via
-\fBggBroadcast\fR:
+\fBggBroadcast(3)\fR:
 .TP
 \fBGII_CMDCODE_RESIZE\fR
 Data:
