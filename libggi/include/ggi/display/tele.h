@@ -44,7 +44,6 @@ typedef struct {
 	int width, height;  /* for generating evExpose events */
 	int reply;
 
-	struct gg_publisher *publisher;
 	struct gg_observer *observer;
 } ggi_tele_priv;
 

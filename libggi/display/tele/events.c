@@ -74,8 +74,9 @@ int tele_receive_reply(struct ggi_visual *vis, TeleEvent *ev,
 
 	DPRINT_EVENTS("display-tele: WAITING FOR (type=0x%08lx "
 	              "seq=0x%08lx)\n", type, seq);
-	ggNotifyObservers(priv->publisher, GII_CMDCODE_TELE_WAIT4EVENT,
-			&w4e);
+
+	ggControl(priv->input->channel,
+	    GII_CMDCODE_TELE_WAIT4EVENT, &w4e);
 
 	for (;;) {
 		if (!priv->reply) {
