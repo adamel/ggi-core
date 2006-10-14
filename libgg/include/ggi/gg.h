@@ -194,7 +194,7 @@ typedef int (ggfunc_channel_observe_cb)(void *arg, int flag, void *data);
 
 GGAPIFUNC struct gg_channel * ggNewChannel(void *, ggfunc_channel_control_cb*);
 
-GGAPIFUNC void ggDelChannel(struct gg_channel *);
+GGAPIFUNC void ggDelChannel(struct gg_channel **);
 
 GGAPIFUNC int ggSetController(struct gg_channel *, ggfunc_channel_control_cb*);
 
@@ -202,7 +202,7 @@ GGAPIFUNC struct gg_observer * ggObserve(struct gg_channel *,
 					 ggfunc_channel_observe_cb *,
 					 void *);
 
-GGAPIFUNC void ggDelObserver(struct gg_observer *);
+GGAPIFUNC void ggDelObserver(struct gg_observer **);
 
 GGAPIFUNC void ggBroadcast(struct gg_channel *, int, void *);
 

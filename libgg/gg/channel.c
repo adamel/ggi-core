@@ -90,10 +90,14 @@ ggNewChannel(void *arg, ggfunc_channel_control_cb *cb)
 
 
 void
-ggDelChannel(struct gg_channel *channel)
+ggDelChannel(struct gg_channel **channel)
 {
-	ggClearChannel(channel);
-	free(channel);	
+	LIB_ASSERT(channel != NULL, "pointer address is expected\n");
+	LIB_ASSERT(*channel != NULL, "invalid channel\n");
+
+	ggClearChannel(*channel);
+	free(*channel);	
+	*channel = NULL;
 }
 
 
@@ -128,14 +132,17 @@ ggObserve(struct gg_channel *channel, ggfunc_channel_observe_cb *cb, void *arg)
 
 
 void
-ggDelObserver(struct gg_observer *observer)
+ggDelObserver(struct gg_observer **observer)
 {
-	DPRINT_MISC("ggDelObserver(observer=%p)\n", observer);
+	LIB_ASSERT(observer != NULL, "pointer address expected\n");
+	LIB_ASSERT(*observer != NULL, "invalid observer\n");
+	DPRINT_MISC("ggDelObserver(observer=%p)\n", *observer);
 
-	GG_LIST_REMOVE(observer, _others);
-	observer->cb = NULL;
-	observer->arg = NULL;
-	free(observer);
+	GG_LIST_REMOVE((*observer), _others);
+	(*observer)->cb = NULL;
+	(*observer)->arg = NULL;
+	free(*observer);
+	*observer = NULL;
 }
 
 
@@ -152,7 +159,7 @@ ggBroadcast(struct gg_channel *channel, int flag, void *data)
 	     curr = next) {
 		next = GG_LIST_NEXT(curr, _others);
 		if (curr->cb(curr->arg, flag, data)) {
-			ggDelObserver(curr);
+			ggDelObserver(&curr);
 		}
 	}
 }

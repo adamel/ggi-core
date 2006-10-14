@@ -1643,7 +1643,7 @@ Synopsis
   struct gg_observer * ggAddObserver(struct gg_publisher *,
 				     ggfunc_observer_update *, void *);
 
-  void ggDelObserver(struct gg_observer *);
+  void ggDelObserver(struct gg_observer **);
   
   void ggNotifyObservers(struct gg_publisher *, int, void *);
   

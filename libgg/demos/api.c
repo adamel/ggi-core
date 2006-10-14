@@ -109,18 +109,18 @@ int main(int ac, char **av) {
 	changeTaste(o1, "Front Line Assembly");
 	listenMusic(o1, NULL);
 	ggDetach(&listen, o1);
-	ggDelObserver(obs);
-	ggDelStem(o1);
+	ggDelObserver(&obs);
+	ggDelStem(&o1);
 	
 	o1 = ggNewStem(&listen, NULL);
 	changeTaste(o1, "Nick Cave");
-	ggDelStem(o1);
+	ggDelStem(&o1);
 	
 	o1 = ggNewStem(&listen, NULL);
 	ggAttach(&listen, o1);
 	changeTaste(o1, "Nick Cave");
 	/*  should complain about listen remaining */
-	ggDelStem(o1);
+	ggDelStem(&o1);
 	
 
 	return 0;

@@ -449,7 +449,7 @@ struct gg_api* ggGetAPIByName(const char *);
 
 struct gg_stem* ggNewStem(struct gg_api *, ...);
 
-void ggDelStem(struct gg_stem *);
+void ggDelStem(struct gg_stem **);
 
 int  ggAttach(struct gg_api *, struct gg_stem *);
 
