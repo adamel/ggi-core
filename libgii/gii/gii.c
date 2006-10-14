@@ -1295,9 +1295,12 @@ _giiInit(struct gg_api* api)
 			goto have_config;
 	}
 	/* try default location */
+	str = NULL;
 	confdir = ggGetEnv(libgii, "CONFDIR");
-	l = strlen(confdir) + 1 + strlen(GIICONFFILE) + 1;
-	str = malloc(l);
+	if (confdir != NULL) {
+		l = strlen(confdir) + 1 + strlen(GIICONFFILE) + 1;
+		str = malloc(l);
+	}
 	if (str) {
 		ggstrlcpy(str, confdir, l);
 		ggstrlcat(str, "/", l);
