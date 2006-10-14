@@ -645,7 +645,7 @@ static int GGI_quartz_setmode_windowed(struct ggi_visual *vis, ggi_mode *mode)
 
 			data.theWindow = priv->theWindow;
 
-			ggNotifyObservers(priv->publisher, GII_CMDCODE_QZSETPARAM,
+			ggControl(priv->inp->channel, GII_CMDCODE_QZSETPARAM,
 					&data);
 		}
 	}
