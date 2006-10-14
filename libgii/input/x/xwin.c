@@ -101,7 +101,7 @@ static inline Cursor make_cursor(Display *disp, Window win)
 
 static inline void update_winparam(xwin_priv *priv);
 
-static int _gii_xwin_controller(void *arg, int flag, void *data)
+static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
 	xwin_priv *priv = XWIN_PRIV(src);

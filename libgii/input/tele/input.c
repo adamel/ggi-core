@@ -73,7 +73,7 @@ typedef struct gii_tele_priv {
 
 
 static int
-GII_tele_controller(void *arg, int flag, void *data)
+GII_tele_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
 	gii_tele_priv *priv = TELE_PRIV(src);

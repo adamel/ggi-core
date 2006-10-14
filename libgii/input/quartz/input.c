@@ -68,7 +68,7 @@ static int update_winparam(struct gii_source *src)
 }	/* update_winparam */
 
 
-static int _gii_quartz_controller(void *arg, int flag, void *data)
+static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
 	quartz_priv *priv = QUARTZ_PRIV(src);
