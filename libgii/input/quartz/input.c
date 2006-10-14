@@ -68,7 +68,7 @@ static int update_winparam(struct gii_source *src)
 }	/* update_winparam */
 
 
-static int _gii_quartz_listener(void *arg, int flag, void *data)
+static int _gii_quartz_controller(void *arg, int flag, void *data)
 {
 	struct gii_source *src = arg;
 	quartz_priv *priv = QUARTZ_PRIV(src);
@@ -182,9 +182,6 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	LIB_ASSERT(priv->theWindow != NULL, "quartzarg->theWindow is NULL\n");
 #endif
 
-	priv->publisher = ggGetPublisher(src->module.api, src->module.stem,
-				GII_PUBLISHER_SOURCE_CHANGE);
-
 
 	if (0 == (priv->origin[QZ_DEV_KEY] =
 		giiAddDevice(src, &key_devinfo, NULL)))
@@ -216,9 +213,9 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	/* Register a tic, as this used to be polled */
 //	giiSetNerveHandle(src, &priv->nerve, GetEventDispatcherTarget());
 	giiSetNerveTick(src, &priv->nerve, 10 /* msec, but ignored */);
-	priv->observer = ggAddObserver(priv->publisher, _gii_quartz_listener,
-				src);
 
+	ggSetController(src->module.channel, _gii_quartz_controller);
+	
 	if (GGI_OK != QuartzFinishLaunch(src)) {
 		rc = GGI_ENODEVICE;
 		goto err2;

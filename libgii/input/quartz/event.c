@@ -318,8 +318,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
 					NULL, sizeof(WindowRef), NULL, &param.theWindow);
 
-				ggNotifyObservers(priv->publisher,
-						GII_CMDCODE_QZWINCLOSE, &param);
+				ggBroadcast(src->module.channel,
+				    GII_CMDCODE_QZWINCLOSE, &param);
 			} while (0);
 			break;
 
@@ -340,8 +340,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 				GetEventParameter(event, kEventParamCurrentBounds, typeQDRectangle,
 					NULL, sizeof(Rect), NULL, &resize.curRect);
 
-				ggNotifyObservers(priv->publisher,
-						GII_CMDCODE_RESIZE, &resize);
+				ggBroadcast(src->module.channel,
+				    GII_CMDCODE_RESIZE, &resize);
 			} while (0);
 			break;
 

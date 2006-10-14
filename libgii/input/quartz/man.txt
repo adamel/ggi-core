@@ -22,6 +22,44 @@ standalone usable.
 MacOSX 10.2.8 (Jaguar) or newer is required.
 
 
+Controls
+--------
+
+An `input-quartz` module understands the following command codes sent by
+`ggControl`:
+
+`GII_CMDCODE_QZSETPARAM`
+
+    Data::
+    
+	struct gii_quartz_cmddata_setparam {
+	       WindowRef theWindow;
+	};
+
+
+Notifications
+-------------
+
+An `input-x` module will report the following events via
+`ggBroadcast`:
+
+`GII_CMDCODE_QZWINCLOSE`
+
+    Data::
+
+	struct gii_quartz_cmddata_winclose {
+	       WindowRef theWindow;
+	};
+
+`GII_CMDCODE_RESIZE`
+   Data::
+
+	struct gii_cmddata_resize {
+	       int width, height;
+	       void *arg;
+	};
+
+
 Known Bugs
 ----------
 
