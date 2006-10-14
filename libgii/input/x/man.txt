@@ -35,3 +35,64 @@ Options
 ``-nokeyfocus``
     Disables keyboard focus. See the XSetInputFocus(3X11) manpage for the details
     on keyboard focus, where *focus* is a 'window' and *revert_to* is 'RevertToParent'.
+
+
+Controls
+--------
+
+An `input-x` module understands the following command codes sent by
+`ggControl`:
+
+`GII_CMDCODE_XWINPOINTER`
+   Data::
+
+	struct gii_xwin_cmddata_pointer {
+	       int ptralwaysrel;
+	};
+
+`GII_CMDCODE_XWINSETPARAM`
+   Data::
+
+	struct gii_xwin_cmddata_setparam {
+	       Window	 win;
+	       Window	 parentwin;
+	};
+
+`GII_CMDCODE_RESIZE`
+   Data::
+
+	struct gii_cmddata_resize {
+	       int width, height;	/* New width/height */
+	       void *arg;
+	};
+
+`GII_CMDCODE_XWINEXPOSE`
+   Data::
+
+	struct gii_cmddata_expose {
+	       int x, y, w, h;
+	       void *arg;
+	};
+
+Notifications
+-------------
+
+An `input-x` module will report the following events via
+`ggBroadcast`:
+
+
+`GII_CMDCODE_RESIZE`
+   Data::
+
+	struct gii_cmddata_resize {
+	       int width, height;	/* New width/height */
+	       void *arg;
+	};
+
+`GII_CMDCODE_XWINEXPOSE`
+   Data::
+
+	struct gii_cmddata_expose {
+	       int x, y, w, h;
+	       void *arg;
+	};
