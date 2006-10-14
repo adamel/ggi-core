@@ -1261,6 +1261,8 @@ _giiInit(struct gg_api* api)
 	api->ops.detach = _giiDetach;
 	api->ops.open   = _giiOpenModule;
 	api->ops.close  = _giiCloseModule;
+
+	api->ops.env = _giiGetEnv; /* XXX do we prefer a CTL? */
 	
 	ggSetController(api->channel, _giiController);
 	
