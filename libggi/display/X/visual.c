@@ -587,7 +587,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			inp = ggOpenModule(gii, vis->stem,
 			    "input-xwin", NULL, &_args);
 			
-			ggObserve(inp->module.channel, GGI_X_listener, vis);
+			ggObserve(inp->channel, GGI_X_listener, vis);
 		}
 
 		DPRINT_MISC("X: ggOpenModule returned with %p\n", inp);

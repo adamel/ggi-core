@@ -32,7 +32,7 @@
 #include <ggi/display/x.h>
 
 
-int GGI_X_listener(void *arg, int flag, void *data)
+int GGI_X_listener(void *arg, uint32_t flag, void *data)
 {
 	struct ggi_visual *vis = arg;
 	ggi_x_priv *priv = GGIX_PRIV(vis);

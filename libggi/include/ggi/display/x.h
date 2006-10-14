@@ -215,7 +215,7 @@ int _ggi_x_is_better_fmt(XVisualInfo *than, XVisualInfo *cthis);
 int _ggi_x_is_better_screen(Screen *than, Screen *cthis);
 
 /* listener.c prototype */
-int GGI_X_listener(void *arg, int flag, void *data);
+int GGI_X_listener(void *arg, uint32_t flag, void *data);
 
 /* buffer.c prototypes */
 ggifunc_resacquire GGI_X_db_acquire;
