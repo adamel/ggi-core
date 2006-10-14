@@ -708,9 +708,10 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 			data.win = priv->parentwin;
 		}
 		data.parentwin = priv->parentwin;
-		ggNotifyObservers(priv->publisher, GII_CMDCODE_XWINSETPARAM,
-				&data);
-
+		
+		ggControl(priv->inp->module.channel, GII_CMDCODE_XWINSETPARAM,
+		    &data);
+		
 #if 0
 FIXME
 		gii_event ev;
