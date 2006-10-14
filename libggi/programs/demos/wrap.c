@@ -207,10 +207,12 @@ static int wait_for_something(ggi_visual_t master, client_t * client)
 {
 	/* wait for the client to notify us
 	 */
-	fd_set fds;
 	gii_event event;
+#if 0
+	fd_set fds;
 	gii_event_mask mask;
 	int nfds;
+#endif
 
 	giiEventRead(master, &event, emAll);
 	if (event.any.type == evInformation &&
