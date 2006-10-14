@@ -83,14 +83,15 @@ system (`ggGetUserDir`, `ggParseTarget`, `ggLoadConfig`, `ggFreeConfig`,
 pluggable module support but can be useful for other things if you like 
 the format.
 
+A light-weight general purpose message passing system (`ggObserver`,
+`ggControl`).
 
 A very powerful framework for dynamically attaching various API
-implementations to an stem object (`ggInstallRealm`, `ggInitAPI`,
-`ggExitAPI`, `ggNewStem`, `ggDelStem`, `ggAttachAPI`, `ggDetachAPI`,
-`ggGetObservable`, `ggGetAPIByName`, `ggGetAPIByID`).  This feature is
-a generalization of the extension mechanism once developped for
-LibGGI, making it more flexible.  GGI 3.0 libraries will be
-implemented around this feature.
+implementations to an stem object (`ggInitAPI`, `ggExitAPI`,
+`ggNewStem`, `ggDelStem`, `ggAttachAPI`, `ggDetachAPI`,
+`ggGetAPIByName`, `ggGetAPIByID`).  This feature is a generalization
+of the extension mechanism once developped for LibGGI, making it more
+flexible.  GGI 3.0 libraries will be implemented around this feature.
 
 
 LibGG provides a few additionnal tools that are used internaly, for
