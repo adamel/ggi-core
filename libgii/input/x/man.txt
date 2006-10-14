@@ -58,21 +58,6 @@ An `input-x` module understands the following command codes sent by
 	       Window	 parentwin;
 	};
 
-`GII_CMDCODE_RESIZE`
-   Data::
-
-	struct gii_cmddata_resize {
-	       int width, height;	/* New width/height */
-	       void *arg;
-	};
-
-`GII_CMDCODE_XWINEXPOSE`
-   Data::
-
-	struct gii_cmddata_expose {
-	       int x, y, w, h;
-	       void *arg;
-	};
 
 Notifications
 -------------

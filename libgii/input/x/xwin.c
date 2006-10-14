@@ -104,32 +104,30 @@ static inline void update_winparam(xwin_priv *priv);
 static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
+	struct gii_xwin_cmddata_pointer *xwinpointer;
+	struct gii_xwin_cmddata_setparam *setparam;
+	
 	xwin_priv *priv = XWIN_PRIV(src);
 
-	if ((flag & GII_CMDCODE_XWINPOINTER) == GII_CMDCODE_XWINPOINTER) {
-		struct gii_xwin_cmddata_pointer param;
-
-		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_pointer));
-		priv->alwaysrel = param.ptralwaysrel;
-	}
-
-	if ((flag & GII_CMDCODE_XWINSETPARAM) == GII_CMDCODE_XWINSETPARAM) {
-		struct gii_xwin_cmddata_setparam param;
-
-		memcpy(&param, data, sizeof(struct gii_xwin_cmddata_setparam));
-		priv->win = param.win;
-		priv->parentwin = param.parentwin;
+	switch(flag) {
+		
+	case GII_CMDCODE_XWINPOINTER:
+		xwinpointer = (struct gii_xwin_cmddata_pointer*)data;
+		priv->alwaysrel = xwinpointer->ptralwaysrel;
+		break;
+		
+	case GII_CMDCODE_XWINSETPARAM:
+		setparam = (struct gii_xwin_cmddata_setparam*)data;
+		priv->win = setparam->win;
+		priv->parentwin = setparam->parentwin;
 		update_winparam(priv);
-	}
+		break;
 
-	if ((flag & GII_CMDCODE_RESIZE) == GII_CMDCODE_RESIZE) {
-		fprintf(stderr, "input-xwin: received resize event\n");
+	default:
+		return GGI_ENOFUNC;
 	}
-
-	if ((flag & GII_CMDCODE_XWINEXPOSE) == GII_CMDCODE_XWINEXPOSE) {
-		fprintf(stderr, "input-xwin: received expose event\n");
-	}
-	return 0;
+	
+	return GGI_OK;
 }
 
 static void do_grab(xwin_priv *priv)
