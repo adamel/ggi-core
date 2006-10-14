@@ -1626,7 +1626,7 @@ Synopsis
 
   #include <ggi/gg.h>
 
-  typedef int (ggfunc_observer_update)(void *arg, int flag, void *data);
+  typedef int (ggfunc_observer_update)(void *arg, uint32_t flag, void *data);
 
   struct gg_observer {
 	ggfunc_observer_update     *update;

@@ -78,7 +78,7 @@ static void changeTaste(struct gg_stem *stem, const char *new)
 }
 
 
-static int _apiChange(void *arg, int flag, void *data)
+static int _apiChange(void *arg, uint32_t flag, void *data)
 {
 	struct gg_api_change *change;
 

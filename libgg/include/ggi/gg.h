@@ -187,9 +187,9 @@ struct gg_iter {
 
 struct gg_channel;
 
-typedef int (ggfunc_channel_control_cb)(void *arg, int flag, void *data);
+typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t flag, void *data);
 
-typedef int (ggfunc_channel_observe_cb)(void *arg, int flag, void *data);
+typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t flag, void *data);
 
 
 GGAPIFUNC struct gg_channel * ggNewChannel(void *, ggfunc_channel_control_cb*);
