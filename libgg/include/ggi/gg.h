@@ -179,11 +179,9 @@ struct gg_iter {
 
 /*
 ******************************************************************************
- Simple observer framework
+  Lightweight message-passing infrastucture
 ******************************************************************************
 */
-
-#include <ggi/gg-queue.h>
 
 struct gg_channel;
 
