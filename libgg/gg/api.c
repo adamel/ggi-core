@@ -200,7 +200,8 @@ ggExitAPI(struct gg_api *api)
 	if (api->ops.exit)
 		(api->ops.exit(api)); /* OUT */
 
-	ggDelChannel(&api->channel);
+	ggDelChannel(api->channel);
+	api->channel = NULL;
 	
 	REMOVE_API(api->realm, api);
 	api->_realm = NULL;
@@ -326,7 +327,8 @@ ggDetach(struct gg_api *api, struct gg_stem *stem)
 		api->ops.detach(api, stem); /* OUT */
 	}
 	
-	ggDelChannel(&slot->channel);
+	ggDelChannel(slot->channel);
+	slot->channel = NULL;
 
 	api->_stemcount--;
 
@@ -360,7 +362,7 @@ alloc_stem(void)
 	if(realm->_stem_init) {
 		if(realm->_stem_init(stem)) { /* OUT */
 			DPRINT_API("! init callback failed.\n");
-			ggDelChannel(&stem->channel);
+			ggDelChannel(stem->channel);
 			free(stem);
 			return NULL;
 		}
@@ -419,25 +421,22 @@ ggNewStem(struct gg_api *api, ...)
        }
        va_end(apis);
 
-       ggDelStem(&stem);
+       ggDelStem(stem);
        return NULL;
 }
 
 void
-ggDelStem(struct gg_stem **stem)
+ggDelStem(struct gg_stem *stem)
 {
 	struct gg_realm *realm;
 	struct gg_api *api;
 	struct gg_api_slot * slot;
 	int i, latest;
-	struct gg_stem *_stem;	
 
-	LIB_ASSERT(stem != NULL, "pointer address expected\n");
-	LIB_ASSERT(*stem != NULL, "invalid stem\n");
+	LIB_ASSERT(stem != NULL, "invalid stem\n");
 	DPRINT_API("ggDelStem(stem=%p)\n", *stem);
 	
-	_stem = *stem;
-	realm = _stem->_realm;
+	realm = stem->_realm;
 	
 	/*
 
@@ -458,21 +457,21 @@ ggDelStem(struct gg_stem **stem)
 	
 	/*  find the latest API attached by ggNewStem  */
 	latest = -1;
-	for(i = 0; i < _stem->_api_num; i++)
-		if (STEM_HAS_APIID(_stem, i)) {
-			slot = _stem->_api_slots + i;
+	for(i = 0; i < stem->_api_num; i++)
+		if (STEM_HAS_APIID(stem, i)) {
+			slot = stem->_api_slots + i;
 			if (slot->_order && slot->_order > latest)
 				latest = i;
 		}
 	
 	/*  now detach all APIs in the reverse order  */
 	while(latest > 0) {
-		for(i = 0; i < _stem->_api_num; i++) {
-			if (STEM_HAS_APIID(_stem, i)) {
-				slot = _stem->_api_slots + i;
+		for(i = 0; i < stem->_api_num; i++) {
+			if (STEM_HAS_APIID(stem, i)) {
+				slot = stem->_api_slots + i;
 				if (slot->_order == latest) {
 					api = ggGetAPIByID(i);
-					ggDetach(api, _stem);
+					ggDetach(api, stem);
 					goto next;
 				}
 			}
@@ -482,10 +481,10 @@ ggDelStem(struct gg_stem **stem)
 		latest--;
 	}
 	
-	if(_stem->_api_num) {
+	if(stem->_api_num) {
 		DPRINT_API("! at least one API remaining:\n");
-		for(i = 0; i < _stem->_api_num; i++) {
-			if (STEM_HAS_APIID(_stem, i)) {
+		for(i = 0; i < stem->_api_num; i++) {
+			if (STEM_HAS_APIID(stem, i)) {
 				api = ggGetAPIByID(i);
 				DPRINT_API("! incriminated: %s (%i bounds left)\n", api->name, i);
 			}
@@ -494,15 +493,15 @@ ggDelStem(struct gg_stem **stem)
 	
 	/* At this point, no observer should be left, at least if they
 	 * were installed by an api. */
-	ggDelChannel(&_stem->channel);
+	ggDelChannel(stem->channel);
+	stem->channel = NULL;
 	
-	REMOVE_STEM(realm, _stem);
+	REMOVE_STEM(realm, stem);
 	
 	if(realm->_stem_finalize)
-		realm->_stem_finalize(_stem); /* OUT */
+		realm->_stem_finalize(stem); /* OUT */
 	
-	free(*stem);
-	*stem = NULL;
+	free(stem);
 }
 
 
