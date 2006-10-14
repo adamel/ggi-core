@@ -32,10 +32,13 @@ man_MANS = \
            GG_SCHED_TICKS2USECS.3 \
            GG_SCHED_USECS2TICKS.3 \
            ggGetSwarType.3 \
-           ggAddObserver.3 \
+           ggNewChannel.3 \
+           ggDelChannel.3 \
+           ggSetController.3 \
+           ggObserve.3 \
            ggDelObserver.3 \
-           ggNotifyObservers.3 \
-           ggClearPublisher.3 \
+           ggBroadcast.3 \
+           ggControl.3 \
            ggstrlcpy.3 \
            ggstrlcat.3 \
            ggInitAPI.3 \
