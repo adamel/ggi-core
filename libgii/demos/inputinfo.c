@@ -754,7 +754,7 @@ int main(int ac, char** av)
 			}
 		}
 
-	ggDelStem(&inp);
+	ggDelStem(inp);
 	giiExit();
 	return 0;
 }
