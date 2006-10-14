@@ -75,7 +75,6 @@ typedef struct {
 
 	char	 key_vector[32];
 
-	struct gg_publisher *observable;
 	struct gg_observer *observer;
 } xwin_priv;
 
@@ -102,7 +101,7 @@ static inline Cursor make_cursor(Display *disp, Window win)
 
 static inline void update_winparam(xwin_priv *priv);
 
-static int _gii_xwin_listener(void *arg, int flag, void *data)
+static int _gii_xwin_controller(void *arg, int flag, void *data)
 {
 	struct gii_source *src = arg;
 	xwin_priv *priv = XWIN_PRIV(src);
@@ -483,9 +482,9 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggNotifyObservers(priv->observable,
-					GII_CMDCODE_XWINEXPOSE, &expose);	
-
+				ggBroadcast(src->module.channel,
+				    GII_CMDCODE_XWINEXPOSE, &expose);	
+				
 				giiev.any.size = sizeof(gii_expose_event);
 				giiev.any.type = evExpose;
 				giiev.any.origin = src->origin; /* XXX fix this? */
@@ -507,8 +506,8 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xgraphicsexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggNotifyObservers(priv->observable,
-					GII_CMDCODE_XWINEXPOSE, &expose);
+				ggBroadcast(src->module.channel,
+				    GII_CMDCODE_XWINEXPOSE, &expose);
 
 				giiev.any.size = sizeof(gii_expose_event);
 				giiev.any.type = evExpose;
@@ -528,9 +527,9 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				resize.width = xev.xresizerequest.width;
 				resize.height = xev.xresizerequest.height;
 				resize.arg = priv->resizearg;
-
-				ggNotifyObservers(priv->observable,
-						GII_CMDCODE_RESIZE, &resize);
+				
+				ggBroadcast(src->module.channel,
+				    GII_CMDCODE_RESIZE, &resize);
 
 				giiev.any.origin = src->origin;	/* XXX fix this? */
 			} while (0);
@@ -707,8 +706,6 @@ int GIIdl_xwin(struct gii_source *src,
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
-	priv->observable = ggGetPublisher(src->module.api, src->module.stem,
-			GII_PUBLISHER_SOURCE_CHANGE); 
 	priv->alwaysrel		= 0;
 	priv->relptr		= 0;
 	priv->relptr_keymask	= RELPTR_KEYINUSE;
@@ -751,9 +748,9 @@ int GIIdl_xwin(struct gii_source *src,
 	
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 	giiSetNerveTick(src, &priv->nerve_tick, 100);
-	priv->observer = ggAddObserver(priv->observable, _gii_xwin_listener,
-					src);
-
+	
+	ggSetController(src->module.channel, _gii_xwin_controller);
+	
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
