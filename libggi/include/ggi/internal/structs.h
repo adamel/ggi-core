@@ -277,6 +277,7 @@ struct ggi_visual {
 
 	/* API */
 	struct gg_stem *stem;		/* backpointer to where this visual is attached to */
+	struct gg_channel *channel; /* XXX this structure should be a module?*/
 };
 
 #define GGI_DL_ERROR		0x80000000
