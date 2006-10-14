@@ -90,8 +90,7 @@ typedef struct {
 	struct fb_fix_screeninfo fix;
 
 	/* observer */
-	struct gg_observer *observer;
-	struct gg_publisher *linvt_publisher;
+	struct gg_channel *linvt_channel;
 
 	/* We shadow vis->palette in this format as well, as
 	 * it is what fbdev uses.  Note palette and gamma are
