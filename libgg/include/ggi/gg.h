@@ -202,9 +202,9 @@ GGAPIFUNC struct gg_observer * ggObserve(struct gg_channel *,
 
 GGAPIFUNC void ggDelObserver(struct gg_observer *);
 
-GGAPIFUNC void ggBroadcast(struct gg_channel *, int, void *);
+GGAPIFUNC void ggBroadcast(struct gg_channel *, uint32_t, void *);
 
-GGAPIFUNC int ggControl(struct gg_channel *, int, void *);
+GGAPIFUNC int ggControl(struct gg_channel *, uint32_t, void *);
 
 
 /*

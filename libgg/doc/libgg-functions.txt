@@ -1741,7 +1741,7 @@ Example
   #include <ggi/gg.h>
   #include <stdio.h>
 
-  int update(void* o, int f, void *d) {
+  int update(void* o, uint32_t f, void *d) {
       printf("update called for observer %p, flag=%i, data=%p\n", o, f ,d);
       if (f == 1) {
 	 return 1; /* unregister */
@@ -1749,7 +1749,7 @@ Example
       return 0;
   }
   
-  int control(void *a, int c, void *s) {
+  int control(void *a, uint32_t c, void *s) {
   
     switch(c) {
       case 0:

@@ -31,6 +31,7 @@
 #include <limits.h>
 
 #include <ggi/gg.h>
+#include <ggi/gg-queue.h>
 #include <ggi/internal/gg_debug.h>
 
 
@@ -143,7 +144,7 @@ ggDelObserver(struct gg_observer *observer)
 
 
 void
-ggBroadcast(struct gg_channel *channel, int flag, void *data)
+ggBroadcast(struct gg_channel *channel, uint32_t flag, void *data)
 {
 	struct gg_observer *curr, *next;
 
@@ -162,7 +163,7 @@ ggBroadcast(struct gg_channel *channel, int flag, void *data)
 
 
 int
-ggControl(struct gg_channel *channel, int flag, void *data)
+ggControl(struct gg_channel *channel, uint32_t flag, void *data)
 {
 	int err, i;
 	
