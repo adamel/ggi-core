@@ -104,7 +104,7 @@ typedef struct {
 
 
 /* listener.c prototype */
-int GGI_quartz_listener(void *arg, int flag, void *data);
+int GGI_quartz_listener(void *arg, uint32_t flag, void *data);
 
 /* functions for use of extensions */
 #define GGI_quartz_updateWindowContext(vis, refresh)	\

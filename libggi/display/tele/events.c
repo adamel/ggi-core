@@ -41,7 +41,7 @@
 #define MINSLEEPTIME  (20*1000)  /* microseconds */
 
 
-int GGI_tele_listener(void *arg, int flag, void *data)
+int GGI_tele_listener(void *arg, uint32_t flag, void *data)
 {
 	struct ggi_visual *vis = arg;
 	ggi_tele_priv *priv = TELE_PRIV(vis);

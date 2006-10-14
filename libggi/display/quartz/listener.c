@@ -33,7 +33,7 @@
 #include <ggi/input/quartz.h>
 
 
-int GGI_quartz_listener(void *arg, int flag, void *data)
+int GGI_quartz_listener(void *arg, uint32_t flag, void *data)
 {
 #if 0
 	struct ggi_visual *vis = arg;
