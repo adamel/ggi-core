@@ -1,4 +1,4 @@
-.TH "input-quartz" 7 "2006-03-10" "libgii-current" GGI
+.TH "input-quartz" 7 "2006-10-14" "libgii-current" GGI
 .SH NAME
 \fBinput-quartz\fR : MacOSX Quartz/Carbon Input
 .SH SYNOPSIS
@@ -13,6 +13,52 @@ quartz/carbon API. It is used by display-quartz(7) and not
 standalone usable.
 
 MacOSX 10.2.8 (Jaguar) or newer is required.
+.SH CONTROLS
+An \fBinput-quartz\fR module understands the following command codes sent by
+\fBggControl\fR:
+
+\fBGII_CMDCODE_QZSETPARAM\fR
+.RS
+Data:
+
+.nb
+.nf
+struct gii_quartz_cmddata_setparam {
+       WindowRef theWindow;
+};
+.fi
+
+.RE
+.SH NOTIFICATIONS
+An \fBinput-x(7)\fR module will report the following events via
+\fBggBroadcast\fR:
+
+\fBGII_CMDCODE_QZWINCLOSE\fR
+.RS
+Data:
+
+.nb
+.nf
+struct gii_quartz_cmddata_winclose {
+       WindowRef theWindow;
+};
+.fi
+
+.RE
+.TP
+\fBGII_CMDCODE_RESIZE\fR
+Data:
+
+.nb
+.nf
+struct gii_cmddata_resize {
+       int width, height;
+       void *arg;
+};
+.fi
+
+
+.PP
 .SH KNOWN BUGS
 .IP \(bu 4
 Mouse Click events are not received at all!
