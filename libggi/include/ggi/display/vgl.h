@@ -66,8 +66,7 @@ typedef struct vgl_priv {
 	PHYSZ_DATA
 
 	/* observer */
-	struct gg_observer *observer;
-	struct gg_publisher *vt_publisher;
+	struct gg_channel *linvt_channel;
 
 	/* VT switching and inputs */
 	int dohalt;
