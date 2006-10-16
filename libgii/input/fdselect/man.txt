@@ -1,0 +1,126 @@
+fdselect input
+~~~~~~~~~~~~~~
+
+.. manpage:: 7 input-fdselect
+
+
+Synopsis
+--------
+
+::
+
+  input-fdselect: [-auto=no] [-read=<fd>[,<fd>...]] [-write=<fd>[,<fd>...]]
+                  [-except=<fd>[,<fd>...]]
+
+
+Description
+-----------
+
+Adds file descriptors to the libgii ``reactor`` that breaks out of
+a call to :man:`giiEventPoll(3)` or :man:`giiEventRead(3)`.
+
+
+Options
+-------
+
+``-auto=no``
+    By default, file descriptors that are ready are *not* removed from the
+    reactor when they are ready. Specify ``-auto=no`` to have them removed
+    when ready and thus avoid multiple notifications about the same file
+    descriptors.
+
+``-read=<fd>,[<fd>...]``
+    List of file descriptors to check if they are ready to read.
+
+``-write=<fd>,[<fd>...]``
+    List of file descriptors to check if they are ready to write.
+
+``-except=<fd>,[<fd>...]``
+    List of file descriptors to check if they are in an exceptional state.
+
+
+Controls
+--------
+
+An `input-fdselect` module understands the following command codes sent by
+`ggControl`:
+
+`GII_FDSELECT_RELOAD`
+   Reloads all file descriptors into the reactor that have been signalled
+   as ready.
+
+`GII_FDSELECT_ADD`
+   Adds the file descriptor `fd` to the sets indicated by `mode`.
+   
+   Data::
+
+	struct gii_fdselect_fd {
+		int fd;
+		int mode;
+	};
+
+`GII_FDSELECT_DEL`
+   Deletes the file descriptor `fd` from the sets indicated by `mode`.
+   
+   Data::
+
+	struct gii_fdselect_fd {
+		int fd;
+		int mode;
+	};
+
+`GII_FDSELECT_DEL_ALL`
+   Deletes all file descriptors from all the sets.
+
+`GII_FDSELECT_SET_FDSET`
+   Sets the file descriptor sets to the content indicated by the three
+   members `rfd`, `wfd` and `efd`. The `maxfd` member should be larger
+   that the largest file descriptor in any of those sets.
+   
+   Data::
+
+	struct gii_fdselect_fdset {
+		fd_set rfd;
+		fd_set wfd;
+		fd_set efd;
+		int maxfd;
+	};
+
+`GII_FDSELECT_GET_FDSET`
+   Gets the currently active file descriptor sets. The `maxfd` member
+   is one larger than the largest file descriptor in any of those sets,
+   and zero when there are no file descriptors at all.
+   
+   Data::
+
+	struct gii_fdselect_fdset {
+		fd_set rfd;
+		fd_set wfd;
+		fd_set efd;
+		int maxfd;
+	};
+
+
+Notifications
+-------------
+
+An `input-fdselect` module will report the following events via
+`ggBroadcast`:
+
+`GII_FDSELECT_READY`
+   Signals that the `fd` is ready for the actions indicated by `mode`.
+
+   Data::
+
+	struct gii_fdselect_fd {
+		int fd;
+		int mode;
+	};
+
+Note, the `mode` member of `struct gii_fdselect_fd` used by the controls
+`GII_FDSELECT_ADD` and `GII_FDSELECT_DEL` and the notification
+`GII_FDSELECT_READY` is a bitwise `or` of the following bits::
+
+	GII_FDSELECT_READ
+	GII_FDSELECT_WRITE
+	GII_FDSELECT_EXCEPT

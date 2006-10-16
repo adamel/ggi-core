@@ -9,6 +9,7 @@ LibGII Libraries and utilities
 
 .. include:: ../input/null/man.txt
 .. include:: ../input/directx/man.txt
+.. include:: ../input/fdselect/man.txt
 .. include:: ../input/file/man.txt
 .. include:: ../input/linux_evdev/man.txt
 .. include:: ../input/linux_kbd/man.txt
