@@ -35,42 +35,246 @@
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/input/fdselect.h>
 
 static const char* driver  = "input-fdselect";
 static const char* version = "0.1.0";
 
-#define FD_OPTIONS  3
+
+#define FD_OPTIONS  4
 
 static gg_option fd_options[] =
 {
 	{ "read",   "" },
 	{ "write",  "" },
-	{ "except", "" }
+	{ "except", "" },
+	{ "auto",   "" }
 };
+
+typedef struct fd_entry_t {
+	GG_LIST_ENTRY(fd_entry_t) others;
+	int fd;
+	int current;
+	int cache;
+	uint32_t rnerve;
+	uint32_t wnerve;
+	uint32_t enerve;
+} fd_entry;
 
 typedef struct fd_hook
 {
-	int      maxread,maxwrite,maxexcept;
-	fd_set   readfds,writefds,exceptfds;
-	int      maxfd;
+	GG_LIST_HEAD(fds, fd_entry_t) fds;
 	uint32_t origin;
-	uint32_t nerve;
+	int      auto_reload;
 } fd_priv;
 
 #define FD_PRIV(src)  ((fd_priv *) src->priv)
 
 /* ---------------------------------------------------------------------- */
 
+static void
+load_fd(struct gii_source *src, fd_entry *fd, int mode)
+{
+	fd->current |= mode;
+
+	if (mode & GII_FDSELECT_READ)
+		giiSetNerveFD(src, &fd->rnerve, fd->fd, GII_NERVE_FD_READ);
+	if (mode & GII_FDSELECT_WRITE)
+		giiSetNerveFD(src, &fd->wnerve, fd->fd, GII_NERVE_FD_WRITE);
+	if (mode & GII_FDSELECT_EXCEPT)
+		giiSetNerveFD(src, &fd->enerve, fd->fd, GII_NERVE_FD_EXCEPT);
+}
+
+static void
+add_fd(struct gii_source *src, int new_fd, int mode)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd;
+
+	GG_LIST_FOREACH(fd, &priv->fds, others) {
+		if (fd->fd == new_fd)
+			break;
+	}
+
+	if (!fd) {
+		fd = malloc(sizeof(*fd));
+		fd->fd = new_fd;
+		fd->current = 0;
+		fd->cache = 0;
+		fd->rnerve = 0;
+		fd->wnerve = 0;
+		fd->enerve = 0;
+		GG_LIST_INSERT_HEAD(&priv->fds, fd, others);
+	}
+
+	mode &= GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
+
+	mode &= ~fd->current;
+	fd->cache |= mode;
+
+	load_fd(src, fd, mode);
+}
+
+
+static void
+reload_cache(struct gii_source *src)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd;
+
+	GG_LIST_FOREACH(fd, &priv->fds, others)
+		load_fd(src, fd, fd->cache & ~fd->current);
+}
+
+
+static void
+delete_fd(struct gii_source *src, int old_fd, int mode)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd;
+	int current;
+
+	GG_LIST_FOREACH(fd, &priv->fds, others) {
+		if (fd->fd == old_fd)
+			break;
+	}
+
+	if (!fd)
+		return;
+
+	mode &= GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
+	current = mode & fd->current;
+	if (current & GII_FDSELECT_READ) {
+		giiCutNerve(src, &fd->rnerve);
+		fd->rnerve = 0;
+	}
+	if (current & GII_FDSELECT_WRITE) {
+		giiCutNerve(src, &fd->wnerve);
+		fd->wnerve = 0;
+	}
+	if (current & GII_FDSELECT_EXCEPT) {
+		giiCutNerve(src, &fd->enerve);
+		fd->enerve = 0;
+	}
+
+	fd->current &= ~mode;
+	fd->cache &= ~mode;
+}
+
+static void
+delete_all(struct gii_source *src)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd;
+
+	GG_LIST_FOREACH(fd, &priv->fds, others) {
+		if (fd->current & GII_FDSELECT_READ)
+			giiCutNerve(src, &fd->rnerve);
+		fd->rnerve = 0;
+		if (fd->current & GII_FDSELECT_WRITE)
+			giiCutNerve(src, &fd->wnerve);
+		fd->wnerve = 0;
+		if (fd->current & GII_FDSELECT_EXCEPT)
+			giiCutNerve(src, &fd->enerve);
+		fd->enerve = 0;
+		fd->current = 0;
+		fd->cache = 0;
+	}
+}
+
+static void
+set_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
+{
+	int fd;
+	int mode;
+
+	delete_all(src);
+
+	for (fd = 0; fd < fdset->maxfd; ++fd) {
+		mode = 0;
+		if (FD_ISSET(fd, &fdset->rfd))
+			mode |= GII_FDSELECT_READ;
+		if (FD_ISSET(fd, &fdset->wfd))
+			mode |= GII_FDSELECT_WRITE;
+		if (FD_ISSET(fd, &fdset->efd))
+			mode |= GII_FDSELECT_EXCEPT;
+		if (!mode)
+			continue;
+		add_fd(src, fd, mode);
+	}
+}
+
+static void
+get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd;
+
+	fdset->maxfd = 0;
+	FD_ZERO(&fdset->rfd);
+	FD_ZERO(&fdset->wfd);
+	FD_ZERO(&fdset->efd);
+
+	GG_LIST_FOREACH(fd, &priv->fds, others) {
+		if (fd->current & GII_FDSELECT_READ)
+			FD_SET(fd->fd, &fdset->rfd);
+		if (fd->current & GII_FDSELECT_WRITE)
+			FD_SET(fd->fd, &fdset->wfd);
+		if (fd->current & GII_FDSELECT_EXCEPT)
+			FD_SET(fd->fd, &fdset->efd);
+		if (!fd->current)
+			continue;
+		if (fd->fd >= fdset->maxfd)
+			fdset->maxfd = fd->fd + 1;
+	}
+}
+
 static int
-GII_fd_poll(struct gii_source *src)
+GII_fd_controller(void *arg, uint32_t flag, void *data)
+{
+	struct gii_source *src = arg;
+	struct gii_fdselect_fd *fd;
+
+	switch (flag) {
+	case GII_FDSELECT_RELOAD:
+		reload_cache(src);
+		break;
+
+	case GII_FDSELECT_ADD:
+		fd = data;
+		add_fd(src, fd->fd, fd->mode);
+		break;
+
+	case GII_FDSELECT_DEL:
+		fd = data;
+		delete_fd(src, fd->fd, fd->mode);
+		break;
+
+	case GII_FDSELECT_DEL_ALL:
+		delete_all(src);
+		break;
+
+	case GII_FDSELECT_SET_FDSET:
+		set_fdset(src, data);
+		break;
+
+	case GII_FDSELECT_GET_FDSET:
+		get_fdset(src, data);
+		break;
+
+	default:
+		return GGI_ENOFUNC;
+	}
+
+	return GGI_OK;
+}
+
+
+static int
+post_event(struct gii_source *src, uint32_t flag, int fd)
 {
 	fd_priv	*priv = FD_PRIV(src);
 	gii_event ev;
-
-	DPRINT_EVENTS("poll(%p);\n",src);
-
-	if (!priv->nerve)
-		return GGI_OK;
 
 	/* at least one of the fds is readable -> send information event */
 
@@ -82,6 +286,65 @@ GII_fd_poll(struct gii_source *src)
 	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
 	/* fixme - be more precise ! */
 	giiPostEvent(src, &ev);
+
+	return GGI_OK;
+}
+
+
+static int
+GII_fd_poll(struct gii_source *src)
+{
+	fd_priv	*priv = FD_PRIV(src);
+	fd_entry *fd, *next;
+	struct gii_fdselect_fd fd_ready;
+	int post = 0;
+
+	DPRINT_EVENTS("poll(%p);\n",src);
+
+	fd = GG_LIST_FIRST(&priv->fds);
+	for (fd = GG_LIST_FIRST(&priv->fds); fd; fd = next) {
+		next = GG_LIST_NEXT(fd, others);
+
+		if (!fd->cache) {
+			GG_LIST_REMOVE(fd, others);
+			free(fd);
+			continue;
+		}
+
+		fd_ready.mode = 0;
+
+		if (fd->rnerve) {
+			fd_ready.mode |= GII_FDSELECT_READ;
+			if (!priv->auto_reload)
+				giiCutNerve(src, &fd->rnerve);
+			fd->rnerve = 0;
+		}
+		if (fd->wnerve) {
+			fd_ready.mode |= GII_FDSELECT_WRITE;
+			if (!priv->auto_reload)
+				giiCutNerve(src, &fd->wnerve);
+			fd->wnerve = 0;
+		}
+		if (fd->enerve) {
+			fd_ready.mode |= GII_FDSELECT_EXCEPT;
+			if (!priv->auto_reload)
+				giiCutNerve(src, &fd->enerve);
+			fd->enerve = 0;
+		}
+		if (fd_ready.mode) {
+			if (!priv->auto_reload)
+				fd->current &= ~fd_ready.mode;
+			fd_ready.fd = fd->fd;
+			ggBroadcast(src->module.channel,
+				GII_FDSELECT_READY, &fd_ready);
+			post = 1;
+			/* TODO, below post_event call should be here
+			 * and it should fill in fd details...
+			 */
+		}
+	}
+	if (post)
+		post_event(src, 0, fd->fd);
 
 	return GGI_OK;
 }
@@ -111,10 +374,10 @@ static struct gii_cmddata_devinfo devinfo =
 	0				/* no valuators */
 };
 
+
 #define SKIPNONNUM(str)	while(!isdigit((uint8_t)(*str)) && (*str) != '\0'){str++;}
 static int
-dosetup(struct gii_source *src, int mode, uint32_t *nerve,
-	const char *result, fd_set *fdset, int *maxfd)
+dosetup(struct gii_source *src, int mode, const char *result)
 {
 	SKIPNONNUM(result);
 
@@ -128,10 +391,7 @@ dosetup(struct gii_source *src, int mode, uint32_t *nerve,
 			return GGI_ENOMATCH;
 		}
 
-		FD_SET(curfd,fdset);
-		if (curfd+1 > *maxfd) *maxfd = curfd+1;
-
-		giiSetNerveFD(src, nerve, curfd, mode);
+		add_fd(src, curfd, mode);
 
 		result = remain;
 		SKIPNONNUM(result);
@@ -180,40 +440,30 @@ GIIdl_fdselect(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
-	priv->maxread = priv->maxwrite = priv->maxexcept = priv->maxfd = 0;
-        FD_ZERO(&priv->readfds);
-        FD_ZERO(&priv->writefds);
-        FD_ZERO(&priv->exceptfds);
-
-	if (dosetup(src, GII_NERVE_FD_READ, &priv->nerve,
-		fd_options[0].result, &priv->readfds, &priv->maxread))
+	if (dosetup(src, GII_FDSELECT_READ, fd_options[0].result))
 	{
 		DPRINT_MISC("error parsing -read arguments\n");
 	}
-	if (priv->maxread > priv->maxfd) priv->maxfd = priv->maxread;
-	if (dosetup(src, GII_NERVE_FD_WRITE, &priv->nerve,
-		fd_options[1].result, &priv->writefds, &priv->maxwrite))
+	if (dosetup(src, GII_FDSELECT_WRITE, fd_options[1].result))
 	{
 		DPRINT_MISC("error parsing -write arguments\n");
 	}
-	if (priv->maxwrite > priv->maxfd) priv->maxfd = priv->maxwrite;
-	if (dosetup(src, GII_NERVE_FD_EXCEPT, &priv->nerve,
-		fd_options[2].result, &priv->exceptfds,&priv->maxexcept))
+	if (dosetup(src, GII_FDSELECT_EXCEPT, fd_options[2].result))
 	{
 		DPRINT_MISC("error parsing -except arguments\n");
 	}
-	if (priv->maxexcept > priv->maxfd) priv->maxfd = priv->maxexcept;
 
-	if (priv->maxfd < 1) {
-		DPRINT_MISC("no argument[s] given\n");
-		free(priv);
-		return GGI_EARGREQ;
-	}
+	if (fd_options[3].result[0] != 'n')
+		priv->auto_reload = 1;
+	else
+		priv->auto_reload = 0;
 
 	src->priv = priv;
 
 	src->ops.poll  = GII_fd_poll;
 	src->ops.close = GII_fd_close;
+
+	ggSetController(src->module.channel, GII_fd_controller);
 
 	DPRINT_MISC("fully up\n");
 
