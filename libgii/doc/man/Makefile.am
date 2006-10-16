@@ -44,6 +44,7 @@ man_MANS = \
            filter-tcp.7 \
            input-null.7 \
            input-directx.7 \
+           input-fdselect.7 \
            input-file.7 \
            input-linux-evdev.7 \
            input-linux-kbd.7 \

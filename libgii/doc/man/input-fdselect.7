@@ -1,0 +1,145 @@
+.TH "input-fdselect" 7 "2006-10-16" "libgii-current" GGI
+.SH NAME
+\fBinput-fdselect\fR : fdselect input
+.SH SYNOPSIS
+.nb
+.nf
+input-fdselect: [-auto=no] [-read=<fd>[,<fd>...]] [-write=<fd>[,<fd>...]]
+                [-except=<fd>[,<fd>...]]
+.fi
+
+.SH DESCRIPTION
+Adds file descriptors to the libgii \f(CWreactor\fR that breaks out of
+a call to \f(CWgiiEventPoll(3)\fR or \f(CWgiiEventRead(3)\fR.
+.SH OPTIONS
+.TP
+\f(CW-auto=no\fR
+By default, file descriptors that are ready are \fInot\fR removed from the
+reactor when they are ready. Specify \f(CW-auto=no\fR to have them removed
+when ready and thus avoid multiple notifications about the same file
+descriptors.
+
+.TP
+\f(CW-read=<fd>,[<fd>...]\fR
+List of file descriptors to check if they are ready to read.
+
+.TP
+\f(CW-write=<fd>,[<fd>...]\fR
+List of file descriptors to check if they are ready to write.
+
+.TP
+\f(CW-except=<fd>,[<fd>...]\fR
+List of file descriptors to check if they are in an exceptional state.
+
+.PP
+.SH CONTROLS
+An \fBinput-fdselect\fR module understands the following command codes sent by
+\fBggControl(3)\fR:
+.TP
+\fBGII_FDSELECT_RELOAD\fR
+Reloads all file descriptors into the reactor that have been signalled
+as ready.
+
+.TP
+\fBGII_FDSELECT_ADD\fR
+Adds the file descriptor \fBfd\fR to the sets indicated by \fBmode\fR.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fd {
+        int fd;
+        int mode;
+};
+.fi
+
+
+.TP
+\fBGII_FDSELECT_DEL\fR
+Deletes the file descriptor \fBfd\fR from the sets indicated by \fBmode\fR.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fd {
+        int fd;
+        int mode;
+};
+.fi
+
+
+.TP
+\fBGII_FDSELECT_DEL_ALL\fR
+Deletes all file descriptors from all the sets.
+
+.TP
+\fBGII_FDSELECT_SET_FDSET\fR
+Sets the file descriptor sets to the content indicated by the three
+members \fBrfd\fR, \fBwfd\fR and \fBefd\fR. The \fBmaxfd\fR member should be larger
+that the largest file descriptor in any of those sets.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fdset {
+        fd_set rfd;
+        fd_set wfd;
+        fd_set efd;
+        int maxfd;
+};
+.fi
+
+
+.TP
+\fBGII_FDSELECT_GET_FDSET\fR
+Gets the currently active file descriptor sets. The \fBmaxfd\fR member
+is one larger than the largest file descriptor in any of those sets,
+and zero when there are no file descriptors at all.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fdset {
+        fd_set rfd;
+        fd_set wfd;
+        fd_set efd;
+        int maxfd;
+};
+.fi
+
+
+.PP
+.SH NOTIFICATIONS
+An \fBinput-fdselect\fR module will report the following events via
+\fBggBroadcast(3)\fR:
+.TP
+\fBGII_FDSELECT_READY\fR
+Signals that the \fBfd\fR is ready for the actions indicated by \fBmode\fR.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fd {
+        int fd;
+        int mode;
+};
+.fi
+
+
+.PP
+Note, the \fBmode\fR member of \fBstruct gii_fdselect_fd\fR used by the controls
+\fBGII_FDSELECT_ADD\fR and \fBGII_FDSELECT_DEL\fR and the notification
+\fBGII_FDSELECT_READY\fR is a bitwise \fBor\fR of the following bits:
+
+.nb
+.nf
+GII_FDSELECT_READ
+GII_FDSELECT_WRITE
+GII_FDSELECT_EXCEPT
+.fi
+
