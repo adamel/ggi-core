@@ -29,13 +29,13 @@ Options
     when ready and thus avoid multiple notifications about the same file
     descriptors.
 
-``-read=<fd>,[<fd>...]``
+``-read=<fd>[,<fd>...]``
     List of file descriptors to check if they are ready to read.
 
-``-write=<fd>,[<fd>...]``
+``-write=<fd>[,<fd>...]``
     List of file descriptors to check if they are ready to write.
 
-``-except=<fd>,[<fd>...]``
+``-except=<fd>[,<fd>...]``
     List of file descriptors to check if they are in an exceptional state.
 
 
