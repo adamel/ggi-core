@@ -1,4 +1,4 @@
-.TH "input-fdselect" 7 "2006-10-16" "libgii-current" GGI
+.TH "input-fdselect" 7 "2006-10-17" "libgii-current" GGI
 .SH NAME
 \fBinput-fdselect\fR : fdselect input
 .SH SYNOPSIS
@@ -20,15 +20,15 @@ when ready and thus avoid multiple notifications about the same file
 descriptors.
 
 .TP
-\f(CW-read=<fd>,[<fd>...]\fR
+\f(CW-read=<fd>[,<fd>...]\fR
 List of file descriptors to check if they are ready to read.
 
 .TP
-\f(CW-write=<fd>,[<fd>...]\fR
+\f(CW-write=<fd>[,<fd>...]\fR
 List of file descriptors to check if they are ready to write.
 
 .TP
-\f(CW-except=<fd>,[<fd>...]\fR
+\f(CW-except=<fd>[,<fd>...]\fR
 List of file descriptors to check if they are in an exceptional state.
 
 .PP
@@ -78,16 +78,18 @@ Deletes all file descriptors from all the sets.
 \fBGII_FDSELECT_SET_FDSET\fR
 Sets the file descriptor sets to the content indicated by the three
 members \fBrfd\fR, \fBwfd\fR and \fBefd\fR. The \fBmaxfd\fR member should be larger
-that the largest file descriptor in any of those sets.
+that the largest file descriptor in any of those sets. If NULL is
+supplied as one of the \fBfd_set\fR variables, that is interpreted as an
+empty set.
 
 Data:
 
 .nb
 .nf
 struct gii_fdselect_fdset {
-        fd_set rfd;
-        fd_set wfd;
-        fd_set efd;
+        fd_set *rfd;
+        fd_set *wfd;
+        fd_set *efd;
         int maxfd;
 };
 .fi
@@ -97,16 +99,18 @@ struct gii_fdselect_fdset {
 \fBGII_FDSELECT_GET_FDSET\fR
 Gets the currently active file descriptor sets. The \fBmaxfd\fR member
 is one larger than the largest file descriptor in any of those sets,
-and zero when there are no file descriptors at all.
+and zero when there are no file descriptors at all. If NULL is
+supplied as one of the \fBfd_set\fR variables, file descriptors of that
+category are not returned.
 
 Data:
 
 .nb
 .nf
 struct gii_fdselect_fdset {
-        fd_set rfd;
-        fd_set wfd;
-        fd_set efd;
+        fd_set *rfd;
+        fd_set *wfd;
+        fd_set *efd;
         int maxfd;
 };
 .fi
