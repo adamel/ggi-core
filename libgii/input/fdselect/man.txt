@@ -75,28 +75,32 @@ An `input-fdselect` module understands the following command codes sent by
 `GII_FDSELECT_SET_FDSET`
    Sets the file descriptor sets to the content indicated by the three
    members `rfd`, `wfd` and `efd`. The `maxfd` member should be larger
-   that the largest file descriptor in any of those sets.
+   that the largest file descriptor in any of those sets. If NULL is
+   supplied as one of the `fd_set` variables, that is interpreted as an
+   empty set.
    
    Data::
 
 	struct gii_fdselect_fdset {
-		fd_set rfd;
-		fd_set wfd;
-		fd_set efd;
+		fd_set *rfd;
+		fd_set *wfd;
+		fd_set *efd;
 		int maxfd;
 	};
 
 `GII_FDSELECT_GET_FDSET`
    Gets the currently active file descriptor sets. The `maxfd` member
    is one larger than the largest file descriptor in any of those sets,
-   and zero when there are no file descriptors at all.
+   and zero when there are no file descriptors at all. If NULL is
+   supplied as one of the `fd_set` variables, file descriptors of that
+   category are not returned.
    
    Data::
 
 	struct gii_fdselect_fdset {
-		fd_set rfd;
-		fd_set wfd;
-		fd_set efd;
+		fd_set *rfd;
+		fd_set *wfd;
+		fd_set *efd;
 		int maxfd;
 	};
 

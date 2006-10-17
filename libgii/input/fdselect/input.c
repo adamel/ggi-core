@@ -192,11 +192,11 @@ set_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 
 	for (fd = 0; fd < fdset->maxfd; ++fd) {
 		mode = 0;
-		if (FD_ISSET(fd, &fdset->rfd))
+		if (fdset->rfd && FD_ISSET(fd, fdset->rfd))
 			mode |= GII_FDSELECT_READ;
-		if (FD_ISSET(fd, &fdset->wfd))
+		if (fdset->wfd && FD_ISSET(fd, fdset->wfd))
 			mode |= GII_FDSELECT_WRITE;
-		if (FD_ISSET(fd, &fdset->efd))
+		if (fdset->efd && FD_ISSET(fd, fdset->efd))
 			mode |= GII_FDSELECT_EXCEPT;
 		if (!mode)
 			continue;
@@ -211,17 +211,20 @@ get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 	fd_entry *fd;
 
 	fdset->maxfd = 0;
-	FD_ZERO(&fdset->rfd);
-	FD_ZERO(&fdset->wfd);
-	FD_ZERO(&fdset->efd);
+	if (fdset->rfd)
+		FD_ZERO(fdset->rfd);
+	if (fdset->wfd)
+		FD_ZERO(fdset->wfd);
+	if (fdset->efd)
+		FD_ZERO(fdset->efd);
 
 	GG_LIST_FOREACH(fd, &priv->fds, others) {
-		if (fd->current & GII_FDSELECT_READ)
-			FD_SET(fd->fd, &fdset->rfd);
-		if (fd->current & GII_FDSELECT_WRITE)
-			FD_SET(fd->fd, &fdset->wfd);
-		if (fd->current & GII_FDSELECT_EXCEPT)
-			FD_SET(fd->fd, &fdset->efd);
+		if (fdset->rfd && fd->current & GII_FDSELECT_READ)
+			FD_SET(fd->fd, fdset->rfd);
+		if (fdset->wfd && fd->current & GII_FDSELECT_WRITE)
+			FD_SET(fd->fd, fdset->wfd);
+		if (fdset->efd && fd->current & GII_FDSELECT_EXCEPT)
+			FD_SET(fd->fd, fdset->efd);
 		if (!fd->current)
 			continue;
 		if (fd->fd >= fdset->maxfd)

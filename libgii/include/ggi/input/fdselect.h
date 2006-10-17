@@ -47,9 +47,9 @@ struct gii_fdselect_fd {
 };
 
 struct gii_fdselect_fdset {
-	fd_set rfd;
-	fd_set wfd;
-	fd_set efd;
+	fd_set *rfd;
+	fd_set *wfd;
+	fd_set *efd;
 	int maxfd;
 };
 
