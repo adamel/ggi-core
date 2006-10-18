@@ -220,14 +220,22 @@ get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 {
 	fd_priv	*priv = FD_PRIV(src);
 	fd_entry *fd;
+	int mode;
 
 	fdset->maxfd = 0;
-	if (fdset->rfd)
+	mode = 0;
+	if (fdset->rfd) {
 		FD_ZERO(fdset->rfd);
-	if (fdset->wfd)
+		mode |= GII_FDSELECT_READ;
+	}
+	if (fdset->wfd) {
 		FD_ZERO(fdset->wfd);
-	if (fdset->efd)
+		mode |= GII_FDSELECT_WRITE;
+	}
+	if (fdset->efd) {
 		FD_ZERO(fdset->efd);
+		mode |= GII_FDSELECT_EXCEPT;
+	}
 
 	GG_LIST_FOREACH(fd, &priv->fds, others) {
 		if (fdset->rfd && fd->current & GII_FDSELECT_READ)
@@ -236,7 +244,7 @@ get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 			FD_SET(fd->fd, fdset->wfd);
 		if (fdset->efd && fd->current & GII_FDSELECT_EXCEPT)
 			FD_SET(fd->fd, fdset->efd);
-		if (!fd->current)
+		if (!(fd->current & mode))
 			continue;
 		if (fd->fd >= fdset->maxfd)
 			fdset->maxfd = fd->fd + 1;
