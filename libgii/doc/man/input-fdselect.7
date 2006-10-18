@@ -1,11 +1,11 @@
-.TH "input-fdselect" 7 "2006-10-17" "libgii-current" GGI
+.TH "input-fdselect" 7 "2006-10-18" "libgii-current" GGI
 .SH NAME
 \fBinput-fdselect\fR : fdselect input
 .SH SYNOPSIS
 .nb
 .nf
-input-fdselect: [-auto=no] [-read=<fd>[,<fd>...]] [-write=<fd>[,<fd>...]]
-                [-except=<fd>[,<fd>...]]
+input-fdselect: [-auto=no] [-notify=fd|set] [-read=<fd>[,<fd>...]]
+                [-write=<fd>[,<fd>...]] [-except=<fd>[,<fd>...]]
 .fi
 
 .SH DESCRIPTION
@@ -18,6 +18,11 @@ By default, file descriptors that are ready are \fInot\fR removed from the
 reactor when they are ready. Specify \f(CW-auto=no\fR to have them removed
 when ready and thus avoid multiple notifications about the same file
 descriptors.
+
+.TP
+\f(CW-notify=fd|set\fR
+Selects which kind of notifications are broadcasted. See the section
+\fINotifications\fR below for details.
 
 .TP
 \f(CW-read=<fd>[,<fd>...]\fR
@@ -77,10 +82,12 @@ Deletes all file descriptors from all the sets.
 .TP
 \fBGII_FDSELECT_SET_FDSET\fR
 Sets the file descriptor sets to the content indicated by the three
-members \fBrfd\fR, \fBwfd\fR and \fBefd\fR. The \fBmaxfd\fR member should be larger
-that the largest file descriptor in any of those sets. If NULL is
-supplied as one of the \fBfd_set\fR variables, that is interpreted as an
-empty set.
+members \fBrfd\fR, \fBwfd\fR and \fBefd\fR. \fBrfd\fR is file descriptors to check
+if they are ready to reading, 'wfd' to check if they are ready for
+writing and \fBefd\fR is to check if they are in an exceptional state.
+The \fBmaxfd\fR member should be larger that the largest file descriptor
+in any of those sets. If NULL is supplied as one of the \fBfd_set\fR
+variables, that is interpreted as an empty set.
 
 Data:
 
@@ -97,11 +104,14 @@ struct gii_fdselect_fdset {
 
 .TP
 \fBGII_FDSELECT_GET_FDSET\fR
-Gets the currently active file descriptor sets. The \fBmaxfd\fR member
-is one larger than the largest file descriptor in any of those sets,
-and zero when there are no file descriptors at all. If NULL is
-supplied as one of the \fBfd_set\fR variables, file descriptors of that
-category are not returned.
+Gets the currently active file descriptor sets, i.e. the complement
+to those which have been notified since the last \fBGII_FDSELECT_RELOAD\fR
+operation when \fB-auto=no\fR has been specified. For the default case (w/o
+\fB-auto=no\fR), all added file descriptors are returned. The \fBmaxfd\fR
+member is one larger than the largest file descriptor in any of those
+sets, and zero when there are no file descriptors in any of the sets.
+If NULL is supplied as one of the \fBfd_set\fR variables, file descriptors
+of that category are not returned.
 
 Data:
 
@@ -124,6 +134,9 @@ An \fBinput-fdselect\fR module will report the following events via
 \fBGII_FDSELECT_READY\fR
 Signals that the \fBfd\fR is ready for the actions indicated by \fBmode\fR.
 
+This type of notification can be requested by supplying the \fB-notify=fd\fR
+option, but it is the default notification.
+
 Data:
 
 .nb
@@ -131,6 +144,31 @@ Data:
 struct gii_fdselect_fd {
         int fd;
         int mode;
+};
+.fi
+
+
+.TP
+\fBGII_FDSELECT_READY_FDSET\fR
+Signals all file descriptors that are ready and in what way they are
+ready. If the file descriptor is a member of \fBrfd\fR, it is ready for
+reading, if it is a member of \fBwfd\fR, it is ready for writing and if it
+is a member of \fBefd\fR it is in an exceptional state. The \fBmaxfd\fR
+member is one larger than the largest file descriptor in any of those
+sets, and zero when there are no file descriptors in any of the sets.
+
+This type of notification can be requested by supplying the \fB-notify=set\fR
+option.
+
+Data:
+
+.nb
+.nf
+struct gii_fdselect_fdset {
+        fd_set *rfd;
+        fd_set *wfd;
+        fd_set *efd;
+        int maxfd;
 };
 .fi
 
