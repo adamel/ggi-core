@@ -357,6 +357,13 @@ static void
 GII_fd_close(struct gii_source *src)
 {
 	fd_priv *priv = FD_PRIV(src);
+	fd_entry *fd;
+
+	while(!GG_LIST_EMPTY(&priv->fds)) {
+		fd = GG_LIST_FIRST(&priv->fds);
+		GG_LIST_REMOVE(fd);
+		free(fd);
+	}
 
 	free(priv);
 
