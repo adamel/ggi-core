@@ -361,7 +361,7 @@ GII_fd_close(struct gii_source *src)
 
 	while(!GG_LIST_EMPTY(&priv->fds)) {
 		fd = GG_LIST_FIRST(&priv->fds);
-		GG_LIST_REMOVE(fd);
+		GG_LIST_REMOVE(fd, others);
 		free(fd);
 	}
 
