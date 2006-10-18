@@ -41,15 +41,26 @@ static const char* driver  = "input-fdselect";
 static const char* version = "0.1.0";
 
 
-#define FD_OPTIONS  4
+#define FD_OPTIONS \
+	FD_OPTION(auto,   "")      \
+	FD_OPTION(except, "")      \
+	FD_OPTION(read,   "")      \
+	FD_OPTION(write,  "")
 
-static gg_option fd_options[] =
-{
-	{ "read",   "" },
-	{ "write",  "" },
-	{ "except", "" },
-	{ "auto",   "" }
+#define FD_OPTION(name, default) \
+	{ #name, default },
+static const gg_option optlist[] = {
+	FD_OPTIONS
 };
+#undef FD_OPTION
+
+#define FD_OPTION(name, default) \
+	OPT_ ## name,
+enum {
+	FD_OPTIONS
+	NUM_OPTS
+};
+#undef FD_OPTION
 
 typedef struct fd_entry_t {
 	GG_LIST_ENTRY(fd_entry_t) others;
@@ -424,6 +435,7 @@ GIIdl_fdselect(struct gii_source *src,
 	       void *argptr)
 {
 	fd_priv *priv;
+	gg_option options[NUM_OPTS];
 
 	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n",
 		    args, argptr);
@@ -432,12 +444,11 @@ GIIdl_fdselect(struct gii_source *src,
 	src->module.version = version;
 
 	/* handle args */
-	if (args) {
-		args = ggParseOptions(args, fd_options, FD_OPTIONS);
-		if (args == NULL) {
-			fprintf(stderr, "input-fdselect: error in arguments.\n");
-			return GGI_EARGINVAL;
-		}
+	memcpy(options, optlist, sizeof(options));
+	args = ggParseOptions(args, options, NUM_OPTS);
+	if (args == NULL) {
+		fprintf(stderr, "input-fdselect: error in arguments.\n");
+		return GGI_EARGINVAL;
 	}
 
 	/* allocate private stuff */
@@ -450,20 +461,20 @@ GIIdl_fdselect(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
-	if (dosetup(src, GII_FDSELECT_READ, fd_options[0].result))
+	if (dosetup(src, GII_FDSELECT_READ, options[OPT_read].result))
 	{
 		DPRINT_MISC("error parsing -read arguments\n");
 	}
-	if (dosetup(src, GII_FDSELECT_WRITE, fd_options[1].result))
+	if (dosetup(src, GII_FDSELECT_WRITE, options[OPT_write].result))
 	{
 		DPRINT_MISC("error parsing -write arguments\n");
 	}
-	if (dosetup(src, GII_FDSELECT_EXCEPT, fd_options[2].result))
+	if (dosetup(src, GII_FDSELECT_EXCEPT, options[OPT_except].result))
 	{
 		DPRINT_MISC("error parsing -except arguments\n");
 	}
 
-	if (fd_options[3].result[0] != 'n')
+	if (options[OPT_auto].result[0] != 'n')
 		priv->auto_reload = 1;
 	else
 		priv->auto_reload = 0;
