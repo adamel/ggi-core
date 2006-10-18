@@ -390,9 +390,6 @@ GII_fd_poll(struct gii_source *src)
 				ggBroadcast(src->module.channel,
 					GII_FDSELECT_READY, &fd_ready);
 			post = 1;
-			/* TODO, below post_event call should be here
-			 * and it should fill in fd details...
-			 */
 		}
 	}
 	if (post) {
