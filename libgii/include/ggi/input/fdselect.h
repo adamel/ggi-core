@@ -28,14 +28,15 @@
 #ifndef _GGI_INPUT_FDSELECT_H
 #define _GGI_INPUT_FDSELECT_H
 
-#define GII_FDSELECT_RELOAD    (1)
-#define GII_FDSELECT_ADD       (2)
-#define GII_FDSELECT_DEL       (3)
-#define GII_FDSELECT_DEL_ALL   (4)
-#define GII_FDSELECT_SET_FDSET (5)
-#define GII_FDSELECT_GET_FDSET (6)
+#define GII_FDSELECT_RELOAD      (1)
+#define GII_FDSELECT_ADD         (2)
+#define GII_FDSELECT_DEL         (3)
+#define GII_FDSELECT_DEL_ALL     (4)
+#define GII_FDSELECT_SET_FDSET   (5)
+#define GII_FDSELECT_GET_FDSET   (6)
 
-#define GII_FDSELECT_READY     (0)
+#define GII_FDSELECT_READY       (0)
+#define GII_FDSELECT_READY_FDSET (1)
 
 #define GII_FDSELECT_READ    0x1
 #define GII_FDSELECT_WRITE   0x2

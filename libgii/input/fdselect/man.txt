@@ -9,8 +9,8 @@ Synopsis
 
 ::
 
-  input-fdselect: [-auto=no] [-read=<fd>[,<fd>...]] [-write=<fd>[,<fd>...]]
-                  [-except=<fd>[,<fd>...]]
+  input-fdselect: [-auto=no] [-notify=fd|set] [-read=<fd>[,<fd>...]]
+                  [-write=<fd>[,<fd>...]] [-except=<fd>[,<fd>...]]
 
 
 Description
@@ -28,6 +28,10 @@ Options
     reactor when they are ready. Specify ``-auto=no`` to have them removed
     when ready and thus avoid multiple notifications about the same file
     descriptors.
+
+``-notify=fd|set``
+    Selects which kind of notifications are broadcasted. See the section
+    *Notifications* below for details.
 
 ``-read=<fd>[,<fd>...]``
     List of file descriptors to check if they are ready to read.
@@ -119,11 +123,34 @@ An `input-fdselect` module will report the following events via
 `GII_FDSELECT_READY`
    Signals that the `fd` is ready for the actions indicated by `mode`.
 
+   This type of notification can be requested by supplying the `-notify=fd`
+   option, but it is the default notification.
+
    Data::
 
 	struct gii_fdselect_fd {
 		int fd;
 		int mode;
+	};
+
+`GII_FDSELECT_READY_FDSET`
+   Signals all file descriptors that are ready and in what way they are
+   ready. If the file descriptor is a member of `rfd`, it is ready for
+   reading, if it is a member of `wfd`, it is ready for writing and if it
+   is a member of `efd` it is in an exceptional state. The `maxfd`
+   member is one larger than the largest file descriptor in any of those
+   sets, and zero when there are no file descriptors in any of the sets.
+
+   This type of notification can be requested by supplying the `-notify=set`
+   option.
+
+   Data::
+
+	struct gii_fdselect_fdset {
+		fd_set *rfd;
+		fd_set *wfd;
+		fd_set *efd;
+		int maxfd;
 	};
 
 Note, the `mode` member of `struct gii_fdselect_fd` used by the controls

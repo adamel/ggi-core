@@ -44,6 +44,7 @@ static const char* version = "0.1.0";
 #define FD_OPTIONS \
 	FD_OPTION(auto,   "")      \
 	FD_OPTION(except, "")      \
+	FD_OPTION(notify, "fd")    \
 	FD_OPTION(read,   "")      \
 	FD_OPTION(write,  "")
 
@@ -72,11 +73,15 @@ typedef struct fd_entry_t {
 	uint32_t enerve;
 } fd_entry;
 
+#define NOTIFY_SET 0
+#define NOTIFY_FD  1
+
 typedef struct fd_hook
 {
 	GG_LIST_HEAD(fds, fd_entry_t) fds;
 	uint32_t origin;
 	int      auto_reload;
+	int      notify;
 } fd_priv;
 
 #define FD_PRIV(src)  ((fd_priv *) src->priv)
@@ -320,8 +325,22 @@ GII_fd_poll(struct gii_source *src)
 	fd_entry *fd, *next;
 	struct gii_fdselect_fd fd_ready;
 	int post = 0;
+	struct gii_fdselect_fdset fdset;
+	fd_set rfd;
+	fd_set wfd;
+	fd_set efd;
 
 	DPRINT_EVENTS("poll(%p);\n",src);
+
+	if (priv->notify == NOTIFY_SET) {
+		memset(&fdset, 0, sizeof(fdset));
+		fdset.rfd = &rfd;
+		fdset.wfd = &wfd;
+		fdset.efd = &efd;
+		FD_ZERO(&rfd);
+		FD_ZERO(&wfd);
+		FD_ZERO(&efd);
+	}
 
 	fd = GG_LIST_FIRST(&priv->fds);
 	for (fd = GG_LIST_FIRST(&priv->fds); fd; fd = next) {
@@ -339,34 +358,49 @@ GII_fd_poll(struct gii_source *src)
 			fd_ready.mode |= GII_FDSELECT_READ;
 			if (!priv->auto_reload)
 				giiCutNerve(src, &fd->rnerve);
+			if (priv->notify == NOTIFY_SET)
+				FD_SET(fd->fd, &rfd);
 			fd->rnerve = 0;
 		}
 		if (fd->wnerve) {
 			fd_ready.mode |= GII_FDSELECT_WRITE;
 			if (!priv->auto_reload)
 				giiCutNerve(src, &fd->wnerve);
+			if (priv->notify == NOTIFY_SET)
+				FD_SET(fd->fd, &wfd);
 			fd->wnerve = 0;
 		}
 		if (fd->enerve) {
 			fd_ready.mode |= GII_FDSELECT_EXCEPT;
 			if (!priv->auto_reload)
 				giiCutNerve(src, &fd->enerve);
+			if (priv->notify == NOTIFY_SET)
+				FD_SET(fd->fd, &efd);
 			fd->enerve = 0;
 		}
 		if (fd_ready.mode) {
 			if (!priv->auto_reload)
 				fd->current &= ~fd_ready.mode;
 			fd_ready.fd = fd->fd;
-			ggBroadcast(src->module.channel,
-				GII_FDSELECT_READY, &fd_ready);
+			if (priv->notify == NOTIFY_SET) {
+				if (fd->fd >= fdset.maxfd)
+					fdset.maxfd = fd->fd + 1;
+			}
+			else if (priv->notify == NOTIFY_FD)
+				ggBroadcast(src->module.channel,
+					GII_FDSELECT_READY, &fd_ready);
 			post = 1;
 			/* TODO, below post_event call should be here
 			 * and it should fill in fd details...
 			 */
 		}
 	}
-	if (post)
+	if (post) {
+		if (priv->notify == NOTIFY_SET)
+			ggBroadcast(src->module.channel,
+				GII_FDSELECT_READY_FDSET, &fdset);
 		post_event(src, 0, fd->fd);
+	}
 
 	return GGI_OK;
 }
@@ -486,6 +520,11 @@ GIIdl_fdselect(struct gii_source *src,
 		priv->auto_reload = 1;
 	else
 		priv->auto_reload = 0;
+
+	if (options[OPT_notify].result[0] != 'f')
+		priv->notify = NOTIFY_SET;
+	else
+		priv->notify = NOTIFY_FD;
 
 	src->priv = priv;
 
