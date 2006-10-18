@@ -456,7 +456,7 @@ GGI_directx_setmode(struct ggi_visual *vis, ggi_mode *mode)
 
 	GGI_directx_Unlock(priv->cs);
 
-	ggiIndicateChange(vis, change);
+	ggiIndicateChange(vis->stem, change);
 
 	return 0;
 }
