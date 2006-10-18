@@ -74,10 +74,12 @@ An `input-fdselect` module understands the following command codes sent by
 
 `GII_FDSELECT_SET_FDSET`
    Sets the file descriptor sets to the content indicated by the three
-   members `rfd`, `wfd` and `efd`. The `maxfd` member should be larger
-   that the largest file descriptor in any of those sets. If NULL is
-   supplied as one of the `fd_set` variables, that is interpreted as an
-   empty set.
+   members `rfd`, `wfd` and `efd`. `rfd` is file descriptors to check
+   if they are ready to reading, 'wfd' to check if they are ready for
+   writing and `efd` is to check if they are in an exceptional state.
+   The `maxfd` member should be larger that the largest file descriptor
+   in any of those sets. If NULL is supplied as one of the `fd_set`
+   variables, that is interpreted as an empty set.
    
    Data::
 
@@ -89,11 +91,14 @@ An `input-fdselect` module understands the following command codes sent by
 	};
 
 `GII_FDSELECT_GET_FDSET`
-   Gets the currently active file descriptor sets. The `maxfd` member
-   is one larger than the largest file descriptor in any of those sets,
-   and zero when there are no file descriptors at all. If NULL is
-   supplied as one of the `fd_set` variables, file descriptors of that
-   category are not returned.
+   Gets the currently active file descriptor sets, i.e. the complement
+   to those which have been notified since the last `GII_FDSELECT_RELOAD`
+   operation when `-auto=no` has been specified. For the default case (w/o
+   `-auto=no`), all added file descriptors are returned. The `maxfd`
+   member is one larger than the largest file descriptor in any of those
+   sets, and zero when there are no file descriptors in any of the sets.
+   If NULL is supplied as one of the `fd_set` variables, file descriptors
+   of that category are not returned.
    
    Data::
 
