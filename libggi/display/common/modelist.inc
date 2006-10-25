@@ -622,5 +622,3 @@ int _GGI_modelist_checkmode(ggi_modelist * ml, ggi_mode_padded * tm)
 	return retv;
 }
 #endif
-
-// vim: ft=c
