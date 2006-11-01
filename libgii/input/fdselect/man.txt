@@ -167,7 +167,7 @@ Note, the `mode` member of `struct gii_fdselect_fd` used by the controls
 Examples
 --------
 
-Initialize fd-select::
+Initialize `input-fdselect`::
 
 	#include <ggi/gg.h>
 	#include <ggi/gii.h>
