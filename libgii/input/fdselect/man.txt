@@ -9,6 +9,8 @@ Synopsis
 
 ::
 
+  #include <ggi/input/fdselect.h>
+
   input-fdselect: [-auto=no] [-notify=fd|set] [-read=<fd>[,<fd>...]]
                   [-write=<fd>[,<fd>...]] [-except=<fd>[,<fd>...]]
 
@@ -16,7 +18,7 @@ Synopsis
 Description
 -----------
 
-Adds file descriptors to the libgii ``reactor`` that breaks out of
+Adds file descriptors to the libgii ``reactor`` that break out of
 a call to :man:`giiEventPoll(3)` or :man:`giiEventRead(3)`.
 
 
@@ -160,3 +162,54 @@ Note, the `mode` member of `struct gii_fdselect_fd` used by the controls
 	GII_FDSELECT_READ
 	GII_FDSELECT_WRITE
 	GII_FDSELECT_EXCEPT
+
+
+Examples
+--------
+
+Initialize fd-select::
+
+	#include <ggi/gg.h>
+	#include <ggi/gii.h>
+	#include <ggi/input/fdselect.h>
+
+	struct context {
+		gg_stem *stem;
+		int fd;
+	};
+
+	int
+	callback(void *arg, uint32_t flag, void *data)
+	{
+		struct context *ctx = arg;
+		struct gii_fdselect_fd *fd = data;
+	
+		if (flag != GII_FDSELECT_READY)
+			return GGI_OK;
+	
+		if (fd->fd != ctx->fd)
+			return GGI_OK;
+	
+		if (!(fd->mode & GII_FDSELECT_READ))
+			return GGI_OK;
+	
+		/* handle read */
+	
+		return GGI_OK;
+	}
+  
+	int
+	init_read(struct context *ctx)
+	{
+		struct gg_module *inp;
+		struct gii_fdselect_fd fd;
+
+		inp = ggOpenModule(libgii, ctx->stem,
+			"input-fdselect", "-notify=fd", NULL);
+
+		fd.fd = ctx->fd;
+		fd.mode = GII_FDSELECT_READ;
+		ggControl(inp->channel, GII_FDSELECT_ADD, &fd);
+
+		ggObserve(inp->channel, callback, ctx);
+	}
