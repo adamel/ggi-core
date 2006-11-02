@@ -494,7 +494,9 @@ GIIdl_fdselect(struct gii_source *src,
 	if ((priv = malloc(sizeof(fd_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
-	
+
+	GG_LIST_INIT(&priv->fds);
+
 	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
