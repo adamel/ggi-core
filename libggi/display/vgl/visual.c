@@ -364,7 +364,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 
-	priv->linvt_channel = ggNewChannel(vis, _ggi_vgl_listener));
+	priv->linvt_channel = ggNewChannel(vis, _ggi_vgl_listener);
 	priv->kbd_inp = NULL;
 	priv->ms_inp = NULL;
 
