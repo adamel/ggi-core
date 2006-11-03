@@ -1,15 +1,17 @@
-.TH "input-fdselect" 7 "2006-10-18" "libgii-current" GGI
+.TH "input-fdselect" 7 "2006-11-02" "libgii-current" GGI
 .SH NAME
 \fBinput-fdselect\fR : fdselect input
 .SH SYNOPSIS
 .nb
 .nf
+#include <ggi/input/fdselect.h>
+
 input-fdselect: [-auto=no] [-notify=fd|set] [-read=<fd>[,<fd>...]]
                 [-write=<fd>[,<fd>...]] [-except=<fd>[,<fd>...]]
 .fi
 
 .SH DESCRIPTION
-Adds file descriptors to the libgii \f(CWreactor\fR that breaks out of
+Adds file descriptors to the libgii \f(CWreactor\fR that break out of
 a call to \f(CWgiiEventPoll(3)\fR or \f(CWgiiEventRead(3)\fR.
 .SH OPTIONS
 .TP
@@ -183,5 +185,56 @@ Note, the \fBmode\fR member of \fBstruct gii_fdselect_fd\fR used by the controls
 GII_FDSELECT_READ
 GII_FDSELECT_WRITE
 GII_FDSELECT_EXCEPT
+.fi
+
+.SH EXAMPLES
+Initialize \fBinput-fdselect\fR:
+
+.nb
+.nf
+#include <ggi/gg.h>
+#include <ggi/gii.h>
+#include <ggi/input/fdselect.h>
+
+struct context {
+        gg_stem *stem;
+        int fd;
+};
+
+int
+callback(void *arg, uint32_t flag, void *data)
+{
+        struct context *ctx = arg;
+        struct gii_fdselect_fd *fd = data;
+
+        if (flag != GII_FDSELECT_READY)
+                return GGI_OK;
+
+        if (fd->fd != ctx->fd)
+                return GGI_OK;
+
+        if (!(fd->mode & GII_FDSELECT_READ))
+                return GGI_OK;
+
+        /* handle read */
+
+        return GGI_OK;
+}
+
+int
+init_read(struct context *ctx)
+{
+        struct gg_module *inp;
+        struct gii_fdselect_fd fd;
+
+        inp = ggOpenModule(libgii, ctx->stem,
+                "input-fdselect", "-notify=fd", NULL);
+
+        fd.fd = ctx->fd;
+        fd.mode = GII_FDSELECT_READ;
+        ggControl(inp->channel, GII_FDSELECT_ADD, &fd);
+
+        ggObserve(inp->channel, callback, ctx);
+}
 .fi
 
