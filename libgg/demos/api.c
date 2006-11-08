@@ -17,8 +17,8 @@ struct listen_data {
 /*
 **  The macro to retreive that structure on a stem.
 */
-#define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen), struct listen_data*)
-#define LISTEN_PRIV(stem) STEM_API_PRIV(stem, (&listen))
+#define LISTEN_DATA(stem) STEM_API_DATA(stem, (&Listen), struct listen_data*)
+#define LISTEN_PRIV(stem) STEM_API_PRIV(stem, (&Listen))
 
 static int  listen_init(struct gg_api *);
 static int  listen_attach(struct gg_api *, struct gg_stem *);
@@ -28,7 +28,7 @@ static void listen_detach(struct gg_api *, struct gg_stem *);
 **  The singleton structure for the listen API, registered to the
 **  realm.
 */
-static struct gg_api listen = GG_API("listen",GG_VERSION(0,0,1,0),listen_init);
+static struct gg_api Listen = GG_API("listen",GG_VERSION(0,0,1,0),listen_init);
 
 static int listen_init(struct gg_api *api) {
 	api->ops.attach = listen_attach;
@@ -103,21 +103,21 @@ int main(int ac, char **av) {
 	
 	obs = ggObserve(o1->channel, &_apiChange, NULL);
 	
-	ggAttach(&listen, o1);
+	ggAttach(&Listen, o1);
 	listenMusic(o1, "Bauhaus");
 	listenMusic(o1, NULL);
 	changeTaste(o1, "Front Line Assembly");
 	listenMusic(o1, NULL);
-	ggDetach(&listen, o1);
+	ggDetach(&Listen, o1);
 	ggDelObserver(obs);
 	ggDelStem(o1);
 	
-	o1 = ggNewStem(&listen, NULL);
+	o1 = ggNewStem(&Listen, NULL);
 	changeTaste(o1, "Nick Cave");
 	ggDelStem(o1);
 	
-	o1 = ggNewStem(&listen, NULL);
-	ggAttach(&listen, o1);
+	o1 = ggNewStem(&Listen, NULL);
+	ggAttach(&Listen, o1);
 	changeTaste(o1, "Nick Cave");
 	/*  should complain about listen remaining */
 	ggDelStem(o1);
