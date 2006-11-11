@@ -129,11 +129,11 @@ GIIAPIFUNC int            giiEventSend(gii_input inp, gii_event *ev);
 ************************************************************************
 */
 
-GIIAPIFUNC int giiQueryDeviceInfo(gii_input inp,
+GIIAPIFUNC int giiQueryDeviceInfo(gii_input stem,
 				  uint32_t origin,
 				  struct gii_cmddata_devinfo *info);
 
-GIIAPIFUNC int giiQueryValInfo(gii_input inp,
+GIIAPIFUNC int giiQueryValInfo(gii_input stem,
 			       uint32_t origin,
 			       uint32_t valnumber,
 			       struct gii_cmddata_valinfo *info);
