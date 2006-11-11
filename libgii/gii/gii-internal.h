@@ -86,7 +86,7 @@ GG_LIST_HEAD(gii_sources, gii_source);
 
 /*  An input holds a queue of events, organized per event type.
  *  It also holds a doubly linked list of underlying sources that
- *  generate eents and post them on the queue.
+ *  generate events and post them on the queue.
  */
 struct gii_input {
 	void                   *mutex;     /* lock for this input    */
