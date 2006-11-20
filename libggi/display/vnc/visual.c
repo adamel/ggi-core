@@ -87,6 +87,8 @@ enum {
 };
 #undef VNC_OPTION
 
+static unsigned char random17[] = "random17";
+
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 static int
 socket_init(void)
@@ -243,7 +245,7 @@ GGIopen(struct ggi_visual *vis,
 		/* Pick some random password, and use the des algorithm to
 		 * generate pseudo random numbers.
 		 */
-		deskey("random17", EN0);
+		deskey(random17, EN0);
 		cpkey(priv->randomizer);
 	}
 	else
@@ -291,7 +293,7 @@ GGIopen(struct ggi_visual *vis,
 		/* Pick some random password, and use the des algorithm to
 		 * generate pseudo random numbers.
 		 */
-		deskey("random17", EN0);
+		deskey(random17, EN0);
 		cpkey(priv->randomizer);
 	}
 	else
