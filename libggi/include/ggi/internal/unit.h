@@ -28,7 +28,6 @@
 #ifndef _GGI_INTERNAL_UNIT_H
 #define _GGI_INTERNAL_UNIT_H
 
-#include "config.h"
 #include <ggi/internal/internal.h>
 
 
