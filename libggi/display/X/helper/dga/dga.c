@@ -255,6 +255,13 @@ static void ggi_xdga_checkmode_adapt(ggi_mode * m, XDGAMode * dgamode,
 
 }
 
+#ifdef HAVE_INTTYPES_H
+# include <inttypes.h>
+#endif
+#ifdef HAVE_STDINT_H
+# include <stdint.h>
+#endif
+
 #include <ggi/display/modelist.h>
 #define WANT_GENERIC_CHECKMODE
 #include "../../../common/modelist.inc"
