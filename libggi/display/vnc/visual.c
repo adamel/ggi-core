@@ -413,7 +413,7 @@ GGIopen(struct ggi_visual *vis,
 	iargs.usr_ctx      = vis;
 
 	gii = ggGetAPIByName("gii");
-	if (gii == NULL && !STEM_HAS_API(vis->stem, gii)) {
+	if (gii == NULL || !STEM_HAS_API(vis->stem, gii)) {
 		err = GGI_ENODEVICE;
 		DPRINT_MISC("gii not attached to stem\n");
 		goto out_closefds;
