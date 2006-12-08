@@ -245,6 +245,8 @@ build_linvtsw_helper=$enableval)
 
 
 
+GG_INST_PATH
+GG_UNINST_PATH
 GII_INST_PATH
 GII_UNINST_PATH
 
