@@ -64,6 +64,9 @@ GGI_vnc_setpalvec(struct ggi_visual *vis,
 	ggi_vnc_priv *priv = VNC_PRIV(vis);
 	int res;
 
+	if (start == GGI_PALETTE_DONTCARE)
+		start = 0;
+
 	memcpy(LIBGGI_PAL(vis)->clut.data + start,
 		colormap,
 		len * sizeof(ggi_color));
