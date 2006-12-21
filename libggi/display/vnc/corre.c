@@ -41,8 +41,8 @@
 #include "encoding.h"
 #include "common.h"
 
-#define MAX_HEIGHT 64
-#define MAX_WIDTH  64
+#define MAX_HEIGHT 48
+#define MAX_WIDTH  48
 
 typedef void (tile_func)(ggi_vnc_buf *buf,
 	uint8_t *src, int xs, int ys, int stride, int rev);
