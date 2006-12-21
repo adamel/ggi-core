@@ -114,6 +114,7 @@ typedef struct {
 	int kill_on_last_disconnect;
 
 	int copyrect;
+	int corre;
 	int hextile;
 	int zlib_level;
 	int zlibhex_level;
