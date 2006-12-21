@@ -57,7 +57,7 @@
 #define VNC_OPTIONS \
 	VNC_OPTION(client,   "")           \
 	VNC_OPTION(copyrect, "")           \
-	VNC_OPTION(corre,    "no")         \
+	VNC_OPTION(corre,    "")           \
 	VNC_OPTION(display,  "no")         \
 	VNC_OPTION(hextile,  "")           \
 	VNC_OPTION(kold,     "no")         \
