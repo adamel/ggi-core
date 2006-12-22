@@ -69,8 +69,8 @@
 	VNC_OPTION(title,    "GGI on vnc") \
 	VNC_OPTION(viewonly, "no")         \
 	VNC_OPTION(viewpw,   "")           \
-	VNC_OPTION(zlib,     "")           \
 	VNC_OPTION(zlibhex,  "")           \
+	VNC_OPTION(zlib,     "")           \
 	VNC_OPTION(zrle,     "")
 
 #define VNC_OPTION(name, default) \
