@@ -99,6 +99,7 @@ struct gii_input {
 
 #define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
 #define input_FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
+#define input_NEXT_SOURCE(inp,v)    GG_LIST_NEXT(v,impl.le0)
 #define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl.le0)
 #define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.le0)
 #define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl.le0)
@@ -140,6 +141,7 @@ struct gii_source_internal {
 
 #define source_INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
 #define source_FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
+#define source_NEXT_DEVICE(src,v)    GG_LIST_NEXT(v,devices)
 #define source_FOREACH_DEVICE(src,v) GG_LIST_FOREACH(v,&src->impl.devices,devices)
 #define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
 #define source_REM_DEVICE(src,v)     GG_LIST_REMOVE(v,devices)
