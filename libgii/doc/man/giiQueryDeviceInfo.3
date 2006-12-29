@@ -1,6 +1,6 @@
 .TH "giiQueryDeviceInfo" 3 "2006-12-29" "libgii-current" GGI
 .SH NAME
-\fBgiiQueryDeviceInfo\fR, \fBgiiQueryDeviceInfoByNumber\fR : Get information about input sources
+\fBgiiQueryDeviceInfo\fR : Get information about input sources
 .SH SYNOPSIS
 .nb
 .nf
@@ -8,9 +8,6 @@
 
 int giiQueryDeviceInfo (gii_input_t inp, uint32_t origin,
                         gii_cmddata_getdevinfo *info);
-
-int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32_t number,
-                               uint32_t *origin, gii_cmddata_getdevinfo *info);
 .fi
 
 .SH DESCRIPTION
@@ -22,11 +19,6 @@ e.g. for configuration interfaces.
 For \fBgiiQueryDeviceInfo\fR the parameters \fIinp\fR and \fIorigin\fR
 select the input to query. This version is usually used, if you want
 to identify a device after getting an event from it.
-
-For \fBgiiQueryDeviceInfoByNumber\fR the parameters \fIinp\fR and
-\fInumber\fR select the input to query - \fIorigin\fR gets set to the
-origin ID the queried device has. This version is used, when you want
-to query all known devices.
 
 The queried data is put into \fIinfo\fR.  See
 \f(CWgii_cmddata_getdevinfo(3)\fR for the description of the structure.

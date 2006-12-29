@@ -18,7 +18,6 @@ man_MANS = \
            giiEventRead.3 \
            giiEventSend.3 \
            giiQueryDeviceInfo.3 \
-           giiQueryDeviceInfoByNumber.3 \
            giiQueryValInfo.3 \
            gii_event.3 \
            gii_any_event.3 \
