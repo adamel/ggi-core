@@ -349,7 +349,7 @@ typedef struct {
 */
 __BEGIN_DECLS
 
-extern struct gg_api *libggi;
+GGIAPIVAR struct gg_api *libggi;
 
 /* Get the master config dir
  */
