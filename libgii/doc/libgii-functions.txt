@@ -456,7 +456,7 @@ See Also
 Get information about input sources
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 giiQueryDeviceInfo giiQueryDeviceInfoByNumber
+.. manpage:: 3 giiQueryDeviceInfo
 
 
 Synopsis
@@ -468,9 +468,6 @@ Synopsis
 
   int giiQueryDeviceInfo (gii_input_t inp, uint32_t origin,
 			  gii_cmddata_getdevinfo *info);
-
-  int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32_t number,
-                                 uint32_t *origin, gii_cmddata_getdevinfo *info);
 
 
 Description
@@ -484,12 +481,6 @@ e.g. for configuration interfaces.
 For `giiQueryDeviceInfo` the parameters :p:`inp` and :p:`origin`
 select the input to query. This version is usually used, if you want
 to identify a device after getting an event from it.
-
-For `giiQueryDeviceInfoByNumber` the parameters :p:`inp` and
-:p:`number` select the input to query - :p:`origin` gets set to the
-origin ID the queried device has. This version is used, when you want
-to query all known devices.
-
 
 The queried data is put into :p:`info`.  See
 :man:`gii_cmddata_getdevinfo(3)` for the description of the structure.
