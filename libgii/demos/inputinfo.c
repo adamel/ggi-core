@@ -702,41 +702,83 @@ static void show_event(gii_event *ev)
 	fflush(stdout);
 }
 
+static void iter_devices(void)
+{
+	struct gii_source_iter src_iter;
+	struct gii_device_iter dev_iter;
+	uint32_t src_origin, dev_origin;
+	struct gii_cmddata_devinfo *DI;
+
+	giiIterFillSources(&src_iter, inp);
+	giiIterSources(&src_iter);
+	GG_ITER_FOREACH(&src_iter) {
+		src_origin = src_iter.origin;
+
+		giiIterFillDevices(&dev_iter, inp, src_iter.src, src_iter.origin);
+
+		printf("source  origin %u  ptr %p\n", src_origin, src_iter.src);
+		giiIterDevices(&dev_iter);
+		GG_ITER_FOREACH(&dev_iter) {
+			dev_origin = dev_iter.origin;
+			DI = &dev_iter.devinfo;
+
+			printf("  device origin %u\n", dev_origin);
+			printf("    devinfo  deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
+			       "             buttons=%d valuators=%d generate=0x%06x\n",
+			       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
+			       DI->num_buttons, DI->num_valuators,
+			       DI->can_generate);
+		}
+		GG_ITER_DONE(&dev_iter);
+	}
+	GG_ITER_DONE(&src_iter);
+}
+
 int main(int ac, char** av)
 {
-	int i, n, dump, quit, max;
+	int i, n, dump, iter, quit, max;
 	gii_event ev;
 	
 	max  = 100;
 	dump = 0;
+	iter = 0;
 	quit = 0;
-	for(i=1;i<ac;i++) {
-		if(!strcmp(av[i], "-help")) {
+	for (i = 1; i < ac; i++) {
+		if (!strcmp(av[i], "-help")) {
 			printf("usage: %s [-dump] [-exit]\n"
 			       "  -help:  show this message and exit\n"
 			       "  -dump:  display input's internal state once opened\n"
+			       "  -iter:  iterate and show all input sources/devices found\n"
 			       "  -exit:  exit immediatly, do not poll for events\n", av[0]);
 			return 0;
 		}
-		if(!strcmp(av[i], "-dump")) {
+		if (!strcmp(av[i], "-dump")) {
 			dump = 1;
 		}
-		if(!strcmp(av[i], "-exit")) {
+		if (!strcmp(av[i], "-iter")) {
+			iter = 1;
+		}
+		if (!strcmp(av[i], "-exit")) {
 			quit = 1;
 		}
 	}
 	
 	/* open default input */
 	
-	if((inp = ggNewStem(libgii, NULL)) == NULL)
+	if ((inp = ggNewStem(libgii, NULL)) == NULL)
 		ggPanic("Couldn't create new stem with libgii\n");
 		
-	if(giiOpen(inp, NULL, NULL) <= 0)
+	if (giiOpen(inp, NULL, NULL) <= 0)
 		ggPanic("Couldn't open default input\n");
 	
 	if (dump) {
 		/* show internal input state*/
 		ggDumpStem(libgii, inp);
+	}
+
+	if (iter) {
+		/* iterate over input sources/devices */
+		iter_devices();
 	}
 	
 	/* The input target sends device infos
@@ -744,7 +786,7 @@ int main(int ac, char** av)
 	 * So we just read them here and that's it.
 	 */
 	if (!quit)
-		for (i=0;i<max;i++) {
+		for (i = 0; i < max; i++) {
 			giiEventPoll(inp, emAll, NULL);
 			n = giiEventsQueued(inp, emAll);
 			if (n == 0) break;

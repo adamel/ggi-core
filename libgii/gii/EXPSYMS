@@ -12,6 +12,8 @@ giiEventsQueued
 giiExit
 giiGetEventMask
 giiInit
+giiIterDevices
+giiIterSources
 giiOpen
 giiPostEvent
 giiQueryDeviceInfo

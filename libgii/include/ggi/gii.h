@@ -125,9 +125,55 @@ GIIAPIFUNC int            giiEventSend(gii_input inp, gii_event *ev);
 
 /*
 ************************************************************************
-**  Miscellaneous functions
+**  Input device information
 ************************************************************************
 */
+
+struct gii_source_iter {
+	struct gg_iter iter;
+
+	/* These must be set by the caller before calling
+	 * giiIterSource
+	 */
+	gii_input stem;
+
+	/* Placeholders for results */
+	uint32_t origin;
+	void *src;
+
+	/* Internal */
+	void *_state;
+};
+
+struct gii_device_iter {
+	struct gg_iter iter;
+
+	/* These must be set by the caller before calling
+	 * giiIterDevice
+	 */
+	gii_input stem;
+	uint32_t source_origin;
+	void *src;		/* NULL means use source_origin */
+
+	/* Placeholders for results */
+	uint32_t origin;
+	struct gii_cmddata_devinfo devinfo;
+
+	/* Internal */
+	void *_state;
+};
+
+#define giiIterFillSources(_iter, _stem)			\
+		(_iter)->stem = (_stem);
+
+#define giiIterFillDevices(_iter, _stem, _src, _src_origin)	\
+		(_iter)->stem = (_stem);			\
+		(_iter)->src = (_src);				\
+		(_iter)->source_origin = (_src_origin);
+
+GIIAPIFUNC int giiIterSources(struct gii_source_iter *iter);
+GIIAPIFUNC int giiIterDevices(struct gii_device_iter *iter);
+
 
 GIIAPIFUNC int giiQueryDeviceInfo(gii_input stem,
 				  uint32_t origin,
@@ -137,6 +183,14 @@ GIIAPIFUNC int giiQueryValInfo(gii_input stem,
 			       uint32_t origin,
 			       uint32_t valnumber,
 			       struct gii_cmddata_valinfo *info);
+
+
+
+/*
+************************************************************************
+**  Miscellaneous functions
+************************************************************************
+*/
 
 GIIAPIFUNC const char * giiGetConfDir(void);
 

@@ -967,6 +967,80 @@ giiEventSend(gii_input stem, gii_event *ev)
 	return GGI_EEVNOTARGET;
 }
 
+static int _source_next(struct gii_source_iter *iter)
+{
+	struct gii_source *src;
+
+	src = (struct gii_source *)iter->_state;
+
+	while (src) {
+		iter->origin = src->origin;
+		iter->src = iter->_state;
+		iter->_state = input_NEXT_SOURCE(iter->stem, src);
+		return ITER_YIELD;
+	}
+	return ITER_DONE;
+}
+
+int giiIterSources(struct gii_source_iter *iter)
+{
+	struct gii_input *inp;
+
+	DPRINT("giiIterSource(%p)\n", iter);
+
+	inp = GII_INPUT(iter->stem);
+	GG_ITER_PREPARE(iter, _source_next, NULL);
+	iter->src = NULL; 
+	iter->_state = input_FIRST_SOURCE(inp);
+	return GGI_OK;
+}
+
+static int _device_next(struct gii_device_iter *iter)
+{
+	struct gii_device *dev;
+
+	dev = (struct gii_device *)iter->_state;
+
+	while (dev) {
+		iter->origin = dev->origin;
+		iter->devinfo = *dev->devinfo;
+		iter->_state = source_NEXT_DEVICE(iter->stem, dev);
+		return ITER_YIELD;
+	}
+	return ITER_DONE;
+}
+
+int giiIterDevices(struct gii_device_iter *iter)
+{
+	struct gii_device *dev = NULL;
+	struct gii_source *src = NULL;
+	struct gii_input *inp;
+
+	DPRINT("giiIterDevice(%p)\n", iter);
+
+	inp = GII_INPUT(iter->stem);
+	if (iter->src == NULL) {
+		input_FOREACH_SOURCE(inp, src) {
+			if (!GII_IS_SAME_SOURCE(src->origin, iter->source_origin))
+				continue;
+			dev = source_FIRST_DEVICE(src);
+			break;
+		}
+	} else {
+		src = iter->src;
+		dev = source_FIRST_DEVICE(src);
+	}
+
+	GG_ITER_PREPARE(iter, _device_next, NULL);
+	iter->_state = dev;
+	if (dev) {
+		iter->devinfo = *dev->devinfo;
+	} else {
+		memset(&iter->devinfo, 0,
+			sizeof(struct gii_cmddata_devinfo));
+	}
+	return GGI_OK;
+}
 
 int
 giiQueryDeviceInfo(gii_input stem, uint32_t origin,
