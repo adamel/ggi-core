@@ -7,8 +7,6 @@ man_MANS = \
            giiExit.3 \
            giiMTInit.3 \
            giiOpen.3 \
-           giiJoinInputs.3 \
-           giiSplitInputs.3 \
            giiClose.3 \
            giiSetEventMask.3 \
            giiGetEventMask.3 \
