@@ -1,4 +1,4 @@
-.TH "giiEventPoll" 3 "2005-07-29" "libgii-1.0.x" GGI
+.TH "giiEventPoll" 3 "2006-12-30" "libgii-1.0.x" GGI
 .SH NAME
 \fBgiiEventPoll\fR, \fBgiiEventSelect\fR, \fBgiiEventsQueued\fR, \fBgiiEventRead\fR : Wait for and receive events
 .SH SYNOPSIS
@@ -33,7 +33,7 @@ been remaining. So make sure to re-setup this value when calling
 \fBgiiEventSelect\fR is the combination of \fBgiiEventPoll\fR and
 \f(CWselect(2)\fR allowing to wait for both LibGII events and arbitrary
 file descriptors in any of the three states.  However, this function
-is \*fBnot*\fR available if the operating system does not support the
+is \fBnot\fR available if the operating system does not support the
 \f(CWselect(2)\fR call, not even as a stub.
 
 \fBgiiEventsQueued\fR returns the number of events matching the specified
