@@ -17,6 +17,10 @@ man_MANS = \
            giiEventsQueued.3 \
            giiEventRead.3 \
            giiEventSend.3 \
+           giiIterSources.3 \
+           giiIterFillSources.3 \
+           giiIterDevices.3 \
+           giiIterFillDevices.3 \
            giiQueryDeviceInfo.3 \
            giiQueryValInfo.3 \
            gii_event.3 \
