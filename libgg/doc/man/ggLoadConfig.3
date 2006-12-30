@@ -1,4 +1,4 @@
-.TH "ggLoadConfig" 3 "2006-10-14" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2006-12-30" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
@@ -60,7 +60,7 @@ config handle which contains target information; the \fIname\fR field
 must be filled with the canonical name that is being looked
 for. \fIlocation\fR and \fIsymbol\fR are placeholders in which the
 results will be found along the iteration. The resulting strings
-\*fBdo*\fR belong to libgg and \*fBmust not*\fR be freed or altered, and they
+\fBdo\fR belong to libgg and \fBmust not\fR be freed or altered, and they
 may be invalidated if not used during the iteration process. They must
 be copied if needed later.  \fI_state\fR is an internal opaque
 pointer that keeps track of the iterator state. Its value must never be
@@ -75,8 +75,8 @@ set by the caller before calling \fBggConfigIterTarget\fR.  The
 target information; the \fIinput\fR field must be filled with the
 initial input spec string.  \fItarget\fR and \fIoptions\fR are
 placeholders in which the results will be found along the iteration.
-Here again, the resulting strings \*fBdo*\fR belong to libgg and \*fBmust
-not*\fR be freed or altered, and they may be invalidated if not used
+Here again, the resulting strings \fBdo\fR belong to libgg and \fBmust
+not\fR be freed or altered, and they may be invalidated if not used
 during the iteration process. They must be copied if needed later.
 \fInested\fR is an internal opaque pointer that keeps track of the
 iterator state. Its value must never be touched by the caller.

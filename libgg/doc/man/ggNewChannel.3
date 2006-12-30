@@ -1,4 +1,4 @@
-.TH "ggNewChannel" 3 "2006-10-14" "libgg-current" GGI
+.TH "ggNewChannel" 3 "2006-12-30" "libgg-current" GGI
 .SH NAME
 \fBggNewChannel\fR, \fBggDelChannel\fR, \fBggSetController\fR, \fBggObserve\fR, \fBggDelObserver\fR, \fBggBroadcast\fR, \fBggControl\fR : generic message framework
 .SH SYNOPSIS
@@ -71,8 +71,8 @@ channel.  The \fIarg\fR parameter is a user value that will be passed
 as the first argument of the callback.
 
 \fBggDelObserver\fR unregisters the given observer from its channel and
-frees it. Note that within a callback, an observer \*fBmust not*\fR call
-\fBggDelObserver\fR on itselt to unregister. Instead it \*fBmust*\fR return a
+frees it. Note that within a callback, an observer \fBmust not\fR call
+\fBggDelObserver\fR on itselt to unregister. Instead it \fBmust\fR return a
 non-zero value.
 
 \fBggBroadcast\fR triggers all observers registered on the

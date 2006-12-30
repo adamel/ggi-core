@@ -1,4 +1,4 @@
-.TH "ggInitAPI" 3 "2006-10-14" "libgg-current" GGI
+.TH "ggInitAPI" 3 "2006-12-30" "libgg-current" GGI
 .SH NAME
 \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR, \fBggGetPublisher\fR : Dynamic Interface Management
 .SH SYNOPSIS
@@ -188,7 +188,7 @@ Each library is supposed to know what to do with these modules.  They
 are mostly used to provide the functionality defined by the
 library. For example, the LibGII inputs are modules that know how to
 handle a specific device to feed the LibGII event queue.  So the
-\fBgg_module\fR returned by \fBggOpenModule\fR is really an \*fBinstance*\fR of a
+\fBgg_module\fR returned by \fBggOpenModule\fR is really an \fBinstance\fR of a
 module, defined by a code found at a location.
 
 Usually, each library will provide one or more API function(s)
@@ -199,7 +199,7 @@ about the module objects themselves. He just wants the functionnality.
 One call may result in multiple modules being opened behind the scene.
 
 The \fBggOpenModule\fR is a bit different. It is supposed to open and
-return \*fBone*\fR specific module, when the caller explicitely wants a
+return \fBone\fR specific module, when the caller explicitely wants a
 reference to the opened module for a good reason.  For example, a
 LibGGI target, such as X, will use this call to conviently add an X
 input module if LibGII is attached to the stem, without having to

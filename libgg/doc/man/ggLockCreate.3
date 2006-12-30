@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2006-10-14" "libgg-current" GGI
+.TH "ggLockCreate" 3 "2006-12-30" "libgg-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
@@ -21,7 +21,7 @@ int ggTryLock(void *lock);
 These functions allow sensitive resource protection to prevent 
 simultaneous or interleaved access to resources.  For developers
 accustomed to POSIX-like threading environments it is important to 
-differentiate a gglock from a "mutex".  A gglock fills \*fBboth*\fR 
+differentiate a gglock from a "mutex".  A gglock fills \fBboth\fR 
 the role of a "mutex" and a "condition" (a.k.a. an "event" or 
 "waitqueue") through a simplified API, and as such there is no
 such thing as a gglock "owner".  A LibGG lock is just locked or 
@@ -72,7 +72,7 @@ not return until the \fIlock\fR gets unlocked by a later call to
 \fBggUnlock\fR.  In either case \fIlock\fR will be locked when \fBggLock\fR returns.  
 \fBggLock\fR is "atomic," such that only one waiting call to \fBggLock\fR will 
 return (or one call to \fBggTryLock\fR will return successfully) each 
-time \fIlock\fR is unlocked.  Order is \*fBnot*\fR guaranteed by LibGG -- 
+time \fIlock\fR is unlocked.  Order is \fBnot\fR guaranteed by LibGG -- 
 if two calls to \fBggLock\fR are made at different times on the same 
 \fIlock\fR, either one may return when the \fIlock\fR is unlocked 
 regardless of which call was made first.  (It is even possible 
@@ -91,16 +91,16 @@ are subsequently invoked, or have previously been invoked on
 the \fIlock\fR, one of the calls will lock \fIlock\fR and return.
 As noted above, which \fBggLock\fR call returns is not specified by LibGG
 and any observed behavior should not be relied upon.  Immediacy is 
-also \*fBnot*\fR guaranteed; a waiting call to \fBggLock\fR may take some time 
+also \fBnot\fR guaranteed; a waiting call to \fBggLock\fR may take some time 
 to return.  \fBggUnlock\fR may be called, successfully, even if \fIlock\fR 
 is already unlocked, in which case, nothing will happen (other than
 a memory barrier.)
 
 In all the above functions, where required, the \fIlock\fR parameter 
-\*fBmust*\fR be a valid lock, or the results are undefined, may contradict 
+\fBmust\fR be a valid lock, or the results are undefined, may contradict 
 what is written here, and, in general, bad and unexpected things might
 happen to you and your entire extended family.  The functions do 
-\*fBnot*\fR validate the \fIlock\fR; It is the responsibility of the calling 
+\fBnot\fR validate the \fIlock\fR; It is the responsibility of the calling 
 code to ensure it is valid before it is used.
 
 Remember, locking is a complicated issue (at least, when coding for
