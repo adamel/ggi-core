@@ -26,9 +26,9 @@
 */
 
 #include "config.h"
-#include <ggi/internal/ggi_debug.h>
 #include <string.h>
 #include <ggi/display/aa.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_aa_setPalette(struct ggi_visual *vis,size_t start,size_t size, const ggi_color *colormap)
