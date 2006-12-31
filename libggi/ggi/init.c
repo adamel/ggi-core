@@ -40,7 +40,6 @@
 
 
 /* Exported variables */
-uint32_t             _ggiDebug         = 0;
 void                 *_ggi_global_lock = NULL;
 
 /* The libggi API */
