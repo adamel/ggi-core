@@ -8,8 +8,7 @@ case "${host}" in
 #	;;
 
   *-*-darwin* | *-*-rhapsody*)
-	AC_CHECK_HEADERS(ApplicationServices/ApplicationServices.h	\
-		mach-o/dyld.h)
+	AC_CHECK_HEADERS(mach-o/dyld.h)
 	AC_CHECK_FUNCS(NSCreateObjectFileImageFromFile	\
 		NSDestroyObjectFileImage)
 	;;
