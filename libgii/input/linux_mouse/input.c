@@ -56,11 +56,13 @@
 #include <fcntl.h>
 #endif
 
+#ifdef HAVE_STRUCT_STAT_ST_RDEV
 #ifdef HAVE_LINUX_KDEV_T_H
 #ifdef HAVE_LINUX_MAJOR_H
 #define HAVE_LINUX_DEVICE_CHECK
 #include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
+#endif
 #endif
 #endif
 
