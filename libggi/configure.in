@@ -685,6 +685,10 @@ dnl includes (/usr/X11R6/include on most systems).
 	CPPFLAGS="$CPPFLAGS -I$x_includes"
     fi
 
+    AC_CHECK_LIB(X11, XOpenDisplay, foo=bar,
+		[build_x_target="no"
+		 no_x="yes"], [ $X_LIBS ])
+
     dnl XInitImage is not available on X11R5.
     dnl Should the dga target be disabled if
     dnl XInitImage is not found?
