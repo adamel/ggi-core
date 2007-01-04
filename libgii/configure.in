@@ -541,6 +541,9 @@ dnl includes (/usr/X11R6/include on most systems).
 	CPPFLAGS="$CPPFLAGS -I$x_includes"
    fi
 
+   AC_CHECK_LIB(X11, XOpenDisplay, foo=bar,
+		[build_x_input="no"
+		 no_x="yes"], [ $X_LIBS ])
    AC_CHECK_HEADERS(X11/extensions/xf86dga.h, [], [],
 		[#include <X11/Xlib.h>])
    CFLAGS="$cflags_old"
