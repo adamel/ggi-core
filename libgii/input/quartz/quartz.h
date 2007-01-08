@@ -63,7 +63,6 @@ int GII_quartz_eventpoll(struct gii_source *src);
 
 int GII_quartz_getselectfdset(struct gii_source *src, fd_set *readfds);
 
-gii_event_mask transEvent2Mask(const EventRef theEvent);
 int QuartzUninitEventHandler(struct gii_source *src);
 int QuartzInitEventHandler(struct gii_source *src);
 

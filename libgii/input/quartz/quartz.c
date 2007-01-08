@@ -119,97 +119,97 @@ int QuartzInitEventHandler(struct gii_source *src)
 	LIB_ASSERT(priv->theWindow != NULL, "invalid window reference");
 
 	err = InstallWindowEventHandler(priv->theWindow, NewEventHandlerUPP(DefaultWindowEventHandler),
-			NUM_EVENTS(defaultWindowEvents), defaultWindowEvents, (void *)src,
-			&priv->windowHandler);
+			NUM_EVENTS(defaultWindowEvents), defaultWindowEvents,
+			(void *)src, &priv->windowHandler);
 	LIB_ASSERT(err == noErr, "an error occured during window handler installation.\n");
 
 	err = InstallApplicationEventHandler(NewEventHandlerUPP(DefaultApplicationEventHandler),
-			NUM_EVENTS(defaultApplicationEvents), defaultApplicationEvents, (void *)src,
-			&priv->applicationHandler);
+			NUM_EVENTS(defaultApplicationEvents), defaultApplicationEvents,
+			(void *)src, &priv->applicationHandler);
 	LIB_ASSERT(err == noErr, "an error occured during application handler installation.\n");
 
 	return GGI_OK;
 }	/* QuartzInitEventHandler */
 
 
+#if 0
 gii_event_mask transEvent2Mask(const EventRef theEvent)
 {
-	gii_event_mask mask = emNothing;
-	uint32_t eventClass = GetEventClass(theEvent);
-	uint32_t eventKind = GetEventKind(theEvent);
+       gii_event_mask mask = emNothing;
+       uint32_t eventClass = GetEventClass(theEvent);
+       uint32_t eventKind = GetEventKind(theEvent);
 
 
-	switch (eventClass) {
-	case kEventClassMouse:
-		switch (eventKind) {
-		case kEventMouseUp:
-			mask = emPtrButtonRelease;
-			break;
-		case kEventMouseDown:
-			mask = emPtrButtonPress;
-			break;
-		case kEventMouseMoved:
-		case kEventMouseWheelMoved:
-			mask = emPtrMove;
-			break;
-		case kEventMouseDragged:
-			mask = emPtrMove | emPtrButtonRelease;
-			break;
-		default:
-			break;
-		}
-		break;
-	case kEventClassKeyboard:
-		mask = emKey;
-		break;
-	case kEventClassTextInput:
-		break;
-	case kEventClassApplication:
-		break;
-	case kEventClassAppleEvent:
-		break;
-	case kEventClassMenu:
-		break;
-	case kEventClassWindow:
-		break;
-	case kEventClassControl:
-		break;
-	case kEventClassCommand:
-		break;
-	case kEventClassTablet:
-		break;
-	case kEventClassVolume:
-		break;
-	case kEventClassAppearance:
-		break;
-	case kEventClassService:
-		break;
-	case kEventClassToolbar:
-		break;
-	case kEventClassToolbarItem:
-		break;
-	case kEventClassToolbarItemView:
-		break;
-	case kEventClassAccessibility:
-		break;
-	case kEventClassSystem:
-		break;
-	case kEventClassInk:
-		break;
-	case kEventClassTSMDocumentAccess:
-		break;
-	default:
-		DPRINT("Unknown event class: %c%c%c%c\n",
-			eventClass >>24, eventClass >> 16, eventClass >> 8,
-			(eventClass & 0x7f));
-		break;
-	}
+       switch (eventClass) {
+       case kEventClassMouse:
+	       switch (eventKind) {
+	       case kEventMouseUp:
+		       mask = emPtrButtonRelease;
+		       break;
+	       case kEventMouseDown:
+		       mask = emPtrButtonPress;
+		       break;
+	       case kEventMouseMoved:
+	       case kEventMouseWheelMoved:
+		       mask = emPtrMove;
+		       break;
+	       case kEventMouseDragged:
+		       mask = emPtrMove | emPtrButtonRelease;
+		       break;
+	       default:
+		       break;
+	       }
+	       break;
+       case kEventClassKeyboard:
+	       mask = emKey;
+	       break;
+       case kEventClassTextInput:
+	       break;
+       case kEventClassApplication:
+	       break;
+       case kEventClassAppleEvent:
+	       break;
+       case kEventClassMenu:
+	       break;
+       case kEventClassWindow:
+	       break;
+       case kEventClassControl:
+	       break;
+       case kEventClassCommand:
+	       break;
+       case kEventClassTablet:
+	       break;
+       case kEventClassVolume:
+	       break;
+       case kEventClassAppearance:
+	       break;
+       case kEventClassService:
+	       break;
+       case kEventClassToolbar:
+	       break;
+       case kEventClassToolbarItem:
+	       break;
+       case kEventClassToolbarItemView:
+	       break;
+       case kEventClassAccessibility:
+	       break;
+       case kEventClassSystem:
+	       break;
+       case kEventClassInk:
+	       break;
+       case kEventClassTSMDocumentAccess:
+	       break;
+       default:
+	       DPRINT("Unknown event class: %c%c%c%c\n",
+		       eventClass >>24, eventClass >> 16, eventClass >> 8,
+		       (eventClass & 0x7f));
+	       break;
+       }
 
-	return mask;
-}	/* transEvent2Mask */
+       return mask;
+}      /* transEvent2Mask */
 
 
-#if 0
 /* convert GII event masks to Quartz/Carbon event masks
  */
 EventMask convertMaskGII2Quartz(gii_event_mask giievmask)
