@@ -48,8 +48,6 @@ int GII_quartz_geteventmask(struct gii_source *src)
 
 int GII_quartz_eventpoll(struct gii_source *src)
 {
-	gii_event_mask mask = 0;
-
 	EventRef theEvent;
 	EventTargetRef theTarget;
 	OSStatus theErr;
@@ -57,12 +55,13 @@ int GII_quartz_eventpoll(struct gii_source *src)
 
 	/* Get event */
 	theTarget = GetEventDispatcherTarget();
-	theErr = ReceiveNextEvent(0,0, kEventDurationNoWait, TRUE, &theEvent);
-	if (theErr == noErr && theEvent != NULL) {
-		mask = transEvent2Mask(theEvent);
-		SendEventToEventTarget(theEvent, theTarget);
-		ReleaseEvent(theEvent);
-	}	/* if */
+	do {
+		theErr = ReceiveNextEvent(0,0, kEventDurationNoWait, TRUE, &theEvent);
+		if (theErr == noErr && theEvent != NULL) {
+			SendEventToEventTarget(theEvent, theTarget);
+			ReleaseEvent(theEvent);
+		}	/* if */
+	} while (theErr == noErr && theEvent != NULL);
 
 	return GII_OP_DONE;
 }	/* GII_quartz_eventpoll */
