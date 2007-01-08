@@ -56,7 +56,8 @@ int GII_quartz_eventpoll(struct gii_source *src)
 	/* Get event */
 	theTarget = GetEventDispatcherTarget();
 	do {
-		theErr = ReceiveNextEvent(0,0, kEventDurationNoWait, TRUE, &theEvent);
+		theErr = ReceiveNextEvent(0,0, kEventDurationNoWait,
+					TRUE, &theEvent);
 		if (theErr == noErr && theEvent != NULL) {
 			SendEventToEventTarget(theEvent, theTarget);
 			ReleaseEvent(theEvent);
@@ -389,8 +390,10 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseDown\n");
 
-				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
-						0, sizeof(EventMouseButton), 0, &button);
+				GetEventParameter(event, kEventParamMouseButton,
+						typeMouseButton, 0,
+						sizeof(EventMouseButton),
+						0, &button);
 
 				DPRINT("Pressed mouse button: %i\n", button);
 
@@ -411,8 +414,10 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseUp\n");
 
-				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
-						0, sizeof(EventMouseButton), 0, &button);
+				GetEventParameter(event, kEventParamMouseButton,
+						typeMouseButton, 0,
+						sizeof(EventMouseButton),
+						0, &button);
 
 				DPRINT("Released mouse button: %i\n", button);
 
@@ -435,20 +440,32 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 				DPRINT("Received kEventClassMouse::kEventMouseDragged\n");
 
-				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
-						0, sizeof(Point), 0, &mouse_pos);
-				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
-						0, sizeof(HIPoint), 0, &mouse_winpos);
-				GetEventParameter(event, kEventParamMouseDelta, typeHIPoint,
-						0, sizeof(HIPoint), 0, &mouse_delta);
-				GetEventParameter(event, kEventParamMouseButton, typeMouseButton,
-						0, sizeof(EventMouseButton), 0, &button);
+				GetEventParameter(event, kEventParamMouseLocation,
+						typeQDPoint, 0,
+						sizeof(Point), 0,
+						&mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation,
+						typeHIPoint, 0,
+						sizeof(HIPoint), 0,
+						&mouse_winpos);
+				GetEventParameter(event, kEventParamMouseDelta,
+						typeHIPoint, 0,
+						sizeof(HIPoint), 0,
+						&mouse_delta);
+				GetEventParameter(event, kEventParamMouseButton,
+						typeMouseButton, 0,
+						sizeof(EventMouseButton), 0,
+						&button);
 
 
-				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
-				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
-				DPRINT("Mouse delta: %f,%f\n", mouse_delta.x, mouse_delta.y);
-				DPRINT("Released mouse button: %i\n", button);
+				DPRINT("Mouse position: %i,%i\n",
+					mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n",
+					mouse_winpos.x, mouse_winpos.y);
+				DPRINT("Mouse delta: %f,%f\n",
+					mouse_delta.x, mouse_delta.y);
+				DPRINT("Released mouse button: %i\n",
+					button);
 
 
 				giiEventBlank(&ev, sizeof(gii_pmove_event));
@@ -485,16 +502,25 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseMoved\n");
 
-				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
-						0, sizeof(Point), 0, &mouse_pos);
-				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
-						0, sizeof(HIPoint), 0, &mouse_winpos);
-				GetEventParameter(event, kEventParamMouseDelta, typeHIPoint,
-						0, sizeof(HIPoint), 0, &mouse_delta);
+				GetEventParameter(event, kEventParamMouseLocation,
+						typeQDPoint, 0,
+						sizeof(Point), 0,
+						&mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation,
+						typeHIPoint, 0,
+						sizeof(HIPoint), 0,
+						&mouse_winpos);
+				GetEventParameter(event, kEventParamMouseDelta,
+						typeHIPoint, 0,
+						sizeof(HIPoint), 0,
+						&mouse_delta);
 
-				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
-				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
-				DPRINT("Mouse delta: %f,%f\n", mouse_delta.x, mouse_delta.y);
+				DPRINT("Mouse position: %i,%i\n",
+					mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n",
+					mouse_winpos.x, mouse_winpos.y);
+				DPRINT("Mouse delta: %f,%f\n",
+					mouse_delta.x, mouse_delta.y);
 
 				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
@@ -521,13 +547,19 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ignore_mouse = 0;
 				DPRINT("Received kEventClassMouse::kEventMouseEntered\n");
 
-				GetEventParameter(event, kEventParamMouseLocation, typeQDPoint,
-						0, sizeof(Point), 0, &mouse_pos);
-				GetEventParameter(event, kEventParamWindowMouseLocation, typeHIPoint,
-						0, sizeof(HIPoint), 0, &mouse_winpos);
+				GetEventParameter(event, kEventParamMouseLocation,
+						typeQDPoint, 0,
+						sizeof(Point), 0,
+						&mouse_pos);
+				GetEventParameter(event, kEventParamWindowMouseLocation,
+						typeHIPoint, 0,
+						sizeof(HIPoint), 0,
+						&mouse_winpos);
 
-				DPRINT("Mouse position: %i,%i\n", mouse_pos.h, mouse_pos.v);
-				DPRINT("Mouse win position: %f,%f\n", mouse_winpos.x, mouse_winpos.y);
+				DPRINT("Mouse position: %i,%i\n",
+					mouse_pos.h, mouse_pos.v);
+				DPRINT("Mouse win position: %f,%f\n",
+					mouse_winpos.x, mouse_winpos.y);
 
 				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
@@ -555,10 +587,12 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Received kEventClassMouse::kEventMouseWheelMoved\n");
 
 				GetEventParameter(event, kEventParamMouseWheelDelta,
-						typeSInt32, 0, sizeof(int32_t), 0, &wheel);
+						typeSInt32, 0, sizeof(int32_t),
+						0, &wheel);
 				GetEventParameter(event, kEventParamMouseWheelAxis,
 						typeMouseWheelAxis, 0,
-						sizeof(EventMouseWheelAxis), 0, &wheel_axis);
+						sizeof(EventMouseWheelAxis),
+						0, &wheel_axis);
 
 				/* Wheel values are inverse */
 				wheel = -wheel;
@@ -593,10 +627,13 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 			GetEventParameter(event, kEventParamKeyMacCharCodes, typeChar,
 					NULL, sizeof(macCharCodes), NULL, &macCharCodes);
-			GetEventParameter(event, kEventParamKeyCode, typeUInt32, NULL,
-					sizeof(macKeyCode), NULL, &macKeyCode);
-			GetEventParameter(event, kEventParamKeyModifiers, typeUInt32,
-					NULL, sizeof(macKeyModifiers), NULL, &macKeyModifiers);
+			GetEventParameter(event, kEventParamKeyCode, typeUInt32,
+					NULL, sizeof(macKeyCode),
+					NULL, &macKeyCode);
+			GetEventParameter(event, kEventParamKeyModifiers,
+					typeUInt32, NULL,
+					sizeof(macKeyModifiers), NULL,
+					&macKeyModifiers);
 
 			giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.any.size = sizeof(gii_key_event);
