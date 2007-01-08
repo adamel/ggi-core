@@ -199,8 +199,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 
 	priv->windowAttrs = kWindowCollapseBoxAttribute
-				| kWindowStandardHandlerAttribute
-				| kWindowCompositingAttribute;
+				| kWindowStandardHandlerAttribute;
 
 	vis->opdisplay->checkmode	= GGI_quartz_checkmode;
 	vis->opdisplay->setmode		= GGI_quartz_setmode;
