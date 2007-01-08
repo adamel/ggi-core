@@ -560,7 +560,11 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						typeMouseWheelAxis, 0,
 						sizeof(EventMouseWheelAxis), 0, &wheel_axis);
 
-				DPRINT("Wheel moved: %i\n", wheel);
+				/* Wheel values are inverse */
+				wheel = -wheel;
+
+				DPRINT("Wheel moved: %i axis %u\n",
+					wheel, wheel_axis);
 
 				giiEventBlank(&ev, sizeof(gii_pmove_event));
 				ev.any.size = sizeof(gii_pmove_event);
