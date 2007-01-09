@@ -60,14 +60,6 @@ An `input-x` module will report the following events via
 	};
 
 
-Known Bugs
-----------
-
-- Mouse Click events are not received at all!
-
-Help is wanted to fix these nasty bugs.
-
-
 Features
 --------
 
