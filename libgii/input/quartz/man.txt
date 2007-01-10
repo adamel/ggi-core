@@ -22,14 +22,6 @@ standalone usable.
 MacOSX 10.2.8 (Jaguar) or newer is required.
 
 
-Known Bugs
-----------
-
-- Mouse Click events are not received at all!
-
-Help is wanted to fix these nasty bugs.
-
-
 Features
 --------
 
