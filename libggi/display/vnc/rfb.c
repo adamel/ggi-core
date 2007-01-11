@@ -153,6 +153,11 @@ close_client(ggi_vnc_client *client)
 		client->hextile_ctx = NULL;
 	}
 
+	if (client->rre_ctx) {
+		GGI_vnc_rre_close(client->rre_ctx);
+		client->rre_ctx = NULL;
+	}
+
 #ifdef HAVE_ZLIB
 	if (client->zlib_ctx) {
 		GGI_vnc_zlib_close(client->zlib_ctx);
