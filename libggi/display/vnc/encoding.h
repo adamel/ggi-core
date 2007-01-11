@@ -34,6 +34,12 @@ int GGI_vnc_buf_reserve(ggi_vnc_buf *buf, int limit);
 
 ggi_vnc_encode GGI_vnc_raw;
 ggi_vnc_encode GGI_vnc_copyrect_pan;
+
+struct rre_ctx_t;
+ggi_vnc_encode GGI_vnc_rre;
+struct rre_ctx_t *GGI_vnc_rre_open(void);
+void GGI_vnc_rre_close(struct rre_ctx_t *ctx);
+
 ggi_vnc_encode GGI_vnc_corre;
 
 struct hextile_ctx_t;
