@@ -122,15 +122,18 @@ int GGI_lin4_putpixela(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 int GGI_lin4_getpixela(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
-	int pel;
-	uint8_t xs;
+	uint8_t pel;
 	
 	PREPARE_FB(vis);
 
 	pel = *(uint8_t *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+(x>>1);
 
-	xs = (x & 1) << 2;
-	*pixel = (ggi_pixel)((pel & (0x0f << xs)) >> (xs ^ 4)); 
+        if (x & 1) {
+                *pixel = (ggi_pixel)(pel & 0x0f);
+        }
+        else {
+                *pixel = (ggi_pixel)(pel >> 4);
+        }
 
 	return 0;
 }

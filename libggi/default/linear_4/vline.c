@@ -38,12 +38,12 @@ do_drawvline(ggi_visual *vis, int x, int y, int h)
 	uint8_t *ptr;
 	int stride = LIBGGI_FB_W_STRIDE(vis);
 	uint8_t shift = (x & 0x01) << 2;
-	uint8_t color = LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
+	uint8_t color = (LIBGGI_GC_FGCOLOR(vis) & 0x0f) << (shift^4);
 	uint8_t mask = 0x0f << shift;
 
 	PREPARE_FB(vis);
 
-	ptr = (uint8_t*)LIBGGI_CURWRITE(vis) + y*((stride+x)/2);
+	ptr = (uint8_t*)LIBGGI_CURWRITE(vis) + y*stride + x/2;
 
 	for(; h > 0; h--, ptr += stride) {
 		*ptr = color | (*ptr & mask);
@@ -79,16 +79,16 @@ int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int h,const void *buffer)
 	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf8, /2);
 	PREPARE_FB(vis);
 
-	ptr=(uint8_t *)LIBGGI_CURWRITE(vis)+y*((stride+x)>>1);
+	ptr=(uint8_t *)LIBGGI_CURWRITE(vis)+y*stride+(x>>1);
 
 	for(; h > 1; h-=2, ptr+=(stride<<1)) {
-		*ptr=(*buf8 >> shift) | (*ptr & mask);
-		*(ptr+stride) = (*(buf8++) << antishift)
+		*ptr=((*buf8 & 0xf0) >> shift) | (*ptr & mask);
+		*(ptr+stride) = ((*buf8++ & 0x0f) << antishift)
 			| (*(ptr+stride) & mask);
 	}
 	
 	if (h) {
-		*ptr=(*buf8 >> shift) | (*ptr & mask);
+		*ptr=((*buf8 & 0xf0) >> shift) | (*ptr & mask);
 	}
 		
 	return 0;
@@ -99,11 +99,11 @@ int GGI_lin4_getvline(ggi_visual *vis,int x,int y,int h,void *buffer)
 	uint8_t *ptr,*buf8=(uint8_t *)buffer;
 	int stride=LIBGGI_FB_W_STRIDE(vis);
 	uint8_t shift = (x & 0x01) << 2;
-	uint8_t mask = 0x0f << shift;
+	uint8_t mask = 0xf0 >> shift;
 	uint8_t antishift = shift ^ 4;
 	
 	PREPARE_FB(vis);
-	ptr = (uint8_t *)LIBGGI_CURREAD(vis)+y*((stride+x)>>1);
+	ptr = (uint8_t *)LIBGGI_CURREAD(vis)+y*stride+(x>>1);
 
 	/* Warning: unnecessary bit operations ahead! */
 	for (; h > 1; h-=2, ptr+=stride<<1) {

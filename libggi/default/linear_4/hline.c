@@ -92,7 +92,7 @@ int GGI_lin4_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 		memcpy(fb,buf, (size_t)(w>>1));
 		if (w & 0x01)
 			*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F)
-				| (*(buf+(w>>1)) << 4);
+				| (*(buf+(w>>1)) & 0xF0);
 		return 0;
 	}
 	
@@ -103,13 +103,13 @@ int GGI_lin4_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 	/* Could be optimized for multiple-byte copy. */
 
 	color = *fb >> 4;
-	
-	while (w-=2 > 0) {
+
+	for (; w > 0; w -= 2) {
 		color <<= 8;
 		color |= *(buf++);
 		*(fb++) = color >> 4;
 	}
-	
+
 	if (!w) {
 		*fb = (color << 4) | (*fb & 0x0F);
 	}
@@ -138,14 +138,16 @@ int GGI_lin4_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	
 	/* x is odd. */
 	color = *fb & 0x0F;
-	
-	while (w-=2 > 0)
-	{
+
+	for (; w > 1; w -= 2) {
 		color <<= 8;
 		color |= *(++fb);
 		*(buf++) = color >> 4;
 	}
-	
+
+	if (w) {
+		*(buf++) = color << 4;
+	}
+
 	return 0;
 }
-
