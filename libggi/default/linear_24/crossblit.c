@@ -778,8 +778,8 @@ static inline void cb32to24(ggi_visual *src, int sx, int sy, int w, int h,
 
 	while (stoprow > dstp) {
 		uint8_t *stopcol;
-		
-		stopcol = dstp + w;
+
+		stopcol = dstp + w * 3;
 		while (stopcol > dstp) {
 			ggi_pixel tmp, cache;
 
