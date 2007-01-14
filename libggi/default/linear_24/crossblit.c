@@ -947,6 +947,11 @@ int GGI_lin24_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		else goto fallback;
 		return 0;
 	case 16:
+		if (GT_SCHEME(LIBGGI_GT(src)) == GT_TRUECOLOR)
+		  cb16to24(src, sx, sy, w, h, dst, dx, dy);
+		else goto fallback;
+		return 0;
+	case 24:
 		if (!dst->w_frame->buffer.plb.pixelformat->stdformat) 
 		  goto notsame;
 		if (dst->w_frame->buffer.plb.pixelformat->stdformat !=
@@ -955,11 +960,6 @@ int GGI_lin24_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		crossblit_same(src, sx, sy, w, h, dst, dx, dy);
 		return 0;
 	notsame:
-		if (GT_SCHEME(LIBGGI_GT(src)) == GT_TRUECOLOR)
-		  cb16to24(src, sx, sy, w, h, dst, dx, dy);
-		else goto fallback;
-		return 0;
-	case 24:
 		if (GT_SCHEME(LIBGGI_GT(src)) == GT_TRUECOLOR)
 		  cb24to24(src, sx, sy, w, h, dst, dx, dy);
 		else goto fallback;
