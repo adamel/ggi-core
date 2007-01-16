@@ -171,7 +171,7 @@ int GGI_vgl_setmode(struct ggi_visual *vis, ggi_mode *tm)
 	}
 
 	/* Save mode info returned by the VESA driver */
-	bcopy(&modeinfo, &priv->modeinfo, sizeof(priv->modeinfo));
+	memcpy(&priv->modeinfo, &modeinfo, sizeof(priv->modeinfo));
 
 	/* Palette */
 	if (vis->palette) {
