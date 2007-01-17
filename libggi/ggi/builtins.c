@@ -42,6 +42,7 @@ ggifunc_dlinit GGIdl_linear_16;
 ggifunc_dlinit GGIdl_linear_1_r;
 ggifunc_dlinit GGIdl_linear_2;
 ggifunc_dlinit GGIdl_linear_24;
+ggifunc_dlinit GGIdl_linear_2_r;
 ggifunc_dlinit GGIdl_linear_32;
 ggifunc_dlinit GGIdl_linear_4;
 ggifunc_dlinit GGIdl_linear_4_r;
@@ -185,6 +186,7 @@ static struct target _targets[] = {
         { "GGIdl_linear_1_r", &GGIdl_linear_1_r },
         { "GGIdl_linear_2", &GGIdl_linear_2 },
         { "GGIdl_linear_24", &GGIdl_linear_24 },
+        { "GGIdl_linear_2_r", &GGIdl_linear_2_r },
         { "GGIdl_linear_32", &GGIdl_linear_32 },
         { "GGIdl_linear_4", &GGIdl_linear_4 },
         { "GGIdl_linear_4_r", &GGIdl_linear_4_r },
