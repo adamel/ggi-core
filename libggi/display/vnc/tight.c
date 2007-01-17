@@ -38,6 +38,7 @@
 
 #include <zlib.h>
 #ifdef HAVE_JPEG
+#undef HAVE_STDLIB_H /* redefined by jconfig.h */
 #include <jpeglib.h>
 #endif
 
