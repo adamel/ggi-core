@@ -65,6 +65,8 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdraw->drawhline_nc	= GGI_lin1_drawhline_nc;
 
 	vis->opdraw->drawvline_nc	= GGI_lin1_drawvline_nc;
+	vis->opdraw->putvline		= GGI_lin1_putvline;
+	vis->opdraw->getvline		= GGI_lin1_getvline;
 
 	*dlret = GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
 	return 0;
