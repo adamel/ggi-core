@@ -120,7 +120,7 @@ int GGI_lin1_putc(struct ggi_visual *vis, int x, int y, char c)
 	}
 	
 	shift0 = x & 7; 	   /* shift to the right */
-	shift1 = (7 - (x & 7));    /* shift to the left */
+	shift1 = (8 - (x & 7));    /* shift to the left */
 
 	mask0 = mask >> shift0;
 	mask1 = mask << shift1;
