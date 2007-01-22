@@ -51,16 +51,16 @@ do_drawvline(struct ggi_visual *vis, int x, int y, int height)
 
 int GGI_lin1_drawvline(struct ggi_visual *vis, int x, int y, int height)
 {
-	LIBGGICLIP_XYH(vis, x, y, heigth);
+	LIBGGICLIP_XYH(vis, x, y, height);
 
-	do_drawvline(vis, x, y, heigth);
+	do_drawvline(vis, x, y, height);
 
 	return 0;
 }
 
 int GGI_lin1_drawvline_nc(struct ggi_visual *vis, int x, int y, int height)
 {
-	do_drawvline(vis, x, y, heigth);
+	do_drawvline(vis, x, y, height);
 
 	return 0;
 }
