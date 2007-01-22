@@ -59,6 +59,8 @@ int GGI_lin1_packcolors(struct ggi_visual *vis, void *outbuf, const ggi_color *c
 			mask=7;
 		}
 	}
+	if (mask != 7)
+		*obuf = tmp;
 
 	return 0;
 }	
