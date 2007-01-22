@@ -63,6 +63,8 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	vis->opdraw->drawhline_nc	= GGI_lin1_drawhline_nc;
+	vis->opdraw->puthline		= GGI_lin1_puthline;
+	vis->opdraw->gethline		= GGI_lin1_gethline;
 
 	vis->opdraw->drawvline_nc	= GGI_lin1_drawvline_nc;
 	vis->opdraw->putvline		= GGI_lin1_putvline;
