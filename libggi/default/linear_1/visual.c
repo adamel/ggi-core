@@ -35,8 +35,8 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	/* Color mapping 
 	 */
-/* !!!	vis->opcolor->packcolors	= GGI_lin1_packcolors; */
-/* !!!	vis->opcolor->unpackpixels	= GGI_lin1_unpackpixels; */
+	vis->opcolor->packcolors	= GGI_lin1_packcolors;
+	vis->opcolor->unpackpixels	= GGI_lin1_unpackpixels;
 
 	/* Frame handling
 	 */
