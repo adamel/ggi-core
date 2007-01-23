@@ -107,7 +107,7 @@ int GGI_lin4_getvline(struct ggi_visual *vis,int x,int y,int h,void *buffer)
 
 	/* Warning: unnecessary bit operations ahead! */
 	for (; h > 1; h-=2, ptr+=stride<<1) {
-		*buf8 = ((*ptr & mask) << shift)
+		*buf8++ = ((*ptr & mask) << shift)
 			| ((*(ptr+stride) & mask) >> antishift);
 	}
 	
