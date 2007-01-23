@@ -41,7 +41,7 @@ GGI_lin1r_packcolors(struct ggi_visual *vis,
 
 	mask=0;
 	for (i = 0; i < len; ++i) {
-		tmp |= ggiMapColor(vis->stem, cols++) << mask++;
+		tmp |= LIBGGIMapColor(vis, cols++) << mask++;
 		if (mask > 7) {
 			*obuf++ = tmp;
 			tmp = 0;
@@ -67,7 +67,7 @@ GGI_lin1r_unpackpixels(struct ggi_visual *vis,
 	mask = 0;
 	for (i = 0; i < len; ++i) {
 		tmp = (*ibuf >> mask++) & 1;
-		ggiUnmapPixel(vis->stem, tmp, cols++);
+		LIBGGIUnmapPixel(vis, tmp, cols++);
 		if (mask > 7) {
 			++ibuf;
 			mask = 0;
