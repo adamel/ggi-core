@@ -77,7 +77,7 @@ int GGI_lin4_drawhline_nc(struct ggi_visual *vis, int x, int y, int w)
 	return 0;
 }
 
-int GGI_lin4_puthline(struct ggi_visual *vis, int x, int y, int w, const void *buffer)
+int GGI_lin4_packed_puthline(struct ggi_visual *vis, int x, int y, int w, const void *buffer)
 { 
 	uint8_t *fb;
 	uint16_t color;
@@ -119,7 +119,7 @@ int GGI_lin4_puthline(struct ggi_visual *vis, int x, int y, int w, const void *b
 }
 
 
-int GGI_lin4_gethline(struct ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin4_packed_gethline(struct ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	uint8_t *fb;
 	uint16_t color;
