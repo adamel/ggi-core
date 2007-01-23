@@ -206,7 +206,7 @@ GGI_lin2_packed_gethline(struct ggi_visual *vis,
 		*buff = color << i;
 	}
 
-	if (j & 7)
+	if (j)
 		*buff |= *adr >> (8 - i);
   
 	return 0;
