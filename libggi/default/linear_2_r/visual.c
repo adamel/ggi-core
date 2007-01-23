@@ -55,6 +55,14 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		vis->opdraw->getpixel		= GGI_lin2r_getpixel;
 	}
 
+	vis->opdraw->drawvline_nc	= GGI_lin2r_drawvline_nc;
+	vis->opdraw->drawvline		= GGI_lin2r_drawvline;
+
+	if (GT_SUBSCHEME(LIBGGI_GT(vis)) & GT_SUB_PACKED_GETPUT) {
+		vis->opdraw->putvline		= GGI_lin2r_packed_putvline;
+		vis->opdraw->getvline		= GGI_lin2r_packed_getvline;
+	}
+
 	*dlret = GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
 	return 0;
 }
