@@ -1,3 +1,51 @@
+2007-01-16 19:53  cegger
+
+	* configure.in: Next bugfix release is 1.0.2. Bump version.
+
+2007-01-10 23:34  cegger
+
+	* doc/man/input-quartz.7: regen. for pulling up
+	  input/quartz/man.txt, rev. 1.4 - 1.5
+
+2007-01-10 23:32  cegger
+
+	* input/quartz/man.txt: pull up the following revision(s)
+	  (requested by cegger):  input/quartz/man.txt: 1.4 - 1.5
+
+	  Mousebuttons now work. So remove 'Known Bugs' section.
+
+2007-01-09 21:33  cegger
+
+	* checkversion.sh: pull up the following revision(s) (requested by
+	  cegger):  checkversion.sh: 1.6 - 1.7
+
+	  Check and accept version numbers that are greater than the
+	  required one. Now we can use automake 1.10.
+
+2006-12-30 21:05  cegger
+
+	* doc/man/: giiEventPoll.3, giiEventSend.3, giiInit.3, giiMTInit.3,
+	  giiOpen.3, giiPanic.3, giiQueryDeviceInfo.3, giiQueryValInfo.3,
+	  giiSetEventMask.3, gii_cmd_event.3, gii_cmddata_getdevinfo.3,
+	  gii_cmddata_getvalinfo.3, gii_event.3, gii_expose_event.3,
+	  gii_key_event.3, gii_pbutton_event.3, gii_pmove_event.3,
+	  gii_val_event.3, libgii.7, libgii.conf.5: regen.
+
+2006-03-11 10:42  cegger
+
+	* input/linux_evdev/: eventparse.c, linux_evdev.h: pull up the
+	  following revision(s) (requested by pekberg):
+	  input/linux_evdev/eventparse.c: 1.7 - 1.8
+	  input/linux_evdev/linux_evdev.h: 1.8 - 1.9
+
+	  Internet says that EV_RST was renamed to EV_SYN in Linux 2.6. So
+	  add compatibility section for Linux 2.4 and treat EV_RST as
+	  EV_SYN
+
+2006-02-25 19:20  cegger
+
+	* ChangeLog: update for libgii 1.0.1
+
 2006-02-25 19:16  cegger
 
 	* configure.in: welcome to libgii 1.0.1
