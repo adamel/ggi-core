@@ -1,3 +1,235 @@
+2007-01-23 18:22  cegger
+
+	* default/: linear_4/visual.c, linear_4_r/visual.c: pull up the
+	  following revision(s) (requested by pekberg):
+	  default/linear_4/visual.c: 1.9 - 1.10
+	  default/linear_4_r/visual.c: 1.9 - 1.10
+
+	  The current implementation for various functions in linear-4 and
+	  linear-4-r are specific for packed subschemes. But they are used
+	  for unpacked subschemes as well.
+
+	  These patches fixes that, but also cause a performance regression
+	  as the stubs are much slower than the implementation for packed
+	  subschemes.
+
+2007-01-23 17:21  cegger
+
+	* default/: linear_4/vline.c, linear_4_r/vline.c: pull up the
+	  following revision(s) (requested by pekberg):
+	  default/linear_4/vline.c: 1.9 - 1.10	default/linear_4_r/vline.c:
+	  1.5 - 1.6
+
+	  Do not forget to bump the buf8 pointer, so that the whole line is
+	  retrieved, not just the last pixel or two.
+
+2007-01-22 06:13  cegger
+
+	* default/: linear_1/gtext.c, linear_1_r/gtext.c: pull up the
+	  following revision(s) (requested by pekberg):
+	  default/linear_1/gtext.c: 1.5 - 1.6  default/linear_1_r/gtext.c:
+	  1.6 - 1.7
+
+	  Fix off-by-one bug causing deformed characters and (possible)
+	  modifications outside the clipping area.
+
+2007-01-21 17:26  cegger
+
+	* default/stubs/copybox.c: pull up the following revision(s)
+	  (requested by pekberg):  default/stubs/copybox.c: 1.8 - 1.9
+
+	  Fix stack (or heap) corruption in copybox stub.
+
+2007-01-20 14:24  cegger
+
+	* default/: linear_16/crossblit.c, linear_24/crossblit.c,
+	  linear_32/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_16/crossblit.c: 1.20 -
+	  1.21	default/linear_24/crossblit.c: 1.15 - 1.16
+	  default/linear_32/crossblit.c: 1.18 - 1.19
+
+	  When blitting from 4-bit modes, check the high bit right
+	  subscheme and adjust accordingly if needed.
+
+2007-01-16 19:49  cegger
+
+	* configure.in: Next bugfix release is 2.2.2. Bump version.
+
+2007-01-14 16:30  cegger
+
+	* default/linear_8/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_8/crossblit.c: 1.13 -
+	  1.14
+
+	  Correctly identify when to do a direct buffer accelerated
+	  crossblit between two palettized visuals.
+
+2007-01-14 10:35  cegger
+
+	* default/linear_32/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_32/crossblit.c: 1.16 -
+	  1.17
+
+	  It is when src has a size of 32 bits that linear-32 can use a
+	  memcpy based crossblit to blit to dst (dst has a size of 32
+	  bits). Fixes probable copy-paste bug when the code was moved from
+	  linear-16.
+
+2007-01-14 10:26  cegger
+
+	* default/linear_24/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_24/crossblit.c: 1.13 -
+	  1.14
+
+	  It is when src has a size of 24 bits that linear-24 can use a
+	  memcpy based crossblit to blit to dst (dst has a size of 24
+	  bits). Fixes probable copy-paste bug when the code was moved from
+	  linear-16.
+
+2007-01-14 09:00  cegger
+
+	* default/linear_4/: vline.c, hline.c, pixela.c, visual.c: pull up
+	  the following revision(s) (requested by pekberg):
+	  default/linear_4/vline.c: 1.4 - 1.9  default/linear_4/visual.c:
+	  1.8 - 1.9  default/linear_4/pixela.c: 1.3 - 1.5
+	  default/linear_4/hline.c: 1.7 - 1.9
+
+	  default/linear_4/vline.c: - Fix crash due to accessing the wrong
+	  bytes. Issue found by Christoph Egger. (rev. 1.5) - Draw in the
+	  correct bits. Issue found by Christoph Egger. (rev. 1.6) - Mask
+	  out the bits from the other half of the buffer byte so that the
+	  other half of the screen byte does not get clobbered. (rev. 1.7)
+	  - Mask out unwanted bits from the fg color, as a precaution.
+	  (rev. 1.8) - Get the intended pixels. (rev. 1.9)
+	  default/linear_4/visual.c: - Disable the naive copybox
+	  implementation, and rely on the stub. (rev. 1.9)
+	  default/linear_4/pixela.c: - Use working implementation from
+	  GGI_lin4_getpixel in GGI_lin4_getpixela as well.
+	  default/linear_4/hline.c: - Draw the dangling right pixel in the
+	  correct bits. Fix termination condition for hlineput and
+	  hlineget, including a fix for two horrible precedence bugs. (rev.
+	  1.8) - Simplify looping constructs. Don't access memory outside
+	  the framebuffer. (rev. 1.9)
+
+2007-01-14 08:06  cegger
+
+	* default/linear_32/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_32/crossblit.c: 1.17 -
+	  1.18
+
+	  Fix crossblit_same to actually blit the correct stuff.
+
+2007-01-14 07:48  cegger
+
+	* default/linear_24/crossblit.c: pull up the following revision(s)
+	  (requested by pekberg):  default/linear_24/crossblit.c: 1.14 -
+	  1.15
+
+	  Blit the full width of each line. Fixes crash when the demo app
+	  is run on a [C24/24] visual.
+
+2007-01-13 15:41  cegger
+
+	* default/linear_4_r/: hline.c, pixel.c, pixela.c, vline.c: pull up
+	  the following revision(s) (requested by pekberg):
+	  default/linear_4_r/hline.c: 1.6 - 1.8
+	  default/linear_4_r/pixel.c: 1.4 - 1.5
+	  default/linear_4_r/pixela.c: 1.3 - 1.4
+	  default/linear_4_r/vline.c: 1.4 - 1.5
+
+	  Fix a lot of broken code. Do not access memory outside
+	  framebuffer.
+
+2007-01-09 21:13  cegger
+
+	* display/quartz/visual.c: pull up the following revision(s)
+	  (requested by cegger):  display/quartz/visual.c: 1.18 - 1.19
+
+	  Do not set the kWindowCompositingAttribute attribute to a window.
+	  Now, mousebutton events get received and handled as expected.
+
+2007-01-09 21:09  cegger
+
+	* checkversion.sh: pull up the following revision(s) (requested by
+	  cegger):  checkversion.sh: 1.5 - 1.6
+
+	  Check and accept version numbers that are greater than the
+	  required one. Now we can use automake 1.10.
+
+2006-12-30 21:05  cegger
+
+	* doc/man/: ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3,
+	  ggiDBGetNumBuffers.3, ggiDrawBox.3, ggiDrawHLine.3,
+	  ggiDrawLine.3, ggiDrawPixel.3, ggiDrawVLine.3, ggiEventSend.3,
+	  ggiFillscreen.3, ggiFlush.3, ggiGetGamma.3, ggiGetInput.3,
+	  ggiGetPixelFormat.3, ggiGetc.3, ggiInit.3, ggiJoinInputs.3,
+	  ggiMapColor.3, ggiOpen.3, ggiPanic.3, ggiParseMode.3, ggiPutc.3,
+	  ggiResourceAcquire.3, ggiSetColorfulPalette.3,
+	  ggiSetDisplayFrame.3, ggiSetFlags.3, ggiSetGCClipping.3,
+	  ggiSetGCForeground.3, ggiSetMode.3, ggiSetOrigin.3,
+	  ggiSetPalette.3, ggiSetTextMode.3, ggi_color.3, ggi_colormap.3,
+	  ggi_directbuffer.3, ggi_mode.3, ggi_pixelformat.3,
+	  ggidev-add_3.3, ggidev-assign_3.3, ggidev-eq_3.3, ggidev-inc_3.3,
+	  ggidev-invert_3.3, ggidev-sign_3.3, ggidev-triple-int.7,
+	  libggi.7: regen.
+
+2006-10-04 17:42  cegger
+
+	* display/vgl/visual.c: pull up the following revision(s)
+	  (requested by cegger):  display/vgl/visual.c: 1.12 - 1.13
+
+	  don't use lvalue casts. Found by gcc warnings on autobuilder.
+
+2006-08-15 21:04  cegger
+
+	* default/: linear_16/crossblit.c, linear_24/crossblit.c,
+	  linear_32/crossblit.c, linear_8/crossblit.c: pull up the
+	  following revision(s) (requested by pekberg):
+	  default/linear_8/crossblit.c: 1.11 - 1.13
+	  default/linear_16/crossblit.c: 1.18 - 1.20
+	  default/linear_24/crossblit.c: 1.11 - 1.13
+	  default/linear_32/crossblit.c: 1.14 - 1.16
+
+	  Fix optimized crossblits of "unusual" widths (i.e. not dividable
+	  by 8). Manual loop unrolling was incorrect and "forgot" the last
+	  8 pixels (unless blit width less than 8 pixels).
+
+2006-08-15 20:47  cegger
+
+	* display/tile/mode.c: pull up the following revision(s) (requested
+	  by pekberg):	display/tile/mode.c: 1.28 - 1.29
+
+	  The size of the flushed area is not dependent of the origin of
+	  the tile.
+
+2006-03-16 19:07  cegger
+
+	* programs/check/speed.c: pull up the following revision(s)
+	  (requested by pekberg):  programs/check/speed.c: 1.8 - 1.10
+
+	  CLK_TCK is no longer available on glibc 2.4. It has been replaced
+	  with sysconf(_SC_CLK_TCK) in <unistd.h>
+
+2006-03-15 05:25  cegger
+
+	* display/lcd823/visual.c: pull up the following revision(s)
+	  (requested by pekberg):  display/lcd823/visual.c: 1.10 - 1.11
+
+	  Fix invalid lvalue assignment reported by hiyuh on IRC.
+
+2006-03-15 05:23  cegger
+
+	* display/lcd823/: color.c, mode.c, visual.c: pull up the following
+	  revision(s) (requested by pekberg):  display/lcd823/visual.c: 1.9
+	  - 1.10  display/lcd823/color.c: 1.7 - 1.8  display/lcd823/mode.c:
+	  1.12 - 1.13
+
+	  Add missing ggi_debug.h include. Reported by hiyuh on IRC.
+
+2006-02-25 19:30  cegger
+
+	* ChangeLog: update for libggi 2.2.1
+
 2006-02-25 19:24  cegger
 
 	* configure.in: welcome to libggi 2.2.1
