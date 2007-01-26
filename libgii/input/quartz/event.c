@@ -395,8 +395,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						sizeof(EventMouseButton),
 						0, &button);
 
-				DPRINT("Pressed mouse button: %i\n", button);
-
 				giiEventBlank(&ev, sizeof(gii_pbutton_event));
 				ev.any.size = sizeof(gii_pbutton_event);
 				ev.any.type = evPtrButtonPress;
@@ -418,8 +416,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						typeMouseButton, 0,
 						sizeof(EventMouseButton),
 						0, &button);
-
-				DPRINT("Released mouse button: %i\n", button);
 
 				giiEventBlank(&ev, sizeof(gii_pbutton_event));
 				ev.any.size = sizeof(gii_pbutton_event);
@@ -604,7 +600,26 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.any.size = sizeof(gii_pmove_event);
 				ev.any.type = evPtrRelative;
 				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
-				ev.pmove.wheel = wheel;
+
+				switch (wheel_axis) {
+				case kEventMouseWheelAxisX:
+					/* Horizontal Wheel Axis */
+					DPRINT("Horizontal Wheel Axis\n");
+					/* XXX Handle it as the vertical
+					 * until wheel events has been
+					 * implemented as valuators. */
+					ev.pmove.wheel = wheel;
+					break;
+				case kEventMouseWheelAxisY:
+					/* Vertical Wheel Axis */
+					DPRINT("Vertical Wheel Axis\n");
+					ev.pmove.wheel = wheel;
+					break;
+				default:
+					DPRINT("Unknown Wheel Axis\n");
+					ev.pmove.wheel = wheel;
+					break;
+				}
 
 				giiPostEvent(src, &ev);
 			} while (0);
