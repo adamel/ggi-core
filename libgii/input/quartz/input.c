@@ -75,7 +75,7 @@ static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
 
 	if ((flag & GII_CMDCODE_QZSETPARAM) == GII_CMDCODE_QZSETPARAM) {
 		struct gii_quartz_cmddata_setparam param;
-		fprintf(stderr, "input-quartz: received setparam event\n");
+		DPRINT_MISC("received setparam event\n");
 
 		memcpy(&param, data, sizeof(struct gii_quartz_cmddata_setparam));
 		priv->theWindow = param.theWindow;
@@ -83,7 +83,7 @@ static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
 	}
 
 	if (flag & GII_CMDCODE_RESIZE) {
-		fprintf(stderr, "input-quartz: received resize event\n");
+		DPRINT_MISC("received resize event\n");
 	}
 
 	return 0;	
