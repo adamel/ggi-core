@@ -9,8 +9,12 @@ if BUILTIN_INPUT_AA
 builtins_libs += ${inputdir}/aa/libgaa.la
 endif
 
-if BUILTIN_INPUT_NULL
-builtins_libs += ${inputdir}/null/libnull.la
+if BUILTIN_INPUT_COCOA
+builtins_libs += ${inputdir}/cocoa/libcocoa.la
+endif
+
+if BUILTIN_INPUT_DIRECTX
+builtins_libs += ${inputdir}/directx/libdxinput.la
 endif
 
 if BUILTIN_INPUT_FDSELECT
@@ -25,100 +29,96 @@ if BUILTIN_INPUT_IPAQ_TS
 builtins_libs += ${inputdir}/ipaq_touchscreen/libipaq_touchscreen.la
 endif
 
-if BUILTIN_INPUT_TCP
-builtins_libs += ${inputdir}/tcp/libtcp.la ${inputdir}/tcp/libtcpconv.la
-endif
-
-if BUILTIN_INPUT_ZAURUS_TS
-builtins_libs += ${inputdir}/touchscreen/libzaurus.la
-endif
-
-if BUILTIN_INPUT_STDIN
-builtins_libs += ${inputdir}/stdin/libstdin.la
-endif
-
-if BUILTIN_INPUT_DIRECTX
-builtins_libs += ${inputdir}/directx/libdxinput.la
+if BUILTIN_INPUT_IPC
+builtins_libs += ${inputdir}/ipc/libipc.la
 endif
 
 if BUILTIN_INPUT_KII
 builtins_libs += ${inputdir}/kii/libkii.la
 endif
 
-if BUILTIN_INPUT_COCOA
-builtins_libs += ${inputdir}/cocoa/libcocoa.la
-endif
-
-if BUILTIN_INPUT_QUARTZ
-builtins_libs += ${inputdir}/quartz/libquartz.la
-endif
-
-if BUILTIN_INPUT_X
-builtins_libs += ${inputdir}/x/libx.la
-endif
-
-if BUILTIN_INPUT_MOUSE
-builtins_libs += ${inputdir}/mouse/libmouse.la
+if BUILTIN_INPUT_LINUX_EVDEV
+builtins_libs += ${inputdir}/linux_evdev/liblinux_evdev.la
 endif
 
 if BUILTIN_INPUT_LINUX_MOUSE
 builtins_libs += ${inputdir}/linux_mouse/liblinux_mouse.la
 endif
 
-if BUILTIN_INPUT_LINUX_KBD
-builtins_libs += ${inputdir}/linux_kbd/liblinux_kbd.la
-endif
-
 if BUILTIN_INPUT_LINUX_JOY
 builtins_libs += ${inputdir}/linux_joy/liblinux_joy.la
 endif
 
-if BUILTIN_INPUT_LINUX_EVDEV
-builtins_libs += ${inputdir}/linux_evdev/liblinux_evdev.la
-endif
-
-if BUILTIN_INPUT_SPACEORB
-builtins_libs += ${inputdir}/spaceorb/libspaceorb.la
-endif
-
-if BUILTIN_INPUT_VGL
-builtins_libs += ${inputdir}/vgl/libvgl.la
-endif
-
-if BUILTIN_INPUT_PCJOY
-builtins_libs += ${inputdir}/pcjoy/libpcjoy.la
+if BUILTIN_INPUT_LINUX_KBD
+builtins_libs += ${inputdir}/linux_kbd/liblinux_kbd.la
 endif
 
 if BUILTIN_INPUT_LK201
 builtins_libs += ${inputdir}/lk201/liblk201.la
 endif
 
-if BUILTIN_INPUT_IPC
-builtins_libs += ${inputdir}/ipc/libipc.la
+if BUILTIN_INPUT_MOUSE
+builtins_libs += ${inputdir}/mouse/libmouse.la
 endif
 
-if BUILTIN_INPUT_VNC
-builtins_libs += ${inputdir}/vnc/libvnc.la
+if BUILTIN_INPUT_NULL
+builtins_libs += ${inputdir}/null/libnull.la
 endif
 
-if BUILTIN_INPUT_TERMINFO
-builtins_libs += ${inputdir}/terminfo/libterminfo.la
+if BUILTIN_INPUT_PCJOY
+builtins_libs += ${inputdir}/pcjoy/libpcjoy.la
+endif
+
+if BUILTIN_INPUT_QUARTZ
+builtins_libs += ${inputdir}/quartz/libquartz.la
+endif
+
+if BUILTIN_INPUT_SPACEORB
+builtins_libs += ${inputdir}/spaceorb/libspaceorb.la
+endif
+
+if BUILTIN_INPUT_STDIN
+builtins_libs += ${inputdir}/stdin/libstdin.la
+endif
+
+if BUILTIN_INPUT_TCP
+builtins_libs += ${inputdir}/tcp/libtcp.la ${inputdir}/tcp/libtcpconv.la
 endif
 
 if BUILTIN_INPUT_TELE
 builtins_libs += ${inputdir}/tele/libtele.la
 endif
 
+if BUILTIN_INPUT_TERMINFO
+builtins_libs += ${inputdir}/terminfo/libterminfo.la
+endif
+
+if BUILTIN_INPUT_VGL
+builtins_libs += ${inputdir}/vgl/libvgl.la
+endif
+
+if BUILTIN_INPUT_VNC
+builtins_libs += ${inputdir}/vnc/libvnc.la
+endif
+
+if BUILTIN_INPUT_X
+builtins_libs += ${inputdir}/x/libx.la
+endif
+
+if BUILTIN_INPUT_ZAURUS_TS
+builtins_libs += ${inputdir}/touchscreen/libzaurus.la
+endif
+
 #
 # filters
 #
 
-if BUILTIN_FILTER_MOUSE
-builtins_libs += ${filterdir}/mouse/libfiltermouse.la
-endif
-
 if BUILTIN_FILTER_KEYTRANS
 builtins_libs += ${filterdir}/keytrans/libkeytrans.la
+endif
+
+if BUILTIN_FILTER_MOUSE
+builtins_libs += ${filterdir}/mouse/libfiltermouse.la
 endif
 
 if BUILTIN_FILTER_SAVE
