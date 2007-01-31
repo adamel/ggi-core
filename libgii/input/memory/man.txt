@@ -14,7 +14,7 @@ Synopsis
 Description
 -----------
 
-Uses an input buffer of `INPBUFSIZE` (default is 8192 bytes) is
+Uses an input buffer of `INPBUFSIZE` (default is 8192 bytes)
 at the start of the specified memory area.
 
 Options
