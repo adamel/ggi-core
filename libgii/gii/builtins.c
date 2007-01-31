@@ -33,23 +33,26 @@
 
 #define giifunc_dlinit giifunc_src_init
 
-#ifdef BUILTIN_FILTER_MOUSE
-giifunc_dlinit GIIdl_filter_mouse;
-#endif
 #ifdef BUILTIN_FILTER_KEYTRANS
 giifunc_dlinit GIIdl_filter_keytrans;
 #endif
-#ifdef BUILTIN_FILTER_SAVE
-giifunc_dlinit GIIdl_filter_save;
+#ifdef BUILTIN_FILTER_MOUSE
+giifunc_dlinit GIIdl_filter_mouse;
 #endif
 #ifdef BUILTIN_FILTER_TCP
 giifunc_dlinit GIIdl_filter_tcp;
 #endif
+#ifdef BUILTIN_FILTER_SAVE
+giifunc_dlinit GIIdl_filter_save;
+#endif
 #ifdef BUILTIN_INPUT_AA
 giifunc_dlinit GIIdl_aa;
 #endif
-#ifdef BUILTIN_INPUT_NULL
-giifunc_dlinit GIIdl_null;
+#ifdef BUILTIN_INPUT_COCOA
+giifunc_dlinit GIIdl_cocoa;
+#endif
+#ifdef BUILTIN_INPUT_DIRECTX
+giifunc_dlinit GIIdl_directx;
 #endif
 #ifdef BUILTIN_INPUT_FDSELECT
 giifunc_dlinit GIIdl_fdselect;
@@ -60,8 +63,44 @@ giifunc_dlinit GIIdl_file;
 #ifdef BUILTIN_INPUT_IPAQ_TS
 giifunc_dlinit GIIdl_ipaq;
 #endif
-#ifdef BUILTIN_INPUT_ZAURUS_TS
-giifunc_dlinit GIIdl_zaurus;
+#ifdef BUILTIN_INPUT_IPC
+giifunc_dlinit GIIdl_ipc;
+#endif
+#ifdef BUILTIN_INPUT_KII
+giifunc_dlinit GIIdl_kii;
+#endif
+#ifdef BUILTIN_INPUT_LINUX_EVDEV
+giifunc_dlinit GIIdl_linux_evdev;
+#endif
+#ifdef BUILTIN_INPUT_LINUX_KBD
+giifunc_dlinit GIIdl_linux_kbd;
+#endif
+#ifdef BUILTIN_INPUT_LINUX_JOY
+giifunc_dlinit GIIdl_linux_joy;
+#endif
+#ifdef BUILTIN_INPUT_LINUX_MOUSE
+giifunc_dlinit GIIdl_linux_mouse;
+#endif
+#ifdef BUILTIN_INPUT_LK201
+giifunc_dlinit GIIdl_lk201;
+#endif
+#ifdef BUILTIN_INPUT_MOUSE
+giifunc_dlinit GIIdl_mouse;
+#endif
+#ifdef BUILTIN_INPUT_NULL
+giifunc_dlinit GIIdl_null;
+#endif
+#ifdef BUILTIN_INPUT_PCJOY
+giifunc_dlinit GIIdl_pcjoy;
+#endif
+#ifdef BUILTIN_INPUT_QUARTZ
+giifunc_dlinit GIIdl_quartz;
+#endif
+#ifdef BUILTIN_INPUT_SPACEORB
+giifunc_dlinit GIIdl_spaceorb;
+#endif
+#ifdef BUILTIN_INPUT_STDIN
+giifunc_dlinit GIIdl_stdin;
 #endif
 #ifdef BUILTIN_INPUT_TCP
 giifunc_dlinit GIIdl_tcp;
@@ -69,8 +108,14 @@ giifunc_dlinit GIIdl_tcp;
 #ifdef BUILTIN_INPUT_TELE
 giifunc_dlinit GIIdl_tele;
 #endif
-#ifdef BUILTIN_INPUT_STDIN
-giifunc_dlinit GIIdl_stdin;
+#ifdef BUILTIN_INPUT_TERMINFO
+giifunc_dlinit GIIdl_terminfo;
+#endif
+#ifdef BUILTIN_INPUT_VGL
+giifunc_dlinit GIIdl_vgl;
+#endif
+#ifdef BUILTIN_INPUT_VNC
+giifunc_dlinit GIIdl_vnc;
 #endif
 #ifdef BUILTIN_INPUT_X
 giifunc_dlinit GIIdl_x;
@@ -79,53 +124,8 @@ giifunc_dlinit GIIdl_xwin;
 giifunc_dlinit GIIdl_xf86dga;
 #endif
 #endif
-#ifdef BUILTIN_INPUT_MOUSE
-giifunc_dlinit GIIdl_mouse;
-#endif
-#ifdef BUILTIN_INPUT_LINUX_MOUSE
-giifunc_dlinit GIIdl_linux_mouse;
-#endif
-#ifdef BUILTIN_INPUT_LINUX_KBD
-giifunc_dlinit GIIdl_linux_kbd;
-#endif
-#ifdef BUILTIN_INPUT_LINUX_JOY
-giifunc_dlinit GIIdl_linux_joy;
-#endif
-#ifdef BUILTIN_INPUT_LINUX_EVDEV
-giifunc_dlinit GIIdl_linux_evdev;
-#endif
-#ifdef BUILTIN_INPUT_SPACEORB
-giifunc_dlinit GIIdl_spaceorb;
-#endif
-#ifdef BUILTIN_INPUT_VGL
-giifunc_dlinit GIIdl_vgl;
-#endif
-#ifdef BUILTIN_INPUT_DIRECTX
-giifunc_dlinit GIIdl_directx;
-#endif
-#ifdef BUILTIN_INPUT_PCJOY
-giifunc_dlinit GIIdl_pcjoy;
-#endif
-#ifdef BUILTIN_INPUT_LK201
-giifunc_dlinit GIIdl_lk201;
-#endif
-#ifdef BUILTIN_INPUT_KII
-giifunc_dlinit GIIdl_kii;
-#endif
-#ifdef BUILTIN_INPUT_COCOA
-giifunc_dlinit GIIdl_cocoa;
-#endif
-#ifdef BUILTIN_INPUT_QUARTZ
-giifunc_dlinit GIIdl_quartz;
-#endif
-#ifdef BUILTIN_INPUT_IPC
-giifunc_dlinit GIIdl_ipc;
-#endif
-#ifdef BUILTIN_INPUT_VNC
-giifunc_dlinit GIIdl_vnc;
-#endif
-#ifdef BUILTIN_INPUT_TERMINFO
-giifunc_dlinit GIIdl_terminfo;
+#ifdef BUILTIN_INPUT_ZAURUS_TS
+giifunc_dlinit GIIdl_zaurus;
 #endif
 
 struct target { 
