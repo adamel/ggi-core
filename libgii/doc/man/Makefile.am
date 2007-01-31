@@ -43,16 +43,17 @@ man_MANS = \
            filter-mouse.7 \
            filter-save.7 \
            filter-tcp.7 \
-           input-null.7 \
            input-directx.7 \
            input-fdselect.7 \
            input-file.7 \
+           input-kii.7 \
            input-linux-evdev.7 \
            input-linux-kbd.7 \
            input-linux-mouse.7 \
            input-lk201.7 \
-           input-kii.7 \
+           input-memory.7 \
            input-mouse.7 \
+           input-null.7 \
            input-quartz.7 \
            input-tcp.7 \
            input-x.7 \

@@ -1,0 +1,44 @@
+.TH "input-memory" 7 "2007-01-31" "libgii-current" GGI
+.SH NAME
+\fBinput-memory\fR : Input from buffer in main memory
+.SH SYNOPSIS
+.nb
+.nf
+input-memory: shmid:<sid> | keyfile:<size>:<id>:<fname> | pointer
+.fi
+
+.SH DESCRIPTION
+Uses an input buffer of \fBINPBUFSIZE\fR (default is 8192 bytes) is
+at the start of the specified memory area.
+.SH OPTIONS
+.TP
+\f(CWshmid:<sid>\fR
+use existing shared memory ID \fIsid\fR
+
+On win32, \fIsid\fR is the HANDLE returned by a call to
+\f(CWCreateFileMapping\fR in decimal form.
+
+.TP
+\f(CWkeyfile:<size>:<id>:<fname>\fR
+create a new shm segment with id \f(CWftok(fname,id)\fR of size
+\fIsize\fR (prefered method !). See \f(CWftok(3)\fR.
+
+On win32, the newly created shared memory mapping has the object
+name: \f(CWggi-input-memory-shm:<fname>:<ascid>\fR, where all
+backslashes have been converted to forward slashes in \fIfname\fR
+and \fIascid\fR is the ascii value of \fIid\fR in decimal form.
+If this object does already exist (and is a file mapping) it will
+be used, so two apps can share memory by using the same
+\f(CWkeyfile\fR arguments on win32.
+
+.TP
+\f(CWpointer\fR
+use the memory pointed to by \fIargptr\fR (only available to
+applications calling \fBgiiOpen(3)\fR).
+
+.PP
+.RS
+\fBImportant:\fR
+If you specify a memory area to use - be sure it's big enough as
+no checks can or will be made that a certain mode fits into it.
+.RE
