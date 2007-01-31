@@ -7,16 +7,16 @@ LibGII Libraries and utilities
 .. include:: ../filter/save/man.txt
 .. include:: ../filter/tcp/man.txt
 
-.. include:: ../input/null/man.txt
 .. include:: ../input/directx/man.txt
 .. include:: ../input/fdselect/man.txt
 .. include:: ../input/file/man.txt
+.. include:: ../input/kii/man.txt
 .. include:: ../input/linux_evdev/man.txt
 .. include:: ../input/linux_kbd/man.txt
 .. include:: ../input/linux_mouse/man.txt
 .. include:: ../input/lk201/man.txt
-.. include:: ../input/kii/man.txt
 .. include:: ../input/mouse/man.txt
+.. include:: ../input/null/man.txt
 .. include:: ../input/quartz/man.txt
 .. include:: ../input/tcp/man.txt
 .. include:: ../input/x/man.txt
