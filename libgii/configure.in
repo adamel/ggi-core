@@ -49,6 +49,7 @@ build_fdselect_input="auto"
 build_file_input="auto"
 build_kii_input="auto"
 build_ipc_input="auto"
+build_memory_input="auto"
 build_mouse_input="auto"
 build_null_input="auto"
 build_stdin_input="auto"
@@ -177,6 +178,9 @@ build_lk201_input=$enableval)
 AC_ARG_ENABLE(kii,
 [  --enable-kii            build the kii inputlib],
 build_kii_input=$enableval)
+AC_ARG_ENABLE(memory,
+[  --disable-memory        don't build the memory inputlib],
+build_memory_input=$enableval)
 AC_ARG_ENABLE(mouse,
 [  --disable-mouse         don't build the mouse inputlib],
 build_mouse_input=$enableval)
@@ -778,6 +782,11 @@ GGI_CHECK_TARGET(input-lk201, build_lk201_input,
 		BUILTIN_INPUT_LK201)
 
 
+GGI_CHECK_TARGET(input-memory, build_memory_input,
+		INPUTSUBDIRS, INPUTMODULES, memory, memory.la,
+		BUILTIN_INPUT_MEMORY)
+
+
 GGI_CHECK_TARGET(input-mouse, build_mouse_input,
 		INPUTSUBDIRS, INPUTMODULES, mouse, mouse.la,
 		BUILTIN_INPUT_MOUSE)
@@ -1057,6 +1066,7 @@ input/linux_joy/Makefile
 input/linux_kbd/Makefile
 input/linux_mouse/Makefile
 input/lk201/Makefile
+input/memory/Makefile
 input/mouse/Makefile
 input/null/Makefile
 input/spaceorb/Makefile

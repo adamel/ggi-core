@@ -15,6 +15,7 @@ EXTRA_LTLIBRARIES = \
 	linux_kbd.la \
 	linux_mouse.la \
 	lk201.la \
+	memory.la \
 	mouse.la \
 	null.la \
 	pcjoy.la \
@@ -110,6 +111,12 @@ lk201_la_SOURCES =
 lk201_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/lk201/EXPSYMS
+
+memory_la_LIBADD = ${top_builddir}/input/memory/libmemory.la ${libgii}
+memory_la_SOURCES =
+memory_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/memory/EXPSYMS
 
 mouse_la_LIBADD = ${top_builddir}/input/mouse/libmouse.la ${libgii}
 mouse_la_SOURCES =

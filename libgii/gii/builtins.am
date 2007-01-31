@@ -57,6 +57,10 @@ if BUILTIN_INPUT_LK201
 builtins_libs += ${inputdir}/lk201/liblk201.la
 endif
 
+if BUILTIN_INPUT_MEMORY
+builtins_libs += ${inputdir}/memory/libmemory.la
+endif
+
 if BUILTIN_INPUT_MOUSE
 builtins_libs += ${inputdir}/mouse/libmouse.la
 endif

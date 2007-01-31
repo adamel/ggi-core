@@ -84,6 +84,9 @@ giifunc_dlinit GIIdl_linux_mouse;
 #ifdef BUILTIN_INPUT_LK201
 giifunc_dlinit GIIdl_lk201;
 #endif
+#ifdef BUILTIN_INPUT_MEMORY
+giifunc_dlinit GIIdl_memory;
+#endif
 #ifdef BUILTIN_INPUT_MOUSE
 giifunc_dlinit GIIdl_mouse;
 #endif
@@ -184,6 +187,9 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_INPUT_LINUX_MOUSE
 	{ "input-linux-mouse",        &GIIdl_linux_mouse },
+#endif
+#ifdef BUILTIN_INPUT_MEMORY
+	{ "input-memory",             &GIIdl_memory },
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
 	{ "input-mouse",              &GIIdl_mouse },
