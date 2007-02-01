@@ -90,6 +90,8 @@ static const gg_option optlist[] =
 
 
 enum memtype {
+	MT_NOTHING,
+	MT_EXTERN,	/* only a pointer: use this as input buffer */
 	MT_SHMID,	/* "shmid:%i     : map shared memory at shmid */
 	MT_SHMKEYFILE,	/* "keyfile:%c%s": create and map shared mem
 			   corresponding to keyfile see ftok */
@@ -99,19 +101,43 @@ typedef struct memory_priv {
 	uint32_t         nerve;
 	uint32_t         origin;
 
+	enum memtype memtype;
+	void *memptr;
 	int inputoffset;
 	int writeoffset; /* We should lock access to that one... */
 	char buffer[1];	/* This index will be used "overflowing" */
+
+#ifdef HAVE_SHM
+	int shmid;
+#endif
 } memory_priv;
 
-#define MEMORY_PRIV(inp)  ((memory_priv *) inp->priv)
+#define MEMORY_PRIV(src)  ((memory_priv *) src->priv)
 
 #define MEMINPMAGIC	'M'
 #define INPBUFSIZE	8192
 
+
+#if defined(HAVE_SHM) && !defined(HAVE_SYS_SHM_H) && defined(HAVE_WINDOWS_H)
+
+static const char *ftok(const char *pathname, int id)
+{
+	static char object[MAX_PATH];
+	char *ptr;
+
+	snprintf(object, sizeof(object), "ggi-input-memory-shm:%s:5d",
+		pathname, id);
+	ptr = object;
+	while (ptr = strchr(ptr, '\\'))
+		*ptr++ = '/';
+	return object;
+}
+
+#endif	/* HAVE_SHM && !HAVE_SYS_SHM_H && HAVE_WINDOWS_H */
+
 static int GII_memory_poll(struct gii_source *src)
 {
-	memory_priv *priv = src->priv;
+	memory_priv *priv = MEMORY_PRIV(src);
 	gii_event ev;
 	int rc = GGI_OK;
 	
@@ -144,7 +170,7 @@ static int GII_memory_poll(struct gii_source *src)
 
 static int GII_sendevent(struct gii_source *src, gii_event *ev)
 {
-	memory_priv *priv = src->priv;
+	memory_priv *priv = MEMORY_PRIV(src);
 	size_t size = ev->any.size;
 
 	priv->buffer[priv->writeoffset++] = MEMINPMAGIC;
@@ -160,6 +186,33 @@ static int GII_sendevent(struct gii_source *src, gii_event *ev)
 
 	return 0;
 }
+
+static void GII_memory_close(struct gii_source *src)
+{
+	memory_priv *priv = MEMORY_PRIV(src);
+
+	DPRINT("GII_memory_close(%p) called\n", src);
+
+	switch (priv->memtype) {
+	case MT_EXTERN:
+		break;
+#ifdef HAVE_SHM
+	case MT_SHMID:
+		shmdt(priv->memptr);
+		break;
+	case MT_SHMKEYFILE:
+		shmdt(priv->memptr);
+		break;
+#endif
+	default:
+		break;
+	}
+
+	free(src->priv);
+
+	return;
+}
+
 
 static struct gii_cmddata_devinfo devinfo =
 {
@@ -201,59 +254,74 @@ int GIIdl_memory(struct gii_source *src,
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 
-
-	priv = malloc(sizeof(memory_priv));
+	priv = calloc(1, sizeof(memory_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if ((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
+	priv->memtype = MT_NOTHING;
+
+	priv->origin = giiAddDevice(src,&devinfo,NULL);
+	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 	
-	if (args == NULL || *args == '\0') {
-#if 0
-		priv->type = STDIN;
-		priv->fil = stdin;
-#endif
-	} else {
-		if (*args == '|') {
-			DPRINT_LIBS("input-file: pipe\n");
-			fflush(stdin);
-#if 0
-			priv->fil = popen(args+1, "rb");
-			priv->type = PIPE;
-#endif
-		} else {
-			DPRINT_LIBS("input-file: file\n");
-#if 0
-			priv->fil = fopen(args, "rb");
-			priv->type = FIL;
-#endif
+	if (args) {
+		args = ggParseOptions(args, options, NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "input-memory: error in "
+				"arguments.\n");
 		}
-#if 0
-		if (priv->fil == NULL) {
-			free(priv);
-			
-			return GGI_ENODEVICE;
-		}
-#endif
 	}
-	
+
+	if (args && *args) {	/* We have parameters. Analyze them. */
+		DPRINT("input-memory has args.\n");
+#ifdef HAVE_SHM
+		if (strncmp(args,"shmid:",6) == 0) {
+			sscanf(args+6,"%i",&(priv->shmid));
+			DPRINT("input-memory has shmid-arg:%d\n",
+				priv->shmid);
+			if (priv->memptr != (void *)-1) {
+				priv->memtype = MT_SHMID;
+			}
+		}
+	} else if (strncmp(args,"keyfile:", 8) == 0) {
+		unsigned int size;
+		char id;
+		char filename[1024];
+
+		sscanf(args+8,"%u:%c:%s", &size, &id, filename);
+		DPRINT("has keyfile-arg:%d:%c:%s.\n",
+			size, id, filename);
+
+		priv->shmid = shmget(ftok(filename, id), size, IPC_CREAT|0666);
+		DPRINT("has shmid:%d.\n", priv->shmid);
+
+		priv->memptr = shmat(priv->shmid, NULL, 0);
+		DPRINT("shmat at %p.\n", priv->memptr);
+		if (priv->memptr != (void *) - 1) {
+			priv->memtype = MT_SHMID;
+		}
+	} else {
+#endif	/* HAVE_SHM */
+
+		if (strncmp(args,"pointer", 7) == 0) {
+			priv->memptr = argptr;
+			if (priv->memptr)
+				priv->memtype = MT_EXTERN;
+		}
+	}
+
+
 	src->priv = priv;
 	
-#if 0
-	src->ops.close = GII_file_close;
-#endif
 	src->ops.poll = GII_memory_poll;
 	src->ops.event = GII_sendevent;
+	src->ops.close = GII_memory_close;
 	
 	if (giiSetNerveTick(src, &priv->nerve, 0) < 0) {
 		DPRINT_EVENTS("could not register my nerve\n");
-#if 0
-		GII_file_close(src);
-#endif
 		return GGI_ENODEVICE;
 	}
 	
