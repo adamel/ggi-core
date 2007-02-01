@@ -1,8 +1,11 @@
 /* $Id$
 ******************************************************************************
 
-   Input-memory: 
+   Input-memory: Input event from buffer in main memory
 
+   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg   [marcus@ggi-project.org]
    Copyright (C) 2007 Christoph Egger
 
    Permission is hereby granted, free of charge, to any person obtaining a
