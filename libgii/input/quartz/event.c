@@ -456,6 +456,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						&button);
 
 
+				mouse_winpos.y -= priv->titleheight;
 				DPRINT("Mouse position: %i,%i\n",
 					mouse_pos.h, mouse_pos.v);
 				DPRINT("Mouse win position: %f,%f\n",
@@ -504,6 +505,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						sizeof(HIPoint), 0,
 						&mouse_delta);
 
+				mouse_winpos.y -= priv->titleheight;
 				DPRINT("Mouse position: %i,%i\n",
 					mouse_pos.h, mouse_pos.v);
 				DPRINT("Mouse win position: %f,%f\n",

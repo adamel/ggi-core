@@ -45,6 +45,7 @@ typedef struct {
 	EventHandlerRef windowHandler;
 	EventHandlerRef applicationHandler;
 
+	uint32_t titleheight;
 	struct gg_publisher *publisher;
 	struct gg_observer *observer;
 	uint32_t nerve;

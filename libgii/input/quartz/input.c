@@ -75,10 +75,17 @@ static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
 
 	if ((flag & GII_CMDCODE_QZSETPARAM) == GII_CMDCODE_QZSETPARAM) {
 		struct gii_quartz_cmddata_setparam param;
+		Rect contentRect, winRect;
 		DPRINT_MISC("received setparam event\n");
 
 		memcpy(&param, data, sizeof(struct gii_quartz_cmddata_setparam));
 		priv->theWindow = param.theWindow;
+
+		GetWindowBounds(priv->theWindow, kWindowContentRgn, &contentRect);
+		GetWindowBounds(priv->theWindow, kWindowStructureRgn, &winRect);
+		priv->titleheight = contentRect.top - winRect.top;
+		DPRINT_MISC("title border height: %i\n", priv->titleheight);
+
 		update_winparam(src);
 	}
 
@@ -211,7 +218,6 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 	src->ops.close = GII_quartz_close;
 
 	/* Register a tic, as this used to be polled */
-//	giiSetNerveHandle(src, &priv->nerve, GetEventDispatcherTarget());
 	giiSetNerveTick(src, &priv->nerve, 10 /* msec, but ignored */);
 
 	ggSetController(src->module.channel, _gii_quartz_controller);
