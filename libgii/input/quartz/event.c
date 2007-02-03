@@ -301,7 +301,6 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 	uint32_t eventClass = GetEventClass(event);
 	uint32_t eventKind = GetEventKind(event);
 	struct gii_source *src = (struct gii_source *)userData;
-	quartz_priv *priv = QUARTZ_PRIV(src);
 
 	result = CallNextEventHandler(nextHandler, event);
 	giiEventBlank(&giiev, sizeof(gii_event));
@@ -434,6 +433,9 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				HIPoint mouse_winpos;
 				EventMouseButton button;
 
+				/* This is same as kEventMouseMoved, but
+				 * with a mouse button hold down */
+				if (ignore_mouse) break;
 				DPRINT("Received kEventClassMouse::kEventMouseDragged\n");
 
 				GetEventParameter(event, kEventParamMouseLocation,
@@ -460,7 +462,7 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 					mouse_winpos.x, mouse_winpos.y);
 				DPRINT("Mouse delta: %f,%f\n",
 					mouse_delta.x, mouse_delta.y);
-				DPRINT("Released mouse button: %i\n",
+				DPRINT("Hold down mouse button: %i\n",
 					button);
 
 
@@ -476,15 +478,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.pmove.x = (int)mouse_winpos.x;
 				ev.pmove.y = (int)mouse_winpos.y;
 #endif
-				giiPostEvent(src, &ev);
-
-
-				giiEventBlank(&ev, sizeof(gii_pbutton_event));
-				ev.any.size = sizeof(gii_pbutton_event);
-				ev.any.type = evPtrButtonRelease;
-				ev.any.origin = priv->origin[QZ_DEV_MOUSE];
-				ev.pbutton.button = button;
-
 				giiPostEvent(src, &ev);
 			} while (0);
 			break;
