@@ -733,7 +733,18 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	err = ggiSetSimpleMode(memvis, 160, 40, 1, GT_32BIT);
+	{
+		ggi_mode small;
+		small.frames = 1;
+		small.visible.x = 160;
+		small.visible.y = 40;
+		small.virt.x = 160;
+		small.virt.y = 40;
+		small.size.x = small.size.y = GGI_AUTO;
+		small.graphtype = GT_32BIT;
+		small.dpp.x = small.dpp.y = GGI_AUTO;
+		err = ggiSetMode(memvis, &small);
+	}
 		
 	/* Check for errors
 	 */
