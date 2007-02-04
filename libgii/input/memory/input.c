@@ -246,7 +246,7 @@ int GIIdl_memory(struct gii_source *src,
 	memory_priv *priv;
 	gg_option options[NUM_OPTS];
 
-	DPRINT_LIBS("GIIdl_file(%p, \"%s\", \"%s\", %p) called\n", src,
+	DPRINT_LIBS("GIIdl_memory(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
 		    args ? args : "",
 		    argptr);
