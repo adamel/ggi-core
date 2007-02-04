@@ -282,7 +282,7 @@ AC_CHECK_HEADERS(ApplicationServices/ApplicationServices.h	\
 	sys/param.h sys/shm.h sys/stat.h sys/socket.h		\
 	sys/time.h sys/types.h sys/un.h sys/vt.h unistd.h 	\
 	termios.h windows.h 					\
-	)
+	, [], [], [AC_INCLUDES_DEFAULT])
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
 	[#ifdef HAVE_SYS_TYPES_H
