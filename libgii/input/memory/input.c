@@ -46,12 +46,12 @@ static const char* version = "0.1.0";
 
 static const gg_option optlist[] =
 {
-	{ "keyfile", "" },
-	{ "shmid", "" },
+	{ "input", "" },
+	{ "pointer", "" },
 };
 
-#define OPT_KEYFILE	0
-#define	OPT_SHMID	1
+#define OPT_INPUT	0
+#define OPT_POINTER	1
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
@@ -100,15 +100,22 @@ enum memtype {
 			   corresponding to keyfile see ftok */
 };
 
+#if 0
+struct inpbuffer {
+	int writeoffset;
+	int visx,visy,virtx,virty,frames,visframe,type;
+};
+#endif
+
 typedef struct memory_priv {
 	uint32_t         nerve;
 	uint32_t         origin;
 
 	enum memtype memtype;
-	void *memptr;
+	char *memptr;
 	int inputoffset;
 	int writeoffset; /* We should lock access to that one... */
-	char buffer[1];	/* This index will be used "overflowing" */
+	char *buffer;	/* This index will be used "overflowing" */
 
 #ifdef HAVE_SHM
 	int shmid;
@@ -147,20 +154,22 @@ static int GII_memory_poll(struct gii_source *src)
 	DPRINT_EVENTS("GII_memory_poll(%p) called\n", src);
 	
 	while (priv->inputoffset != priv->writeoffset) {
-		if (priv->buffer[priv->inputoffset++]
-		   != MEMINPMAGIC)
-		{
-			DPRINT_MISC("OUT OF SYNC in shm input !\n");
+		if (priv->buffer[priv->inputoffset++] != MEMINPMAGIC) {
+			DPRINT_EVENTS("poll: OUT OF SYNC in shm input !\n");
 			priv->inputoffset = 0;
 			return GGI_OK;
 		}
 
+		DPRINT_MISC("poll: copy event from %p size 0x%x\n",
+			&(priv->buffer[priv->inputoffset]),
+			(size_t)(priv->buffer[priv->inputoffset]));
 		memcpy(&ev, &(priv->buffer[priv->inputoffset]),
 			(size_t)(priv->buffer[priv->inputoffset]));
 
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
 		rc |= 1 << ev.any.type;
+
 		if (priv->inputoffset >= (signed)(INPBUFSIZE - sizeof(gii_event)
 		    - sizeof(priv->writeoffset) - 10))
 		{
@@ -176,9 +185,14 @@ static int GII_sendevent(struct gii_source *src, gii_event *ev)
 	memory_priv *priv = MEMORY_PRIV(src);
 	size_t size = ev->any.size;
 
+	DPRINT_EVENTS("GII_sendevent(%p,%p) called\n", src, ev);
+
 	priv->buffer[priv->writeoffset++] = MEMINPMAGIC;
+	DPRINT_EVENTS("sendevent: copy event to %p size 0x%lx\n",
+		&(priv->buffer[priv->writeoffset]), size);
 	memcpy(&(priv->buffer[priv->writeoffset]), ev, size);
 	priv->writeoffset += size;
+
 	if (priv->writeoffset >= (signed)(INPBUFSIZE
 		- sizeof(gii_event) - sizeof(priv->writeoffset) - 10))
 	{
@@ -257,6 +271,18 @@ int GIIdl_memory(struct gii_source *src,
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 
+	if (args && *args) {
+		args = ggParseOptions(args, options, NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "input-memory: error in "
+				"arguments.\n");
+			return GGI_EARGINVAL;
+		}
+	} else {
+		fprintf(stderr, "input-memory: no arguments supplied.\n");
+		return GGI_EARGREQ;
+	}
+
 	priv = calloc(1, sizeof(memory_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
@@ -270,53 +296,57 @@ int GIIdl_memory(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 	
-	if (args) {
-		args = ggParseOptions(args, options, NUM_OPTS);
-		if (args == NULL) {
-			fprintf(stderr, "input-memory: error in "
-				"arguments.\n");
-		}
-	}
 
-	if (args && *args) {	/* We have parameters. Analyze them. */
-		DPRINT("input-memory has args.\n");
+	if (options[OPT_INPUT].result[0]) {
+		DPRINT("parse -input args: \"%s\"\n", args);
 #ifdef HAVE_SHM
-		if (strncmp(args,"shmid:",6) == 0) {
-			sscanf(args+6,"%i",&(priv->shmid));
-			DPRINT("input-memory has shmid-arg:%d\n",
+		if (strncmp(args, "shmid:", 6) == 0) {
+			sscanf(args + 6, "%i", &(priv->shmid));
+			DPRINT("input-memory has shmid-arg: %d\n",
 				priv->shmid);
+			priv->memptr = shmat(priv->shmid, NULL, 0);
+			DPRINT("shmat at %p.\n", priv->memptr);
 			if (priv->memptr != (void *)-1) {
 				priv->memtype = MT_SHMID;
+				//priv->memptr += sizeof(struct inpbuffer);
+			}
+		} else if (strncmp(args, "keyfile:", 8) == 0) {
+			unsigned int size;
+			char id;
+			char filename[1024];
+
+			sscanf(args + 8, "%u:%c:%s", &size, &id, filename);
+			DPRINT("has keyfile-arg: %d:%c:%s.\n",
+				size, id, filename);
+
+			priv->shmid = shmget(ftok(filename, id), size,
+						IPC_CREAT|0666);
+			DPRINT("input-memory has shmid: %d.\n", priv->shmid);
+
+			priv->memptr = shmat(priv->shmid, NULL, 0);
+			DPRINT("shmat at %p.\n", priv->memptr);
+			if (priv->memptr != (void *)-1) {
+				priv->memtype = MT_SHMID;
+				//priv->memptr += sizeof(struct inpbuffer); 
 			}
 		}
-	} else if (strncmp(args,"keyfile:", 8) == 0) {
-		unsigned int size;
-		char id;
-		char filename[1024];
-
-		sscanf(args+8,"%u:%c:%s", &size, &id, filename);
-		DPRINT("has keyfile-arg:%d:%c:%s.\n",
-			size, id, filename);
-
-		priv->shmid = shmget(ftok(filename, id), size, IPC_CREAT|0666);
-		DPRINT("has shmid:%d.\n", priv->shmid);
-
-		priv->memptr = shmat(priv->shmid, NULL, 0);
-		DPRINT("shmat at %p.\n", priv->memptr);
-		if (priv->memptr != (void *) - 1) {
-			priv->memtype = MT_SHMID;
-		}
-	} else {
 #endif	/* HAVE_SHM */
-
-		if (strncmp(args,"pointer", 7) == 0) {
-			priv->memptr = argptr;
-			if (priv->memptr)
-				priv->memtype = MT_EXTERN;
-		}
 	}
 
+	if (options[OPT_POINTER].result[0]) {
+		priv->memptr = argptr;
+		DPRINT("input-memory has extern memory %p\n",
+			priv->memptr);
+		if (priv->memptr)
+			priv->memtype = MT_EXTERN;
+	}
 
+	if (priv->memptr == NULL) {
+		DPRINT("no input memory available\n");
+		free(priv);
+		return GGI_ENOMEM;
+	}
+	priv->buffer = priv->memptr;
 	src->priv = priv;
 	
 	src->ops.poll = GII_memory_poll;
