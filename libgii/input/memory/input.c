@@ -56,9 +56,6 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-#define INPBUFSIZE	8192
-#define MEMINPMAGIC	'M'
-
 #ifdef HAVE_SYS_SHM_H
 
 #define HAVE_SHM
@@ -101,7 +98,7 @@ enum memtype {
 };
 
 struct inpbuffer {
-	int writeoffset; /* We should lock access to that one... */
+	unsigned int writeoffset; /* We should lock access to that one... */
 	char buffer[1];  /* This index will be used "overflowing" */
 };
 
@@ -110,8 +107,8 @@ typedef struct memory_priv {
 	uint32_t         origin;
 
 	enum memtype memtype;
-	char *memptr;
-	int inputoffset;
+	void *memptr;
+	unsigned int inputoffset;
 	struct inpbuffer *inputbuffer;
 
 #ifdef HAVE_SHM
@@ -154,9 +151,6 @@ static int GII_memory_poll(struct gii_source *src)
 		priv->inputbuffer->buffer, priv->inputoffset,
 		priv->inputbuffer->writeoffset);
 	while (priv->inputoffset != priv->inputbuffer->writeoffset) {
-		DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
-			priv->inputbuffer->buffer, priv->inputoffset,
-			priv->inputbuffer->writeoffset);
 		if (priv->inputbuffer->buffer[priv->inputoffset++] != MEMINPMAGIC) {
 			DPRINT_EVENTS("poll: OUT OF SYNC in shm input !\n");
 			priv->inputoffset = 0;
@@ -171,18 +165,22 @@ static int GII_memory_poll(struct gii_source *src)
 
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
-		rc |= 1 << ev.any.type;
+		/* rc |= 1 << ev.any.type; */
 
-		if (priv->inputoffset >= (signed)(INPBUFSIZE - sizeof(gii_event)
+		if (priv->inputoffset >= (INPBUFSIZE - sizeof(gii_event)
 		    - sizeof(priv->inputbuffer->writeoffset) - 10))
 		{
 			DPRINT_EVENTS("poll: reset inputoffset\n");
 			priv->inputoffset = 0;
 		}
+
+		DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
+			priv->inputbuffer->buffer, priv->inputoffset,
+			priv->inputbuffer->writeoffset);
 	}
 
 	DPRINT_EVENTS("poll: done with %i\n", rc);
-	return rc;
+	return GGI_OK;
 }
 
 static int GII_sendevent(struct gii_source *src, gii_event *ev)
@@ -204,7 +202,7 @@ static int GII_sendevent(struct gii_source *src, gii_event *ev)
 		ev, size);
 	priv->inputbuffer->writeoffset += size;
 
-	if (priv->inputbuffer->writeoffset >= (signed)(INPBUFSIZE
+	if (priv->inputbuffer->writeoffset >= (INPBUFSIZE
 		- sizeof(gii_event)
 		- sizeof(priv->inputbuffer->writeoffset) - 10))
 	{
