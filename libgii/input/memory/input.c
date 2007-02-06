@@ -100,12 +100,10 @@ enum memtype {
 			   corresponding to keyfile see ftok */
 };
 
-#if 0
 struct inpbuffer {
-	int writeoffset;
-	int visx,visy,virtx,virty,frames,visframe,type;
+	int writeoffset; /* We should lock access to that one... */
+	char buffer[1];  /* This index will be used "overflowing" */
 };
-#endif
 
 typedef struct memory_priv {
 	uint32_t         nerve;
@@ -114,8 +112,7 @@ typedef struct memory_priv {
 	enum memtype memtype;
 	char *memptr;
 	int inputoffset;
-	int writeoffset; /* We should lock access to that one... */
-	char *buffer;	/* This index will be used "overflowing" */
+	struct inpbuffer *inputbuffer;
 
 #ifdef HAVE_SHM
 	int shmid;
@@ -153,30 +150,38 @@ static int GII_memory_poll(struct gii_source *src)
 	
 	DPRINT_EVENTS("GII_memory_poll(%p) called\n", src);
 	
-	while (priv->inputoffset != priv->writeoffset) {
-		if (priv->buffer[priv->inputoffset++] != MEMINPMAGIC) {
+	DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
+		priv->inputbuffer->buffer, priv->inputoffset,
+		priv->inputbuffer->writeoffset);
+	while (priv->inputoffset != priv->inputbuffer->writeoffset) {
+		DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
+			priv->inputbuffer->buffer, priv->inputoffset,
+			priv->inputbuffer->writeoffset);
+		if (priv->inputbuffer->buffer[priv->inputoffset++] != MEMINPMAGIC) {
 			DPRINT_EVENTS("poll: OUT OF SYNC in shm input !\n");
 			priv->inputoffset = 0;
 			return GGI_OK;
 		}
 
-		DPRINT_MISC("poll: copy event from %p size 0x%x\n",
-			&(priv->buffer[priv->inputoffset]),
-			(size_t)(priv->buffer[priv->inputoffset]));
-		memcpy(&ev, &(priv->buffer[priv->inputoffset]),
-			(size_t)(priv->buffer[priv->inputoffset]));
+		DPRINT_EVENTS("poll: copy event from %p size 0x%x\n",
+			&(priv->inputbuffer->buffer[priv->inputoffset]),
+			(size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
+		memcpy(&ev, &(priv->inputbuffer->buffer[priv->inputoffset]),
+			(size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
 
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
 		rc |= 1 << ev.any.type;
 
 		if (priv->inputoffset >= (signed)(INPBUFSIZE - sizeof(gii_event)
-		    - sizeof(priv->writeoffset) - 10))
+		    - sizeof(priv->inputbuffer->writeoffset) - 10))
 		{
+			DPRINT_EVENTS("poll: reset inputoffset\n");
 			priv->inputoffset = 0;
 		}
 	}
 
+	DPRINT_EVENTS("poll: done with %i\n", rc);
 	return rc;
 }
 
@@ -187,19 +192,27 @@ static int GII_sendevent(struct gii_source *src, gii_event *ev)
 
 	DPRINT_EVENTS("GII_sendevent(%p,%p) called\n", src, ev);
 
-	priv->buffer[priv->writeoffset++] = MEMINPMAGIC;
-	DPRINT_EVENTS("sendevent: copy event to %p size 0x%lx\n",
-		&(priv->buffer[priv->writeoffset]), size);
-	memcpy(&(priv->buffer[priv->writeoffset]), ev, size);
-	priv->writeoffset += size;
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset++] = MEMINPMAGIC;
+	DPRINT_EVENTS("sendevent: priv->buffer %p, writeoffset 0x%x\n",
+			priv->inputbuffer->buffer,
+			priv->inputbuffer->writeoffset);
 
-	if (priv->writeoffset >= (signed)(INPBUFSIZE
-		- sizeof(gii_event) - sizeof(priv->writeoffset) - 10))
+	DPRINT_EVENTS("sendevent: copy event to %p size 0x%lx\n",
+		&(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]),
+		size);
+	memcpy(&(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]),
+		ev, size);
+	priv->inputbuffer->writeoffset += size;
+
+	if (priv->inputbuffer->writeoffset >= (signed)(INPBUFSIZE
+		- sizeof(gii_event)
+		- sizeof(priv->inputbuffer->writeoffset) - 10))
 	{
-		priv->writeoffset = 0;
+		DPRINT_EVENTS("reset priv->writeoffset\n");
+		priv->inputbuffer->writeoffset = 0;
 	}
 	/* "break"-symbol */
-	priv->buffer[priv->writeoffset] = MEMINPMAGIC - 1;
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset] = MEMINPMAGIC - 1;
 
 	return 0;
 }
@@ -308,7 +321,6 @@ int GIIdl_memory(struct gii_source *src,
 			DPRINT("shmat at %p.\n", priv->memptr);
 			if (priv->memptr != (void *)-1) {
 				priv->memtype = MT_SHMID;
-				//priv->memptr += sizeof(struct inpbuffer);
 			}
 		} else if (strncmp(args, "keyfile:", 8) == 0) {
 			unsigned int size;
@@ -327,7 +339,6 @@ int GIIdl_memory(struct gii_source *src,
 			DPRINT("shmat at %p.\n", priv->memptr);
 			if (priv->memptr != (void *)-1) {
 				priv->memtype = MT_SHMID;
-				//priv->memptr += sizeof(struct inpbuffer); 
 			}
 		}
 #endif	/* HAVE_SHM */
@@ -346,7 +357,8 @@ int GIIdl_memory(struct gii_source *src,
 		free(priv);
 		return GGI_ENOMEM;
 	}
-	priv->buffer = priv->memptr;
+
+	priv->inputbuffer = priv->memptr;
 	src->priv = priv;
 	
 	src->ops.poll = GII_memory_poll;
