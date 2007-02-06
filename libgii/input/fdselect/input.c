@@ -396,7 +396,7 @@ GII_fd_poll(struct gii_source *src)
 		if (priv->notify == NOTIFY_SET)
 			ggBroadcast(src->module.channel,
 				GII_FDSELECT_READY_FDSET, &fdset);
-		post_event(src, 0, fd->fd);
+		post_event(src, 0, fd_ready.fd);
 	}
 
 	return GGI_OK;
