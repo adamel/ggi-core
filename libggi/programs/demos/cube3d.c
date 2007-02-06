@@ -94,7 +94,7 @@ static void usage(const char *prog)
 {
 	fprintf(stderr, "Usage:\n\n"
 		"%s [[-slavex,slavey] [program]]* \n\n"
-		"Example: %s -320,200 nixterm -160,100 ./demo", prog,
+		"Example: %s -320,200 nixterm -160,100 ./demo\n", prog,
 		prog);
 	exit(EXIT_FAILURE);
 }
