@@ -143,7 +143,6 @@ static int GII_memory_poll(struct gii_source *src)
 {
 	memory_priv *priv = MEMORY_PRIV(src);
 	gii_event ev;
-	int rc = GGI_OK;
 	
 	DPRINT_EVENTS("GII_memory_poll(%p) called\n", src);
 	
@@ -154,7 +153,7 @@ static int GII_memory_poll(struct gii_source *src)
 		if (priv->inputbuffer->buffer[priv->inputoffset++] != MEMINPMAGIC) {
 			DPRINT_EVENTS("poll: OUT OF SYNC in shm input !\n");
 			priv->inputoffset = 0;
-			return GGI_OK;
+			return GII_OP_POLLAGAIN;
 		}
 
 		DPRINT_EVENTS("poll: copy event from %p size 0x%x\n",
@@ -165,7 +164,6 @@ static int GII_memory_poll(struct gii_source *src)
 
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
-		/* rc |= 1 << ev.any.type; */
 
 		if (priv->inputoffset >= (INPBUFSIZE - sizeof(gii_event)
 		    - sizeof(priv->inputbuffer->writeoffset) - 10))
@@ -179,8 +177,8 @@ static int GII_memory_poll(struct gii_source *src)
 			priv->inputbuffer->writeoffset);
 	}
 
-	DPRINT_EVENTS("poll: done with %i\n", rc);
-	return GGI_OK;
+	DPRINT_EVENTS("poll: done\n");
+	return GII_OP_DONE;
 }
 
 static int GII_sendevent(struct gii_source *src, gii_event *ev)
