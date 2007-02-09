@@ -99,7 +99,7 @@ enum memtype {
 
 struct inpbuffer {
 	unsigned int writeoffset; /* We should lock access to that one... */
-	char buffer[1];  /* This index will be used "overflowing" */
+	unsigned char buffer[1];  /* This index will be used "overflowing" */
 };
 
 typedef struct memory_priv {
