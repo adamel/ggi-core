@@ -495,6 +495,7 @@ GIIdl_fdselect(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
+	src->priv = priv;
 	GG_LIST_INIT(&priv->fds);
 
 	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
@@ -524,8 +525,6 @@ GIIdl_fdselect(struct gii_source *src,
 		priv->notify = NOTIFY_SET;
 	else
 		priv->notify = NOTIFY_FD;
-
-	src->priv = priv;
 
 	src->ops.poll  = GII_fd_poll;
 	src->ops.close = GII_fd_close;
