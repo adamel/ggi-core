@@ -63,9 +63,6 @@ giifunc_dlinit GIIdl_file;
 #ifdef BUILTIN_INPUT_IPAQ_TS
 giifunc_dlinit GIIdl_ipaq;
 #endif
-#ifdef BUILTIN_INPUT_IPC
-giifunc_dlinit GIIdl_ipc;
-#endif
 #ifdef BUILTIN_INPUT_KII
 giifunc_dlinit GIIdl_kii;
 #endif
@@ -166,9 +163,6 @@ static struct target _targets[] = {
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
 	{ "input-ipaq-touchscreen",   &GIIdl_ipaq },
-#endif
-#ifdef BUILTIN_INPUT_IPC
-	{ "input-ipc",                &GIIdl_ipc },
 #endif
 #ifdef BUILTIN_INPUT_KII
 	{ "input-kii",                &GIIdl_kii },

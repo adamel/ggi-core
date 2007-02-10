@@ -29,10 +29,6 @@ if BUILTIN_INPUT_IPAQ_TS
 builtins_libs += ${inputdir}/ipaq_touchscreen/libipaq_touchscreen.la
 endif
 
-if BUILTIN_INPUT_IPC
-builtins_libs += ${inputdir}/ipc/libipc.la
-endif
-
 if BUILTIN_INPUT_KII
 builtins_libs += ${inputdir}/kii/libkii.la
 endif

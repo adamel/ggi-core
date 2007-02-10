@@ -48,7 +48,6 @@ build_aa_input="auto"
 build_fdselect_input="auto"
 build_file_input="auto"
 build_kii_input="auto"
-build_ipc_input="auto"
 build_memory_input="auto"
 build_mouse_input="auto"
 build_null_input="auto"
@@ -154,9 +153,6 @@ build_fdselect_input=$enableval)
 AC_ARG_ENABLE(file,
 [  --disable-file          don't build the file inputlib],
 build_file_input=$enableval)
-AC_ARG_ENABLE(ipc,
-[  --enable-ipc            build the ipc inputlib],
-build_ipc_input=$enableval)
 AC_ARG_ENABLE(ipaq_ts,
 [  --disable-ipaq_ts       don't build the ipaq touchscreen inputlib],
 build_ipaq_ts_input=$enableval)
@@ -616,21 +612,21 @@ if test "x$ac_cv_header_sys_ioctl_h" != "xyes"; then
 	build_spaceorb_input="no"
 fi
 
-if test "x$ac_cv_header_sys_shm_h" != "xyes"; then
-	build_ipc_input="no"
-fi
+#if test "x$ac_cv_header_sys_shm_h" != "xyes"; then
+#	build_ipc_input="no"
+#fi
+#
+#if test "x$ac_cv_header_sys_socket_h" != "xyes"; then
+#	build_ipc_input="no"
+#fi
 
-if test "x$ac_cv_header_sys_socket_h" != "xyes"; then
-	build_ipc_input="no"
-fi
+#if test "x$ac_cv_header_sys_types_h" != "xyes"; then
+#	build_ipc_input="no"
+#fi
 
-if test "x$ac_cv_header_sys_types_h" != "xyes"; then
-	build_ipc_input="no"
-fi
-
-if test "x$ac_cv_header_sys_un_h" != "xyes"; then
-	build_ipc_input="no"
-fi
+#if test "x$ac_cv_header_sys_un_h" != "xyes"; then
+#	build_ipc_input="no"
+#fi
 
 if test "x$ac_cv_header_termios_h" != "xyes"; then
 	build_spaceorb_input="no"
@@ -743,11 +739,6 @@ GGI_CHECK_TARGET(input-file, build_file_input,
 GGI_CHECK_TARGET(input-ipaq-ts, build_ipaq_ts_input,
 		INPUTSUBDIRS, INPUTMODULES, ipaq_touchscreen, ipaq_touchscreen.la,
 		BUILTIN_INPUT_IPAQ_TS)
-
-
-GGI_CHECK_TARGET(input-ipc, build_ipc_input,
-		INPUTSUBDIRS, INPUTMODULES, ipc, ipc.la,
-		BUILTIN_INPUT_IPC)
 
 
 GGI_CHECK_TARGET(input-kii, build_kii_input,
@@ -1032,7 +1023,6 @@ input/cocoa/Makefile
 input/directx/Makefile
 input/fdselect/Makefile
 input/file/Makefile
-input/ipc/Makefile
 input/ipaq_touchscreen/Makefile
 input/kii/Makefile
 input/linux_evdev/Makefile

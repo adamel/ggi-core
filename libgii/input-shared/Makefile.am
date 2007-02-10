@@ -8,7 +8,6 @@ EXTRA_LTLIBRARIES = \
 	fdselect.la \
 	file.la \
 	ipaq_touchscreen.la \
-	ipc.la \
 	kii.la \
 	linux_evdev.la \
 	linux_joy.la \
@@ -69,12 +68,6 @@ ipaq_touchscreen_la_SOURCES =
 ipaq_touchscreen_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/ipaq_touchscreen/EXPSYMS
-
-ipc_la_LIBADD = ${top_builddir}/input/ipc/libipc.la ${libgii}
-ipc_la_SOURCES =
-ipc_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
-	-shared -module -no-undefined -avoid-version \
-	-export-symbols ${top_srcdir}/input/ipc/EXPSYMS
 
 kii_la_LIBADD = ${top_builddir}/input/kii/libkii.la ${libgii}
 kii_la_SOURCES =
