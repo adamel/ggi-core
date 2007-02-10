@@ -17,6 +17,9 @@ Description
 Uses an input buffer of `INPBUFSIZE` (default is 8192 bytes)
 at the start of the specified memory area.
 
+input-memory is used by libggi's :man:`display-memory(7)` and
+:man:`display-ipc(7)`. It is also usable as standalone input-target.
+
 Options
 -------
 
