@@ -1,4 +1,4 @@
-.TH "input-memory" 7 "2007-01-31" "libgii-current" GGI
+.TH "input-memory" 7 "2007-02-10" "libgii-current" GGI
 .SH NAME
 \fBinput-memory\fR : Input from buffer in main memory
 .SH SYNOPSIS
@@ -10,6 +10,9 @@ input-memory: shmid:<sid> | keyfile:<size>:<id>:<fname> | pointer
 .SH DESCRIPTION
 Uses an input buffer of \fBINPBUFSIZE\fR (default is 8192 bytes)
 at the start of the specified memory area.
+
+input-memory is used by libggi's \f(CWdisplay-memory(7)\fR and
+\f(CWdisplay-ipc(7)\fR. It is also usable as standalone input-target.
 .SH OPTIONS
 .TP
 \f(CWshmid:<sid>\fR
