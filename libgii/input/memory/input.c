@@ -39,6 +39,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <limits.h>
 
 static const char* driver  = "input-memory";
 static const char* version = "0.1.0";
@@ -123,7 +124,7 @@ typedef struct memory_priv {
 
 #define MEMINPMAGIC	'M'
 #define INPBUFSIZE	8192
-
+#define MINIMUM_BUFSIZE	300 /* Actually this is 262, but for safety... */
 
 #if defined(HAVE_SHM) && !defined(HAVE_SYS_SHM_H) && defined(HAVE_WINDOWS_H)
 
@@ -271,6 +272,7 @@ int GIIdl_memory(struct gii_source *src,
 {
 	memory_priv *priv;
 	gg_option options[NUM_OPTS];
+	int err = GGI_OK;
 
 	DPRINT_LIBS("GIIdl_memory(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -301,7 +303,6 @@ int GIIdl_memory(struct gii_source *src,
 	}
 
 	priv->memtype = MT_NOTHING;
-	priv->bufsize = INPBUFSIZE;
 
 	priv->origin = giiAddDevice(src,&devinfo,NULL);
 	if (priv->origin == 0) {
@@ -352,13 +353,23 @@ int GIIdl_memory(struct gii_source *src,
 			priv->memtype = MT_EXTERN;
 	}
 
-	priv->bufsize = strtoul(options[OPT_SIZE].result, NULL, 10);
-	if (priv->bufsize == 0) priv->bufsize = INPBUFSIZE;
+	priv->bufsize = strtoul(options[OPT_SIZE].result, NULL, 0);
+	if (priv->bufsize == 0 || priv->bufsize == ULONG_MAX) {
+		DPRINT("invalid size argument\n");
+		err = GGI_EARGINVAL;
+		goto out;
+	}
+	if (priv->bufsize < MINIMUM_BUFSIZE) {
+		DPRINT("size too small. see input-memory(7) manpage "
+			"for more information.\n");
+		err = GGI_EARGINVAL;
+		goto out;
+	}
 
 	if (priv->memptr == NULL) {
 		DPRINT("no input memory available\n");
-		free(priv);
-		return GGI_ENOMEM;
+		err = GGI_ENOMEM;
+		goto out;
 	}
 
 	priv->inputbuffer = priv->memptr;
@@ -370,10 +381,15 @@ int GIIdl_memory(struct gii_source *src,
 	
 	if (giiSetNerveTick(src, &priv->nerve, 0) < 0) {
 		DPRINT_EVENTS("could not register my nerve\n");
-		return GGI_ENODEVICE;
+		err = GGI_ENODEVICE;
+		goto out;
 	}
 	
 	DPRINT_LIBS("input-memory fully up\n");
 
-	return 0;
+	return GGI_OK;
+
+out:
+	GII_memory_close(src);
+	return err;
 }
