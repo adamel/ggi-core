@@ -47,13 +47,13 @@ Options
     applications calling `giiOpen`).
 
 ``size``
-    specifies the size of the (shared) memory. The default size is
-    8192 bytes. If the size is invalid, then the default size is
-    used as fallback value. An invalid size is something not
-    convertable via ``strtoul(3)``.
+    specifies the size of the (shared) memory. If this option
+    is not given, then The default size of 8192 bytes are used.
+    Minimum size are 300 bytes to be functional.
 
 .. important::
 
-    If you specify a memory area to use - be sure it's big enough as
-    no checks can or will be made that a certain mode fits into it.
+    Be sure the specified memory area is larger or equal the
+    given size as no checks can or will be made that a certain
+    event fits into it.
 
