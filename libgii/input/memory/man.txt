@@ -8,7 +8,8 @@ Synopsis
 
 ::
 
-  input-memory: shmid:<sid> | keyfile:<size>:<id>:<fname> | pointer
+  input-memory: [-size=<bufsize>]
+		shmid:<sid> | keyfile:<size>:<id>:<fname> | pointer
 
 
 Description
@@ -44,6 +45,12 @@ Options
 ``pointer``
     use the memory pointed to by :p:`argptr` (only available to
     applications calling `giiOpen`).
+
+``size``
+    specifies the size of the (shared) memory. The default size is
+    8192 bytes. If the size is invalid, then the default size is
+    used as fallback value. An invalid size is something not
+    convertable via ``strtoul(3)``.
 
 .. important::
 

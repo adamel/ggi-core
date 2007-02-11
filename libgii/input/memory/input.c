@@ -48,10 +48,12 @@ static const gg_option optlist[] =
 {
 	{ "input", "" },
 	{ "pointer", "" },
+	{ "size", "8192" },
 };
 
 #define OPT_INPUT	0
 #define OPT_POINTER	1
+#define OPT_SIZE	2
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
@@ -106,6 +108,7 @@ typedef struct memory_priv {
 	uint32_t         nerve;
 	uint32_t         origin;
 
+	size_t bufsize;
 	enum memtype memtype;
 	void *memptr;
 	unsigned int inputoffset;
@@ -165,7 +168,7 @@ static int GII_memory_poll(struct gii_source *src)
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
 
-		if (priv->inputoffset >= (INPBUFSIZE - sizeof(gii_event)
+		if (priv->inputoffset >= (priv->bufsize - sizeof(gii_event)
 		    - sizeof(priv->inputbuffer->writeoffset) - 10))
 		{
 			DPRINT_EVENTS("poll: reset inputoffset\n");
@@ -200,7 +203,7 @@ static int GII_sendevent(struct gii_source *src, gii_event *ev)
 		ev, size);
 	priv->inputbuffer->writeoffset += size;
 
-	if (priv->inputbuffer->writeoffset >= (INPBUFSIZE
+	if (priv->inputbuffer->writeoffset >= (priv->bufsize
 		- sizeof(gii_event)
 		- sizeof(priv->inputbuffer->writeoffset) - 10))
 	{
@@ -298,6 +301,7 @@ int GIIdl_memory(struct gii_source *src,
 	}
 
 	priv->memtype = MT_NOTHING;
+	priv->bufsize = INPBUFSIZE;
 
 	priv->origin = giiAddDevice(src,&devinfo,NULL);
 	if (priv->origin == 0) {
@@ -347,6 +351,9 @@ int GIIdl_memory(struct gii_source *src,
 		if (priv->memptr)
 			priv->memtype = MT_EXTERN;
 	}
+
+	priv->bufsize = strtoul(options[OPT_SIZE].result, NULL, 10);
+	if (priv->bufsize == 0) priv->bufsize = INPBUFSIZE;
 
 	if (priv->memptr == NULL) {
 		DPRINT("no input memory available\n");
