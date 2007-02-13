@@ -33,7 +33,6 @@
 
 
 #define INPBUFSIZE	8192
-#define MEMINPMAGIC	'M'
 
 #ifdef HAVE_SYS_SHM_H
 

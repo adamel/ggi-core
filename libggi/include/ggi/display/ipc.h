@@ -33,7 +33,6 @@
 
 
 #define INPBUFSIZE	8192
-#define MEMINPMAGIC	'M'
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 # ifdef HAVE_WINSOCK2_H
