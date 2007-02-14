@@ -296,7 +296,7 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 #if 0
 		label = macKeyCode;
 #else
-		label = toupper((unsigned char)macCharCodes);
+		label = toupper((uint8_t)macCharCodes);
 #endif
 		break;
 	}	/* switch */
@@ -674,7 +674,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyDown\n");
 
 				ev.any.type = evKeyPress;
-				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
+				transKeyQuartz2GII(&ev, macKeyCode,
+						macCharCodes, priv->modifiers);
 
 				giiPostEvent(src, &ev);
 				break;
@@ -683,7 +684,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyUp\n");
 
 				ev.any.type = evKeyRelease;
-				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
+				transKeyQuartz2GII(&ev, macKeyCode,
+						macCharCodes, priv->modifiers);
 
 				giiPostEvent(src, &ev);
 				break;
@@ -692,7 +694,8 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyRepeat\n");
 
 				ev.any.type = evKeyRepeat;
-				transKeyQuartz2GII(&ev, macKeyCode, macCharCodes, priv->modifiers);
+				transKeyQuartz2GII(&ev, macKeyCode,
+						macCharCodes, priv->modifiers);
 
 				giiPostEvent(src, &ev);
 				break;
@@ -700,44 +703,44 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 			case kEventRawKeyModifiersChanged:
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyModifiersChanged\n");
 
-				if (macKeyModifiers & kEventKeyModifierNumLockBit) {
+				if (macKeyModifiers & kEventKeyModifierNumLockMask) {
 					priv->modifiers |= GII_MOD_NUM;
 				} else {
 					priv->modifiers |= ~GII_MOD_NUM;
 				}
 #if 0
-				if (macKeyModifiers & kEventKeyModifierFnBit) {
+				if (macKeyModifiers & kEventKeyModifierFnMask) {
 					priv->modifiers |= GII_MOD_FN;
 				} else {
 					priv->modifiers |= ~GII_MOD_FN;
 				}
 #endif
-				if (macKeyModifiers & cmdKeyBit) {
+				if (macKeyModifiers & (1 << cmdKeyBit)) {
 					priv->modifiers |= GII_MOD_META;
 				} else {
 					priv->modifiers |= ~GII_MOD_META;
 				}
-				if ((macKeyModifiers & shiftKeyBit)
-				  || (macKeyModifiers & rightShiftKeyBit))
+				if ((macKeyModifiers & (1 << shiftKeyBit))
+				  || (macKeyModifiers & (1 << rightShiftKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_SHIFT;
 				} else {
 					priv->modifiers |= ~GII_MOD_SHIFT;
 				}
-				if (macKeyModifiers & alphaLockBit) {
+				if (macKeyModifiers & (1 << alphaLockBit)) {
 					priv->modifiers |= GII_MOD_CAPS;
 				} else {
 					priv->modifiers |= ~GII_MOD_CAPS;
 				}
-				if ((macKeyModifiers & optionKeyBit)
-				  || (macKeyModifiers & rightOptionKeyBit))
+				if ((macKeyModifiers & (1 << optionKeyBit))
+				  || (macKeyModifiers & (1 << rightOptionKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_ALT;
 				} else {
 					priv->modifiers |= ~GII_MOD_ALT;
 				}
-				if ((macKeyModifiers & controlKeyBit)
-				  || (macKeyModifiers & rightControlKeyBit))
+				if ((macKeyModifiers & (1 << controlKeyBit))
+				  || (macKeyModifiers & (1 << rightControlKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_CTRL;
 				} else {
