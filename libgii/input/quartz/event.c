@@ -706,45 +706,45 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				if (macKeyModifiers & kEventKeyModifierNumLockMask) {
 					priv->modifiers |= GII_MOD_NUM;
 				} else {
-					priv->modifiers |= ~GII_MOD_NUM;
+					priv->modifiers &= ~GII_MOD_NUM;
 				}
 #if 0
 				if (macKeyModifiers & kEventKeyModifierFnMask) {
 					priv->modifiers |= GII_MOD_FN;
 				} else {
-					priv->modifiers |= ~GII_MOD_FN;
+					priv->modifiers &= ~GII_MOD_FN;
 				}
 #endif
 				if (macKeyModifiers & (1 << cmdKeyBit)) {
 					priv->modifiers |= GII_MOD_META;
 				} else {
-					priv->modifiers |= ~GII_MOD_META;
+					priv->modifiers &= ~GII_MOD_META;
 				}
 				if ((macKeyModifiers & (1 << shiftKeyBit))
 				  || (macKeyModifiers & (1 << rightShiftKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_SHIFT;
 				} else {
-					priv->modifiers |= ~GII_MOD_SHIFT;
+					priv->modifiers &= ~GII_MOD_SHIFT;
 				}
 				if (macKeyModifiers & (1 << alphaLockBit)) {
 					priv->modifiers |= GII_MOD_CAPS;
 				} else {
-					priv->modifiers |= ~GII_MOD_CAPS;
+					priv->modifiers &= ~GII_MOD_CAPS;
 				}
 				if ((macKeyModifiers & (1 << optionKeyBit))
 				  || (macKeyModifiers & (1 << rightOptionKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_ALT;
 				} else {
-					priv->modifiers |= ~GII_MOD_ALT;
+					priv->modifiers &= ~GII_MOD_ALT;
 				}
 				if ((macKeyModifiers & (1 << controlKeyBit))
 				  || (macKeyModifiers & (1 << rightControlKeyBit)))
 				{
 					priv->modifiers |= GII_MOD_CTRL;
 				} else {
-					priv->modifiers |= ~GII_MOD_CTRL;
+					priv->modifiers &= ~GII_MOD_CTRL;
 				}
 				break;
 
