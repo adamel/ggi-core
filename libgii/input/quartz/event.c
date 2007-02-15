@@ -184,11 +184,6 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode,
 	case QUARTZ_PRINT:
 		symbol = label = GIIK_PrintScreen;
 		break;
-#if 0
-	case QUARTZ_SCROLLOCK:
-		symbol = label = GIIK_ScrollLock;
-		break;
-#endif
 
 	case QUARTZ_BACKQUOTE:
 		symbol = GIIUC_Circumflex;
@@ -200,56 +195,6 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode,
 	case QUARTZ_INSERT:
 		symbol = label = GIIK_Insert;
 		break;
-
-#if 0
-	case QUARTZ_LSHIFT:
-		symbol = GIIK_Shift;
-		label = GIIK_ShiftL;
-		break;
-
-#if 0
-	case QUARTZ_RSHIFT:
-		symbol = GIIK_Shift;
-		label = GIIK_ShiftR;
-		break;
-#endif
-
-	case QUARTZ_LCTRL:
-		symbol = GIIK_Ctrl;
-		label = GIIK_CtrlL;
-		break;
-
-#if 0
-	case QUARTZ_RCTRL:
-		symbol = GIIK_Ctrl;
-		label = GIIK_CtrlR;
-		break;
-#endif
-
-	case QUARTZ_LALT:
-		symbol = GIIK_Alt;
-		label = GIIK_AltL;
-		break;
-
-#if 0
-	case QUARTZ_RALT:
-		symbol = GIIK_Alt;
-		label = GIIK_AltR;
-		break;
-#endif
-
-	case QUARTZ_LMETA:
-		symbol = GIIK_Meta;
-		label = GIIK_MetaL;
-		break;
-
-#if 0
-	case QUARTZ_RMETA:
-		symbol = GIIK_Meta;
-		label = GIIK_MetaR;
-		break;
-#endif
-#endif
 
 	case QUARTZ_HOME:
 		symbol = label = GIIK_Home;
@@ -549,7 +494,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				ev.pmove.x = (int)mouse_winpos.x;
 				ev.pmove.y = (int)mouse_winpos.y;
 #endif
-
 				giiPostEvent(src, &ev);
 			} while (0);
 			break;
