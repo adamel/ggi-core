@@ -763,6 +763,10 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 	}
 	if (xev->state & Mod2Mask) modifiers |= GII_MOD_NUM;
 	if (xev->state & Mod3Mask) modifiers |= GII_MOD_ALTGR;
+	if (xev->state & Mod4Mask) {
+		modifiers |= GII_MOD_SUPER;
+		modifiers |= GII_MOD_HYPER;
+	}
 	if (xev->state & Mod5Mask) modifiers |= GII_MOD_SCROLL;
 	
 	if (GII_KTYP(sym) == GII_KT_MOD) {
