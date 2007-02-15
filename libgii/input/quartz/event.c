@@ -70,7 +70,8 @@ int GII_quartz_eventpoll(struct gii_source *src)
 
 
 
-static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCodes, uint32_t modifiers)
+static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode,
+			char macCharCodes, uint32_t modifiers)
 {
 	uint32_t symbol;
 	uint32_t label;
@@ -183,9 +184,11 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 	case QUARTZ_PRINT:
 		symbol = label = GIIK_PrintScreen;
 		break;
+#if 0
 	case QUARTZ_SCROLLOCK:
 		symbol = label = GIIK_ScrollLock;
 		break;
+#endif
 
 	case QUARTZ_BACKQUOTE:
 		symbol = GIIUC_Circumflex;
@@ -198,6 +201,7 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 		symbol = label = GIIK_Insert;
 		break;
 
+#if 0
 	case QUARTZ_LSHIFT:
 		symbol = GIIK_Shift;
 		label = GIIK_ShiftL;
@@ -244,6 +248,7 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 		symbol = GIIK_Meta;
 		label = GIIK_MetaR;
 		break;
+#endif
 #endif
 
 	case QUARTZ_HOME:
@@ -702,17 +707,55 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 			case kEventRawKeyModifiersChanged:
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyModifiersChanged\n");
+				priv->prev_modifiers = priv->modifiers;
+				ev.key.button = macCharCodes;
+
+				/* There is one event for each changing
+				 * modifier, even when multiple modifier
+				 * keys are pressed or released at the same
+				 * time. So once the changing modifier
+				 * has been handled, we abort with
+				 * 'break'.
+				 */
+				do {
 
 				if (macKeyModifiers & kEventKeyModifierNumLockMask) {
 					priv->modifiers |= GII_MOD_NUM;
 				} else {
 					priv->modifiers &= ~GII_MOD_NUM;
 				}
+				if ((priv->prev_modifiers & GII_MOD_NUM)
+				   != (priv->modifiers & GII_MOD_NUM))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Num;
+					ev.key.label = GIIK_NumLock;
+					if (priv->modifiers & GII_MOD_NUM) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
 #if 0
 				if (macKeyModifiers & kEventKeyModifierFnMask) {
 					priv->modifiers |= GII_MOD_FN;
 				} else {
 					priv->modifiers &= ~GII_MOD_FN;
+				}
+				if ((priv->prev_modifier & GII_MOD_FN)
+				   != (priv->modifier & GII_MOD_FN))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Fn;
+					ev.key.label = GIIK_Fn;
+					if (priv->modifiers & GII_MOD_FN) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
 				}
 #endif
 				if (macKeyModifiers & (1 << cmdKeyBit)) {
@@ -720,6 +763,20 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				} else {
 					priv->modifiers &= ~GII_MOD_META;
 				}
+				if ((priv->prev_modifiers & GII_MOD_META)
+				   != (priv->modifiers & GII_MOD_META))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Meta;
+					ev.key.label = GIIK_MetaL;
+					if (priv->modifiers & GII_MOD_META) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
 				if ((macKeyModifiers & (1 << shiftKeyBit))
 				  || (macKeyModifiers & (1 << rightShiftKeyBit)))
 				{
@@ -727,11 +784,39 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				} else {
 					priv->modifiers &= ~GII_MOD_SHIFT;
 				}
+				if ((priv->prev_modifiers & GII_MOD_SHIFT)
+				   != (priv->modifiers & GII_MOD_SHIFT))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Shift;
+					ev.key.label = GIIK_ShiftL;
+					if (priv->modifiers & GII_MOD_SHIFT) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
 				if (macKeyModifiers & (1 << alphaLockBit)) {
 					priv->modifiers |= GII_MOD_CAPS;
 				} else {
 					priv->modifiers &= ~GII_MOD_CAPS;
 				}
+				if ((priv->prev_modifiers & GII_MOD_CAPS)
+				   != (priv->modifiers & GII_MOD_CAPS))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Caps;
+					ev.key.label = GIIK_CapsLock;
+					if (priv->modifiers & GII_MOD_CAPS) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
 				if ((macKeyModifiers & (1 << optionKeyBit))
 				  || (macKeyModifiers & (1 << rightOptionKeyBit)))
 				{
@@ -739,6 +824,20 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				} else {
 					priv->modifiers &= ~GII_MOD_ALT;
 				}
+				if ((priv->prev_modifiers & GII_MOD_ALT)
+				   != (priv->modifiers & GII_MOD_ALT))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Alt;
+					ev.key.label = GIIK_AltL;
+					if (priv->modifiers & GII_MOD_ALT) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
 				if ((macKeyModifiers & (1 << controlKeyBit))
 				  || (macKeyModifiers & (1 << rightControlKeyBit)))
 				{
@@ -746,6 +845,22 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				} else {
 					priv->modifiers &= ~GII_MOD_CTRL;
 				}
+				if ((priv->prev_modifiers & GII_MOD_CTRL)
+				   != (priv->modifiers & GII_MOD_CTRL))
+				{
+					/* The modifier changed */
+					ev.key.sym = GIIK_Ctrl;
+					ev.key.label = GIIK_CtrlL;
+					if (priv->modifiers & GII_MOD_CTRL) {
+						ev.any.type = evKeyPress;
+					} else {
+						ev.any.type = evKeyRelease;
+					}
+					break;
+				}
+
+				} while(0);
+				giiPostEvent(src, &ev);
 				break;
 
 			default:

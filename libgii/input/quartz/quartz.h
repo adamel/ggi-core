@@ -39,7 +39,11 @@ enum quartz_devtype {
 
 typedef struct {
 	WindowRef theWindow;
+	/* Current modifier state. */
 	uint32_t modifiers;
+	/* Previous modifier state. Simplifies
+	 * detection of what actually happened. */
+	uint32_t prev_modifiers;
 	uint32_t origin[QZ_DEV_MAX];
 
 	EventHandlerRef windowHandler;
