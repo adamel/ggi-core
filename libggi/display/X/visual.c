@@ -594,8 +594,8 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 		if (inp == NULL) {
 			DPRINT_MISC("Unable to open xwin inputlib\n");
-			GGIclose(vis, dlh);
-			return GGI_ENODEVICE;
+			err = GGI_ENODEVICE;
+			goto out;
 		}
 
 		priv->inp = inp;
