@@ -73,5 +73,6 @@ typedef struct {
 } ggi_aa_priv;
 
 void _GGI_aa_freedbs(struct ggi_visual *vis);
+int GGI_aa_listener(void *arg, uint32_t flag, void *data);
 
 #endif /* _GGI_DISPLAY_AA_H */

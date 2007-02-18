@@ -161,6 +161,9 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		if (gii != NULL && STEM_HAS_API(vis->stem, gii)) {
 			priv->inp = ggOpenModule(gii, vis->stem,
 				"input-aa", NULL, NULL);
+			if (priv->inp != NULL) {
+				ggObserve(priv->inp->channel, GGI_aa_listener, vis);
+			}
 		}
 		if (priv->inp == NULL) {
 			DPRINT_MISC("display-aa: ggOpenModule failed\n");
