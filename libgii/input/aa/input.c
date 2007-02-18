@@ -34,9 +34,10 @@
 #include <ggi/gii-module.h>
 #include <ggi/gii-keyboard.h>
 #include <ggi/internal/gii_debug.h>
-//#include <ggi/input/aa.h>
 
 #include <aalib.h>
+#include <ggi/input/aa.h>
+
 
 static const char* driver  = "input-aa";
 static const char* version = "0.1.0";
@@ -58,6 +59,24 @@ typedef struct gii_aa_priv {
 /* Multiply screen coordinates by this to get image coordinates */
 #define AA_SCRMULT_X	2
 #define AA_SCRMULT_Y	2
+
+static int _gii_aa_controller(void *arg, uint32_t flag, void *data)
+{
+	struct gii_source *src = arg;
+	struct gii_aa_cmddata_setparam *setparam;
+	gii_aa_priv *priv = AA_PRIV(src);
+
+	switch (flag) {
+	case GII_CMDCODE_AASETPARAM:
+		setparam = (struct gii_aa_cmddata_setparam *)data;
+		priv->context = setparam->context;
+		break;
+	default:
+		return GGI_ENOFUNC;
+	}
+
+	return GGI_OK;
+}
 
 
 static void add_key_event(struct gii_source *src, unsigned int key,
@@ -177,7 +196,10 @@ GII_aa_poll(struct gii_source *src)
 
 	DPRINT_EVENTS("GII_aa_poll started\n");
 
-	if (!priv->context) return 0;
+	if (!priv->context) {
+		DPRINT_EVENTS("aa context not valid!\n");
+		return 0;
+	}
 
 	while ((aatype = aa_getevent(priv->context, 0)) != AA_NONE) {
 		DPRINT_EVENTS("got event 0x%x\n", aatype);
@@ -296,6 +318,8 @@ GIIdl_aa(struct gii_source *src,
 
 
 	giiSetNerveTick(src, &priv->nerve, 10);
+
+	ggSetController(src->module.channel, _gii_aa_controller);
 
 	DPRINT_MISC("input-aa fully up\n");
 
