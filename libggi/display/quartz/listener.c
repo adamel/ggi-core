@@ -35,19 +35,14 @@
 
 int GGI_quartz_listener(void *arg, uint32_t flag, void *data)
 {
-#if 0
 	struct ggi_visual *vis = arg;
-#endif
 
 	if (flag & GII_CMDCODE_RESIZE) {
 		struct gii_cmddata_resize *resize;
 
 		resize = (struct gii_cmddata_resize *)data;
 
-		/* todo: update priv structure here.
-		 *  Don't resize the window itself.
-		 *  This is libggiwmh's job.
-		 */
+		GGI_quartz_updateWindowContext(vis, 1);
 	}
 
 
