@@ -164,6 +164,7 @@ int ggiExtensionAttach(ggi_visual_t v, ggi_extid id)
 	ggi_extension *tmp = NULL;
 
 	DPRINT_CORE("ggiExtensionAttach(%p, %d) called\n", vis, id);
+	LIB_ASSERT(vis != NULL, "invalid visual");
 
 	if (HAVE_EXTENSIONS) {
 		FOREACH_EXTENSION(tmp) {
