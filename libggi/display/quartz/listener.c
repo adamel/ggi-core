@@ -45,6 +45,10 @@ int GGI_quartz_listener(void *arg, uint32_t flag, void *data)
 		GGI_quartz_updateWindowContext(vis, 1);
 	}
 
+	if (flag & GII_CMDCODE_QZWINCLOSE) {
+		/* unregister when window closes */
+		return 1;
+	}
 
 	return 0;
 }
