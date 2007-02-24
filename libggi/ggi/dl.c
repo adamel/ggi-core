@@ -195,7 +195,7 @@ ggi_dlhandle *_ggiAddExtDL(struct ggi_visual *vis, const void *conffilehandle,
 		return NULL;
 	}
 
-	dlh->name = strdup("");
+	dlh->name = strdup(api);
 	dlh->usecnt = 1;
 	dlh->type = GGI_DLTYPE_EXTENSION;
 	dlh->visual = vis;
