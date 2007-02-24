@@ -42,7 +42,7 @@ int GGI_quartz_listener(void *arg, uint32_t flag, void *data)
 
 		resize = (struct gii_cmddata_resize *)data;
 
-		GGI_quartz_updateWindowContext(vis, 1);
+		GGI_quartz_updateWindowContext(vis);
 	}
 
 	if (flag & GII_CMDCODE_QZWINCLOSE) {
