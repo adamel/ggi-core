@@ -31,6 +31,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/quartz.h>
 #include <ggi/input/quartz.h>
+#include "quartz.h"
 
 
 int GGI_quartz_listener(void *arg, uint32_t flag, void *data)
