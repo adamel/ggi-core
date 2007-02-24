@@ -713,7 +713,7 @@ List example
              np-> ...
                                              /* Delete. */
      while (GG_LIST_FIRST(&head) != NULL)
-             GG_LIST_REMOVE(LIST_FIRST(&head), entries);
+             GG_LIST_REMOVE(GG_LIST_FIRST(&head), entries);
      if (GG_LIST_EMPTY(&head))               /* Test for emptiness. */
              printf("nothing to do\n");
 
