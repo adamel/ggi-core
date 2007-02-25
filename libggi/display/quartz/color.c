@@ -30,7 +30,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "config.h"
 #include "quartz.h"
 #include <ggi/internal/ggi_debug.h>
 
