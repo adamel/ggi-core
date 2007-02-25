@@ -29,7 +29,6 @@
 #define _GG_INTERNAL_CLEANUP_H
 
 #include <ggi/gg.h>
-#include "config.h"
 
 int _gg_register_os_cleanup(void);
 void _gg_unregister_os_cleanup(void);
