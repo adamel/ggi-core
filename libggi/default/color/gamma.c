@@ -34,6 +34,7 @@
 #include <unistd.h>
 #endif
 
+#include "config.h"
 #include "color.h"
 #include <ggi/internal/ggi_debug.h>
 

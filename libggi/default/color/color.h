@@ -29,7 +29,6 @@
 #ifndef _LIBGGI_DEFAULT_COLOR_H
 #define _LIBGGI_DEFAULT_COLOR_H
 
-#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 ggifunc_mapcolor	GGI_color_PAL_mapcolor;
