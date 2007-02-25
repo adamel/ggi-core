@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "lin16lib.h"
 
 static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,

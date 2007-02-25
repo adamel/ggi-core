@@ -27,6 +27,7 @@
 
 #include <string.h>
 
+#include "config.h"
 #include "lin16lib.h"
 
 

@@ -32,6 +32,8 @@
 */
 
 #include <string.h>
+
+#include "config.h"
 #include "lin16lib.h"
 #include <ggi/internal/ggi_debug.h>
 

@@ -25,7 +25,6 @@
 ******************************************************************************
 */
 
-#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 ggifunc_putc		GGI_lin16_putc;
