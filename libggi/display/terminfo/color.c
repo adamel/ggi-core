@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "config.h"
 #include "TIvisual.h"
 
 #define GGI_COLOR_COMPONENT_TYPE uint16_t
