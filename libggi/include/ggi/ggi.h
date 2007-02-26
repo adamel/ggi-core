@@ -342,6 +342,10 @@ typedef struct {
 #define GGI_ACTYPE_WRITE	(1U<<1U)
 
 
+
+#define GGI_OBSERVE_VISUAL_OPENED 0
+#define GGI_OBSERVE_VISUAL_CLOSED 1
+
 /*
 ******************************************************************************
  LibGGI function definitions
