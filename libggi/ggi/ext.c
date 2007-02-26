@@ -246,5 +246,7 @@ int ggiIndicateChange(ggi_visual_t v, int whatchanged)
 		}
 	}
 
+	ggBroadcast(libggi->channel, whatchanged, vis);
+
 	return 0;
 }
