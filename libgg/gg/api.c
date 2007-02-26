@@ -389,6 +389,8 @@ ggNewStem(struct gg_api *api, ...)
                return NULL;
 
        for (n = 0, va_start(apis, api); api; api = va_arg(apis, void *)) {
+	       if (ggInitAPI(api) < 0)
+		       break;
 	       if (api->_realm == stem->_realm) {
 		       if (STEM_HAS_APIID(stem, api->id)) {
 			       /* The API is already registered and
@@ -403,6 +405,7 @@ ggNewStem(struct gg_api *api, ...)
 		       }
 	       }
                if (ggAttach(api, stem) < 0) {
+		       ggExitAPI(api);
 		       break;
                }
 	       /* needed in ggDelStem. */
@@ -418,6 +421,7 @@ ggNewStem(struct gg_api *api, ...)
        api = start;
        for (va_start(apis, api); api != end; api = va_arg(apis, void *)) {
                ggDetach(api, stem);
+               ggExitAPI(api);
        }
        va_end(apis);
 
@@ -472,6 +476,7 @@ ggDelStem(struct gg_stem *stem)
 				if (slot->_order == latest) {
 					api = ggGetAPIByID(i);
 					ggDetach(api, stem);
+					ggExitAPI(api);
 					goto next;
 				}
 			}
