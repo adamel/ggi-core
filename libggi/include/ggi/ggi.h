@@ -342,9 +342,10 @@ typedef struct {
 #define GGI_ACTYPE_WRITE	(1U<<1U)
 
 
-
-#define GGI_OBSERVE_VISUAL_OPENED 0
-#define GGI_OBSERVE_VISUAL_CLOSED 1
+#define GGI_OBSERVE_VISUAL_APILIST   1
+#define GGI_OBSERVE_VISUAL_ACCELSYNC 2
+#define GGI_OBSERVE_VISUAL_OPENED    3
+#define GGI_OBSERVE_VISUAL_CLOSED    4
 
 /*
 ******************************************************************************
