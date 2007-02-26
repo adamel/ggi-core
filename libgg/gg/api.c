@@ -180,21 +180,21 @@ ggExitAPI(struct gg_api *api)
 		DPRINT_API("! api \"%s\" is not installed.\n", api->name);
 		return GGI_ENOTALLOC;
 	}
-	
-	if(api->_stemcount) {
-		DPRINT_API("- api \"%s\" is still attached on %i stem(s).\n",
-			   api->name,
-			   api->_stemcount);
-		return GGI_EBUSY;
-	}
-	
-	
+
 	left = --api->_initcount;
 	if (left) {
 		DPRINT_API("- api \"%s\" has %i invocation left.\n", api->name, left);
 		return left;
 	}
 	
+	if(api->_stemcount) {
+		/* This indicates a user error... */
+		DPRINT_API("- aiee, api \"%s\" is still attached on %i stem(s).\n",
+			   api->name,
+			   api->_stemcount);
+		return GGI_EBUSY;
+	}
+
 	DPRINT_API("- really closing api \"%s\".\n", api->name);
 	
 	if (api->ops.exit)
