@@ -465,7 +465,7 @@ ggDelStem(struct gg_stem *stem)
 		if (STEM_HAS_APIID(stem, i)) {
 			slot = stem->_api_slots + i;
 			if (slot->_order && slot->_order > latest)
-				latest = i;
+				latest = slot->_order;
 		}
 	
 	/*  now detach all APIs in the reverse order  */
