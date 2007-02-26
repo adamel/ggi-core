@@ -73,6 +73,10 @@ struct gg_api * libgii = &_libgii;
 #define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii),struct gii_input*)
 #define GII_PRIV(stem) STEM_API_PRIV(stem,(&_libgii))
 
+#ifndef HAVE_CONFFILE
+extern const char const *_giibuiltinconf[];
+#endif
+
 /*
 ******************************************************************************
 **  Init/Exit
@@ -1351,7 +1355,8 @@ _giiInit(struct gg_api* api)
 			    DEBUG_ISSYNC ? "sync":"async",
 			    api->debug);
 	}
-	
+
+#ifdef HAVE_CONFFILE
 	/* if GII_CONFIG is set, use that */
 	str = getenv("GII_CONFIG");
 	if(str)
@@ -1389,7 +1394,20 @@ _giiInit(struct gg_api* api)
 	
 	DPRINT_CORE("! fatal error - could not find libgii config\n");
 	return GGI_ENOFILE;
-	
+#else
+	{
+		char arrayconf[40];
+		snprintf(arrayconf, sizeof(arrayconf),
+			"array@%p", (const void *)_giibuiltinconf);
+		l = ggLoadConfig(arrayconf, &api->config);
+		if (l == GGI_OK)
+			goto have_config;
+
+		DPRINT_CORE("! fatal error - "
+			"could not load builtin config\n");
+		return l;
+	}
+#endif
 	
 have_config:
 	
