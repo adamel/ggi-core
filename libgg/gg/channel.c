@@ -134,7 +134,7 @@ void
 ggDelObserver(struct gg_observer *observer)
 {
 	LIB_ASSERT(observer != NULL, "invalid observer\n");
-	DPRINT_MISC("ggDelObserver(observer=%p)\n", *observer);
+	DPRINT_MISC("ggDelObserver(observer=%p)\n", observer);
 
 	GG_LIST_REMOVE(observer, _others);
 	observer->cb = NULL;
