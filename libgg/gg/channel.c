@@ -117,7 +117,8 @@ ggObserve(struct gg_channel *channel, ggfunc_channel_observe_cb *cb, void *arg)
 	
 	DPRINT_MISC("ggObserve(channel=%p, cb=%p, arg=%p)\n", channel, cb, arg);
 	
-	if((observer = calloc(1, sizeof(*observer))) == NULL) {
+	observer = calloc(1, sizeof(*observer));
+	if (observer == NULL) {
 		DPRINT_MISC("! can not alloc mem for observer.\n");
 		return NULL;
 	}
@@ -153,7 +154,8 @@ ggBroadcast(struct gg_channel *channel, uint32_t flag, void *data)
 
 	for (curr = GG_LIST_FIRST(&(channel->observers));
 	     curr != NULL;
-	     curr = next) {
+	     curr = next)
+	{
 		next = GG_LIST_NEXT(curr, _others);
 		if (curr->cb(curr->arg, flag, data)) {
 			ggDelObserver(curr);
