@@ -292,6 +292,7 @@ struct ggi_visual *_ggiNewVisual(void)
 void _ggiDestroyVisual(struct ggi_visual *vis)
 {
 	_ggiCloseDL(vis, 1);
+	vis->stem = NULL;
 
 	if (LIBGGI_PAL(vis)) {
 		if (LIBGGI_PAL(vis)->priv) free(LIBGGI_PAL(vis)->priv);

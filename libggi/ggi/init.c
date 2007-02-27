@@ -412,7 +412,6 @@ int ggiClose(ggi_visual_t v)
 	
 	ggUnlock(_ggiVisuals.mutex);
 
-	vis->stem = NULL;
 	_ggiDestroyVisual(vis);
 	GGI_PRIV(v) = NULL;
 
