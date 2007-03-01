@@ -181,15 +181,6 @@ typedef struct ggi_dlhandle_l {
 	GG_SLIST_ENTRY(ggi_dlhandle_l) dllist;
 } ggi_dlhandle_l;
 
-typedef struct ggi_extension {
-	char name[32];
-	int id;
-	int initcount;
-	size_t size;
-	int (*paramchange)(struct ggi_visual*,int whatchanged);
-	GG_TAILQ_ENTRY(ggi_extension) extlist;
-} ggi_extension;
-
 typedef struct {
 	int   attachcount;
 	void *priv;

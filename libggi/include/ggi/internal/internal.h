@@ -197,10 +197,6 @@ __END_DECLS
 ******************************************************************************
 */
 
-#define LIBGGI_EXT(vis,extid)	((vis)->extlist[(extid)].priv)
-#define LIBGGI_EXTAC(vis,extid)	((vis)->extlist[(extid)].attachcount)
-#define LIBGGI_EXT_CHECK(vis, extid)	(((vis)->numknownext > (extid)) ? \
-						LIBGGI_EXT((vis), (extid)) : NULL)
 #define LIBGGI_FLAGS(vis)	((vis)->flags)
 #define LIBGGI_FD(vis)		((vis)->fd)
 
