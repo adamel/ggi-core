@@ -734,16 +734,16 @@ int main(int argc, char **argv)
 	/* Set it to a small 32 bit mode. 
 	 */
 	{
-		ggi_mode small;
-		small.frames = 1;
-		small.visible.x = 160;
-		small.visible.y = 40;
-		small.virt.x = 160;
-		small.virt.y = 40;
-		small.size.x = small.size.y = GGI_AUTO;
-		small.graphtype = GT_32BIT;
-		small.dpp.x = small.dpp.y = GGI_AUTO;
-		err = ggiSetMode(memvis, &small);
+		ggi_mode small_;
+		small_.frames = 1;
+		small_.visible.x = 160;
+		small_.visible.y = 40;
+		small_.virt.x = 160;
+		small_.virt.y = 40;
+		small_.size.x = small_.size.y = GGI_AUTO;
+		small_.graphtype = GT_32BIT;
+		small_.dpp.x = small_.dpp.y = GGI_AUTO;
+		err = ggiSetMode(memvis, &small_);
 	}
 		
 	/* Check for errors
