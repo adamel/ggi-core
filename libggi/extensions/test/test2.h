@@ -29,8 +29,8 @@
 int ggiTest2Init(void);
 int ggiTest2Exit(void);
 
-int ggiTest2Attach(ggi_visual_t vis);
-int ggiTest2Detach(ggi_visual_t vis);
+int ggiTest2Attach(struct gg_stem *);
+int ggiTest2Detach(struct gg_stem *);
 
-void ggiTest2PrintLocaldata(ggi_visual_t vis);
-void ggiTest2SetLocaldata  (ggi_visual_t vis,const char *content);
+void ggiTest2PrintLocaldata(struct gg_stem *);
+void ggiTest2SetLocaldata  (struct gg_stem *,const char *content);
