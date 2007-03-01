@@ -460,12 +460,12 @@ select_fds:
 		/*
 		  
 		If there is no timeout, only fds can generate
-		events. So if there is not fds to wait for, return 0
+		events. So if there is not fds to wait for, return -1
 		immediatly, instead of sleeping forever.
 		
 		*/
-		DPRINT_REACTOR("- hang condition. returning 0.\n");
-		return 0;
+		DPRINT_REACTOR("- hang condition. returning -1.\n");
+		return -1;
 	}
 	
 	ret = select(maxfd, &rfds, &wfds, NULL, ptv);
