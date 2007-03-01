@@ -468,6 +468,13 @@ select_fds:
 		return -1;
 	}
 	
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+	if (maxfd == 0) {
+		ggUSleep(ptv->tv_sec * 1000000UL + ptv->tv_usec);
+		ret = 0;
+	}
+	else
+#endif
 	ret = select(maxfd, &rfds, &wfds, NULL, ptv);
 	
 	if(ret < 0) {
