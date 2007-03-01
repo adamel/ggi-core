@@ -372,12 +372,6 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 	if (priv->freefb) priv->freefb(vis);
 
-	/* Exit any initialized helper libs if called from GGIopen. */
-	if (!GG_SLIST_EMPTY(&vis->extlib)) {
-		_ggiExitDL(vis, GG_SLIST_FIRST(&vis->extlib));
-		_ggiZapDL(vis, &GG_SLIST_FIRST(&vis->extlib));
-	}
-
 	if (priv->win != priv->parentwin) {
 		if (priv->win != 0) XDestroyWindow(priv->disp,priv->win);
 	}
