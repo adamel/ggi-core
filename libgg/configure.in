@@ -625,7 +625,7 @@ dnl Check if we need to build the "replace" convenience library
 
 if test -n "$gg_link_with_replace"; then
 	GGSUBDIRS="lib $GGSUBDIRS"
-	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
+	REPLACELIB="\${top_builddir}/gg/lib/libreplace.la"
 	AC_SUBST(REPLACELIB)
 fi
 
