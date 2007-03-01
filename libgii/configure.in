@@ -57,6 +57,7 @@ build_tele_input="auto"
 build_terminfo_input="auto"
 build_vnc_input="auto"
 build_x_input="auto"
+build_xdga_input="auto"
 
 
 dnl FreeBSD specific Targets
@@ -541,7 +542,8 @@ dnl includes (/usr/X11R6/include on most systems).
    AC_CHECK_LIB(X11, XOpenDisplay, foo=bar,
 		[build_x_input="no"
 		 no_x="yes"], [ $X_LIBS ])
-   AC_CHECK_HEADERS(X11/extensions/xf86dga.h, [], [],
+   AC_CHECK_HEADERS(X11/extensions/xf86dga.h,
+		[], [build_xdga_input="no"],
 		[#include <X11/Xlib.h>])
    CFLAGS="$cflags_old"
    CPPFLAGS="$cppflags_old"
@@ -553,7 +555,7 @@ dnl includes (/usr/X11R6/include on most systems).
 		XF86DGA_LIBS="-lXxf86dga_pic -lXext",
 		AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion,
 			XF86DGA_LIBS="-lXxf86dga -lXext",
-			,
+			build_xdga_input="no",
 			[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ]),
 		[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ])
 	if test -n "$XF86DGA_LIBS"; then
@@ -564,8 +566,7 @@ dnl includes (/usr/X11R6/include on most systems).
    fi
 fi
 AM_CONDITIONAL(INPUT_XF86DGA,
-	       test "$build_x_input" != no -a \
-			"x$ac_cv_header_X11_extensions_xf86dga_h" = "xyes")
+	       test "$build_x_input" != no -a "$build_xdga_input" != "no")
 
 build_ipaq_ts_input="no"
 if test "x$ac_cv_header_linux_h3600_ts_h" = "xyes"; then
