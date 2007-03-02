@@ -184,7 +184,7 @@ struct ggi_visual *_ggiNewVisual(void)
 {
 	struct ggi_visual *vis;
 
-	vis = malloc(sizeof(*vis));
+	vis = calloc(1, sizeof(*vis));
 	if (vis == NULL) return NULL;
 
 	vis->channel = ggNewChannel(vis, NULL);
