@@ -27,8 +27,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI__GII_H
-#define _GGI__GII_H
+#ifndef _GGI_GII_H
+#define _GGI_GII_H
 
 #include <ggi/gg-api.h>
 #include <ggi/gii-defs.h>
@@ -203,4 +203,4 @@ GIIAPIFUNC const char * giiGetConfDir(void);
 __END_DECLS
 
 
-#endif /*  _GGI__GII_H  */
+#endif /*  _GGI_GII_H  */

@@ -27,8 +27,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI__GII_EVENTS_H
-#define	_GGI__GII_EVENTS_H
+#ifndef _GGI_GII_EVENTS_H
+#define	_GGI_GII_EVENTS_H
 
 #include <ggi/system.h>
 
@@ -454,4 +454,4 @@ typedef union {
 
 } gii_event;
 
-#endif	/*  _GGI__GII_EVENTS_H  */
+#endif	/*  _GGI_GII_EVENTS_H  */

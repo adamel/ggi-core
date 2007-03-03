@@ -27,8 +27,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI__GII_MODULE_H
-#define _GGI__GII_MODULE_H
+#ifndef _GGI_GII_MODULE_H
+#define _GGI_GII_MODULE_H
 
 #include <ggi/gii.h>
 
@@ -221,4 +221,4 @@ static inline int giiSetNerveTick(struct gii_source * src, uint32_t *addr, unsig
 __END_DECLS
 
 
-#endif /*  _GGI__GII_MODULE_H  */
+#endif /*  _GGI_GII_MODULE_H  */

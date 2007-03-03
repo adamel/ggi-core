@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI__GII_KEYBOARD_H
-#define _GGI__GII_KEYBOARD_H
+#ifndef _GGI_GII_KEYBOARD_H
+#define _GGI_GII_KEYBOARD_H
 
 #define GII_KEY(typ,val)	(((typ) << 8) | (val))
 #define GII_KTYP(x)		((x) >> 8)
@@ -696,4 +696,4 @@
 #define GIIK_DeadTilde			GII_KEY(GII_KT_DEAD, GIIUC_Tilde)
 #define GIIK_DeadMacron			GII_KEY(GII_KT_DEAD, GIIUC_Macron)
 
-#endif /*  _GGI__GII_KEYBOARD_H  */
+#endif /*  _GGI_GII_KEYBOARD_H  */
