@@ -35,7 +35,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gg-api.h>
-#include <ggi/types.h>
+#include <ggi/ggi-types.h>
 #include <ggi/ggi-defs.h>
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
