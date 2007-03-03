@@ -70,7 +70,7 @@ static void Setup_Palette(void)
  * do an extensive test using about all graphics primitives LibGGI
  * knows.
  */
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	/* This is an enum holding the requested type of graphics mode.
 	 * See the mode setting code below for details.

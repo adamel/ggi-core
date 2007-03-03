@@ -595,7 +595,7 @@ static int mainmenu(void)
 }
 
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	const char *prog = argv[0];
 	ggi_mode mo;

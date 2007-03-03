@@ -504,7 +504,7 @@ int initGGI()
 
 #define DEV_NODE "/dev/tsraw"
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	int k, fd, err;
 	char dummychar;

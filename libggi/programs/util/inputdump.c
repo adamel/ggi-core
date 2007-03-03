@@ -754,7 +754,7 @@ static void usage(void)
 		"    -h --help\n\n");
 }
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 { 
 	char *prog;
 	char *target_str = NULL;

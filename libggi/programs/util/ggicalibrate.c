@@ -442,7 +442,7 @@ static int initGGI(void)
 	return 1;
 }
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	if (initGGI() < 0) {
 		printf("Unable to GGIinit\n");
