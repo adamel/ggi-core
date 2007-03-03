@@ -35,7 +35,7 @@
 #include <stdio.h>
 
 int
-main(int argc, char **argv)
+main(int argc, const char *argv[])
 {
 	ggi_visual_t vis = NULL;
 	ggi_mode mode;

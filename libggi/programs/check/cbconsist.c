@@ -297,7 +297,7 @@ static int mkmemvis(int i, const char **str,
 
 static const char optstring[] = "s:d:haftc";
 
-int main(int argc, char **argv)
+int main(int argc, char * const argv[])
 {
 	ggi_color color;
 	cbcstate s;

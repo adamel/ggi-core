@@ -476,7 +476,7 @@ static void checkallresolutions(void)
 	}
 }
 
-static void usage(char * s)
+static void usage(const char * s)
 {
 	printf("Usage: %s [options]\n"
 	       "     available options:\n"
@@ -509,10 +509,10 @@ static void usage(char * s)
 	exit(0);
 }
 
-int main(int argc, char **argv)
+int main(int argc, char * const argv[])
 {
 #ifdef HAVE_GETOPT
-	char * myself = argv[0];
+	const char * myself = argv[0];
 	int op;
 #endif
 	int longtest=0;

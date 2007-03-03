@@ -79,7 +79,7 @@ static inline int slow_drawbox(int x,int y,int w,int h)
 /* The main function. Draw boxes with two different methods from two different
  * processes.
  */
-int main(int argc, char *argv[])
+int main(int argc, const char *argv[])
 {
 	/* Loop counters and other helpers
 	 */

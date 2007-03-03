@@ -109,7 +109,7 @@ static void inform_mem(const char *info, long prev, long now, long allocprev, lo
 
 
 int
-main(int argc, char *argv[])
+main(int argc, const char *argv[])
 {
 	int i;
 	long binit, a_binit;

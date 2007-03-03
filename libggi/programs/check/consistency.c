@@ -578,7 +578,7 @@ static void list_tests(void)
 
 /* Parse arguments
  */
-static int parse_args(int argc,char **argv)
+static int parse_args(int argc, const char *argv[])
 {
 	int x,testnum;
 
@@ -662,7 +662,7 @@ static int setup_mode(void)
 /* The main function. Check arguments, then run the tests.
  */
 int
-main(int argc,char **argv)
+main(int argc, const char *argv[])
 {
 	int testnum;
 
