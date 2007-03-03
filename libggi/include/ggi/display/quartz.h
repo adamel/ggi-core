@@ -83,6 +83,7 @@ typedef struct {
 	struct gg_observer *observer;
 
 	int enableUserResize;
+	const char *windowtitle;
 } ggi_quartz_priv;
 
 
