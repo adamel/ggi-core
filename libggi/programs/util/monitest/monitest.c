@@ -263,7 +263,7 @@ static void moiree(ggi_visual_t _vis)
 
 #if 0	/* defined but not used */
 char *helptext = {
-	"GGI screntest program               \n"
+	"GGI screentest program               \n"
 	    "(c) H. Niemann, $Id$               \n"
 	    "h:   this help screen               \n"
 	    "q:   quit this testscreen           \n" ""
