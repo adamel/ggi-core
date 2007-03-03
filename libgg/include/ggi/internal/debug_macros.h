@@ -59,7 +59,7 @@
 #endif
 
 #define DMESSAGE(state, severity, level, field) do {                         \
-    if ((state&field) && ((state&DEBUG_LEVEL) >= level)) {                   \
+    if ((state&field) && ((int32_t)(state&DEBUG_LEVEL) >= level)) {          \
 	    va_list args;                                                    \
 	    fprintf(stderr, "[" DEBUG_NAMESPACE "] " severity);              \
 	    va_start(args, form);                                            \
