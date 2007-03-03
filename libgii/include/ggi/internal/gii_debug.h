@@ -51,8 +51,8 @@ static inline void DPRINT_MISC(const char *form,...)   { DPRINTIF(_giiDebug,DEBU
 static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_LIBS);   }
 static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_giiDebug,DEBUG_EVENTS); }
 
-static inline void DPRINT2_CORE(const char *form,...)   {}
-static inline void DPRINT2_EVENTS(const char *form,...) {}
+static inline void DPRINT2_CORE(const char *form,...)   { form = NULL; }
+static inline void DPRINT2_EVENTS(const char *form,...) { form = NULL; }
 
 __END_DECLS
 
