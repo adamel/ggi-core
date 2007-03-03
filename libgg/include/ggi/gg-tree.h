@@ -33,8 +33,8 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef	GG_TREE_H_
-#define	GG_TREE_H_
+#ifndef	_GGI_GG_TREE_H
+#define	_GGI_GG_TREE_H
 
 /*
  * This file defines data structures for different types of trees:
@@ -686,4 +686,4 @@ name##_RB_MINMAX(struct name *head, int val)				\
 	     (x) != NULL;						\
 	     (x) = name##_RB_NEXT(x))
 
-#endif	/* GG_TREE_H_ */
+#endif	/* _GGI_GG_TREE_H */

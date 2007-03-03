@@ -396,4 +396,3 @@ GGAPIFUNC gg_swartype ggGetSwarType(void);
 __END_DECLS
 
 #endif /* _GGI_GG_H */
-

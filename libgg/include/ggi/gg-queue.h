@@ -44,8 +44,8 @@
  *	@(#)queue.h	8.5 (Berkeley) 8/20/94
  */
 
-#ifndef	GG_QUEUE_H_
-#define	GG_QUEUE_H_
+#ifndef	_GGI_GG_QUEUE_H
+#define	_GGI_GG_QUEUE_H
 
 /*
  * This file defines five types of data structures: singly-linked lists,
@@ -548,4 +548,4 @@ struct {								\
 #define	GG_CIRCLEQ_NEXT(elm, field)	((elm)->field.cqe_next)
 #define	GG_CIRCLEQ_PREV(elm, field)	((elm)->field.cqe_prev)
 
-#endif	/* !GG_QUEUE_H_ */
+#endif	/* _GGI_GG_QUEUE_H */
