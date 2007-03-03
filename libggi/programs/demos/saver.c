@@ -572,7 +572,7 @@ static void blank_screen2(int interactive)
 
 /* Main function. Wait for timeout, then activate the saver.
  */
-int main(int argc, char *argv[])
+int main(int argc, const char *argv[])
 {
 	int ic, ic2, cnt;
 	uint32_t x;

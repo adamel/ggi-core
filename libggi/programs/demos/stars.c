@@ -89,7 +89,7 @@ myGetc(ggi_visual_t _vis)
 	return ev.key.sym;
 }
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	int i, quit = 0;
 	double fps = 0.0;

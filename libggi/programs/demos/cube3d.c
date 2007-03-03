@@ -569,7 +569,7 @@ static void highlight_face(Polygon3D * poly)
 	}
 }
 
-static int spawn_bg(char *what)
+static int spawn_bg(const char *what)
 {
 #ifdef HAVE_FORK
 	int pid;
@@ -655,7 +655,7 @@ static void CheckDB(Texture * tex)
 	}
 }
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	/* First we define a bunch of variables we will access throughout the
 	 * main() function. Most of them are pretty meaningless loop-counters

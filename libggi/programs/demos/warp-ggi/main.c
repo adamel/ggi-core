@@ -126,7 +126,7 @@ typedef void (func_warpfunc) (struct warp * w, int32_t xw, int32_t yw,
 
 /* main program	*/
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 	ggi_visual_t disp = NULL;
 	const ggi_directbuffer *dbuf = NULL;

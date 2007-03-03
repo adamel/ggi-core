@@ -364,7 +364,7 @@ static void RunSpinner(void)
 	printf(" %f fps\n", fps);
 }
 
-int main(int argc, char **argv)
+int main(int argc, const char *argv[])
 {
 
 	InitGraphics();
