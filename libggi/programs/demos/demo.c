@@ -1389,7 +1389,7 @@ no_mem_targ2:
 		ggiSetPalette(vis, 0, 1<<depth, pal);
 	}
 	if (!ggiGammaMax(vis, GGI_BM_TYPE_COLOR | GGI_BM_SUB_RED, &i, &i)) {
-		ggi_float gr, gb, gg;
+		double gr, gb, gg;
 		TestName("Gamma ");
 		waitabit();
 

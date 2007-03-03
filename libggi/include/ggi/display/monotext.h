@@ -92,9 +92,9 @@ typedef struct ggi_monotext_priv {
 
 	uint8_t *rgb_to_grey;	/* index = RGB 5:5:5 */
 
-	ggi_float red_gamma;
-	ggi_float green_gamma;
-	ggi_float blue_gamma;
+	double red_gamma;
+	double green_gamma;
+	double blue_gamma;
 
 	/* 2D operations on memory buffer */
 	struct ggi_visual_opdraw *mem_opdraw;

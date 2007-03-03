@@ -505,8 +505,8 @@ static int changeresmenu(void)
 			/* failed */
 			sprintf(bottom, "mode set failed");
 		} else {
-			if (ggiSetSimpleMode(vis, xres, yres, 1,
-					     graphtypes[gtindex]) != 0) {
+			
+			if (ggiSetMode(vis, &suggmode) != 0) {
 				fprintf(stderr, "Set may not fail!!\n");
 			} else {
 				sprintf(bottom, "mode set succeeded");

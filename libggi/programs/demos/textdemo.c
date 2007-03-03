@@ -90,8 +90,9 @@ int main(int argc, char *argv[])
 			exit(1);
 		}
 	}
-	if (ggiSetTextMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO,
-			   GGI_AUTO, GGI_AUTO, GT_TEXT16) != 0) {
+	ggiCheckTextMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO,
+			 GGI_AUTO, GGI_AUTO, GT_TEXT16, &mode);
+	if (ggiSetMode(vis, &mode) != 0) {
 		fprintf(stderr,
 			"%s: unable to set text mode, retrying with terminfo.\n",
 			argv[0]);
@@ -102,9 +103,9 @@ int main(int argc, char *argv[])
 				argv[0]);
 			exit(1);
 		}
-		if (ggiSetTextMode(vis, GGI_AUTO, GGI_AUTO,
-				   GGI_AUTO, GGI_AUTO,
-				   GGI_AUTO, GGI_AUTO, GT_TEXT16) != 0) {
+		ggiCheckTextMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO,
+				 GGI_AUTO, GGI_AUTO, GT_TEXT16, &mode);
+		if (ggiSetMode(vis, &mode) != 0) {
 			fprintf(stderr,
 				"%s: unable to set text mode, exiting.\n",
 				argv[0]);

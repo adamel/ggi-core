@@ -240,7 +240,8 @@ static void InitGraphics(void)
 
 	ggiSetFlags(disp, GGIFLAG_ASYNC);
 
-	if (ggiSetSimpleMode(disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
+	ggiCheckSimpleMode(disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT, &m);
+	if (ggiSetMode(disp, &m)) {
 		fail("Error switching to 8bpp mode.\n"
 		     "You may want to try using GGI_DISPLAY=\"tile:0,0,640,480,(palemu:auto)\" ./slimy\n"
 		     "if you think the problem is due to running on a truecolor-only target.\n");

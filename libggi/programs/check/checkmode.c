@@ -109,8 +109,8 @@ static void checkoneresolution(int j, int x, int y, int xvir, int yvir )
                         /* has illegally changed virt but succeeded */
 		} else if (setmod){
 			/*ggiFlush(vis); -- segfaults on the first test */
-			if (ggiSetGraphMode(vis,x,y,xvir,yvir,
-					    defaultgraphtypes[j])){
+			
+			if (ggiSetMode(vis, &suggest)) {
 				/* failed */
 				iswrong = 1;
 				printf("S");
