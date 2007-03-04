@@ -28,7 +28,7 @@
 #ifndef _GGI_INTERNAL_DLTYPES_H
 #define _GGI_INTERNAL_DLTYPES_H
 
-#include <ggi/types.h>
+#include <ggi/ggi-types.h>
 
 /*
 ******************************************************************************

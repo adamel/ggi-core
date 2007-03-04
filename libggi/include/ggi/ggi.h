@@ -35,6 +35,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gg-api.h>
+
 #include <ggi/ggi-types.h>
 #include <ggi/ggi-defs.h>
 
