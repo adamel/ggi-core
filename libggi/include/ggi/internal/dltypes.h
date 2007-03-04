@@ -62,7 +62,7 @@ typedef int (ggifunc_setmode)(struct ggi_visual *vis,ggi_mode *tm);
 typedef int (ggifunc_checkmode)(struct ggi_visual *vis,ggi_mode *tm);
 
 /* Flag settings */
-typedef int (ggifunc_setflags)(struct ggi_visual *vis,ggi_flags flags);
+typedef int (ggifunc_setflags)(struct ggi_visual *vis, uint32_t flags);
 
 /* Flushing the display
  */

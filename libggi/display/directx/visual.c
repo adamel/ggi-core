@@ -59,7 +59,7 @@ static const gg_option optlist[] = {
 
 
 static int
-GGI_directx_setflags(struct ggi_visual *vis, ggi_flags flags)
+GGI_directx_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	directx_priv *priv = GGIDIRECTX_PRIV(vis);
 

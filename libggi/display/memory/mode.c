@@ -387,7 +387,7 @@ int _GGI_memory_resetmode(struct ggi_visual *vis)
 	return 0;
 }
 
-int GGI_memory_setflags(struct ggi_visual *vis,ggi_flags flags)
+int GGI_memory_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */

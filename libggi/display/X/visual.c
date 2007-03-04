@@ -140,7 +140,7 @@ void GGI_X_gcchanged(struct ggi_visual *vis, int mask)
 	}
 }
 
-static int GGI_X_setflags(struct ggi_visual *vis, ggi_flags flags) {
+static int GGI_X_setflags(struct ggi_visual *vis, uint32_t flags) {
 	ggi_x_priv *priv;
 	priv = GGIX_PRIV(vis);
 	if ((LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC) && !(flags & GGIFLAG_ASYNC))

@@ -202,7 +202,7 @@ int GGI_vcsa_getmode(struct ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGI_vcsa_setflags(struct ggi_visual *vis, ggi_flags flags)
+int GGI_vcsa_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */

@@ -506,7 +506,7 @@ int GGI_tile_getmode(struct ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGI_tile_setflags(struct ggi_visual *vis,ggi_flags flags)
+int GGI_tile_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	struct multi_vis *elm;

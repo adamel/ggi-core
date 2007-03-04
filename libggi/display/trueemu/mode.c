@@ -358,7 +358,7 @@ int GGI_trueemu_resetmode(struct ggi_visual *vis)
 }
 
 
-int GGI_trueemu_setflags(struct ggi_visual *vis, ggi_flags flags)
+int GGI_trueemu_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 

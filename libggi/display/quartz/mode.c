@@ -722,7 +722,7 @@ int GGI_quartz_getmode(struct ggi_visual *vis, ggi_mode *mode)
 }	/* GGI_quartz_getmode */
 
 
-int GGI_quartz_setflags(struct ggi_visual *vis, ggi_flags flags)
+int GGI_quartz_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	ggi_quartz_priv *priv;
 

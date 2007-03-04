@@ -347,7 +347,7 @@ int GGI_suidkgi_getmode(struct ggi_visual *vis,ggi_mode *tm)
 }
 
 
-int GGI_suidkgi_setflags(struct ggi_visual *vis,ggi_flags flags)
+int GGI_suidkgi_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 

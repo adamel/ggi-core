@@ -417,7 +417,7 @@ int GGI_aa_getmode(struct ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGI_aa_setflags(struct ggi_visual *vis,ggi_flags flags)
+int GGI_aa_setflags(struct ggi_visual *vis, uint32_t flags)
 {
 	ggi_aa_priv *priv = AA_PRIV(vis);
 
