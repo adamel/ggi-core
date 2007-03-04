@@ -349,7 +349,7 @@ struct gg_api {
 	/*
 	**  Configuration handle.
 	*/
-	void *config;
+	struct gg_config *config;
 
 	/*
 	**  Number of stems on which this API is currently

@@ -10,7 +10,7 @@ static const char *configfile = "./test.conf";
 
 static void testcase1(const char *desc)
 {
-	void *cfg = NULL;
+	struct gg_config *cfg = NULL;
 	int err;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
@@ -32,7 +32,7 @@ static void testcase1(const char *desc)
 
 static void testcase2(const char *desc)
 {
-	void *cfg = NULL;
+	struct gg_config *cfg = NULL;
 	int n, err;
 	struct gg_target_iter match;
 
@@ -92,7 +92,7 @@ static void testcase2(const char *desc)
 
 static void testcase3(const char *desc)
 {
-	void *cfg = NULL;
+	struct gg_config *cfg = NULL;
 	int n, err;
 	struct gg_location_iter match;
 
