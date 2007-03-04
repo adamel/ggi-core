@@ -200,10 +200,11 @@ ggi_dlhandle *_ggiAddExtDL(struct ggi_visual *vis, const void *conffilehandle,
 	dlh->type = GGI_DLTYPE_EXTENSION;
 	dlh->visual = vis;
 
-	tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
-	tmp->handle = dlh;
-	if (!(dlret & GGI_DL_OPDISPLAY))
+	if (!(dlret & GGI_DL_OPDISPLAY)) {
+		tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
+		tmp->handle = dlh;
 		GG_SLIST_INSERT_HEAD(&vis->generic_ext, tmp, dllist);
+	}
 
 	tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 	tmp->handle = dlh;
