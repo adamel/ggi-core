@@ -998,13 +998,13 @@ Synopsis
 
 ::
 
-  int ggLoadConfig(const char *file, gg_config *config);
+  int ggLoadConfig(const char *file, struct gg_config **config);
 
-  void ggFreeConfig(gg_config config);
+  void ggFreeConfig(struct gg_config *config);
   
   struct gg_location_iter {
 	struct gg_iter iter;
-	const void * config;
+	struct gg_config * config;
 	const char * name;
 	char * location;
 	const char * symbol;
@@ -1015,7 +1015,7 @@ Synopsis
    
   struct gg_target_iter {
 	struct gg_iter iter;
-	void * config;
+	struct gg_config * config;
 	const char * input;
 	char * target;
 	char * options;
@@ -1141,7 +1141,7 @@ This code demonstrates how to get the first module init function
 accessible from a scope for a given name. It also shows how to use the
 libgg iterator scheme::
 
-  int openModule(gg_config cfg, const char * moduleName,
+  int openModule(struct gg_config *cfg, const char * moduleName,
 				const char * defaultSymbol) {
     struct gg_location_iter match;
     gg_scope scope;
@@ -1188,7 +1188,7 @@ cannot be deleted later if it is not remembered somewhere.  This next
 example shows how to list all targets and options specified by a
 string::
 
-  static void showAllTargets(void * cfg, const char * input)
+  static void showAllTargets(struct gg_config *cfg, const char * input)
   {
 	struct gg_target_iter match;
 	
@@ -1210,7 +1210,7 @@ This code shows how to use a builtin configuration::
 	NULL
   }
 
-  gg_config cfg = NULL;
+  struct gg_config *cfg = NULL;
 
   int loadInternalConfig() {
       static char s[32];
