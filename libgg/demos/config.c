@@ -3,7 +3,8 @@
 #include <string.h>
 
 
-static void test_match(void * cfg, int n, char **names)
+static void
+test_match(struct gg_config *cfg, int n, char **names)
 {
 	struct gg_location_iter match;
 
@@ -20,7 +21,8 @@ static void test_match(void * cfg, int n, char **names)
 
 }
 
-static void test_input(void * cfg, char * input)
+static void
+test_input(struct gg_config *cfg, char * input)
 {
 	struct gg_target_iter match;
 
@@ -39,9 +41,9 @@ static void test_input(void * cfg, char * input)
 
 }
 
-int main(int ac, char **av) {
-
-	void * cfg = NULL;
+int main(int ac, char **av)
+{
+	struct gg_config *cfg = NULL;
 
 	if (ac < 4) {
 		printf("usage: %s <config file> -input <input name>\n",av[0]);

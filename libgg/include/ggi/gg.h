@@ -213,11 +213,11 @@ GGAPIFUNC int ggControl(struct gg_channel *, uint32_t, void *);
 ******************************************************************************
 */
 
-typedef void *gg_config;
+struct gg_config;
 
-GGAPIFUNC int  ggLoadConfig(const char *file, gg_config *conf);
+GGAPIFUNC int  ggLoadConfig(const char *file, struct gg_config **conf);
 
-GGAPIFUNC void ggFreeConfig(gg_config);
+GGAPIFUNC void ggFreeConfig(struct gg_config *conf);
 
 struct gg_location_iter {
 	struct gg_iter       iter;
@@ -225,7 +225,7 @@ struct gg_location_iter {
 	/* These must be set by the caller before calling
 	 * ggConfigIterLocation
 	 */
-	gg_config            config;
+	struct gg_config     *config;
 	const char           *name;
 
 	/* Placeholders for results */
@@ -245,7 +245,7 @@ struct gg_target_iter {
 	/* These must be set by the caller before calling
 	 * ggConfigIterTarget
 	 */
-	gg_config             config;
+	struct gg_config      *config;
 	const char            *input;
 
 	/* Placeholders for results */

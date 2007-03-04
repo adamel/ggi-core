@@ -79,7 +79,7 @@ struct _gg_entry {
 	} _;
 };
 
-struct _gg_config {
+struct gg_config {
 	GG_SLIST_HEAD(_entry, _gg_entry) entries;
 	struct _gg_entry * last;
 #define IGNORE_DYNOBJ 0x01
@@ -94,19 +94,26 @@ struct _line_parser {
 	void            *_state;
 };
 
-static int parse_file_next(struct _line_parser * iter) {
-	if(fgets(iter->line, sizeof(iter->line), (FILE*)(iter->_state)) != NULL) {
+static int
+parse_file_next(struct _line_parser * iter)
+{
+	if(fgets(iter->line, sizeof(iter->line),
+		 (FILE*)(iter->_state)) != NULL) {
 		iter->lineno++;
 		return ITER_YIELD;
 	}
 	return ITER_DONE;
 }
 
-static void parse_file_done(struct _line_parser *iter) {
+static void
+parse_file_done(struct _line_parser *iter)
+{
 	fclose((FILE*)(iter->_state));
 }
 
-static int parse_file_init(struct _line_parser *iter, const char * filename) {
+static int
+parse_file_init(struct _line_parser *iter, const char * filename)
+{
 	FILE *file;
 	
 	file = fopen(filename, "r");
@@ -121,7 +128,9 @@ static int parse_file_init(struct _line_parser *iter, const char * filename) {
 }
 
 
-static int parse_array_next(struct _line_parser * iter) {
+static int
+parse_array_next(struct _line_parser * iter)
+{
 	char **array;
 
 	array = (char **)iter->_state;
@@ -134,18 +143,26 @@ static int parse_array_next(struct _line_parser * iter) {
 	return ITER_DONE;
 }
 
-static void parse_array_done(struct _line_parser *iter) {
+
+static void
+parse_array_done(struct _line_parser *iter)
+{
 	return;
 }
 
-static int parse_array_init(struct _line_parser *iter, char ** array) {
+
+static int
+parse_array_init(struct _line_parser *iter, char ** array)
+{
 	iter->_state = array;
 	iter->lineno = 0;
 	GG_ITER_PREPARE(iter, parse_array_next, parse_array_done);
 	return GGI_OK;
 }
 
-static int parse_string_next(struct _line_parser * iter) {
+static int
+parse_string_next(struct _line_parser * iter)
+{
 	char *s = iter->_state;
 	size_t l;
 	while(*s) {
@@ -166,16 +183,23 @@ static int parse_string_next(struct _line_parser * iter) {
 	return ITER_DONE;
 }
 
-static void parse_string_done(struct _line_parser *iter) {
+
+static void
+parse_string_done(struct _line_parser *iter)
+{
 	return;
 }
 
-static int parse_string_init(struct _line_parser *iter, char * buffer) {
+
+static int
+parse_string_init(struct _line_parser *iter, char * buffer)
+{
 	iter->_state = (void*)buffer;
 	iter->lineno = 0;
 	GG_ITER_PREPARE(iter, parse_string_next, parse_string_done);
 	return GGI_OK;
 }
+
 
 #define BETWEEN(x,a,b) (((x) >= (a)) && ((x) <= (b)))
 #define is_HTAB(c)     ((c) == 0x09)
@@ -185,11 +209,15 @@ static int parse_string_init(struct _line_parser *iter, char * buffer) {
 #define is_CHAR(c)     (((c) >= 0x21) && !is_WSP(c))
 
 
-/* Split a string into at most n words. Put 0 at the relevant places
-   and return the number of words */
-static int strsplit(char *s, char **r, int n)
+/*
+ * Split a string into at most n words. Put 0 at the relevant places
+ * and return the number of words.
+ */
+static
+int strsplit(char *s, char **r, int n)
 {
 	int seen = 0;
+
 	for (;;) {
 		while (is_WSP((uint8_t) * s)) s++;
 		if (*s == 0) break;
@@ -204,13 +232,17 @@ static int strsplit(char *s, char **r, int n)
 
 #define FREE(p) if (p != NULL) free(p)
 
-static int _doLoadFromFile(const char *filename,
-			   struct _gg_config *cfg, const char *oroot, int depth);
+static int
+_doLoadFromFile(const char *filename,
+		struct gg_config *cfg,
+		const char *oroot,
+		int depth);
 
 #define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
-static int _doLoad(struct _line_parser *lines, const char *filename,
-		   struct _gg_config *cfg, const char *oroot, int depth)
+static int
+_doLoad(struct _line_parser *lines, const char *filename,
+	struct gg_config *cfg, const char *oroot, int depth)
 {
 	char root[2048], *w[NWORDS], *c;
 	int n, l;
@@ -286,26 +318,26 @@ static int _doLoad(struct _line_parser *lines, const char *filename,
 			/* assume it is a target definition */
 
 			/* 
-			   If the first char is not @, then it is a
-			   dynamic module. This is not actually
-			   correct, since the scope loading process
-			   falls back to dlopen if other methods
-			   failed, so it is in fact possible to
-			   register a scope with a name looking like a
-			   path to a dynamic module. But we do not do
-			   that. And it is not too bad since this
-			   assumption is done internally to libgg, so
-			   the location are still opaque to other libs
-			   or programs.
+			 * If the first char is not @, then it is a
+			 * dynamic module. This is not actually
+			 * correct, since the scope loading process
+			 * falls back to dlopen if other methods
+			 * failed, so it is in fact possible to
+			 * register a scope with a name looking like a
+			 * path to a dynamic module. But we do not do
+			 * that. And it is not too bad since this
+			 * assumption is done internally to libgg, so
+			 * the location are still opaque to other libs
+			 * or programs.
 			*/
-			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0] != '@'){
+			if (cfg->parser_flags&IGNORE_DYNOBJ && w[1][0]!='@') {
 				DPRINT(" - ignoring dynobj %s\n", w[1]);
 				continue;
 			}
-			
+
 			if ((entry = calloc(1, sizeof(*entry))) == NULL)
 				goto module0;
-			
+
 			if ((entry->_.module.pattern = strdup(w[0])) == NULL)
 				goto module1;
 			entry->_.module.symbol = NULL;
@@ -383,8 +415,12 @@ alias0:
 	return GGI_OK;
 }
 
-static int _doLoadFromFile(const char *filename,
-			   struct _gg_config *cfg, const char *oroot, int depth) {
+
+static int
+_doLoadFromFile(const char *filename,
+		struct gg_config *cfg,
+		const char *oroot, int depth)
+{
 	int err;
 	struct _line_parser lines;
 	struct stat sb;
@@ -412,11 +448,15 @@ static int _doLoadFromFile(const char *filename,
 /*
  * array MUST end with NULL: { "line1", "line2", "line3", NULL }
  */
-static int _doLoadFromArray(char **array,
-			    struct _gg_config *cfg, const char *oroot, int depth) {
+static int
+_doLoadFromArray(char **array,
+		 struct gg_config *cfg,
+		 const char *oroot, int depth)
+{
 	int err;
 	char filename[64];
 	struct _line_parser lines;
+
 	snprintf(filename, sizeof(filename), "array@%p", (void *)array);
 	if ((err = parse_array_init(&lines, array)) != GGI_OK) {
 		DPRINT("! cannot initialize array parser\n");
@@ -428,11 +468,15 @@ static int _doLoadFromArray(char **array,
 /*
  * string must end with '\0'. Line separator is either LF or CR+LF
  */
-static int _doLoadFromString(char *string,
-			     struct _gg_config *cfg, const char *oroot, int depth) {
+static int
+_doLoadFromString(char *string,
+		  struct gg_config *cfg,
+		  const char *oroot, int depth)
+{
 	int err;
 	char filename[64];
 	struct _line_parser lines;
+
 	snprintf(filename, sizeof(filename), "string@%p", (void *)string);
 	if ((err = parse_string_init(&lines, string)) != GGI_OK) {
 		DPRINT("! cannot initialize string parser\n");
@@ -441,7 +485,10 @@ static int _doLoadFromString(char *string,
 	return _doLoad(&lines, filename, cfg, oroot, depth);
 }
 
-static void _dumpConfig(struct _gg_config *c) {
+
+static void
+_dumpConfig(struct gg_config *c)
+{
 	struct _gg_entry *e;
 	
 	GG_SLIST_FOREACH(e, &c->entries, entries)
@@ -463,22 +510,22 @@ static void _dumpConfig(struct _gg_config *c) {
 		}
 }
 
-int ggLoadConfig(const char *filename, gg_config *confptr)
-{
-	struct _gg_config *res;
-	struct _gg_config *tmp;
-	int ret;
 
+int
+ggLoadConfig(const char *filename, struct gg_config **confptr)
+{
+	struct gg_config *res, *tmp;
+	int ret;
 	void *ptr;
 
 	DPRINT("ggLoadConfig(\"%s\", %p)\n", filename, confptr);
 	
-	res = (struct _gg_config *) (*confptr);
+	res = *confptr;
 
 	/* res != NULL mostly comes from re-instantiating libg* again
 	 * w/o re-initializing the confhandles (= global variables)
 	 */
-	LIB_ASSERT(res == NULL, "res != NULL causes memory corruption later\n");
+	LIB_ASSERT(res==NULL, "res != NULL causes memory corruption later\n");
 
 	tmp = malloc(sizeof(*tmp));
 	if (tmp == NULL) {
@@ -519,15 +566,15 @@ int ggLoadConfig(const char *filename, gg_config *confptr)
 }
 
 
-void ggFreeConfig(gg_config cfg)
+void
+ggFreeConfig(struct gg_config *cfg)
 {
 	struct _gg_entry *entry;
-	struct _gg_config *_cfg = (struct _gg_config *)cfg;
-	
+		
 	DPRINT("ggFreeConfig(%p)\n", cfg);
 	
-	while ((entry = GG_SLIST_FIRST(&_cfg->entries))) {
-		GG_SLIST_REMOVE_HEAD(&_cfg->entries, entries);
+	while ((entry = GG_SLIST_FIRST(&cfg->entries))) {
+		GG_SLIST_REMOVE_HEAD(&cfg->entries, entries);
 		switch (entry->type) {
 		case GG_ENTRY_MODULE:
 			FREE(entry->_.module.pattern);
@@ -544,10 +591,12 @@ void ggFreeConfig(gg_config cfg)
 		}
 		FREE(entry);
 	}
-	FREE(_cfg);
+	FREE(cfg);
 }
 
-static int _wildcardMatch(const char *pattern, const char *name)
+
+static int
+_wildcardMatch(const char *pattern, const char *name)
 {
 	int la, lb, lp, ln;
 	const char *c;
@@ -570,7 +619,9 @@ static int _wildcardMatch(const char *pattern, const char *name)
 	return !strcmp(name, pattern);
 }
 
-static int _location_next(struct gg_location_iter *iter)
+
+static int
+_location_next(struct gg_location_iter *iter)
 {
 	struct _gg_entry *entry;
 		
@@ -578,7 +629,8 @@ static int _location_next(struct gg_location_iter *iter)
 	
 	while (entry) {
 		if (entry->type == GG_ENTRY_MODULE) {
-			if (_wildcardMatch(entry->_.module.pattern, iter->name)) {
+			if (_wildcardMatch(entry->_.module.pattern,
+					   iter->name)) {
 				iter->location = entry->_.module.location;
 				iter->symbol = entry->_.module.symbol;
 				iter->_state = GG_SLIST_NEXT(entry, entries);
@@ -590,21 +642,22 @@ static int _location_next(struct gg_location_iter *iter)
 	return ITER_DONE;
 }
 
-int ggConfigIterLocation(struct gg_location_iter *iter)
+
+int
+ggConfigIterLocation(struct gg_location_iter *iter)
 {
-	struct _gg_config * cfg;
-	
 	DPRINT("ggConfigIterLocation(%p)\n", iter);
 	
-	cfg = (struct _gg_config *)(iter->config);
 	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
 	iter->symbol = NULL;
-	iter->_state = GG_SLIST_FIRST(&cfg->entries);
+	iter->_state = GG_SLIST_FIRST(&iter->config->entries);
+
 	return GGI_OK;
 }
 
-static char *_getAlias(struct _gg_config *cfg, const char *alias)
+static char*
+_getAlias(struct gg_config *cfg, const char *alias)
 {
 	struct _gg_entry *entry;
 	
@@ -634,7 +687,8 @@ struct _nested_target_iter {
 	int depth;
 };
 
-static void _free_nested(struct _nested_target_iter *iter)
+static void
+_free_nested(struct _nested_target_iter *iter)
 {
 	if (iter->nested) {
 		_free_nested(iter->nested);
@@ -643,9 +697,9 @@ static void _free_nested(struct _nested_target_iter *iter)
 	}
 }
 
-static int _iter_nested(struct _nested_target_iter *iter)
+static int
+_iter_nested(struct _nested_target_iter *iter)
 {
-
 	char *alias;
 start:
 	/*
@@ -731,19 +785,24 @@ start:
 	return ITER_YIELD;
 }
 
-static int _target_next(struct gg_target_iter *iter)
+
+static int
+_target_next(struct gg_target_iter *iter)
 {
 	return _iter_nested((struct _nested_target_iter *) (iter->nested));
 }
 
-static void _target_done(struct gg_target_iter *iter)
+
+static void
+_target_done(struct gg_target_iter *iter)
 {
 	_free_nested((struct _nested_target_iter *) (iter->nested));
 	free(iter->nested);
 }
 
 
-int ggConfigIterTarget(struct gg_target_iter *iter)
+int
+ggConfigIterTarget(struct gg_target_iter *iter)
 {
 	struct _nested_target_iter *n;
 
