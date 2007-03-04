@@ -1,16 +1,16 @@
-.TH "ggLoadConfig" 3 "2006-12-30" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2007-03-04" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
 .nb
 .nf
-int ggLoadConfig(const char *file, gg_config *config);
+int ggLoadConfig(const char *file, struct gg_config **config);
 
-void ggFreeConfig(gg_config config);
+void ggFreeConfig(struct gg_config *config);
 
 struct gg_location_iter {
       struct gg_iter iter;
-      const void * config;
+      struct gg_config * config;
       const char * name;
       char * location;
       const char * symbol;
@@ -21,7 +21,7 @@ int ggConfigIterLocation(struct gg_location_iter * iter);
  
 struct gg_target_iter {
       struct gg_iter iter;
-      void * config;
+      struct gg_config * config;
       const char * input;
       char * target;
       char * options;
@@ -137,7 +137,7 @@ libgg iterator scheme:
 
 .nb
 .nf
-int openModule(gg_config cfg, const char * moduleName,
+int openModule(struct gg_config *cfg, const char * moduleName,
                               const char * defaultSymbol) {
   struct gg_location_iter match;
   gg_scope scope;
@@ -187,7 +187,7 @@ string:
 
 .nb
 .nf
-static void showAllTargets(void * cfg, const char * input)
+static void showAllTargets(struct gg_config *cfg, const char * input)
 {
       struct gg_target_iter match;
       
@@ -212,7 +212,7 @@ static char *_conf[] = {
       NULL
 }
 
-gg_config cfg = NULL;
+struct gg_config *cfg = NULL;
 
 int loadInternalConfig() {
     static char s[32];
