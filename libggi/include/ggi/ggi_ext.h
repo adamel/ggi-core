@@ -40,7 +40,7 @@ typedef struct ggi_ext_h_dummy1 *ggi_lib_id;
 __BEGIN_DECLS
 
 GGIAPIFUNC ggi_lib_id   ggiExtensionLoadDL(ggi_visual_t vis,
-					   const void *conffilehandle,
+					   struct gg_config *conffilehandle,
 					   const char *api,
 					   const char *args, void *argptr,
 					   const char *symprefix);
