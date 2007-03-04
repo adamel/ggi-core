@@ -31,7 +31,6 @@
 #define _GGI_INTERNAL_GGI_DL_H
 
 #include <ggi/internal/ggi.h>
-#include <ggi/internal/dltypes.h>
 
 #define PREPARE_FB(vis) if (vis->accelactive) { LIBGGIIdleAccel(vis); }
 

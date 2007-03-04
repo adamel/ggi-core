@@ -493,12 +493,12 @@ int ggiGetWriteFrame(ggi_visual_t v)
 /* Resource management
  */
 
-int ggiResourceFastAcquire(ggi_resource_t res, uint32_t actype)
+int ggiResourceFastAcquire(struct ggi_resource *res, uint32_t actype)
 {
 	return res->acquire(res, actype);
 }
 
-int ggiResourceFastRelease(ggi_resource_t res)
+int ggiResourceFastRelease(struct ggi_resource *res)
 {
 	return res->release(res);
 }

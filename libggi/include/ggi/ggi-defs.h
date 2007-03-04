@@ -28,9 +28,6 @@
 #ifndef _GGI_GGI_DEFS_H
 #define _GGI_GGI_DEFS_H
 
-#include <ggi/system.h>
-
-
 #ifdef BUILDING_LIBGGI
 # define GGIAPIFUNC EXPORTFUNC
 # define GGIAPIVAR  EXPORTVAR

@@ -31,8 +31,6 @@
 #ifndef	_GGI_GGI_TYPES_H
 #define	_GGI_GGI_TYPES_H
 
-#include <ggi/system.h>
-
 /*
 ******************************************************************************
  LibGGI datatypes and structures
