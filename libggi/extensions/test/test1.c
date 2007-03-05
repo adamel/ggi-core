@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/gg.h>
 #include "test1.h"
 

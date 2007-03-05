@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include <ggi/display/vnc.h>
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/internal/ggi_debug.h>
 
 

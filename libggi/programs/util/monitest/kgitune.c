@@ -17,7 +17,7 @@
 */
 
 /* We need to get vis->fd here, so <ggi/ggi.h> won't do. */
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 
 #include <kgimon.h>
 

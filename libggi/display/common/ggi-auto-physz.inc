@@ -27,7 +27,7 @@
 
 /* ASSUMPTION:
  *
- * <ggi/internal/internal.h> has been included before
+ * <ggi/internal/ggi.h> has been included before
  */
 
 static int _GGIhandle_ggiauto_physz(ggi_mode *mode, int def_x, int def_y,

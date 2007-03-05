@@ -18,7 +18,7 @@
 
 #include "config.h"
 #include <ggi/gg.h>
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/ggi.h>
 
 #include <string.h>
