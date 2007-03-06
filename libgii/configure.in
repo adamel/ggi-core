@@ -647,13 +647,15 @@ if test "x$ac_cv_header_asm_io_h" != "xyes"; then
 fi
 
 
-AC_EGREP_CPP(wonkdummy,
+if test "x$build_linux_joy_input" != "xno"; then
+  AC_EGREP_CPP(wonkdummy,
      [#include <linux/joystick.h>
 #ifdef JSIOCGVERSION
       wonkdummy
 #endif
 ],  build_linux_joy_input="yes",
     build_linux_joy_input="no")
+fi
 
 
 if test "x$build_cocoa_input" != "xno" \
