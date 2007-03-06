@@ -48,47 +48,6 @@ static int _default_error(void)
 
 /*
 ******************************************************************************
- Memory allocation
-******************************************************************************
-*/
-
-void _ggi_mem_error(void) {
-	ggPanic("LibGGI is out of memory!\n");
-}
-
-void *_ggi_malloc(size_t siz)
-{
-	void *mem = calloc(1, siz);
-
-	if (mem == NULL) {
-		_ggi_mem_error();
-	}
-	return mem;
-}
-
-void *_ggi_calloc(size_t siz)
-{
-	void *mem = calloc(1, siz);
-
-	if (mem == NULL) {
-		_ggi_mem_error();
-	}
-	return mem;
-}
-
-void *_ggi_realloc(void *ptr, size_t siz)
-{
-	void *mem = realloc(ptr, siz);
-
-	if (mem == NULL) {
-		_ggi_mem_error();
-	}
-	return mem;
-}
-
-
-/*
-******************************************************************************
  Allocate space for helper private data
 ******************************************************************************
 */
