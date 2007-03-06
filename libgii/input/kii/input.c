@@ -334,7 +334,7 @@ int GIIdl_kii(struct gii_source *src,
 	
 	memcpy(options, optlist, sizeof(options));
 	if (args) {
-		args = ggParseOptions((char*)args, options, KII_NUM_OPTS);
+		args = ggParseOptions(args, options, KII_NUM_OPTS);
 		if (args == NULL) {
 			DPRINT_LIBS("Error in arguments\n");
 			free(KII_CTX(src));
