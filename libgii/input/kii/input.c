@@ -119,8 +119,8 @@ typedef struct {
 	uint32_t nerve;
 } kii_priv;
 
-#define KII_PRIV(inp) ((kii_priv *)inp->priv)
-#define KII_CTX(inp)  (KII_PRIV(inp)->ctx)
+#define KII_PRIV(src) ((kii_priv *)src->priv)
+#define KII_CTX(src)  (KII_PRIV(src)->ctx)
 
 static struct gii_cmddata_devinfo devinfo =
 {
