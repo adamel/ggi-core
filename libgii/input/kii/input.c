@@ -133,7 +133,7 @@ static struct gii_cmddata_devinfo devinfo =
 	0  /* GII_NUM_UNKNOWN */	/* num_axes */
 };
 
-static gii_event_mask GII_kii_handle_key(struct gii_source *src, gii_event *ge,
+static void GII_kii_handle_key(struct gii_source *src, gii_event *ge,
 	const kii_event_t *ke)
 {
 	giiEventBlank(ge, sizeof(gii_key_event));
@@ -192,17 +192,15 @@ static gii_event_mask GII_kii_handle_key(struct gii_source *src, gii_event *ge,
         }
 	
 	giiPostEvent(src, ge);
-	
-	return (1 << ge->any.type);
 }
 
-static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
+static void GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 	const kii_event_t *ke)
 {
 
 	if (ke->any.type == KII_EV_PTR_STATE) {
 	
-		return emZero;
+		return;
 	}
 
 	if (ke->any.type < KII_EV_PTR_BUTTON_PRESS) {
@@ -221,7 +219,7 @@ static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 			break;
 		
 		default:
-			return emZero;
+			return;
 		}
 		ge->any.origin = KII_PRIV(src)->origin;
 		ge->any.size = sizeof(gii_pmove_event);
@@ -244,7 +242,7 @@ static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 			ge->any.type = evPtrButtonRelease; break;
 		
 		default:
-			return emZero;
+			return;
 		}
 		ge->any.origin = src->origin;
 		ge->any.size = sizeof(gii_pbutton_event);
@@ -258,8 +256,6 @@ static gii_event_mask GII_kii_handle_ptr(struct gii_source *src, gii_event *ge,
 			mask <<= 1;
 		}
 	}
-	
-	return (1 << ge->any.type);
 }
 
 static int GII_kii_poll(struct gii_source *src)
@@ -272,31 +268,31 @@ static int GII_kii_poll(struct gii_source *src)
 	/* We are only polled if the registered fd is ready -- eric */
 
 	/* Now we are sure there is data. kiiEventAvailable() may block */
-	if (!kiiEventAvailable(KII_CTX(inp))) {
+	if (!kiiEventAvailable(KII_CTX(src))) {
 	
-		return emZero;
+		return GII_OP_DONE;
 	}
 		
-	for (ke=kiiNextEvent(KII_CTX(inp));ke;ke=kiiNextEvent(KII_CTX(inp))) {
+	for (ke=kiiNextEvent(KII_CTX(src));ke;ke=kiiNextEvent(KII_CTX(src))) {
 
 		if ((1 << ke->any.type) & KII_EM_KEYBOARD) {
 		
-			em |= GII_kii_handle_key(inp, &ge, ke);
+			GII_kii_handle_key(src, &ge, ke);
 		}
 		else if ((1 << ke->any.type) & KII_EM_POINTER) {
 		
-			em |= GII_kii_handle_ptr(inp, &ge, ke);
+			GII_kii_handle_ptr(src, &ge, ke);
 		}
 	}
 
 	return GII_OP_DONE;
 }
 
-static void GII_kii_close(gii_input *inp) 
+static void GII_kii_close(struct gii_source *src) 
 {
-	kii_priv *priv = KII_PRIV(inp);
+	kii_priv *priv = KII_PRIV(src);
         
-	free(KII_CTX(inp));
+	free(KII_CTX(src));
 	free(priv);
 
 	DPRINT_MISC("kii: exit OK.\n");
@@ -347,7 +343,7 @@ int GIIdl_kii(struct gii_source *src,
 		}
 	}
 
-	if((priv->origin = giiAddDevice(inp, &devinfo, NULL)) == 0) {
+	if((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
 		free(KII_CTX(src));
 		free(priv);
 		return GGI_ENOMEM;
