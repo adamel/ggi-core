@@ -30,6 +30,7 @@
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
 #include <ggi/gii-keyboard.h>
+#include <ggi/internal/gii_debug.h>
 #include "kii.h"
 
 #define KIIGII_N 51
