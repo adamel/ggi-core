@@ -108,12 +108,12 @@ observe_visuals(void *arg, uint32_t flag, void *data)
 {
 	struct ggi_visual *vis = data;
 
-	if (!STEM_HAS_API(vis->stem, ggitest2))
+	if (!STEM_HAS_API(vis->module.stem, ggitest2))
 		return 0;
 
 	switch (flag) {
 	case GGI_OBSERVE_VISUAL_OPENED:
-		_test2_attach_finalize(vis->stem);
+		_test2_attach_finalize(vis->module.stem);
 		break;
 
 	case GGI_OBSERVE_VISUAL_APILIST:

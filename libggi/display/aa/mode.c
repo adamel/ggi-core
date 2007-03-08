@@ -93,10 +93,10 @@ static int _GGIdomode(struct ggi_visual *vis)
 		}
 	}
 
-  LIBGGI_PAL(vis)->getPrivSize = GGI_aa_getPrivSize;
-  LIBGGI_PAL(vis)->setPalette  = GGI_aa_setPalette;
+	LIBGGI_PAL(vis)->getPrivSize = GGI_aa_getPrivSize;
+	LIBGGI_PAL(vis)->setPalette  = GGI_aa_setPalette;
 	
-	ggiIndicateChange(vis->stem, GGI_CHG_APILIST);
+	ggiIndicateChange(vis->module.stem, GGI_CHG_APILIST);
 
 	return 0;
 }

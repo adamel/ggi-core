@@ -35,7 +35,7 @@
 int GGI_stubs_fillscreen(struct ggi_visual *vis)
 {
 	/* Clipping is simple here */
-	return ggiDrawBox(vis->stem,
+	return ggiDrawBox(vis->module.stem,
 		LIBGGI_GC(vis)->cliptl.x,
 		LIBGGI_GC(vis)->cliptl.y,
 		LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,

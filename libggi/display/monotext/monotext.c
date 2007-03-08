@@ -360,7 +360,7 @@ static inline void get_source_lines(struct ggi_visual *vis, int x, int y, int w,
 
 	for (j=0; j < priv->accuracy.y; j++, y+=priv->squish.y, src+=stride) {
 
-		ggiGetHLine(vis->stem, x, y, w, src);
+		ggiGetHLine(vis->module.stem, x, y, w, src);
 		
 		for (i=0; i < num_w; i++) {
 			src[i] = priv->greymap[src[i * priv->squish.x]];

@@ -192,8 +192,8 @@ static int ggi_xdga_enter_mode(struct ggi_visual * vis, int num)
 		dga_args.screen = priv->vilist[priv->viidx].vi->screen;
 
 		gii = ggGetAPIByName("gii");
-		if (gii != NULL && STEM_HAS_API(vis->stem, gii)) {
-			inp = ggOpenModule(gii, vis->stem,
+		if (gii != NULL && STEM_HAS_API(vis->module.stem, gii)) {
+			inp = ggOpenModule(gii, vis->module.stem,
 					"input-xf86dga", NULL, &dga_args);
 		}
 

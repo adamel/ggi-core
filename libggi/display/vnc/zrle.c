@@ -1104,7 +1104,7 @@ GGI_vnc_zrle(ggi_vnc_client *client, ggi_rect *update)
 	client->wbuf.size += 12;
 	buf = work;
 
-	db = ggiDBGetBuffer(cvis->stem, d_frame_num);
+	db = ggiDBGetBuffer(cvis->module.stem, d_frame_num);
 	ggiResourceAcquire(db->resource, GGI_ACTYPE_READ);
 
 	if (bpp == 1) {

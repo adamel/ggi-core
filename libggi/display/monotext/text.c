@@ -39,7 +39,7 @@ int GGI_monotext_putc(struct ggi_visual *vis, int x, int y, char c)
 	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 	int char_w, char_h;
 	
-	ggiGetCharSize(vis->stem, &char_w, &char_h);
+	ggiGetCharSize(vis->module.stem, &char_w, &char_h);
 
 	UPDATE_MOD(vis, x, y, char_w, char_h);
 	

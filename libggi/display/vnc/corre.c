@@ -698,7 +698,7 @@ GGI_vnc_corre(ggi_vnc_client *client, ggi_rect *update)
 		d_frame_num = 0;
 	}
 
-	db = ggiDBGetBuffer(cvis->stem, d_frame_num);
+	db = ggiDBGetBuffer(cvis->module.stem, d_frame_num);
 	ggiResourceAcquire(db->resource, GGI_ACTYPE_READ);
 
 	DPRINT("vupdate %dx%d - %dx%d\n",

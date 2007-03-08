@@ -274,7 +274,7 @@ change_pixfmt(ggi_vnc_client *client)
 	struct gg_stem *stem;
 
 	if (client->vis) {
-		stem = client->vis->stem;
+		stem = client->vis->module.stem;
 		ggiClose(stem);
 		ggDelStem(stem);
 		client->vis = NULL;
