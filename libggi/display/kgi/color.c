@@ -81,7 +81,7 @@ GGI_kgi_setPalette(struct ggi_visual *vis, size_t start, size_t len, const ggi_c
 	return 0;
 }
 
-size_t GGI_kgi_getPrivSize(struct ggi_visual vis)
+size_t GGI_kgi_getPrivSize(struct ggi_visual *vis)
 {
   return (3 * LIBGGI_PAL(vis)->clut.size * sizeof(int));
 }

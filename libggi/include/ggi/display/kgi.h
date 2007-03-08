@@ -127,8 +127,8 @@ typedef struct {
 	ggifunc_map_accel *map_accel;
 
 	/* Accelerator callbacks for frames/origin. */
-	int (*origin_changed)(struct ggi_visual vis);
-	int (*rwframes_changed)(struct ggi_visual vis);
+	int (*origin_changed)(struct ggi_visual *vis);
+	int (*rwframes_changed)(struct ggi_visual *vis);
 
 	/* Accelerator target private data pointer */
 	void *accel_priv;
