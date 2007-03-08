@@ -99,7 +99,7 @@ ggifunc_getapi		GGI_kgi_getapi;
 ggifunc_setflags        GGI_kgi_setflags;
 
 ggifunc_setPalette	GGI_kgi_setPalette;
-size_t GGI_kgi_getPrivSize(struct ggi_visual);
+size_t GGI_kgi_getPrivSize(struct ggi_visual *);
 ggifunc_map_accel       GGI_kgi_map_accelerator;
 
 #define KGI_PRIV(vis) ((ggi_kgi_priv *)LIBGGI_PRIVATE(vis))
