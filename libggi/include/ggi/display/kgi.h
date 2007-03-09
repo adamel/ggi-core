@@ -107,6 +107,9 @@ ggifunc_map_accel       GGI_kgi_map_accelerator;
 #define KGI_ACCEL_PRIV(vis) (KGI_PRIV(vis)->accel_priv)
 
 typedef struct {
+	/* Associated input-kii */
+	struct gg_module *inp;
+
 	/* KGI context used to communicate with KGI */
 	kgi_context_t ctx;
 
