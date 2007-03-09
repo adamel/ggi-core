@@ -604,13 +604,13 @@ di_poll(struct gii_source *src)
 		ScreenToClient(priv->hWnd, &CurPos);
 		GetClientRect(priv->hWnd, &WinSize);
 		if (CurPos.x < 0)
-			CurPos.x = 0;
+			Ptr_Elements = 0;
 		if (CurPos.y < 0)
-			CurPos.y = 0;
+			Ptr_Elements = 0;
 		if (CurPos.x >= WinSize.right)
-			CurPos.x = WinSize.right - 1;
+			Ptr_Elements = 0;
 		if (CurPos.y >= WinSize.bottom)
-			CurPos.y = WinSize.bottom - 1;
+			Ptr_Elements = 0;
 	}
 	sent_abs = 0;
 	for (i = 0; i < Ptr_Elements; i++) {
