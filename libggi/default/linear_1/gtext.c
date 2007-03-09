@@ -47,7 +47,7 @@ int GGI_lin1_putc(struct ggi_visual *vis, int x, int y, char c)
 
 	if ((LIBGGI_GC_FGCOLOR(vis)&1) == (LIBGGI_GC_BGCOLOR(vis)&1)) {
 		/* Just a solid box when fg == bg */
-		return ggiDrawBox(vis->module.stem, x, y, 8, 8);
+		return _ggiDrawBox(vis, x, y, 8, 8);
 	}
 
 	src = (uint8_t *)(font) + ((int) (uint8_t) c << 3);
