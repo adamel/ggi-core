@@ -71,7 +71,7 @@ int GII_quartz_eventpoll(struct gii_source *src)
 
 
 static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode,
-			char macCharCodes, uint32_t modifiers)
+			uint8_t macCharCodes, uint32_t modifiers)
 {
 	uint32_t symbol;
 	uint32_t label;
