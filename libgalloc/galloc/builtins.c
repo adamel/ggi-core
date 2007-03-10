@@ -98,7 +98,7 @@ static void *_builtins_get(void * _, const char *symbol)
 	return NULL;
 }
 
-static gg_scope _builtins;
+static struct gg_scope *_builtins;
 
 void _ggigallocInitBuiltins(void);
 void _ggigallocExitBuiltins(void);
