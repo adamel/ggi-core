@@ -1,4 +1,4 @@
-.TH "ggGetScope" 3 "2007-03-04" "libgg-current" GGI
+.TH "ggGetScope" 3 "2007-03-10" "libgg-current" GGI
 .SH NAME
 \fBggGetScope\fR, \fBggFromScope\fR, \fBggDelScope\fR, \fBggNewScope\fR : Portable code module loading facilities
 .SH SYNOPSIS
@@ -6,17 +6,19 @@
 .nf
 #include <ggi/gg.h>
 
-gg_scope ggGetScope(const char *location);
+struct gg_scope;
 
-void ggDelScope(gg_scope scope);
+struct gg_scope *ggGetScope(const char *location);
 
-void *ggFromScope(gg_scope, const char *symbol);
+void ggDelScope(struct gg_scope *scope);
+
+void *ggFromScope(struct gg_scope*, const char *symbol);
 
 typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
 typedef  void (*ggfunc_scope_del)(void * handle);
 
-gg_scope ggNewScope(const char * location, void * handle,
-                    ggfunc_scope_get get, ggfunc_scope_del del)
+struct gg_scope *ggNewScope(const char * location, void * handle,
+                            ggfunc_scope_get get, ggfunc_scope_del del)
 .fi
 
 .SH DESCRIPTION

@@ -1,4 +1,4 @@
-.TH "ggLoadConfig" 3 "2007-03-04" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2007-03-10" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
@@ -140,7 +140,7 @@ libgg iterator scheme:
 int openModule(struct gg_config *cfg, const char * moduleName,
                               const char * defaultSymbol) {
   struct gg_location_iter match;
-  gg_scope scope;
+  struct gg_scope *scope;
   module_init_func *init;
   
   /* prepare the iterator */
