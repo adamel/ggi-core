@@ -153,7 +153,7 @@ typedef struct ggi_resource {
 */
 
 typedef struct ggi_dlhandle {
-	gg_scope *handle;
+	struct gg_scope *handle;
 	char   *name;
 	int	usecnt;
 	int 	type;
