@@ -50,10 +50,10 @@
 	int   type;     \
 	int   refcount; \
 	void *handle;   \
-        GG_LIST_ENTRY(_gg_scope) entries;
+        GG_LIST_ENTRY(gg_scope) entries;
 
 
-struct _gg_scope {
+struct gg_scope {
 	GG_SCOPE_HEADER
 };
 
@@ -72,7 +72,7 @@ struct _gg_custom_scope {
 #define REMOVE_SCOPE(n)  GG_LIST_REMOVE(n, entries)
 #define APPEND_SCOPE(n)  GG_LIST_INSERT_HEAD(&scopes, n, entries)
 
-static GG_LIST_HEAD(scope_list, _gg_scope) scopes;
+static GG_LIST_HEAD(scope_list, gg_scope) scopes;
 static void * scopes_lock;
 
 int _ggScopeInit(void)
@@ -89,7 +89,7 @@ int _ggScopeInit(void)
 
 int _ggScopeExit(void)
 {
-	struct _gg_scope   * scope;
+	struct gg_scope   * scope;
 
 	FOREACH_SCOPE(scope) {
 		ggDelScope(scope);
@@ -100,10 +100,10 @@ int _ggScopeExit(void)
 }
 
 
-static struct _gg_scope *
+static struct gg_scope *
 _new_scope(int type, const char * location, void * handle)
 {
-	struct _gg_scope   * res;
+	struct gg_scope   * res;
 	
 	switch(type) {
 #ifdef GG_USE_DYNOBJ
@@ -137,9 +137,9 @@ _new_scope(int type, const char * location, void * handle)
 	return res;
 }
 
-gg_scope ggGetScope(const char *location)
+struct gg_scope *ggGetScope(const char *location)
 {
-	struct _gg_scope   * scope;
+	struct gg_scope *scope;
 #ifdef GG_USE_DYNOBJ
 	void * ret;
 #endif /* GG_USE_DYNOBJ */
@@ -198,15 +198,13 @@ gg_scope ggGetScope(const char *location)
 ok:
 	scope->refcount++;
 	ggUnlock(scopes_lock);
-	return (gg_scope)scope;
+	return scope;
 }
 
 
-void ggDelScope(gg_scope scope)
+void ggDelScope(struct gg_scope *s)
 {
-	struct _gg_scope *s = (struct _gg_scope *)scope;
-	
-	DPRINT_SCOPE("ggDelScope(%p)\n", scope);
+	DPRINT_SCOPE("ggDelScope(%p)\n", s);
 	
 	/*
 	**  Protect to ensure that the scope is not freed twice
@@ -240,11 +238,10 @@ void ggDelScope(gg_scope scope)
 
 
 
-void * ggFromScope(gg_scope scope, const char *symbol)
+void * ggFromScope(struct gg_scope *s, const char *symbol)
 {
-	struct _gg_scope *s = (struct _gg_scope *)scope;
 	
-	DPRINT_SCOPE("ggFromScope(%p, \"%s\")\n", scope, symbol);
+	DPRINT_SCOPE("ggFromScope(%p, \"%s\")\n", s, symbol);
 	
 	switch(s->type) {
 #ifdef GG_USE_DYNOBJ
@@ -278,10 +275,10 @@ void * ggFromScope(gg_scope scope, const char *symbol)
 	return NULL;
 }
 
-gg_scope ggNewScope(const char * location, void * handle,
-		    ggfunc_scope_get get, ggfunc_scope_del del)
+struct gg_scope *ggNewScope(const char * location, void * handle,
+			    ggfunc_scope_get get, ggfunc_scope_del del)
 {
-	struct _gg_scope * scope;
+	struct gg_scope * scope;
 	
 	DPRINT_SCOPE("ggNewScope(\"%s\", %p, %p, %p)\n", location, handle, get, del);
 	

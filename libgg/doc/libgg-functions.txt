@@ -805,17 +805,19 @@ Synopsis
 
    #include <ggi/gg.h>
 
-   gg_scope ggGetScope(const char *location);
+   struct gg_scope;
+
+   struct gg_scope *ggGetScope(const char *location);
    
-   void ggDelScope(gg_scope scope);
+   void ggDelScope(struct gg_scope *scope);
    
-   void *ggFromScope(gg_scope, const char *symbol);
+   void *ggFromScope(struct gg_scope*, const char *symbol);
    
    typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
    typedef  void (*ggfunc_scope_del)(void * handle);
    
-   gg_scope ggNewScope(const char * location, void * handle,
-		       ggfunc_scope_get get, ggfunc_scope_del del)
+   struct gg_scope *ggNewScope(const char * location, void * handle,
+			       ggfunc_scope_get get, ggfunc_scope_del del)
 
 
 Description
@@ -1144,7 +1146,7 @@ libgg iterator scheme::
   int openModule(struct gg_config *cfg, const char * moduleName,
 				const char * defaultSymbol) {
     struct gg_location_iter match;
-    gg_scope scope;
+    struct gg_scope *scope;
     module_init_func *init;
     
     /* prepare the iterator */

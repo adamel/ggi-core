@@ -265,24 +265,24 @@ GGAPIFUNC int ggConfigIterTarget(struct gg_target_iter *iter);
 ******************************************************************************
 */
 
-typedef void *gg_scope;
+struct gg_scope;
 
 typedef void *(ggfunc_scope_get)(void *handle, const char *symbol);
 typedef void  (ggfunc_scope_del)(void *handle);
 
 /* Get a scope by its location */
-GGAPIFUNC gg_scope ggGetScope(const char *location);
+GGAPIFUNC struct gg_scope *ggGetScope(const char *location);
 
 /* Call when a scope is not used anymore */
-GGAPIFUNC void     ggDelScope(gg_scope scope);
+GGAPIFUNC void ggDelScope(struct gg_scope *scope);
 
 /* Get a symbol from the scope */
-GGAPIFUNC void    *ggFromScope(gg_scope scope, const char *symbol);
+GGAPIFUNC void *ggFromScope(struct gg_scope *scope, const char *symbol);
 
 /* Register a new custom scope */
-GGAPIFUNC gg_scope ggNewScope(const char * location, void *handle,
-			      ggfunc_scope_get *get,
-			      ggfunc_scope_del *del);
+GGAPIFUNC struct gg_scope *ggNewScope(const char * location, void *handle,
+				      ggfunc_scope_get *get,
+				      ggfunc_scope_del *del);
 
 /*
 ******************************************************************************

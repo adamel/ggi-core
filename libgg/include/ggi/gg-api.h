@@ -179,7 +179,7 @@ struct gg_module {
 	const char      *version;
 	struct gg_api   *api;
 	struct gg_stem  *stem;
-	gg_scope        scope;
+	struct gg_scope *scope;
 	struct gg_channel *channel;	
 
 };

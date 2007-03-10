@@ -574,7 +574,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 	
 	*/
 	
-	gg_scope scope;
+	struct gg_scope *scope;
 	struct gg_module_spec spec;
 	struct gg_location_iter location;
 	const char * symbol;
@@ -648,7 +648,7 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 void
 ggCloseModule(struct gg_module * module)
 {
-	gg_scope scope;
+	struct gg_scope *scope;
 	
 	DPRINT_API("ggCloseModule(module=%p)\n", module);
 	

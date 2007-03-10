@@ -2,7 +2,7 @@
 #include <ggi/gg.h>
 
 int main(int ac, char **av) {
-	gg_scope scope;
+	struct gg_scope *scope;
 	void * addr;
 	int i;
 
