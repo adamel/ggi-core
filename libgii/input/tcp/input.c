@@ -235,7 +235,7 @@ GII_tcp_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_tcp = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-tcp", "0.1.0"),
+	GG_MODULE_INIT("input-tcp", 0, 1, GII_MODULE_SOURCE),
 	GII_tcp_init
 };
 

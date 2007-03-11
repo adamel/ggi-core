@@ -678,7 +678,7 @@ GII_linux_kbd_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_linux_kbd = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-linux-kbd", "0.1.0"),
+	GG_MODULE_INIT("input-linux-kbd", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_kbd_init
 };
 

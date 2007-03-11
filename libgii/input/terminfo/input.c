@@ -420,7 +420,7 @@ GII_terminfo_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_terminfo = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-terminfo", "0.1.0"),
+	GG_MODULE_INIT("input-terminfo", 0, 1, GII_MODULE_SOURCE),
 	GII_terminfo_init
 };
 

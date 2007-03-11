@@ -254,7 +254,7 @@ GII_stdin_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_stdin = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-stdin", "1.0.0"),
+	GG_MODULE_INIT("input-stdin", 0, 1, GII_MODULE_SOURCE),
 	GII_stdin_init
 };
 

@@ -1019,7 +1019,7 @@ cleanup:
 
 
 static struct gii_module_source _GIIdl_directx = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-directx", "0.1.0"),
+	GG_MODULE_INIT("input-directx", 0, 1, GII_MODULE_SOURCE),
 	GII_directx_init
 };
 

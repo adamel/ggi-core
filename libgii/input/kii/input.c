@@ -366,7 +366,7 @@ GII_kii_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_kii = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-kii", "0.1.0"),
+	GG_MODULE_INIT("input-kii", 0, 1, GII_MODULE_SOURCE),
 	GII_kii_init
 };
 

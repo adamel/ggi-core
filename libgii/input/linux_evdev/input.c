@@ -277,7 +277,7 @@ GII_linux_evdev_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_linux_evdev = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-evdev", "0.1.0"),
+	GG_MODULE_INIT("input-evdev", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_evdev_init
 };
 

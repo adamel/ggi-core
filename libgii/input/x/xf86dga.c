@@ -241,11 +241,13 @@ GII_xf86dga_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_xf86dga = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-xf86dga", "0.1.0"),
+	GG_MODULE_INIT("input-xf86dga", 0, 1, GII_MODULE_SOURCE),
 	GII_xf86dga_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_xf86dga = {
+EXPORTVAR struct gii_module_source *GIIdl_xf86dga[];
+
+struct gii_module_source *GIIdl_xf86dga[] = {
 	&_GIIdl_xf86dga,
 	NULL
 };

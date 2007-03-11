@@ -195,7 +195,7 @@ GII_filter_tcp_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_filter_tcp = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-tcp", "0.1.0"),
+	GG_MODULE_INIT("filter-tcp", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_tcp_init
 };
 

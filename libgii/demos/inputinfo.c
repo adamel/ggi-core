@@ -773,7 +773,7 @@ int main(int ac, char** av)
 	
 	if (dump) {
 		/* show internal input state*/
-		ggDumpStem(libgii, inp);
+		ggControl(libgii->channel, GG_CONTROL_API_DUMP, NULL);
 	}
 
 	if (iter) {

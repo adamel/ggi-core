@@ -234,7 +234,7 @@ GII_filter_keytrans_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_filter_keytrans = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-keytrans", "0.1.0"),
+	GG_MODULE_INIT("filter-keytrans", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_keytrans_init
 };
 

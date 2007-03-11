@@ -654,7 +654,7 @@ GII_lk201_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_lk201 = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-lk201", "0.1.0"),
+	GG_MODULE_INIT("input-lk201", 0, 1, GII_MODULE_SOURCE),
 	GII_lk201_init
 };
 

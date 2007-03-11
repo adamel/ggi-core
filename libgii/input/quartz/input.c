@@ -231,7 +231,7 @@ err0:
 
 
 static struct gii_module_source _GIIdl_quartz = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-quartz", "0.1.0"),
+	GG_MODULE_INIT("input-quartz", 0, 1, GII_MODULE_SOURCE),
 	GII_quartz_init
 };
 

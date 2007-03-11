@@ -66,12 +66,31 @@ static struct gii_reactor * reactor = NULL;
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
 static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
 
-static int _giiInit(struct gg_api *);
-static struct gg_api _libgii = GG_API("gii", GG_VERSION(3,0,0,0), _giiInit);
-struct gg_api * libgii = &_libgii;
 
-#define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii), struct gii_input*)
-#define GII_PRIV(stem) STEM_API_PRIV(stem,(&_libgii))
+static ggfunc_api_op_init gii_init;
+static ggfunc_api_op_exit gii_exit;
+static ggfunc_api_op_attach gii_attach;
+static ggfunc_api_op_detach gii_detach;
+static ggfunc_api_op_getenv gii_getenv;
+static ggfunc_api_op_plug gii_plug;
+static ggfunc_api_op_unplug gii_unplug;
+
+static struct gg_api_ops gii_ops = {
+	gii_init,
+	gii_exit,
+	gii_attach,
+	gii_detach,
+	gii_getenv,
+	gii_plug,
+	gii_unplug
+};
+
+static struct gg_api gii = GG_API_INIT("gii", 3, 0, &gii_ops);
+
+struct gg_api * libgii = &gii;
+
+#define GII_INPUT(stem) STEM_API_DATA(stem,(&gii), struct gii_input*)
+#define GII_PRIV(stem) STEM_API_PRIV(stem,(&gii))
 
 #ifndef HAVE_CONFFILE
 extern const char const *_giibuiltinconf[];
@@ -83,22 +102,26 @@ extern const char const *_giibuiltinconf[];
 ******************************************************************************
 */
 
-int giiInit(void)
+int
+giiInit(void)
 {
 	return ggInitAPI(libgii);
 }
 
-int giiExit(void)
+int
+giiExit(void)
 {
 	return ggExitAPI(libgii);
 }
 
-int giiAttach(struct gg_stem *s)
+int
+giiAttach(struct gg_stem *s)
 {
 	return ggAttach(libgii, s);
 }
 
-int giiDetach(struct gg_stem *s)
+int
+giiDetach(struct gg_stem *s)
 {
 	return ggDetach(libgii, s);
 }
@@ -455,83 +478,6 @@ static inline void _updateMask(struct gii_input *inp) {
 		inp->canmask |= src->devmask;
 }
 
-/* Allocate memory for an input descriptor and initialize it.
- * It also allocates an event queue.
- */
-static int
-_giiAttach(struct gg_api* api, struct gg_stem *stem)
-{
-	struct gii_input *inp;
-	int err;
-	
-	
-	if((inp = calloc(1, sizeof(struct gii_input))) == NULL) {
-		DPRINT_CORE("! could not allocate input struct.\n");
-		return GGI_ENOMEM;
-	}
-	
-	GII_PRIV(stem) = inp;
-	
-	input_INIT_SOURCES(inp);
-	
-	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
-		DPRINT_CORE("! could not create input queue mutex.\n");
-		return GGI_EUNKNOWN;
-	}
-	
-	if ((err = reactor->init(inp)) != GGI_OK) {
-		DPRINT_CORE("! could not install reactor on input.\n");
-		if (inp->queue.mutex)
-			ggLockDestroy(inp->queue.mutex);
-		return err;
-	}
-	
-	/* By default, we listen to all events */
-	inp->canmask = emNothing;
-	inp->reqmask = emAll;
-	
-	if (_gii_threadsafe)
-		inp->mutex = ggLockCreate();
-	
-	return GGI_OK;
-	/* gcc warning */
-	api = NULL;
-}
-
-/* Frees an input
- */
-static void
-_giiDetach(struct gg_api* api, struct gg_stem *stem)
-{
-	struct gii_input *inp;
-	int queue;
-	
-	inp = GII_INPUT(stem);
-	
-	/* close all sources */
-	giiClose(stem, GII_EV_TARGET_ALL);
-	
-	/* destroy all queues */
-	for (queue = 0; queue < evLast; queue++)
-		if (inp->queue.queues[queue])
-			free(inp->queue.queues[queue]);
-	
-	/* destroy queue lock */
-	if (inp->queue.mutex)
-		ggLockDestroy(inp->queue.mutex);
-	
-	/* destroy reactor */
-	reactor->exit(inp);
-	
-	/* destroy input lock */
-	if (inp->mutex) 
-		ggLockDestroy(inp->mutex);
-	
-	free(inp);
-	
-	/* gcc warning */
-	api = NULL;
-}
 
 /* Find a device by its origin
  */
@@ -738,11 +684,11 @@ giiOpen(gii_input stem, const char *input, void *argptr)
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
 		       target.target, target.options, argptr);
-		if (ggCreateModuleInstance(libgii,
-					   stem,
-					   target.target,
-					   target.options,
-					   argptr))
+		if (ggPlugModule(libgii,
+				 stem,
+				 target.target,
+				 target.options,
+				 argptr))
 			count += 1;
 	}
 	GG_ITER_DONE(&target);
@@ -1104,22 +1050,6 @@ giiQueryValInfo(gii_input stem,
 }
 
 static void
-_giiExit(struct gg_api* api)
-{
-	DPRINT_CORE("- really destroying.\n");
-
-	_giiExitReactor(reactor);
-	
-	_giiExitBuiltins();
-	
-	ggFreeConfig(api->config);
-	api->config = NULL;
-	
-	DPRINT_CORE("- done!\n");
-}
-
-
-static void
 _giiShowDevice(struct gii_device *dev) {
 	struct gii_cmddata_devinfo *DI;
 	
@@ -1140,13 +1070,15 @@ _giiShowSource(struct gii_source *src) {
 	struct gii_device *dev;
 	
 	printf("    [source] origin=0x%08x\n"
-	       "             driver=\"%s\" version=\"%s\"\n"
+	       "             module=%s v%i.%i\n"
 	       "             reqmask=0x%08x devmask=0x%08x flags=0x%08x\n"
-	       "             priv=%p scope=%p\n",
+	       "             priv=%p",
 	       src->origin,
-	       src->instance.module->name, src->instance.module->version,
+	       src->instance.module->name,
+	       src->instance.module->version.major,
+	       src->instance.module->version.minor,
 	       src->reqmask, src->devmask, src->flags,
-	       src->priv, (void *)src->instance.module->scope);
+	       src->priv);
 	
 	source_FOREACH_DEVICE(src, dev)
 		_giiShowDevice(dev);
@@ -1168,18 +1100,6 @@ _giiShowInput(struct gii_input *inp) {
 static void
 _giiDump(struct gg_api *api, struct gg_stem *stem) {
 	_giiShowInput(GII_INPUT(stem));
-}
-
-static const char *
-_giiGetEnv(struct gg_api * api, const char *var)
-{
-	if (!strcmp(var, "CONFDIR")) {
-		return GIICONFDIR + GIITAGLEN;
-	}
-	if (!strcmp(var, "DLSYMBOL")) {
-		return "GIIdlinit";
-	}
-	return NULL;
 }
 
 
@@ -1258,126 +1178,19 @@ giiCloseSource(struct gii_source *src)
 }
 
 
-static int
-_giiCloseModule(struct gg_api * api, struct gg_instance *instance)
-{
-	return giiCloseSource((struct gii_source *)instance);
-}
+/***********************************************************************
+API ops
+***********************************************************************/
 
 
 static int
-_giiOpenModule(struct gg_api * api,
-	       struct gg_module *_module,
-	       struct gg_stem *stem,
-	       const char * argstr,
-	       void *argptr,
-	       struct gg_instance **res)
-{
-	/*
-	**  XXX closing a module may require to call updateMask,
-	**  or perform other input state adpatation. But we do not
-	**  know if this must always be done. In some cases, we will
-	**  be closing several module, and adapt the state after.
-	**  so we must probably add flags to the input that specify
-	**  if certain action must be taken when closing a module.
-	*/
-	struct gii_input *inp;
-	struct gii_source *src;
-	struct gii_device *dev;
-	
-	struct gii_module_source *module;
-	
-	printf("module: %s (%i)\n", _module->name, _module->class);
-	
-	LIB_ASSERT(_module->class == GII_MODULE_SOURCE,
-		   "module is not a source!");
-	
-	module = (struct gii_module_source*)_module;
-	
-	inp = GII_INPUT(stem);
-	
-	if((src = calloc(1, sizeof(*src))) == NULL) {
-		DPRINT_CORE("! calloc failed\n");
-		return GGI_ENOMEM;
-	}
-	
-	src->instance.stem = stem;
-	src->instance.module = _module;
-	
-	source_INIT_DEVICES(src);
-	
-	src->devmask = emNothing;
-	src->reqmask = inp->reqmask;
-	src->impl.inp = inp;
-	src->origin = _origins;
-	src->impl.next_origin = _origins;
-	src->flags = GII_SRCFLAG_OPENING;
-	if((src->instance.channel = ggNewChannel(src, NULL)) == NULL) {
-		DPRINT_CORE("! could not alloc channel\n");
-		free(src);
-		return GGI_ENOMEM;
-	}
-	
-	if(reactor->bind(src) < 0) {
-		DPRINT_CORE("! could not bind reactor to source\n");
-		ggDelChannel(src->instance.channel);
-		free(src);
-		return GGI_EUNKNOWN;
-	}
-	
-	input_ADD_SOURCE(inp, src);
-	
-	if(module->init(src, _module->name, argstr, argptr) < 0) {
-		DPRINT_CORE("! init failed\n");
-		/*
-		  if init failed, close must not be called,
-		  so we set it to NULL.further more, we need to
-		  bypass ggCloseModule because the scope will be
-		  deleted by ggOpenModule. Technically, the module
-		  is not opened until ggOpenModule returns, so
-		  it cannot be closed by ggCloseModule.
-		*/
-		src->ops.close = NULL;
-		_giiCloseModule(libgii, (struct gg_instance *)src);
-		return GGI_EUNKNOWN;
-	}
-	
-	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
-		    _module->name, argstr, argptr, src->origin);
-	
-	_origins += GII_MAXDEVICES;
-	
-	/* now that the source is up, send all devices event */
-	source_FOREACH_DEVICE(src, dev)
-		_giiSendDevInfo(src, dev);
-	
-	src->flags &= ~GII_SRCFLAG_OPENING;
-		
-	/* notify the observers */
-	ggBroadcast(api->channel,
-		    GII_OBSERVE_SOURCE_OPENED, src);
-	ggBroadcast(GG_STEM_API_CHANNEL(stem, api),
-		    GII_OBSERVE_SOURCE_OPENED, src);
-	
-	*res = &(src->instance);
-	
-	return GGI_OK;
-}
-
-static int
-_giiInit(struct gg_api* api)
+gii_init(struct gg_api* api)
 {
 	char *str;
 	const char * confdir;
 	int l;
-	
-	api->ops.exit   = _giiExit;
-	api->ops.attach = _giiAttach;
-	api->ops.detach = _giiDetach;
-	api->ops.open   = _giiOpenModule;
-	api->ops.close  = _giiCloseModule;
 
-	api->ops.env = _giiGetEnv; /* XXX do we prefer a CTL? */
+	LIB_ASSERT(api == libgii, "API mismatch!");
 	
 	ggSetController(api->channel, _giiController);
 	
@@ -1457,4 +1270,228 @@ have_config:
 	_giiInitBuiltins();
 	
 	return GGI_OK;
+}
+
+
+static void
+gii_exit(struct gg_api* api)
+{
+	LIB_ASSERT(api == libgii, "API mismatch!");
+
+	DPRINT_CORE("- really destroying.\n");
+
+	_giiExitReactor(reactor);
+	
+	_giiExitBuiltins();
+	
+	ggFreeConfig(api->config);
+	api->config = NULL;
+	
+	DPRINT_CORE("- done!\n");
+}
+
+/*
+ * Allocate memory for an input descriptor and initialize it.
+ * It also allocates an event queue.
+ */
+static int
+gii_attach(struct gg_api* api, struct gg_stem *stem)
+{
+	struct gii_input *inp;
+	int err;
+
+	LIB_ASSERT(api == libgii, "API mismatch!");
+	
+	if((inp = calloc(1, sizeof(struct gii_input))) == NULL) {
+		DPRINT_CORE("! could not allocate input struct.\n");
+		return GGI_ENOMEM;
+	}
+	
+	GII_PRIV(stem) = inp;
+	
+	input_INIT_SOURCES(inp);
+	
+	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
+		DPRINT_CORE("! could not create input queue mutex.\n");
+		return GGI_EUNKNOWN;
+	}
+	
+	if ((err = reactor->init(inp)) != GGI_OK) {
+		DPRINT_CORE("! could not install reactor on input.\n");
+		if (inp->queue.mutex)
+			ggLockDestroy(inp->queue.mutex);
+		return err;
+	}
+	
+	/* By default, we listen to all events */
+	inp->canmask = emNothing;
+	inp->reqmask = emAll;
+	
+	if (_gii_threadsafe)
+		inp->mutex = ggLockCreate();
+	
+	return GGI_OK;
+	/* gcc warning */
+	api = NULL;
+}
+
+/* Frees an input */
+static void
+gii_detach(struct gg_api* api, struct gg_stem *stem)
+{
+	struct gii_input *inp;
+	int queue;
+
+	LIB_ASSERT(api == libgii, "API mismatch!");
+	
+	inp = GII_INPUT(stem);
+	
+	/* close all sources */
+	giiClose(stem, GII_EV_TARGET_ALL);
+	
+	/* destroy all queues */
+	for (queue = 0; queue < evLast; queue++)
+		if (inp->queue.queues[queue])
+			free(inp->queue.queues[queue]);
+	
+	/* destroy queue lock */
+	if (inp->queue.mutex)
+		ggLockDestroy(inp->queue.mutex);
+	
+	/* destroy reactor */
+	reactor->exit(inp);
+	
+	/* destroy input lock */
+	if (inp->mutex) 
+		ggLockDestroy(inp->mutex);
+	
+	free(inp);
+	
+	/* gcc warning */
+	api = NULL;
+}
+
+
+static const char *
+gii_getenv(struct gg_api * api, const char *var)
+{
+	LIB_ASSERT(api == libgii, "API mismatch!");
+
+	if (!strcmp(var, "CONFDIR")) {
+		return GIICONFDIR + GIITAGLEN;
+	}
+	if (!strcmp(var, "DLSYMBOL")) {
+		return "GIIdlinit";
+	}
+	return NULL;
+}
+
+static int
+gii_plug(struct gg_api * api,
+	 struct gg_module *_module,
+	 struct gg_stem *stem,
+	 const char * argstr,
+	 void *argptr,
+	 struct gg_instance **res)
+{
+	/*
+	**  XXX closing a module may require to call updateMask,
+	**  or perform other input state adpatation. But we do not
+	**  know if this must always be done. In some cases, we will
+	**  be closing several module, and adapt the state after.
+	**  so we must probably add flags to the input that specify
+	**  if certain action must be taken when closing a module.
+	*/
+	struct gii_input *inp;
+	struct gii_source *src;
+	struct gii_device *dev;
+	
+	struct gii_module_source *module;
+
+	LIB_ASSERT(api == libgii, "API mismatch!");
+	
+	printf("module: %s (%i)\n", _module->name, _module->class);
+	
+	LIB_ASSERT(_module->class == GII_MODULE_SOURCE,
+		   "module is not a source!");
+	
+	module = (struct gii_module_source*)_module;
+	
+	inp = GII_INPUT(stem);
+	
+	if((src = calloc(1, sizeof(*src))) == NULL) {
+		DPRINT_CORE("! calloc failed\n");
+		return GGI_ENOMEM;
+	}
+	
+	src->instance.stem = stem;
+	src->instance.module = _module;
+	
+	source_INIT_DEVICES(src);
+	
+	src->devmask = emNothing;
+	src->reqmask = inp->reqmask;
+	src->impl.inp = inp;
+	src->origin = _origins;
+	src->impl.next_origin = _origins;
+	src->flags = GII_SRCFLAG_OPENING;
+	if((src->instance.channel = ggNewChannel(src, NULL)) == NULL) {
+		DPRINT_CORE("! could not alloc channel\n");
+		free(src);
+		return GGI_ENOMEM;
+	}
+	
+	if(reactor->bind(src) < 0) {
+		DPRINT_CORE("! could not bind reactor to source\n");
+		ggDelChannel(src->instance.channel);
+		free(src);
+		return GGI_EUNKNOWN;
+	}
+	
+	input_ADD_SOURCE(inp, src);
+	
+	if(module->init(src, _module->name, argstr, argptr) < 0) {
+		DPRINT_CORE("! init failed\n");
+		/*
+		  if init failed, close must not be called,
+		  so we set it to NULL.further more, we need to
+		  bypass ggCloseModule because the scope will be
+		  deleted by ggOpenModule. Technically, the module
+		  is not opened until ggOpenModule returns, so
+		  it cannot be closed by ggCloseModule.
+		*/
+		src->ops.close = NULL;
+		gii_unplug(libgii, (struct gg_instance *)src);
+		return GGI_EUNKNOWN;
+	}
+	
+	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
+		    _module->name, argstr, argptr, src->origin);
+	
+	_origins += GII_MAXDEVICES;
+	
+	/* now that the source is up, send all devices event */
+	source_FOREACH_DEVICE(src, dev)
+		_giiSendDevInfo(src, dev);
+	
+	src->flags &= ~GII_SRCFLAG_OPENING;
+		
+	/* notify the observers */
+	ggBroadcast(api->channel,
+		    GII_OBSERVE_SOURCE_OPENED, src);
+	ggBroadcast(GG_STEM_API_CHANNEL(stem, api),
+		    GII_OBSERVE_SOURCE_OPENED, src);
+	
+	*res = &(src->instance);
+	
+	return GGI_OK;
+}
+
+
+static int
+gii_unplug(struct gg_api * api, struct gg_instance *instance)
+{
+	LIB_ASSERT(api == libgii, "API mismatch!");
+
+	return giiCloseSource((struct gii_source *)instance);
 }

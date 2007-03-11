@@ -748,11 +748,13 @@ GII_xwin_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_xwin = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-xwin", "0.1.0"),
+	GG_MODULE_INIT("input-xwin", 0, 1, GII_MODULE_SOURCE),
 	GII_xwin_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_xwin[] = {
+EXPORTVAR struct gii_module_source *GIIdl_xwin[];
+
+struct gii_module_source *GIIdl_xwin[] = {
 	&_GIIdl_xwin,
 	NULL
 };

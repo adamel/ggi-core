@@ -139,7 +139,7 @@ error:
 
 
 static struct gii_module_source _GIIdl_vgl = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-vgl", "0.1.0"),
+	GG_MODULE_INIT("input-vgl", 0, 1, GII_MODULE_SOURCE),
 	GII_vgl_init
 };
 

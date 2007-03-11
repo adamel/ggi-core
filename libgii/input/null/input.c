@@ -64,7 +64,7 @@ GII_null_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_null = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-null", "1.0.0"),
+	GG_MODULE_INIT("input-null", 0, 1, GII_MODULE_SOURCE),
 	GII_null_init
 };
 

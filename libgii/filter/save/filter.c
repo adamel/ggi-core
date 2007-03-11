@@ -142,7 +142,7 @@ GII_filter_save_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_filter_save = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-save", "0.1.0"),
+	GG_MODULE_INIT("filter-save", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_save_init
 };
 

@@ -717,7 +717,7 @@ GII_spaceorb_init(struct gii_source *src,
 
 
 static struct gii_module_source _GIIdl_spaceorb = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-spaceorb", "1.0.0"),
+	GG_MODULE_INIT("input-spaceorb", 0, 1, GII_MODULE_SOURCE),
 	GII_spaceorb_init
 };
 

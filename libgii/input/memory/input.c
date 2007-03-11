@@ -387,7 +387,7 @@ out:
 
 
 static struct gii_module_source _GIIdl_memory = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-memory", "0.1.0"),
+	GG_MODULE_INIT("input-memory", 0, 1, GII_MODULE_SOURCE),
 	GII_memory_init
 };
 
