@@ -48,7 +48,8 @@ man_MANS = \
            ggAttach.3 \
            ggDetach.3 \
            ggGetAPIByName.3 \
-           ggGetPublisher.3 \
+           ggPlugModule.3 \
+           ggClosePlugin.3 \
            gg-types.3 \
            gg-error.3 \
            gg_iter.3 \

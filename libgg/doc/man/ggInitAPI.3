@@ -1,6 +1,6 @@
 .TH "ggInitAPI" 3 "2007-03-11" "libgg-current" GGI
 .SH NAME
-\fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR, \fBggGetPublisher\fR : Dynamic Interface Management
+\fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : Dynamic Interface Management
 .SH SYNOPSIS
 .nb
 .nf
@@ -20,12 +20,10 @@ int  ggAttach(struct gg_api *, struct gg_stem *);
 
 int  ggDetach(struct gg_api *, struct gg_stem *);
 
-struct gg_instance *ggCreateModuleInstance(struct gg_api *, struct gg_stem *,
+struct gg_plugin *ggPlugModule(struct gg_api *, struct gg_stem *,
                                const char *, const char *, void *);
 
-struct gg_module *ggOpenModule(struct gg_api *, const char *);
-
-void ggCloseModule(struct gg_module *);
+void ggClosePlugin(struct gg_plugin *);
 .fi
 
 .SH OVERVIEW
@@ -91,21 +89,14 @@ interface on a stem respectively. An attachment count is kept
 internally, so initialization/finalization will only occur if
 necessary (on first attachmeent or when the counter is down to 0).
 
-\fBggOpenModule\fR locates and opens the module with the name given as the
-second argument for the API given as first argument. The name must be
-the canonical name.  See Module management below for further
+\fBggPlugModule\fR asks the API given as first argument to open a new
+module for the stem given as second argument. The three last arguments
+are the name of the module (as found in configuration), a parameter
+string, and an opaque pointer parameter that will be passed to the
+module init function.  See Module management below for further
 explanation on modules.
 
-\fBggCloseModule\fR asks the API to shutdown the given module. The handle
-is invalidated after the call returns.
-
-\fBggCreateModuleInstance\fR asks the API given as first argument to open
-a new module for the stem given as second argument. The three last
-arguments are the name of the module (as found in configuration), a
-parameter string, and an opaque pointer parameter that will be passed
-to the module init function.  This functions calls \fBggOpenModule\fR
-internally.  See Module management below for further explanation on
-modules.
+\fBggClosePlugin\fR ask the underlying API to dispose a plugin.
 .SH RETURN VALUE
 \fBggInitAPI\fR returns the number of time this interface is already
 registered (0 means first time) or a negative error code:
@@ -150,10 +141,8 @@ same realm.
 .IP \(bu 4
 \fBGGI_ENOTALLOC\fR if the interface is not attached on that stem.
 .PP
-\fBggOpenModule\fR returns the opened module, or \f(CWNULL\fR if not found.
-
-\fBggCreateModuleInstance\fR returns a newly allocated instance or
-\f(CWNULL\fR on failure.
+\fBggPlugModule\fR returns a newly allocated plugin instance or \f(CWNULL\fR
+on failure.
 .SH STANDARD CHANNELS
 The API framework relies on the channel infrastucture as a generic
 message passing mechanism between various elements that must
@@ -211,25 +200,25 @@ current input set.  The idea is that the user does not really care
 about the module objects themselves. He just wants the functionnality.
 One call may result in multiple modules being opened behind the scene.
 
-The \fBggOpenModule\fR is a bit different. It is supposed to open and
-return \fBone\fR specific module, when the caller explicitely wants a
-reference to the opened module for a good reason.  For example, a
-LibGGI target, such as X, will use this call to conviently add an X
-input module if LibGII is attached to the stem, without having to
-depend on libgii at runtime. Schematically:
+The \fBggPlugModule\fR is a bit different. It is supposed to open and
+return \fBone\fR specific plugin module, when the caller explicitely
+wants a reference to the opened module for a good reason.  For
+example, a LibGGI target, such as X, will use this call to conviently
+add an X input module if LibGII is attached to the stem, without
+having to depend on libgii at runtime. Schematically:
 
 .nb
 .nf
 /*  ... visual initialisation ... */
 
 if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
-       priv->associatedInput = ggOpenInput(libgii, "input-x", "",
-                                           priv->relevantResource);
+       priv->associatedInput = ggPlugModule(libgii, stem, "input-x", "",
+                                            priv->relevantResource);
 }
 
 /*  ... visual shutdown ... */
 
-ggCloseModule(priv->associatedInput);
+ggClosePlugin(priv->associatedInput);
 .fi
 
 It can also be used by a LibGGI target to open and bind helper
