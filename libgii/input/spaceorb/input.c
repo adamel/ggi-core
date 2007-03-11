@@ -485,7 +485,7 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 
 static inline int
-GII_spaceorb_init(struct gii_source *src, const char *typname)
+_GII_spaceorb_init(struct gii_source *src, const char *typname)
 {
 	SpaceOrbHook *orb;
 	char _devname[MAX_OPTLEN+1];
@@ -674,18 +674,12 @@ static void GII_spaceorb_close(struct gii_source *src)
 
 }
 
-static const char* driver  = "input-spaceorb";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_spaceorb(struct gii_source *src,
-		       const char * target,
-		       const char *args,
-		       void *argptr);
-
-int GIIdl_spaceorb(struct gii_source *src,
-		   const char * target,
-		   const char *args,
-		   void *argptr)
+static int
+GII_spaceorb_init(struct gii_source *src,
+		  const char * target,
+		  const char *args,
+		  void *argptr)
 {
 	int ret;
 	const char *spec = "";
@@ -695,9 +689,6 @@ int GIIdl_spaceorb(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->module.name = driver;
-	src->module.version = version;
-	
 	/* Initialize */
 
 	if (args && *args) {
@@ -705,7 +696,7 @@ int GIIdl_spaceorb(struct gii_source *src,
 	}
 	
 	
-	if ((ret = GII_spaceorb_init(src, spec)) < 0) {
+	if ((ret = _GII_spaceorb_init(src, spec)) < 0) {
 		return ret;
 	}
 
@@ -723,3 +714,14 @@ int GIIdl_spaceorb(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_spaceorb = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-spaceorb", "1.0.0"),
+	GII_spaceorb_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_spaceorb = {
+	&_GIIdl_spaceorb,
+	NULL
+};

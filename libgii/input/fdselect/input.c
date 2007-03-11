@@ -37,9 +37,6 @@
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/fdselect.h>
 
-static const char* driver  = "input-fdselect";
-static const char* version = "0.1.0";
-
 
 #define FD_OPTIONS \
 	FD_OPTION(auto,   "")      \
@@ -387,14 +384,14 @@ GII_fd_poll(struct gii_source *src)
 					fdset.maxfd = fd->fd + 1;
 			}
 			else if (priv->notify == NOTIFY_FD)
-				ggBroadcast(src->module.channel,
+				ggBroadcast(src->instance.channel,
 					GII_FDSELECT_READY, &fd_ready);
 			post = 1;
 		}
 	}
 	if (post) {
 		if (priv->notify == NOTIFY_SET)
-			ggBroadcast(src->module.channel,
+			ggBroadcast(src->instance.channel,
 				GII_FDSELECT_READY_FDSET, &fdset);
 		post_event(src, 0, fd_ready.fd);
 	}
@@ -461,17 +458,11 @@ dosetup(struct gii_source *src, int mode, const char *result)
 }
 
 
-EXPORTFUNC int
-GIIdl_fdselect(struct gii_source *src,
-	       const char *target,
-	       const char *args,
-	       void *argptr);
-
-int
-GIIdl_fdselect(struct gii_source *src,
-	       const char *target,
-	       const char *args,
-	       void *argptr)
+static int
+GII_fdselect_init(struct gii_source *src,
+		  const char *target,
+		  const char *args,
+		  void *argptr)
 {
 	fd_priv *priv;
 	gg_option options[NUM_OPTS];
@@ -479,9 +470,6 @@ GIIdl_fdselect(struct gii_source *src,
 	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 	
-	src->module.name = driver;
-	src->module.version = version;
-
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 	args = ggParseOptions(args, options, NUM_OPTS);
@@ -529,9 +517,20 @@ GIIdl_fdselect(struct gii_source *src,
 	src->ops.poll  = GII_fd_poll;
 	src->ops.close = GII_fd_close;
 
-	ggSetController(src->module.channel, GII_fd_controller);
+	ggSetController(src->instance.channel, GII_fd_controller);
 
 	DPRINT_MISC("fully up\n");
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_fdselect = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-fdselect", "0.1.0"),
+	GII_fdselect_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_fdselect = {
+	&_GIIdl_fdselect,
+	NULL
+};

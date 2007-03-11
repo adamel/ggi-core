@@ -299,18 +299,11 @@ static void GII_kii_close(struct gii_source *src)
 }
 
 
-static const char* driver  = "input-kii";
-static const char* version = "0.1.0";
-
-EXPORTFUNC int GIIdl_kii(struct gii_source *src,
-			 const char * target,
-			 const char *args,
-			 void *argptr);
-
-int GIIdl_kii(struct gii_source *src,
-	      const char * target,
-	      const char *args,
-	      void *argptr)
+static int
+GII_kii_init(struct gii_source *src,
+	     const char * target,
+	     const char *args,
+	     void *argptr)
 {
 	kii_priv *priv;
 	gg_option options[KII_NUM_OPTS];
@@ -319,9 +312,6 @@ int GIIdl_kii(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	if ((priv = src->priv = malloc(sizeof(kii_priv))) == NULL) {
 
@@ -373,3 +363,14 @@ int GIIdl_kii(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_kii = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-kii", "0.1.0"),
+	GII_kii_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_kii[] = {
+	&_GIIdl_kii,
+	NULL
+};

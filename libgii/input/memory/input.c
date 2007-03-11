@@ -41,9 +41,6 @@
 #include <ctype.h>
 #include <limits.h>
 
-static const char* driver  = "input-memory";
-static const char* version = "0.1.0";
-
 
 static const gg_option optlist[] =
 {
@@ -260,15 +257,12 @@ static struct gii_cmddata_devinfo devinfo =
 
 };
 
-EXPORTFUNC int GIIdl_memory(struct gii_source *src,
-			  const char * target,
-			  const char *args,
-			  void *argptr);
 
-int GIIdl_memory(struct gii_source *src,
-	       const char * target,
-	       const char *args,
-	       void *argptr)
+static int
+GII_memory_init(struct gii_source *src,
+		const char * target,
+		const char *args,
+		void *argptr)
 {
 	memory_priv *priv;
 	gg_option options[NUM_OPTS];
@@ -278,9 +272,6 @@ int GIIdl_memory(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 	
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
@@ -393,3 +384,14 @@ out:
 	GII_memory_close(src);
 	return err;
 }
+
+
+static struct gii_module_source _GIIdl_memory = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-memory", "0.1.0"),
+	GII_memory_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_memory[] = {
+	&_GIIdl_memory,
+	NULL
+};

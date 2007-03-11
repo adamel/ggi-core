@@ -878,11 +878,11 @@ FIXME
 }
 
 
-EXPORTFUNC int
-GIIdl_directx(struct gii_source *src, const char *tgt, const char *args, void *argptr);
-
-int
-GIIdl_directx(struct gii_source *src, const char *tgt, const char *args, void *argptr)
+static int
+GII_directx_init(struct gii_source *src,
+		 const char *tgt,
+		 const char *args,
+		 void *argptr)
 {
 	gii_di_priv *priv = NULL;
 	gii_di_priv_dev *dev;
@@ -1016,3 +1016,14 @@ cleanup:
 
 	return ret;
 }
+
+
+static struct gii_module_source _GIIdl_directx = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-directx", "0.1.0"),
+	GII_directx_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_directx[] = {
+	&_GIIdl_directx,
+	NULL
+};

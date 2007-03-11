@@ -46,8 +46,6 @@
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/vnc.h>
 
-static const char* driver  = "input-vnc";
-static const char* version = "0.1.0";
 
 typedef struct client_t {
 	GG_LIST_ENTRY(client_t) others;
@@ -329,18 +327,12 @@ static struct gii_cmddata_devinfo devinfo =
 	256,		/* buttons */
 };
 
-EXPORTFUNC
-int
-GIIdl_vnc(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr);
 
-int
-GIIdl_vnc(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr)
+static int
+GII_vnc_init(struct gii_source *src,
+	     const char *target,
+	     const char *args,
+	     void *argptr)
 {
 	vnc_priv *priv;
 	gii_vnc_arg *vncarg = argptr;
@@ -349,9 +341,6 @@ GIIdl_vnc(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	if (!vncarg)
 		return GGI_EARGREQ;
@@ -393,3 +382,13 @@ GIIdl_vnc(struct gii_source *src,
 
 	return 0;
 }
+
+static struct gii_module_source _GIIdl_vnc = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-vnc", "0.1.0"),
+	GII_vnc_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_vnc = {
+	&_GIIdl_vnc,
+	NULL
+};

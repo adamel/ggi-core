@@ -170,19 +170,12 @@ static struct gii_cmddata_devinfo key_devinfo =
 	0,0
 };
 
-static const char* driver  = "input-xf86dga";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_xf86dga(struct gii_source *src,
-			     const char * target,
-			     const char *args,
-			     void *argptr);
-
-
-int GIIdl_xf86dga(struct gii_source *src,
-		  const char * target,
-		  const char *args,
-		  void *argptr)
+static int
+GII_xf86dga_init(struct gii_source *src,
+		 const char * target,
+		 const char *args,
+		 void *argptr)
 {
 	gii_inputxf86dga_arg *xdgaarg = argptr;
 	xdga_priv  *priv;
@@ -192,9 +185,6 @@ int GIIdl_xf86dga(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	/* TODO: use XOpenDisplay to get a display if one wasnt
 	 * provided? */
@@ -248,3 +238,14 @@ int GIIdl_xf86dga(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_xf86dga = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-xf86dga", "0.1.0"),
+	GII_xf86dga_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_xf86dga = {
+	&_GIIdl_xf86dga,
+	NULL
+};

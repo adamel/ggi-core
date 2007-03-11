@@ -227,15 +227,11 @@ static void GIIclose(struct gii_source *src)
 
 
 
-EXPORTFUNC int GIIdl_linux_evdev(struct gii_source *src,
-				const char *target,
-				const char *args,
-				void *argptr);
-
-int GIIdl_linux_evdev(struct gii_source *src,
-			const char *target,
-			const char *args,
-			void *argptr)
+static int
+GII_linux_evdev_init(struct gii_source *src,
+		     const char *target,
+		     const char *args,
+		     void *argptr)
 {
 	const char *devname = "/dev/input/event0";
 	gii_levdev_priv *priv;
@@ -278,3 +274,14 @@ int GIIdl_linux_evdev(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_linux_evdev = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-evdev", "0.1.0"),
+	GII_linux_evdev_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_linux_evdev[] = {
+	&_GIIdl_linux_evdev,
+	NULL
+};

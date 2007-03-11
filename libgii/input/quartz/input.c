@@ -150,15 +150,9 @@ static void GII_quartz_close(struct gii_source *src)
 
 
 
-static const char *driver = "input-quartz";
-static const char *version = "0.1.0";
-
-
-EXPORTFUNC int GIIdl_quartz(struct gii_source *src, const char *target,
-			    const char *args, void *argptr);
-
-int GIIdl_quartz(struct gii_source *src, const char *target,
-		 const char *args, void *argptr)
+static int
+GII_quartz_init(struct gii_source *src, const char *target,
+		const char *args, void *argptr)
 {
 	int rc = 0;
 	gii_inputquartz_arg *quartzarg = argptr;
@@ -177,9 +171,6 @@ int GIIdl_quartz(struct gii_source *src, const char *target,
 		rc = GGI_ENOMEM;
 		goto err0;
 	}
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	/* Attention: quartzarg->theWindow is invalid at this point.
 	 * It becomes valid once a mode has been set up.
@@ -237,3 +228,14 @@ err1:
 err0:
 	return rc;
 }	/* GIIdlinit */
+
+
+static struct gii_module_source _GIIdl_quartz = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-quartz", "0.1.0"),
+	GII_quartz_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_quartz[] = {
+	&_GIIdl_quartz,
+	NULL
+};

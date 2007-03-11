@@ -70,7 +70,7 @@ static int _giiInit(struct gg_api *);
 static struct gg_api _libgii = GG_API("gii", GG_VERSION(3,0,0,0), _giiInit);
 struct gg_api * libgii = &_libgii;
 
-#define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii),struct gii_input*)
+#define GII_INPUT(stem) STEM_API_DATA(stem,(&_libgii), struct gii_input*)
 #define GII_PRIV(stem) STEM_API_PRIV(stem,(&_libgii))
 
 #ifndef HAVE_CONFFILE
@@ -738,7 +738,11 @@ giiOpen(gii_input stem, const char *input, void *argptr)
 	GG_ITER_FOREACH(&target) {
 		DPRINT("- adding \"%s\", \"%s\", %p\n",
 		       target.target, target.options, argptr);
-		if (ggOpenModule(libgii, stem, target.target, target.options, argptr))
+		if (ggCreateModuleInstance(libgii,
+					   stem,
+					   target.target,
+					   target.options,
+					   argptr))
 			count += 1;
 	}
 	GG_ITER_DONE(&target);
@@ -758,7 +762,7 @@ giiClose(gii_input stem, uint32_t target)
 	
 	if(target == GII_EV_TARGET_ALL) {
 		while((src = input_FIRST_SOURCE(inp))) {
-			ggCloseModule((struct gg_module*)src);
+			giiCloseSource(src);
 		}
 		inp->canmask = emNothing;
 		return GGI_OK;
@@ -768,7 +772,7 @@ giiClose(gii_input stem, uint32_t target)
 	
 	input_FOREACH_SOURCE(inp, src)
 		if(GII_IS_SAME_SOURCE(src->origin, target)) {
-			ggCloseModule((struct gg_module*)src);
+			giiCloseSource(src);
 			_updateMask(inp);
 			return GGI_OK;
 		}
@@ -1140,9 +1144,9 @@ _giiShowSource(struct gii_source *src) {
 	       "             reqmask=0x%08x devmask=0x%08x flags=0x%08x\n"
 	       "             priv=%p scope=%p\n",
 	       src->origin,
-	       src->module.name, src->module.version,
+	       src->instance.module->name, src->instance.module->version,
 	       src->reqmask, src->devmask, src->flags,
-	       src->priv, src->module.scope);
+	       src->priv, src->instance.module->scope);
 	
 	source_FOREACH_DEVICE(src, dev)
 		_giiShowDevice(dev);
@@ -1203,15 +1207,13 @@ _giiController(void *arg, uint32_t cmd, void *data)
 }
 
 
-static int
-_giiCloseModule(struct gg_api * api, struct gg_module *module)
+int
+giiCloseSource(struct gii_source *src)
 {
-	struct gii_source *src = (struct gii_source *)module;
 	struct gii_device *dev;
-
 	gii_cmd_nodata_event ev;
 
-	DPRINT_CORE("_giiCloseModule(%p)\n",src);
+	DPRINT_CORE("giiCloseSource(%p)\n", src);
 
 	if(src->flags & GII_SRCFLAG_CLOSING) {
 		DPRINT_CORE("! source is already being closed.\n");
@@ -1222,8 +1224,8 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	src->flags |= GII_SRCFLAG_CLOSING;
 	
 	/* notify the observers */
-	ggBroadcast(api->channel, GII_OBSERVE_SOURCE_CLOSED, src);
-	ggBroadcast(src->module.channel, GII_OBSERVE_SOURCE_CLOSED, src);
+	ggBroadcast(libgii->channel, GII_OBSERVE_SOURCE_CLOSED, src);
+	ggBroadcast(src->instance.channel, GII_OBSERVE_SOURCE_CLOSED, src);
 	
 	/* free all devices */
 	while((dev = source_FIRST_DEVICE(src))) {
@@ -1243,8 +1245,8 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	if(src->ops.close)
 		src->ops.close(src);
 	
-	ggDelChannel(src->module.channel);
-	src->module.channel = NULL;
+	ggDelChannel(src->instance.channel);
+	src->instance.channel = NULL;
 	
 	/* remove the source from the input */
 	input_REM_SOURCE(inp, src);
@@ -1255,8 +1257,21 @@ _giiCloseModule(struct gg_api * api, struct gg_module *module)
 	return GGI_OK;
 }
 
+
 static int
-_giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
+_giiCloseModule(struct gg_api * api, struct gg_instance *instance)
+{
+	return giiCloseSource((struct gii_source *)instance);
+}
+
+
+static int
+_giiOpenModule(struct gg_api * api,
+	       struct gg_module *_module,
+	       struct gg_stem *stem,
+	       const char * argstr,
+	       void *argptr,
+	       struct gg_instance **res)
 {
 	/*
 	**  XXX closing a module may require to call updateMask,
@@ -1266,27 +1281,38 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	**  so we must probably add flags to the input that specify
 	**  if certain action must be taken when closing a module.
 	*/
-	struct gii_input * inp;
+	struct gii_input *inp;
 	struct gii_source *src;
 	struct gii_device *dev;
 	
-	inp = GII_INPUT(spec->stem);
+	struct gii_module_source *module;
+	
+	printf("module: %s (%i)\n", _module->name, _module->class);
+	
+	LIB_ASSERT(_module->class == GII_MODULE_SOURCE,
+		   "module is not a source!");
+	
+	module = (struct gii_module_source*)_module;
+	
+	inp = GII_INPUT(stem);
 	
 	if((src = calloc(1, sizeof(*src))) == NULL) {
 		DPRINT_CORE("! calloc failed\n");
 		return GGI_ENOMEM;
 	}
 	
+	src->instance.stem = stem;
+	src->instance.module = _module;
+	
 	source_INIT_DEVICES(src);
+	
 	src->devmask = emNothing;
 	src->reqmask = inp->reqmask;
 	src->impl.inp = inp;
 	src->origin = _origins;
 	src->impl.next_origin = _origins;
 	src->flags = GII_SRCFLAG_OPENING;
-	src->module.api = api;
-	src->module.stem = spec->stem;
-	if((src->module.channel = ggNewChannel(src, NULL)) == NULL) {
+	if((src->instance.channel = ggNewChannel(src, NULL)) == NULL) {
 		DPRINT_CORE("! could not alloc channel\n");
 		free(src);
 		return GGI_ENOMEM;
@@ -1294,14 +1320,14 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	
 	if(reactor->bind(src) < 0) {
 		DPRINT_CORE("! could not bind reactor to source\n");
-		ggDelChannel(src->module.channel);
+		ggDelChannel(src->instance.channel);
 		free(src);
 		return GGI_EUNKNOWN;
 	}
 	
 	input_ADD_SOURCE(inp, src);
-
-	if(((giifunc_src_init*)((uintptr_t)spec->init))(src, spec->name, spec->argstr, spec->argptr) < 0) {
+	
+	if(module->init(src, _module->name, argstr, argptr) < 0) {
 		DPRINT_CORE("! init failed\n");
 		/*
 		  if init failed, close must not be called,
@@ -1317,7 +1343,7 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	}
 	
 	DPRINT_CORE("- source attached: \"%s:%s\",%p -> origin 0x%x\n",
-		    spec->name, spec->argstr, spec->argptr, src->origin);
+		    _module->name, argstr, argptr, src->origin);
 	
 	_origins += GII_MAXDEVICES;
 	
@@ -1328,11 +1354,12 @@ _giiOpenModule(struct gg_api * api, struct gg_module_spec * spec)
 	src->flags &= ~GII_SRCFLAG_OPENING;
 		
 	/* notify the observers */
-	ggBroadcast(api->channel, GII_OBSERVE_SOURCE_OPENED, src);
-	ggBroadcast(GG_STEM_API_CHANNEL(spec->stem, api),
-	    GII_OBSERVE_SOURCE_OPENED, src);
+	ggBroadcast(api->channel,
+		    GII_OBSERVE_SOURCE_OPENED, src);
+	ggBroadcast(GG_STEM_API_CHANNEL(stem, api),
+		    GII_OBSERVE_SOURCE_OPENED, src);
 	
-	spec->result = (struct gg_module*)src;
+	*res = &(src->instance);
 	
 	return GGI_OK;
 }

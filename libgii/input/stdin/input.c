@@ -44,8 +44,6 @@
 #define USE_TERMIOS
 #endif
 
-static const char* driver  = "input-stdin";
-static const char* version = "0.1.0";
 
 static const gg_option optlist[] =
 {
@@ -177,15 +175,11 @@ static struct gii_cmddata_devinfo devinfo =
 };
 
 
-EXPORTFUNC int GIIdl_stdin(struct gii_source *src,
-			   const char * target,
-			   const char *args,
-			   void *argptr);
-
-int GIIdl_stdin(struct gii_source *src,
-		const char * target,
-		const char *args,
-		void *argptr)
+static int
+GII_stdin_init(struct gii_source *src,
+	       const char * target,
+	       const char *args,
+	       void *argptr)
 {
 	const char *str;
 	stdin_priv *priv;
@@ -195,9 +189,6 @@ int GIIdl_stdin(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	memcpy(options, optlist, sizeof(options));
 
@@ -260,3 +251,15 @@ int GIIdl_stdin(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_stdin = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-stdin", "1.0.0"),
+	GII_stdin_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_stdin = {
+	&_GIIdl_stdin,
+	NULL
+};
+

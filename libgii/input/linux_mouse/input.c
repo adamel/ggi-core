@@ -649,19 +649,11 @@ static void GII_mouse_close(struct gii_source *src)
 	DPRINT_MISC("linux_mouse: exit OK.\n");
 }
 
-static const char* driver  = "input-linux-mouse";
-static const char* version = "0.1.0";
-
-
-EXPORTFUNC int GIIdl_linux_mouse(struct gii_source *src,
-			      const char * target,
-			      const char *args,
-			      void *argptr);
-
-int GIIdl_linux_mouse(struct gii_source *src,
-			      const char * target,
-			      const char *args,
-			      void *argptr)
+static int
+GII_mouse_init(struct gii_source *src,
+	       const char * target,
+	       const char *args,
+	       void *argptr)
 {
 	l_mouse_priv *mhook;
 	char protname[MAX_OPTLEN+1];
@@ -677,9 +669,6 @@ int GIIdl_linux_mouse(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	/* Initialize */
 	if (args && *args) {
@@ -716,7 +705,7 @@ int GIIdl_linux_mouse(struct gii_source *src,
 	snprintf(argstring, MAX_OPTLEN+1+128,
 		 "input-mouse:%d,%s", mhook->fd, mhook->type->name);
 	
-	if ((giiOpen(src->module.stem, argstring, NULL)) < GGI_OK) {
+	if ((giiOpen(src->instance.stem, argstring, NULL)) < GGI_OK) {
 		GII_mouse_close(src);
 		return GGI_ENODEVICE;
 	}
@@ -725,3 +714,14 @@ int GIIdl_linux_mouse(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_linux_mouse = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-linux-mouse", "0.1.0"),
+	GII_mouse_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_linux_mouse = {
+	&_GIIdl_linux_mouse,
+	NULL
+};

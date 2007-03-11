@@ -36,8 +36,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char* driver  = "filter-save";
-static const char* version = "1.0.0";
 
 enum outtype { STDOUT,FIL,PIPE };
 
@@ -87,15 +85,11 @@ GII_save_close(struct gii_source *src)
 }
 
 
-EXPORTFUNC int GIIdl_filter_save(struct gii_source *src,
-				 const char * target,
-				 const char *args,
-				 void *argptr);
-
-int GIIdl_filter_save(struct gii_source *src,
-		      const char * target,
-		      const char *args,
-		      void *argptr)
+static int
+GII_filter_save_init(struct gii_source *src,
+		     const char * target,
+		     const char *args,
+		     void *argptr)
 {
 	save_priv   *priv;
 	char * filename;
@@ -103,9 +97,6 @@ int GIIdl_filter_save(struct gii_source *src,
 	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", src,
 		    args ? args : "");
 	
-	src->module.name  = driver;
-	src->module.version = version;
-
 	priv = malloc(sizeof(save_priv));
 	if (priv == NULL) return GGI_ENOMEM;
 
@@ -148,3 +139,14 @@ int GIIdl_filter_save(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_filter_save = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-save", "0.1.0"),
+	GII_filter_save_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_filter_save[] = {
+	&_GIIdl_filter_save,
+	NULL
+};

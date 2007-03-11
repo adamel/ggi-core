@@ -61,9 +61,23 @@ GIIAPIFUNC void giiEventBlank(gii_event *, size_t size);
  */
 struct gii_source;
 
+
+#define GII_MODULE_SOURCE 0
+
+typedef int (giifunc_src_init)(struct gii_source*,
+			       const char*,
+			       const char*,
+			       void*);
+
+struct gii_module_source {
+
+	struct gg_module module;
+
+	giifunc_src_init *init;
+};
+
 /*  Module hook.
  */
-typedef int (giifunc_src_init) (struct gii_source *, const char *, const char *, void *);
 #define GII_DLINIT_SYM "GIIdlinit"
 
 /*  Callback prototypes for source operation.
@@ -88,10 +102,8 @@ struct gii_source_ops {
 };
 
 struct gii_source {
-	
-	/**  A source is a module  **/
-	
-	struct gg_module      module;
+	/**  A source is an instance of a module **/
+	struct gg_instance    instance;
 	
 	/**  These must not be changed by the module code itself.  **/
 	

@@ -131,18 +131,11 @@ GII_tcp_close(struct gii_source *src)
 
 
 
-static const char* driver  = "filter-tcp";
-static const char* version = "0.1.0";
-
-EXPORTFUNC int GIIdl_filter_tcp(struct gii_source *src,
-				const char * target,
-				const char *args,
-				void *argptr);
-
-int GIIdl_filter_tcp(struct gii_source *src,
-		     const char * target,
-		     const char *args,
-		     void *argptr)
+static int
+GII_filter_tcp_init(struct gii_source *src,
+		    const char * target,
+		    const char *args,
+		    void *argptr)
 {
 #define MAX_HLEN  256
 	char host[MAX_HLEN];
@@ -155,9 +148,6 @@ int GIIdl_filter_tcp(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	if (!args || *args == '\0') return GGI_EARGREQ;
 
@@ -202,3 +192,14 @@ int GIIdl_filter_tcp(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_filter_tcp = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-tcp", "0.1.0"),
+	GII_filter_tcp_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_filter_tcp[] = {
+	&_GIIdl_filter_tcp,
+	NULL
+};

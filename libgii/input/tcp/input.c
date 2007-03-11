@@ -44,8 +44,6 @@
 #include <strings.h>
 #endif
 
-static const char* driver  = "input-tcp";
-static const char* version = "0.1.0";
 
 static struct gii_cmddata_devinfo devinfo =
 {
@@ -160,15 +158,12 @@ static void GII_tcp_close(struct gii_source *src)
 
 #define MAX_HLEN  256
 
-EXPORTFUNC int GIIdl_tcp(struct gii_source *src,
-			  const char * target,
-			  const char *args,
-			  void *argptr);
 
-int GIIdl_tcp(struct gii_source *src,
-	      const char * target,
-	      const char *args,
-	      void *argptr)
+static int
+GII_tcp_init(struct gii_source *src,
+	     const char * target,
+	     const char *args,
+	     void *argptr)
 {
 	char host[MAX_HLEN];
 	const char *portstr;
@@ -180,9 +175,6 @@ int GIIdl_tcp(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	if (!args || *args == '\0') return GGI_EARGREQ;
 	
@@ -240,3 +232,15 @@ int GIIdl_tcp(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_tcp = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-tcp", "0.1.0"),
+	GII_tcp_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_tcp[] = {
+	&_GIIdl_tcp,
+	NULL
+};
+

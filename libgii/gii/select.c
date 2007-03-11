@@ -564,7 +564,7 @@ poll_candidates:
 			src = src->impl.le1.le_next;
 			
 			/* Close the source */
-			ggCloseModule((struct gg_module*)src2);
+			giiCloseSource(src2);
 
 			if(!src)
 				break;

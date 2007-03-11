@@ -82,18 +82,11 @@ GIIclose(struct gii_source *src)
 }
 
 
-static const char* driver  = "input-vgl";
-static const char* version = "0.1.0";
-
-EXPORTFUNC int GIIdl_vgl(struct gii_source *src,
-			 const char * target,
-			 const char *args,
-			 void *argptr);
-
-int GIIdl_vgl(struct gii_source *src,
-	      const char * target,
-	      const char *args,
-	      void *argptr)
+static int
+GII_vgl_init(struct gii_source *src,
+	     const char * target,
+	     const char *args,
+	     void *argptr)
 {
 	gii_vgl_priv *priv;
 	int error = 0;
@@ -103,9 +96,6 @@ int GIIdl_vgl(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->module.name = driver;
-	src->module.version = version;
-
 	/* XXX Only on per link */
 	VGLKeyboardInit(VGL_CODEKEYS);
 
@@ -146,3 +136,14 @@ error:
 	VGLKeyboardEnd();
 	return error;
 }
+
+
+static struct gii_module_source _GIIdl_vgl = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-vgl", "0.1.0"),
+	GII_vgl_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_vgl[] = {
+	&_GIIdl_vgl,
+	NULL
+};

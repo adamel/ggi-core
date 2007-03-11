@@ -77,9 +77,6 @@ typedef struct terminfo_priv {
 
 #define TERMINFO_PRIV(src)	(terminfo_priv *)((src)->priv)
 
-static const char *driver = "input-terminfo";
-static const char *version = "0.1.0";
-
 
 static int translate_key(int key, uint32_t *modifiers)
 {
@@ -381,22 +378,18 @@ static int GII_terminfo_sendevent(struct gii_source *src, gii_event *ev)
 	return GGI_EEVUNKNOWN;
 }
 
-EXPORTFUNC int GIIdl_terminfo(struct gii_source *src,
-			const char *target,
-			const char *args,
-			void *argptr);
 
-int GIIdl_terminfo(struct gii_source *src,
-		const char *target, const char *args, void *argptr)
+static int
+GII_terminfo_init(struct gii_source *src,
+		  const char *target,
+		  const char *args,
+		  void *argptr)
 {
 	terminfo_priv *priv;
 	gii_terminfo_arg *targ = argptr;
 
 	DPRINT_LIBS("GIIdl_terminfo(%p, \"%s\", \"%s\", %p) called\n",
 		target, args ? args : "", argptr);	
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	if (!targ)
 		return GGI_EARGREQ;
@@ -424,3 +417,15 @@ int GIIdl_terminfo(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_terminfo = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-terminfo", "0.1.0"),
+	GII_terminfo_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_terminfo[] = {
+	&_GIIdl_terminfo,
+	NULL
+};
+

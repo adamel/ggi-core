@@ -1,6 +1,7 @@
 giiAddDevice
 giiAttach
 giiClose
+giiCloseSource
 giiCutNerve
 giiDelDevice
 giiDetach

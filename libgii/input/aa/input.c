@@ -39,9 +39,6 @@
 #include <ggi/input/aa.h>
 
 
-static const char* driver  = "input-aa";
-static const char* version = "0.1.0";
-
 
 typedef struct gii_aa_priv {
 	aa_context *context;
@@ -279,18 +276,12 @@ static struct gii_cmddata_devinfo devinfo =
 	256,		/* buttons */
 };
 
-EXPORTFUNC
-int
-GIIdl_aa(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr);
 
-int
-GIIdl_aa(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr)
+static int
+GII_aa_init(struct gii_source *src,
+	    const char *target,
+	    const char *args,
+	    void *argptr)
 {
 	gii_aa_priv *priv;
 
@@ -298,9 +289,6 @@ GIIdl_aa(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	/* allocate private stuff */
 	if ((priv = calloc(1, sizeof(gii_aa_priv))) == NULL)
@@ -319,9 +307,20 @@ GIIdl_aa(struct gii_source *src,
 
 	giiSetNerveTick(src, &priv->nerve, 10);
 
-	ggSetController(src->module.channel, _gii_aa_controller);
+	ggSetController(src->instance.channel, _gii_aa_controller);
 
 	DPRINT_MISC("input-aa fully up\n");
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_aa = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-aa", "0.1.0"),
+	GII_aa_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_aa = {
+	&_GIIdl_aa,
+	NULL
+};

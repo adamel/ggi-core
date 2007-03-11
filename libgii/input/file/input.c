@@ -37,8 +37,6 @@
 #include <string.h>
 #include <ctype.h>
 
-static const char* driver  = "input-file";
-static const char* version = "0.1.0";
 
 enum outtype { STDIN, FIL, PIPE };
 
@@ -148,15 +146,11 @@ static struct gii_cmddata_devinfo devinfo =
 
 };
 
-EXPORTFUNC int GIIdl_file(struct gii_source *src,
-			  const char * target,
-			  const char *args,
-			  void *argptr);
-
-int GIIdl_file(struct gii_source *src,
-	       const char * target,
-	       const char *args,
-	       void *argptr)
+static int
+GII_file_init(struct gii_source *src,
+	      const char * target,
+	      const char *args,
+	      void *argptr)
 {
 	struct timeval tv;
 	file_priv *priv;
@@ -166,9 +160,6 @@ int GIIdl_file(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 
-	src->module.name = driver;
-	src->module.version = version;
-	
 	priv = malloc(sizeof(file_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
@@ -233,3 +224,14 @@ int GIIdl_file(struct gii_source *src,
 
 	return 0;
 }
+
+static struct gii_module_source _GIIdl_file = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-file", "0.1.0"),
+	GII_file_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_file = {
+	&_GIIdl_file,
+	NULL
+};
+

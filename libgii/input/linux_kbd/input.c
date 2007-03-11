@@ -98,8 +98,6 @@ typedef struct keyboard_hook
 			 ((x) & GII_MOD_NUM    ? LED_NUM : 0) | \
 			 ((x) & GII_MOD_SCROLL ? LED_SCR : 0))
 
-static const char *driver = "input-linux-mouse";
-static const char *version = "0.1.0";
 
 /*
 ******************************************************************************
@@ -632,25 +630,17 @@ static void GII_lin_kbd_close(struct gii_source *src)
 	return;
 }
 
-
-EXPORTFUNC int GIIdl_linux_kbd(struct gii_source *src,
-				const char *target,
-				const char *args, 
-				void *argptr);
-
-int GIIdl_linux_kbd(struct gii_source *src,
-		const char *target,
-		const char *args,
-		void *argptr)
+static int
+GII_linux_kbd_init(struct gii_source *src,
+		   const char *target,
+		   const char *args,
+		   void *argptr)
 {
 	const char *filename = "/dev/tty";
 	linkbd_priv *priv;
 
 	DPRINT_LIBS("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	/* Initialize */
 	if (args && *args) {
@@ -685,3 +675,14 @@ int GIIdl_linux_kbd(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_linux_kbd = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-linux-kbd", "0.1.0"),
+	GII_linux_kbd_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_linux_kbd[] = {
+	&_GIIdl_linux_kbd,
+	NULL
+};

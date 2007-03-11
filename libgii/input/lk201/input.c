@@ -591,18 +591,12 @@ static int GII_keyboard_poll(struct gii_source *src)
 	return GGI_OK;
 }
 
-static const char* driver  = "input-spaceorb";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_lk201(struct gii_source *src,
-			   const char * target,
-			   const char *args,
-			   void *argptr);
-
-int GIIdl_lk201(struct gii_source *src,
-		const char * target,
-		const char *args,
-		void *argptr)
+static int
+GII_lk201_init(struct gii_source *src,
+	       const char * target,
+	       const char *args,
+	       void *argptr)
 {
 	l_lk201_priv *priv;
 	const char *_devname = getenv("GII_LK201_OPTIONS");
@@ -614,9 +608,6 @@ int GIIdl_lk201(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->module.name = driver;
-	src->module.version = version;
-
 	/* Initialize */
 	if (args && *args) {
 		_devname = args;
@@ -660,3 +651,14 @@ int GIIdl_lk201(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_lk201 = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-lk201", "0.1.0"),
+	GII_lk201_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_lk201 = {
+	&_GIIdl_lk201,
+	NULL
+};

@@ -196,18 +196,12 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 	return 1;	/* Failure */
 }
 
-static const char* driver  = "filter-keytrans";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_filter_keytrans(struct gii_source *src,
-				  const char * target,
-				  const char *args,
-				  void *argptr);
-
-int GIIdl_filter_keytrans(struct gii_source *src,
-			  const char * target,
-			  const char *args,
-			  void *argptr)
+static int
+GII_filter_keytrans_init(struct gii_source *src,
+			 const char * target,
+			 const char *args,
+			 void *argptr)
 {
 	fkey_priv   *priv;
 
@@ -215,9 +209,6 @@ int GIIdl_filter_keytrans(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;
@@ -240,3 +231,15 @@ int GIIdl_filter_keytrans(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_filter_keytrans = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-keytrans", "0.1.0"),
+	GII_filter_keytrans_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_filter_keytrans[] = {
+	&_GIIdl_filter_keytrans,
+	NULL
+};
+

@@ -159,8 +159,7 @@ void _giiInitBuiltins(void);
 
 void _giiExitBuiltins(void);
 
-/* required by the reactor */
-void  _giiCloseSource(struct gii_source *);
+int giiCloseSource(struct gii_source *);
 
 /*
 ************************************************************************

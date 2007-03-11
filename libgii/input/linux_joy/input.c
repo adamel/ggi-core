@@ -316,15 +316,11 @@ static void GII_linux_joy_close(struct gii_source *src)
 }
 
 
-EXPORTFUNC int GIIdl_linux_joy(struct gii_source *src,
-				const char *target,
-				const char *args,
-				void *argptr);
-
-int GIIdl_linux_joy(struct gii_source *src,
-		const char *target,
-		const char *args,
-		void *argptr)
+static int
+GII_linux_joy_init(struct gii_source *src,
+		   const char *target,
+		   const char *args,
+		   void *argptr)
 {
 	int ret;
 	const char *filename = "/dev/js0";
@@ -372,3 +368,14 @@ int GIIdl_linux_joy(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_linux_joy = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-linux-joy", "0.1.0"),
+	GII_linux_joy_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_linux_joy[] = {
+	&_GIIdl_linux_joy,
+	NULL
+};

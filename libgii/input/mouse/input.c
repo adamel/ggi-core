@@ -66,18 +66,12 @@ static inline parser_type *match_mtype(char *mtype) {
 	return NULL;
 }
 
-static const char* driver  = "input-mouse";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_mouse(struct gii_source *src,
-			   const char * target,
-			   const char *args,
-			   void *argptr);
-
-int GIIdl_mouse(struct gii_source *src,
-		const char * target,
-		const char *args,
-		void *argptr)
+static int
+GII_mouse_init(struct gii_source *src,
+	       const char * target,
+	       const char *args,
+	       void *argptr)
 {
 	char *mtype;
 	parser_type *parser;
@@ -89,9 +83,6 @@ int GIIdl_mouse(struct gii_source *src,
 		    args ? args : "",
 		    argptr);
 	
-	src->module.name = driver;
-	src->module.version = version;
-
 	if (! (args && *args
 	  && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args
 	  /* FIXME - we should allow PnP for the mousetype */
@@ -152,3 +143,15 @@ int GIIdl_mouse(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_mouse = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-mouse", "0.1.0"),
+	GII_mouse_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_mouse = {
+	&_GIIdl_mouse,
+	NULL
+};
+

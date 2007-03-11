@@ -480,7 +480,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggBroadcast(src->module.channel,
+				ggBroadcast(src->instance.channel,
 				    GII_CMDCODE_XWINEXPOSE, &expose);	
 				
 				giiev.any.size = sizeof(gii_expose_event);
@@ -504,7 +504,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xgraphicsexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggBroadcast(src->module.channel,
+				ggBroadcast(src->instance.channel,
 				    GII_CMDCODE_XWINEXPOSE, &expose);
 
 				giiev.any.size = sizeof(gii_expose_event);
@@ -526,7 +526,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				resize.height = xev.xresizerequest.height;
 				resize.arg = priv->resizearg;
 				
-				ggBroadcast(src->module.channel,
+				ggBroadcast(src->instance.channel,
 				    GII_CMDCODE_RESIZE, &resize);
 
 				giiev.any.origin = src->origin;	/* XXX fix this? */
@@ -645,19 +645,12 @@ static int GIIsendevent(struct gii_source *src, gii_event *ev)
 	return GGI_EEVUNKNOWN;
 }
 
-static const char* driver  = "input-xwin";
-static const char* version = "0.1.0";
 
-EXPORTFUNC int GIIdl_xwin(struct gii_source *src,
-			  const char * target,
-			  const char *args,
-			  void *argptr);
-
-
-int GIIdl_xwin(struct gii_source *src,
-	       const char * target,
-	       const char *args,
-	       void *argptr)
+static int
+GII_xwin_init(struct gii_source *src,
+	      const char * target,
+	      const char *args,
+	      void *argptr)
 {
 	XComposeStatus dummyxcs = { NULL, 0 };
 	struct gii_inputxwin_arg *xwinarg = argptr;
@@ -668,9 +661,6 @@ int GIIdl_xwin(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	if (xwinarg == NULL || xwinarg->disp == NULL) {
 		return GGI_EARGREQ;
@@ -747,7 +737,7 @@ int GIIdl_xwin(struct gii_source *src,
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 	giiSetNerveTick(src, &priv->nerve_tick, 100);
 	
-	ggSetController(src->module.channel, _gii_xwin_controller);
+	ggSetController(src->instance.channel, _gii_xwin_controller);
 	
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
@@ -755,3 +745,14 @@ int GIIdl_xwin(struct gii_source *src,
 	
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_xwin = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-xwin", "0.1.0"),
+	GII_xwin_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_xwin[] = {
+	&_GIIdl_xwin,
+	NULL
+};

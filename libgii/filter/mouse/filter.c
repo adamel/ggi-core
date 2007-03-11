@@ -443,18 +443,11 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 	return 1;	/* Failure */
 }
 
-static const char* driver  = "filter-mouse";
-static const char* version = "0.1.0";
-
-EXPORTFUNC int GIIdl_filter_mouse(struct gii_source *src,
-				  const char * target,
-				  const char *args,
-				  void *argptr);
-
-int GIIdl_filter_mouse(struct gii_source *src,
-		       const char * target,
-		       const char *args,
-		       void *argptr)
+static int
+GII_filter_mouse_init(struct gii_source *src,
+		      const char * target,
+		      const char *args,
+		      void *argptr)
 {
 	fmouse_priv   *priv;
 
@@ -462,9 +455,6 @@ int GIIdl_filter_mouse(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-	
-	src->module.name = driver;
-	src->module.version = version;
 	
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
@@ -486,3 +476,14 @@ int GIIdl_filter_mouse(struct gii_source *src,
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_filter_mouse = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "filter-mouse", "0.1.0"),
+	GII_filter_mouse_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_filter_mouse[] = {
+	&_GIIdl_filter_mouse,
+	NULL
+};

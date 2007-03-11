@@ -37,9 +37,6 @@
 #include "libtele.h"
 #include <ggi/input/tele.h>
 
-static const char* driver  = "input-tele";
-static const char* version = "0.1.0";
-
 
 typedef struct gii_tele_priv {
 	TeleClient *client;
@@ -131,7 +128,7 @@ static void handle_telecmd_event(struct gii_source *src, TeleEvent *ev)
 		reply.type = ev->type;
 		reply.sequence = ev->sequence;
 
-		ggBroadcast(src->module.channel,
+		ggBroadcast(src->instance.channel,
 		    GII_CMDCODE_TELE_UNLOCK, &reply);
 	} while (0);
 }
@@ -237,7 +234,7 @@ translate_to_gii(struct gii_source *src, gii_event *ev, TeleEvent *tv)
 			ev->expose.w = priv->width;
 			ev->expose.h = priv->height;
 
-			ggBroadcast(src->module.channel,
+			ggBroadcast(src->instance.channel,
 			    GII_CMDCODE_EXPOSE, ev);
 
 			return 0;
@@ -313,18 +310,12 @@ static struct gii_cmddata_devinfo devinfo =
 	256,		/* buttons */
 };
 
-EXPORTFUNC
-int
-GIIdl_tele(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr);
 
-int
-GIIdl_tele(struct gii_source *src,
-	  const char *target,
-	  const char *args,
-	  void *argptr)
+static int
+GII_tele_init(struct gii_source *src,
+	      const char *target,
+	      const char *args,
+	      void *argptr)
 {
 	gii_tele_priv *priv;
 	gii_tele_arg *telearg = argptr;
@@ -333,9 +324,6 @@ GIIdl_tele(struct gii_source *src,
 		    target,
 		    args ? args : "",
 		    argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	if (!telearg)
 		return GGI_EARGREQ;
@@ -361,10 +349,21 @@ GIIdl_tele(struct gii_source *src,
 	src->ops.poll  = GII_tele_poll;
 	src->ops.close = GII_tele_close;
 
-	ggSetController(src->module.channel, GII_tele_controller);
+	ggSetController(src->instance.channel, GII_tele_controller);
 	
 	giiSetNerveTick(src, &priv->nerve, 10);
 	DPRINT_MISC("input-tele fully up\n");
 
 	return 0;
 }
+
+
+static struct gii_module_source _GIIdl_tele = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-tele", "0.1.0"),
+	GII_tele_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_tele[] = {
+	&_GIIdl_tele,
+	NULL
+};
