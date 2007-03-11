@@ -33,7 +33,7 @@
    A target wishing to use mansync should open mansync with MANSYNC_open()
    in it's own GGIopen().
    It must pass a pointer to a _ggi_opmansync structure as the argument
-   to ggCreateModuleInstance(), and must define the following macros:
+   to ggPlugModule(), and must define the following macros:
 
    MANSYNC_init(vis)
    MANSYNC_deinit(vis)
@@ -163,11 +163,11 @@ do {									\
 #define MANSYNC_DECL_CONT(priv, vis)	(priv)->opmansync->cont((vis))
 
 #define MANSYNC_open(vis, priv)						\
-	(priv)->mod_mansync = ggCreateModuleInstance(libggi,		\
+	(priv)->mod_mansync = ggPlugModule(libggi,			\
 					(vis)->instance.stem,		\
 					"helper-mansync", NULL,		\
 					(priv)->opmansync)
 
-#define MANSYNC_close(priv)	ggDelInstance((priv)->mod_mansync)
+#define MANSYNC_close(priv)	ggClosePlugin((priv)->mod_mansync)
 
 #endif /* _GGI_DISPLAY_MANSYNC_H */
