@@ -39,7 +39,6 @@
 typedef struct {
 	PHYSZ_DATA
 	MANSYNC_DATA;	/* mansync helper hooks */
-	struct gg_instance *mod_mansync;
 
 	int fullscreen;
 
