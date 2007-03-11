@@ -146,7 +146,9 @@ static struct gii_module_source _GIIdl_filter_save = {
 	GII_filter_save_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_save[] = {
+EXPORTVAR struct gii_module_source *GIIdl_filter_save[];
+
+struct gii_module_source *GIIdl_filter_save[] = {
 	&_GIIdl_filter_save,
 	NULL
 };

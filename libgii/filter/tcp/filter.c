@@ -199,7 +199,9 @@ static struct gii_module_source _GIIdl_filter_tcp = {
 	GII_filter_tcp_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_tcp[] = {
+EXPORTVAR struct gii_module_source *GIIdl_filter_tcp[];
+
+struct gii_module_source *GIIdl_filter_tcp[] = {
 	&_GIIdl_filter_tcp,
 	NULL
 };

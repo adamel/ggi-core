@@ -238,8 +238,9 @@ static struct gii_module_source _GIIdl_filter_keytrans = {
 	GII_filter_keytrans_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_keytrans[] = {
+EXPORTVAR struct gii_module_source *GIIdl_filter_keytrans[];
+
+struct gii_module_source *GIIdl_filter_keytrans[] = {
 	&_GIIdl_filter_keytrans,
 	NULL
 };
-
