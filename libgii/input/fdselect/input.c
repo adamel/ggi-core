@@ -530,7 +530,9 @@ static struct gii_module_source _GIIdl_fdselect = {
 	GII_fdselect_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_fdselect = {
+EXPORTVAR struct gii_module_source *GIIdl_fdselect[];
+
+struct gii_module_source *GIIdl_fdselect[] = {
 	&_GIIdl_fdselect,
 	NULL
 };

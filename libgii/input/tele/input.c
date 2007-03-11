@@ -363,7 +363,9 @@ static struct gii_module_source _GIIdl_tele = {
 	GII_tele_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_tele[] = {
+EXPORTVAR struct gii_module_source *GIIdl_tele[];
+
+struct gii_module_source *GIIdl_tele[] = {
 	&_GIIdl_tele,
 	NULL
 };

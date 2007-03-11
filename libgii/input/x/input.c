@@ -485,8 +485,9 @@ static struct gii_module_source _GIIdl_x = {
 	GII_x_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_x = {
+EXPORTVAR struct gii_module_source *GIIdl_x[];
+
+struct gii_module_source *GIIdl_x[] = {
 	&_GIIdl_x,
 	NULL
 };
-

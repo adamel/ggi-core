@@ -143,7 +143,9 @@ static struct gii_module_source _GIIdl_vgl = {
 	GII_vgl_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_vgl[] = {
+EXPORTVAR struct gii_module_source *GIIdl_vgl[];
+
+struct gii_module_source *GIIdl_vgl[] = {
 	&_GIIdl_vgl,
 	NULL
 };

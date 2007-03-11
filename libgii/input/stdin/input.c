@@ -258,8 +258,9 @@ static struct gii_module_source _GIIdl_stdin = {
 	GII_stdin_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_stdin = {
+EXPORTVAR struct gii_module_source *GIIdl_stdin[];
+
+struct gii_module_source *GIIdl_stdin[] = {
 	&_GIIdl_stdin,
 	NULL
 };
-

@@ -281,7 +281,9 @@ static struct gii_module_source _GIIdl_linux_evdev = {
 	GII_linux_evdev_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_evdev[] = {
+EXPORTVAR struct gii_module_source *GIIdl_linux_evdev[];
+
+struct gii_module_source *GIIdl_linux_evdev[] = {
 	&_GIIdl_linux_evdev,
 	NULL
 };

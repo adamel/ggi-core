@@ -239,8 +239,9 @@ static struct gii_module_source _GIIdl_tcp = {
 	GII_tcp_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_tcp[] = {
+EXPORTVAR struct gii_module_source *GIIdl_tcp[];
+
+struct gii_module_source *GIIdl_tcp[] = {
 	&_GIIdl_tcp,
 	NULL
 };
-

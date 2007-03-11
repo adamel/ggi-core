@@ -235,7 +235,9 @@ static struct gii_module_source _GIIdl_quartz = {
 	GII_quartz_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_quartz[] = {
+EXPORTVAR struct gii_module_source *GIIdl_quartz[];
+
+struct gii_module_source *GIIdl_quartz[] = {
 	&_GIIdl_quartz,
 	NULL
 };

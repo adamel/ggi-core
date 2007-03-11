@@ -388,7 +388,9 @@ static struct gii_module_source _GIIdl_vnc = {
 	GII_vnc_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_vnc = {
+EXPORTVAR struct gii_module_source *GIIdl_vnc[];
+
+struct gii_module_source *GIIdl_vnc[] = {
 	&_GIIdl_vnc,
 	NULL
 };

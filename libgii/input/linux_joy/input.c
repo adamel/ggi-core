@@ -375,7 +375,9 @@ static struct gii_module_source _GIIdl_linux_joy = {
 	GII_linux_joy_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_joy[] = {
+EXPORTVAR struct gii_module_source *GIIdl_linux_joy[];
+
+struct gii_module_source *GIIdl_linux_joy[] = {
 	&_GIIdl_linux_joy,
 	NULL
 };

@@ -721,7 +721,9 @@ static struct gii_module_source _GIIdl_linux_mouse = {
 	GII_mouse_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_mouse = {
+EXPORTVAR struct gii_module_source *GIIdl_linux_mouse[];
+
+struct gii_module_source *GIIdl_linux_mouse[] = {
 	&_GIIdl_linux_mouse,
 	NULL
 };

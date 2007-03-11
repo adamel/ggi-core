@@ -424,8 +424,9 @@ static struct gii_module_source _GIIdl_terminfo = {
 	GII_terminfo_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_terminfo[] = {
+EXPORTVAR struct gii_module_source *GIIdl_terminfo[];
+
+struct gii_module_source *GIIdl_terminfo[] = {
 	&_GIIdl_terminfo,
 	NULL
 };
-

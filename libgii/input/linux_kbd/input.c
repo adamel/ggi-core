@@ -682,7 +682,9 @@ static struct gii_module_source _GIIdl_linux_kbd = {
 	GII_linux_kbd_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_kbd[] = {
+EXPORTVAR struct gii_module_source *GIIdl_linux_kbd[];
+
+struct gii_module_source *GIIdl_linux_kbd[] = {
 	&_GIIdl_linux_kbd,
 	NULL
 };

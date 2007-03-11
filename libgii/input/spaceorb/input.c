@@ -721,7 +721,9 @@ static struct gii_module_source _GIIdl_spaceorb = {
 	GII_spaceorb_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_spaceorb = {
+EXPORTVAR struct gii_module_source *GIIdl_spaceorb[];
+
+struct gii_module_source *GIIdl_spaceorb[] = {
 	&_GIIdl_spaceorb,
 	NULL
 };
