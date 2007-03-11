@@ -855,7 +855,9 @@ static struct gii_module_source _GIIdl_cocoa = {
 	GII_cocoa_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_cocoa = {
+EXPORTVAR struct gii_module_source *GIIdl_cocoa[];
+
+struct gii_module_source *GIIdl_cocoa[] = {
 	&_GIIdl_cocoa,
 	NULL
 };
