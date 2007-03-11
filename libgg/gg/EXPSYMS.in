@@ -6,9 +6,11 @@ ggCloseModule
 ggConfigIterLocation
 ggConfigIterTarget
 ggControl
+ggCreateModuleInstance
 ggCurTime
 ggDPrintf
 ggDelChannel
+ggDelInstance
 ggDelObserver
 ggDelScope
 ggDelStem

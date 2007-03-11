@@ -167,31 +167,63 @@ struct gg_api_change {
 */
 
 /*
-**  This structure represents an abstract module instance,
-**  created by an API and installed on a stem.  A gg_module
-**  structure is never allocated by libgg itself, but always
-**  subclassed (in the C sense). APIs define their own
-**  specific module structures that must wrap this one.
-*/
+ * A module is a pluggable piece of code.
+ */
 struct gg_module {
-
-	const char      *name;  /* canonical module name */
-	const char      *version;
-	struct gg_api   *api;
-	struct gg_stem  *stem;
+	/* 
+	 * An API will define several classes of module to be used in
+	 * different context.  This value can be used to typecast
+	 * gg_module and gg_instance into more specialzed structures.
+	 * It is also used by the internal API implementation to known
+	 * what to do when a new instance is created.
+	 */
+	int class;
+	
+	const char *name; /* canonical module name */
+	const char *version;  /* should it be an int? */
+	
+	/*
+	  XXX do we need these?
+	ggfunc_module_init *init;
+	ggfunc_module_exit *exit;
+	*/
+	
+	/* NULL or set to the correct api */
+	struct gg_api *api;
+	
+	/* set by libgg when it opens the module for the first time. */
+	int usecount;
 	struct gg_scope *scope;
-	struct gg_channel *channel;	
-
+	/* other opened modules in this api */
+	GG_LIST_ENTRY(gg_module) modules;
 };
 
+
+#define GG_MODULE_INIT(cls, name, version) \
+        { cls, name, version, NULL, 0, NULL, {NULL, NULL} }
+
 /*
-**  This structure holds all information involved when opening
-**  a module.  There are three different kinds of field: end
-**  user parameters (module name and initialization
-**  arguments), internal management fields set by libgg, and a
-**  placeholder for the resulting module instance, set by the
-**  module init function on success.
-*/
+ * This structure represents an abstract module instance, created by
+ * an API and installed on a stem.  A gg_instance structure is
+ * allocated by libgg based on the , but always subclassed (in the C
+ * sense). APIs define their own specific instantatable structures
+ * that must wrap this one.
+ */
+struct gg_instance {
+	struct gg_module *module;	
+	struct gg_channel *channel;
+	struct gg_stem *stem;
+};
+
+#if 0
+/*
+ * This structure holds all information involved when opening
+ * a module.  There are three different kinds of field: end
+ * user parameters (module name and initialization
+ * arguments), internal management fields set by libgg, and a
+ * placeholder for the resulting module instance, set by the
+ * module init function on success.
+ */
 struct gg_module_spec {
 	
 	/* requested by caller */
@@ -208,7 +240,7 @@ struct gg_module_spec {
 	/* set by the api open hook on success */
 	struct gg_module *result;
 };
-
+#endif
 
 /*
 ************************************************************************
@@ -223,10 +255,15 @@ typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
 typedef void (ggfunc_api_op_dump)(struct gg_api *, struct gg_stem *);
 typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
-typedef int (ggfunc_api_op_open)(struct gg_api *,
-				 struct gg_module_spec *);
-typedef int (ggfunc_api_op_close)(struct gg_api *, struct gg_module *);
 
+typedef int (ggfunc_api_op_open)(struct gg_api *,
+				 struct gg_module *,
+				 struct gg_stem *,
+				 const char *,
+				 void *,
+				 struct gg_instance **);
+typedef int (ggfunc_api_op_close)(struct gg_api *,
+				  struct gg_instance *);
 
 struct gg_api_ops {
 	/*
@@ -272,7 +309,7 @@ struct gg_api_ops {
 	**  API specific debugging information.
 	*/
 	ggfunc_api_op_dump *dump;
-	
+
 	/*
 	**  Function used when opening a new module. This function is
 	**  expected to try to open the requested module by calling
@@ -291,8 +328,7 @@ struct gg_api_ops {
 
 };
 
-#define GG_API_INIT(init) \
-        { init, NULL, NULL, NULL, NULL, NULL, NULL, NULL }
+#define GG_API_INIT(init) { init, NULL, NULL, NULL, NULL, NULL, NULL, NULL }
 
 /*
 **  Describe a software version.
@@ -368,6 +404,9 @@ struct gg_api {
 	*/
 	void                  * lock;
 	
+	/* list of opened modules */
+	GG_LIST_HEAD(, gg_module) modules;
+	
 	/*  [ ---------- HIDDEN ---------- ]  */
 	
 	struct gg_realm      *_realm;
@@ -387,6 +426,7 @@ struct gg_api {
 	0,                                               \
 	0,                                               \
 	NULL,                                            \
+	{  NULL },                                       \
 	NULL,                                            \
 	{ NULL, NULL }                                   \
 }
@@ -451,14 +491,21 @@ struct gg_stem* ggNewStem(struct gg_api *, ...);
 
 void ggDelStem(struct gg_stem *);
 
-int  ggAttach(struct gg_api *, struct gg_stem *);
+int ggAttach(struct gg_api *, struct gg_stem *);
 
-int  ggDetach(struct gg_api *, struct gg_stem *);
+int ggDetach(struct gg_api *, struct gg_stem *);
 
-struct gg_module * ggOpenModule(struct gg_api *, struct gg_stem *,
-				const char *, const char *, void*);
+struct gg_module * ggOpenModule(struct gg_api *, const char *);
 
 void ggCloseModule(struct gg_module *);
+
+struct gg_instance * ggCreateModuleInstance(struct gg_api *api,
+					    struct gg_stem *stem,
+					    const char *name,
+					    const char *argstr,
+					    void* argptr);
+
+void ggDelInstance(struct gg_instance *);
 
 /*
 ************************************************************************

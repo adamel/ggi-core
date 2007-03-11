@@ -126,14 +126,16 @@ ggInitAPI(struct gg_api* api)
 			DPRINT_API("! api named \"%s\" already in realm.\n",api->name);
 			return GGI_EBUSY;
 		}
-	
+
 	/* When an API is initialized for the first time, it claims a
 	   reference to libgg */
 	if (ggInit() < 0) {
 		DPRINT_API("! Could not initialize libgg.\n");
 		return GGI_EUNKNOWN;
 	}
-
+	
+	GG_LIST_INIT(&api->modules);
+	
 	if((api->channel = ggNewChannel(api, NULL)) == NULL) {
 		DPRINT_API("! Could not alloc channel.\n");
 		ggExit();
@@ -558,6 +560,180 @@ ggGetEnv(struct gg_api * api, const char *var)
 	return api->ops.env(api, var);
 }
 
+
+struct gg_module *
+ggOpenModule(struct gg_api * api, const char *name)
+{
+	struct gg_scope *scope;
+	struct gg_module *module;
+	struct gg_module **modules;
+	struct gg_location_iter location;
+	const char * symbol;
+	
+	DPRINT_API("ggOpenModule(api=%p, name=\"%s\")\n", api, name);
+	
+	symbol = ggGetEnv(api, "DLSYMBOL");
+	module = NULL;
+	location.name = name;
+	location.config = api->config;
+	ggConfigIterLocation(&location);
+	GG_ITER_FOREACH(&location) {
+		
+		module = NULL;
+		
+		DPRINT("- trying location \"%s:%s\"\n",
+		       location.location, location.symbol);
+		if ((scope = ggGetScope(location.location)) == NULL) {
+			DPRINT("! cannot open location \"%s\".\n",
+			       location.location);
+			continue;
+		}
+		
+		if (location.symbol == NULL) {
+			if (!symbol) {
+				DPRINT("! no default symbol.\n");
+				continue;
+			}
+			location.symbol = symbol;
+		}
+		
+		modules = ggFromScope(scope, location.symbol);
+		
+		if (modules == NULL) {
+			DPRINT("! symbol \"%s\" not found.\n",
+			       location.symbol);
+			ggDelScope(scope);
+			continue;
+		}
+		
+		for(;;) {
+			module = *modules;
+			if (module == NULL)
+				break;
+			if(!strcmp(module->name, name))
+				break;
+		}
+		
+		if (module == NULL) {
+			DPRINT("! module \"%s\" not found.\n", name);
+			ggDelScope(scope);
+			continue;
+		}
+		
+		/* XXX do we allow NULL here? maybe the module must
+		   always set the api correctly. */
+		if (module->api == NULL)
+			module->api = api;
+		
+		if (module->api != api) {
+			DPRINT("! API mismatch.\n");
+			ggDelScope(scope);
+			continue;
+		}
+		
+		if (module->scope == NULL)
+			module->scope = scope;
+		
+		if (module->scope != scope) {
+			DPRINT("! scope mismatch.\n");
+			ggDelScope(scope);
+			continue;
+		}
+		
+		/* ok. */
+		module->usecount = 1;
+		GG_LIST_INSERT_HEAD(&api->modules, module, modules);
+		break;
+	}
+
+	GG_ITER_DONE(&location);
+
+	return module;
+}
+
+
+void
+ggCloseModule(struct gg_module *module)
+{
+	module->usecount--;
+	if(module->usecount == 0) {
+		ggDelScope(module->scope);
+		GG_LIST_REMOVE(module, modules);
+	}
+}
+
+struct gg_instance *
+ggCreateModuleInstance(struct gg_api *api,
+		       struct gg_stem *stem,
+		       const char *name,
+		       const char *argstr,
+		       void* argptr)
+{
+	struct gg_module *module;
+	struct gg_instance *instance;
+	int res;
+	
+	if(api->ops.open == NULL) {
+		DPRINT_API("! api %p can not open modules.\n");
+		return NULL;
+	}
+	
+	module = ggOpenModule(api, name);
+	if(module == NULL)
+		return NULL;
+
+	res = api->ops.open(module->api,
+			    module,
+			    stem,
+			    argstr,
+			    argptr,
+			    &instance);
+	if(res) {
+		ggCloseModule(module);
+	}
+	
+	LIB_ASSERT(instance->module == module, "! module mismatch.\n");
+	module->usecount++;
+	
+	return instance;
+}
+
+void
+ggDelInstance(struct gg_instance * instance)
+{
+	struct gg_api * api;
+	api = instance->module->api;
+		
+	api->ops.close(api, instance);
+}
+
+/*
+
+struct gg_instance *
+ggNewInstance(struct gg_module * module,
+	      struct gg_stem * stem,
+	      const char * argstr,
+	      void* argptr)
+{
+	struct gg_instance * instance;
+	
+	instance = module->api->open(module->api,
+				     module,
+				     stem,
+				     argstr,
+				     argptr);
+	
+	if(instance) {
+		LIB_ASSERT(instance->module == module, "! module mismatch.\n");
+		module->usecount++;
+	}
+	
+	return instance;
+}
+
+*/
+
+#if 0
 struct gg_module *
 ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 	     const char * name, const char * argstr, void* argptr)
@@ -586,9 +762,9 @@ ggOpenModule(struct gg_api * api, struct gg_stem * stem,
 		DPRINT_API("! api \"%s\" cannot open modules.\n", api->name);
 		return NULL;
 	}
-	
+
 	symbol = ggGetEnv(api, "DLSYMBOL");
-	
+
 	spec.api = api;
 	spec.stem = stem;
 	spec.name = name;
@@ -675,3 +851,4 @@ ggCloseModule(struct gg_module * module)
 		ggDelScope(scope);
 	}
 }
+#endif

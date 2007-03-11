@@ -25,8 +25,10 @@ Synopsis
 
   int  ggDetach(struct gg_api *, struct gg_stem *);
 
-  struct gg_module* ggOpenModule(struct gg_api *, struct gg_stem *,
+  struct gg_instance *ggCreateModuleInstance(struct gg_api *, struct gg_stem *,
 				 const char *, const char *, void *);
+
+  struct gg_module *ggOpenModule(struct gg_api *, const char *);
 
   void ggCloseModule(struct gg_module *);
 
@@ -99,15 +101,21 @@ interface on a stem respectively. An attachment count is kept
 internally, so initialization/finalization will only occur if
 necessary (on first attachmeent or when the counter is down to 0).
 
-`ggOpenModule` asks the API given as first argument to open a new
-module for the stem given as second argument. The three last arguments
-are the name of the target (as found in configuration), a parameter
-string, and an opaque pointer parameter that will be passed to the
-module init function.  See `Module management`_ below for further
+`ggOpenModule` locates and opens the module with the name given as the
+second argument for the API given as first argument. The name must be
+the canonical name.  See `Module management`_ below for further
 explanation on modules.
 
 `ggCloseModule` asks the API to shutdown the given module. The handle
 is invalidated after the call returns.
+
+`ggCreateModuleInstance` asks the API given as first argument to open
+a new module for the stem given as second argument. The three last
+arguments are the name of the module (as found in configuration), a
+parameter string, and an opaque pointer parameter that will be passed
+to the module init function.  This functions calls `ggOpenModule`
+internally.  See `Module management`_ below for further explanation on
+modules.
 
 
 Return value
@@ -156,7 +164,12 @@ error code:
 - `GGI_ENOTALLOC` if the interface is not attached on that stem.
 
 
-`ggOpenModule` returns the new module instance, or ``NULL`` on error.
+`ggOpenModule` returns the opened module, or ``NULL`` if not found.
+
+`ggCreateModuleInstance` returns a newly allocated instance or
+``NULL`` on failure.
+
+
 
 
 Standard channels
@@ -190,6 +203,8 @@ TODO: describe other channels.
 
 Module management
 -----------------
+
+NOTE: this will be updated soon.
 
 The term ``module`` refers to pluggable code that can be requested
 dynamically at runtime. This code is found in a `gg_scope` that
