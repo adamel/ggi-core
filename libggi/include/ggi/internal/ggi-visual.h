@@ -185,7 +185,7 @@ typedef struct ggi_dlhandle_l {
 
 #define GGI_VERSION_VISUAL	GGI_VERSION_MK(1)
 struct ggi_visual {
-	struct gg_module  module;
+	struct gg_instance  instance;
 	/*
 	 *  If we are opened indirectly by a "container" visual
 	 */

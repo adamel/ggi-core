@@ -185,16 +185,19 @@ static int ggi_xdga_enter_mode(struct ggi_visual * vis, int num)
 	/* Set up input */
 	{
 		gii_inputxf86dga_arg dga_args;
-		struct gg_module *inp = NULL;
+		struct gg_instance *inp = NULL;
 		struct gg_api *gii;
 
 		dga_args.disp = priv->disp;
 		dga_args.screen = priv->vilist[priv->viidx].vi->screen;
 
 		gii = ggGetAPIByName("gii");
-		if (gii != NULL && STEM_HAS_API(vis->module.stem, gii)) {
-			inp = ggOpenModule(gii, vis->module.stem,
-					"input-xf86dga", NULL, &dga_args);
+		if (gii != NULL && STEM_HAS_API(vis->instance.stem, gii)) {
+			inp = ggCreateModuleInstance(gii,
+						     vis->instance.stem,
+						     "input-xf86dga",
+						     NULL,
+						     &dga_args);
 		}
 
 		if( inp == NULL ) {

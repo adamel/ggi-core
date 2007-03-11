@@ -91,7 +91,7 @@ typedef struct {
 typedef struct {
 	PHYSZ_DATA
 
-	struct gg_module *inp;
+	struct gg_instance *inp;
 	enum memtype   	memtype;
 	void	       *memptr;
 	inpbuffer      *inputbuffer;

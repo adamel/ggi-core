@@ -42,7 +42,7 @@ int GGI_palemu_putc(struct ggi_visual *vis, int x, int y, char c)
 	int char_w;
 	int char_h;
 
-	ggiGetCharSize(vis->module.stem, &char_w, &char_h);
+	ggiGetCharSize(vis->instance.stem, &char_w, &char_h);
 
 	UPDATE_MOD(vis, x, y, char_w, char_h);
 

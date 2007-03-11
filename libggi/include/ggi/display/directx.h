@@ -78,7 +78,7 @@ typedef struct directx_priv
 	int cursortype;
 	HCURSOR hCursor;
 	UINT timer_id;
-	struct gg_module *inp;
+	struct gg_instance *inp;
 	HANDLE cs;
 	HANDLE spincs;
 	int redraw;

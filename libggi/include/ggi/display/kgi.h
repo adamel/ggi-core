@@ -108,7 +108,7 @@ ggifunc_map_accel       GGI_kgi_map_accelerator;
 
 typedef struct {
 	/* Associated input-kii */
-	struct gg_module *inp;
+	struct gg_instance *inp;
 
 	/* KGI context used to communicate with KGI */
 	kgi_context_t ctx;

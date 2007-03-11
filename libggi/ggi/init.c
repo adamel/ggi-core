@@ -258,7 +258,7 @@ void _ggiExit(struct gg_api *api)
 
 	DPRINT_CORE("ggiExit: really destroying.\n");
 	while (!GG_SLIST_EMPTY(&_ggiVisuals.visual)) {
-		ggiClose(GG_SLIST_FIRST(&_ggiVisuals.visual)->module.stem);
+		ggiClose(GG_SLIST_FIRST(&_ggiVisuals.visual)->instance.stem);
 	}
 
 	ggLockDestroy(_ggiVisuals.mutex);
@@ -310,7 +310,7 @@ int ggiOpen(ggi_visual_t stem, const char *driver,...)
 		return GGI_ENOMEM;
 	}
 	
-	vis->module.stem = stem;
+	vis->instance.stem = stem;
 	GGI_PRIV(stem) = vis;
 	
 	if (driver == NULL) {

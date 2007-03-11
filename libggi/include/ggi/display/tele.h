@@ -39,7 +39,7 @@ typedef struct {
 	int connected;
 	int mode_up;
 
-	struct gg_module *input;
+	struct gg_instance *input;
 
 	int width, height;  /* for generating evExpose events */
 	int reply;

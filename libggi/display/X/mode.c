@@ -384,7 +384,7 @@ static int ggi_x_load_mode_libs(struct ggi_visual *vis)
 				       "%s (%s)\n", sugname, args);
 		}
         }
-        ggiIndicateChange(vis->module.stem, GGI_CHG_APILIST);
+        ggiIndicateChange(vis->instance.stem, GGI_CHG_APILIST);
 
         return 0;
 }

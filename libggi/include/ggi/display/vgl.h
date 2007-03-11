@@ -78,8 +78,8 @@ typedef struct vgl_priv {
 #define INP_KBD    0x01
 #define INP_MOUSE  0x02
 	int inputs;
-	struct gg_module *kbd_inp;	/* keyboard */
-	struct gg_module *ms_inp;	/* mouse */
+	struct gg_instance *kbd_inp;	/* keyboard */
+	struct gg_instance *ms_inp;	/* mouse */
 
 	ggi_modelistmode *availmodes;
 	uint8_t	         *memorigin;

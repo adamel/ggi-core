@@ -114,8 +114,8 @@ typedef struct {
 	int ismapped;
 	ggi_linvtsw_func *doswitch;
 	int inputs;
-	struct gg_module *kbd_inp;	/* keyboard */
-	struct gg_module *ms_inp;	/* mouse */
+	struct gg_instance *kbd_inp;	/* keyboard */
+	struct gg_instance *ms_inp;	/* mouse */
 
 	/* Acceleration */
 	int	iskgi;

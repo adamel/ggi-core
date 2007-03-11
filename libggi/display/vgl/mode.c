@@ -270,7 +270,7 @@ int GGI_vgl_setmode(struct ggi_visual *vis, ggi_mode *tm)
 		vis->opcolor->setpalvec = GGI_vgl_setpalvec;
 
 		/* Set an initial palette */
-		ggiSetColorfulPalette(vis->module.stem);
+		ggiSetColorfulPalette(vis->instance.stem);
 	}
 
 	if(priv->vgl_use_db) {
@@ -279,7 +279,7 @@ int GGI_vgl_setmode(struct ggi_visual *vis, ggi_mode *tm)
 								LIBGGI_PIXFMT(vis);
 	}
 
-	ggiIndicateChange(vis->module.stem, GGI_CHG_APILIST);
+	ggiIndicateChange(vis->instance.stem, GGI_CHG_APILIST);
 
 	return 0;
 }

@@ -108,7 +108,7 @@ int _ggi_palemu_Transfer(struct ggi_visual *vis, int x, int y, int w, int h)
 	/* do transfer */
 	for (; h > 0; h--, y++) {
 
-		ggiGetHLine(vis->module.stem, x, y, w, src_buf);
+		ggiGetHLine(vis->instance.stem, x, y, w, src_buf);
 			
 		(* priv->do_blit)(priv, dest_buf, src_buf, w);
 

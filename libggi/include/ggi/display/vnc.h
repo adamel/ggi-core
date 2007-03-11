@@ -96,7 +96,7 @@ typedef struct {
 	int	view_only;
 
 	struct ggi_visual *fb;
-	struct gg_module *inp;
+	struct gg_instance *inp;
 
 	gii_vnc_add_cfd  *add_cfd;
 	gii_vnc_del_cfd  *del_cfd;

@@ -72,7 +72,7 @@ void _ggi_file_ppm_write(struct ggi_visual *vis)
 
 	/* write out the pixels */
 
-	ggiGetPixel(vis->module.stem, 0, 0, &last);
+	ggiGetPixel(vis->instance.stem, 0, 0, &last);
 	last = ~last;	/* must be different from first pixel */
 
 	for (y=0; y < LIBGGI_VIRTY(vis); y++)
@@ -80,10 +80,10 @@ void _ggi_file_ppm_write(struct ggi_visual *vis)
 
 		ggi_pixel pix;
 
-		ggiGetPixel(vis->module.stem, x, y, &pix);
+		ggiGetPixel(vis->instance.stem, x, y, &pix);
 
 		if (pix != last) {
-			ggiUnmapPixel(vis->module.stem, pix, &col);
+			ggiUnmapPixel(vis->instance.stem, pix, &col);
 		}
 
 		_ggi_file_write_byte(vis, (unsigned)(col.r >> 8));

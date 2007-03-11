@@ -83,7 +83,7 @@ int GGI_sub_setflags(struct ggi_visual *vis, uint32_t flags)
 	int rc;
 	ggi_sub_priv *priv = SUB_PRIV(vis);
 
-	rc = ggiSetFlags(priv->parent->module.stem, flags);
+	rc = ggiSetFlags(priv->parent->instance.stem, flags);
 	if (rc < 0) return rc;
 
 	LIBGGI_FLAGS(vis) = flags;

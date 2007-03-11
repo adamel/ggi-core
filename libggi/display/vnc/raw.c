@@ -93,7 +93,7 @@ GGI_vnc_raw(ggi_vnc_client *client, ggi_rect *update)
 
 	gt = LIBGGI_GT(cvis);
 
-	db = ggiDBGetBuffer(cvis->module.stem, d_frame_num);
+	db = ggiDBGetBuffer(cvis->instance.stem, d_frame_num);
 	ggiResourceAcquire(db->resource, GGI_ACTYPE_READ);
 
 	bpp = GT_ByPP(gt);

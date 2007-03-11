@@ -153,7 +153,7 @@ typedef struct ggi_x_priv {
 	int	cur_mode;			/* Current used mode from the modelist */
 	int	 modes_num;			/* number of modes in list.  */
 
-	struct gg_module   *inp;
+	struct gg_instance   *inp;
 
 	void	*priv; 		/* for extra handles (dga) */
 
