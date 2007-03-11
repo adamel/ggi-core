@@ -1,7 +1,7 @@
 Dynamic Interface Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttach ggDetach ggGetAPIByName ggGetPublisher
+.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttach ggDetach ggGetAPIByName ggPlugModule ggClosePlugin
 
 
 Synopsis
@@ -25,12 +25,10 @@ Synopsis
 
   int  ggDetach(struct gg_api *, struct gg_stem *);
 
-  struct gg_instance *ggCreateModuleInstance(struct gg_api *, struct gg_stem *,
+  struct gg_plugin *ggPlugModule(struct gg_api *, struct gg_stem *,
 				 const char *, const char *, void *);
 
-  struct gg_module *ggOpenModule(struct gg_api *, const char *);
-
-  void ggCloseModule(struct gg_module *);
+  void ggClosePlugin(struct gg_plugin *);
 
 
 Overview
@@ -101,21 +99,14 @@ interface on a stem respectively. An attachment count is kept
 internally, so initialization/finalization will only occur if
 necessary (on first attachmeent or when the counter is down to 0).
 
-`ggOpenModule` locates and opens the module with the name given as the
-second argument for the API given as first argument. The name must be
-the canonical name.  See `Module management`_ below for further
+`ggPlugModule` asks the API given as first argument to open a new
+module for the stem given as second argument. The three last arguments
+are the name of the module (as found in configuration), a parameter
+string, and an opaque pointer parameter that will be passed to the
+module init function.  See `Module management`_ below for further
 explanation on modules.
 
-`ggCloseModule` asks the API to shutdown the given module. The handle
-is invalidated after the call returns.
-
-`ggCreateModuleInstance` asks the API given as first argument to open
-a new module for the stem given as second argument. The three last
-arguments are the name of the module (as found in configuration), a
-parameter string, and an opaque pointer parameter that will be passed
-to the module init function.  This functions calls `ggOpenModule`
-internally.  See `Module management`_ below for further explanation on
-modules.
+`ggClosePlugin` ask the underlying API to dispose a plugin.
 
 
 Return value
@@ -164,10 +155,8 @@ error code:
 - `GGI_ENOTALLOC` if the interface is not attached on that stem.
 
 
-`ggOpenModule` returns the opened module, or ``NULL`` if not found.
-
-`ggCreateModuleInstance` returns a newly allocated instance or
-``NULL`` on failure.
+`ggPlugModule` returns a newly allocated plugin instance or ``NULL``
+on failure.
 
 
 
@@ -230,23 +219,23 @@ current input set.  The idea is that the user does not really care
 about the module objects themselves. He just wants the functionnality.
 One call may result in multiple modules being opened behind the scene.
 
-The `ggOpenModule` is a bit different. It is supposed to open and
-return **one** specific module, when the caller explicitely wants a
-reference to the opened module for a good reason.  For example, a
-LibGGI target, such as X, will use this call to conviently add an X
-input module if LibGII is attached to the stem, without having to
-depend on libgii at runtime. Schematically::
+The `ggPlugModule` is a bit different. It is supposed to open and
+return **one** specific plugin module, when the caller explicitely
+wants a reference to the opened module for a good reason.  For
+example, a LibGGI target, such as X, will use this call to conviently
+add an X input module if LibGII is attached to the stem, without
+having to depend on libgii at runtime. Schematically::
 
    /*  ... visual initialisation ... */
 
    if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
-          priv->associatedInput = ggOpenInput(libgii, "input-x", "",
-					      priv->relevantResource);
+          priv->associatedInput = ggPlugModule(libgii, stem, "input-x", "",
+					       priv->relevantResource);
    }
 
    /*  ... visual shutdown ... */
 
-   ggCloseModule(priv->associatedInput);
+   ggClosePlugin(priv->associatedInput);
 
 It can also be used by a LibGGI target to open and bind helper
 modules, providing part of the interface implementation.
