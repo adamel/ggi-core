@@ -190,10 +190,10 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			 "-size=%i:-pointer", INPBUFSIZE);
 		DPRINT("\"input-memory\" inputstr \"%s\" at %p\n",
 		       inputstr, priv->inputbuffer->buffer);
-		priv->inp = ggCreateModuleInstance(gii, vis->instance.stem,
+		priv->inp = ggPlugModule(gii, vis->instance.stem,
 					 "input-memory", inputstr,
 					 priv->inputbuffer->buffer);
-		DPRINT("ggCreateModuleInstance returned with %p\n",
+		DPRINT("ggPlugModule returned with %p\n",
 		       priv->inp);
 
 		if (priv->inp == NULL) {

@@ -193,11 +193,10 @@ static int ggi_xdga_enter_mode(struct ggi_visual * vis, int num)
 
 		gii = ggGetAPIByName("gii");
 		if (gii != NULL && STEM_HAS_API(vis->instance.stem, gii)) {
-			inp = ggCreateModuleInstance(gii,
-						     vis->instance.stem,
-						     "input-xf86dga",
-						     NULL,
-						     &dga_args);
+			inp = ggPlugModule(gii, vis->instance.stem,
+					   "input-xf86dga",
+					   NULL,
+					   &dga_args);
 		}
 
 		if( inp == NULL ) {

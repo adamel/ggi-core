@@ -362,7 +362,7 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 	XSync(priv->disp,0);
 
 	if (priv->inp)
-		ggDelInstance(priv->inp);
+		ggClosePlugin(priv->inp);
 	priv->inp = NULL;
 
 	if (priv->slave) {
