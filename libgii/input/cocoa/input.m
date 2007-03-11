@@ -792,15 +792,11 @@ static void GII_cocoa_close(struct gii_source *src)
 
 
 
-static const char *driver  = "input-cocoa";
-static const char *version = "0.1.0";
-
-EXPORTFUNC int GIIdl_cocoa(struct gii_source *src, const char *tgt,
-			const char *args, void *argptr);
-
-
-int GIIdl_cocoa(struct gii_source *src, const char *tgt,
-		const char *args, void *argptr)
+static int
+GII_cocoa_init(struct gii_source *src,
+		const char *target,
+		const char *args,
+		void *argptr)
 {
 	int rc = 0;
 	gii_inputcocoa_arg *cocoaarg = argptr;
@@ -808,9 +804,6 @@ int GIIdl_cocoa(struct gii_source *src, const char *tgt,
 
 	DPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
 		    args, argptr);
-
-	src->module.name = driver;
-	src->module.version = version;
 
 	priv = malloc(sizeof(cocoa_priv));
 	if (priv == NULL) {
@@ -854,4 +847,15 @@ err1:
 	free(priv);
 err0:
 	return rc;
-}	/* GIIdlinit */
+}
+
+
+static struct gii_module_source _GIIdl_cocoa = {
+	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-cocoa", "0.1.0"),
+	GII_cocoa_init
+};
+
+EXPORTVAR struct gii_module_source *GIIdl_cocoa = {
+	&_GIIdl_cocoa,
+	NULL
+};
