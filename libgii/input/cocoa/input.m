@@ -851,7 +851,7 @@ err0:
 
 
 static struct gii_module_source _GIIdl_cocoa = {
-	GG_MODULE_INIT(GII_MODULE_SOURCE, "input-cocoa", "0.1.0"),
+	GG_MODULE_INIT("input-cocoa", 0, 1, GII_MODULE_SOURCE),
 	GII_cocoa_init
 };
 
