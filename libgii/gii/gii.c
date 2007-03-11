@@ -1146,7 +1146,7 @@ _giiShowSource(struct gii_source *src) {
 	       src->origin,
 	       src->instance.module->name, src->instance.module->version,
 	       src->reqmask, src->devmask, src->flags,
-	       src->priv, src->instance.module->scope);
+	       src->priv, (void *)src->instance.module->scope);
 	
 	source_FOREACH_DEVICE(src, dev)
 		_giiShowDevice(dev);
@@ -1338,7 +1338,7 @@ _giiOpenModule(struct gg_api * api,
 		  it cannot be closed by ggCloseModule.
 		*/
 		src->ops.close = NULL;
-		_giiCloseModule(libgii, (struct gg_module *)src);
+		_giiCloseModule(libgii, (struct gg_instance *)src);
 		return GGI_EUNKNOWN;
 	}
 	
