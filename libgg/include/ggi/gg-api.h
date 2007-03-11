@@ -481,31 +481,31 @@ struct gg_realm {
 ************************************************************************
 */
 
-int ggInitAPI(struct gg_api *);
+GGAPIFUNC int ggInitAPI(struct gg_api *);
 
-int ggExitAPI(struct gg_api *);
+GGAPIFUNC int ggExitAPI(struct gg_api *);
 
-struct gg_api* ggGetAPIByName(const char *);
+GGAPIFUNC struct gg_api* ggGetAPIByName(const char *);
 
-struct gg_stem* ggNewStem(struct gg_api *, ...);
+GGAPIFUNC struct gg_stem* ggNewStem(struct gg_api *, ...);
 
-void ggDelStem(struct gg_stem *);
+GGAPIFUNC void ggDelStem(struct gg_stem *);
 
-int ggAttach(struct gg_api *, struct gg_stem *);
+GGAPIFUNC int ggAttach(struct gg_api *, struct gg_stem *);
 
-int ggDetach(struct gg_api *, struct gg_stem *);
+GGAPIFUNC int ggDetach(struct gg_api *, struct gg_stem *);
 
-struct gg_module * ggOpenModule(struct gg_api *, const char *);
+GGAPIFUNC struct gg_module * ggOpenModule(struct gg_api *, const char *);
 
-void ggCloseModule(struct gg_module *);
+GGAPIFUNC void ggCloseModule(struct gg_module *);
 
-struct gg_instance * ggCreateModuleInstance(struct gg_api *api,
-					    struct gg_stem *stem,
-					    const char *name,
-					    const char *argstr,
-					    void* argptr);
+GGAPIFUNC struct gg_instance * ggCreateModuleInstance(struct gg_api *api,
+						      struct gg_stem *stem,
+						      const char *name,
+						      const char *argstr,
+						      void* argptr);
 
-void ggDelInstance(struct gg_instance *);
+GGAPIFUNC void ggDelInstance(struct gg_instance *);
 
 /*
 ************************************************************************
@@ -513,7 +513,7 @@ void ggDelInstance(struct gg_instance *);
 ************************************************************************
 */
 
-const char * ggGetEnv(struct gg_api *, const char *);
+GGAPIFUNC const char * ggGetEnv(struct gg_api *, const char *);
 
 /*
 **  Print the current stem state for debugging purpose.  This will
@@ -521,7 +521,7 @@ const char * ggGetEnv(struct gg_api *, const char *);
 **  function for debugging each lib separately.  If API is NULL,
 **  It shows the libgg stem state.
 */
-void ggDumpStem(struct gg_api *, struct gg_stem *);
+GGAPIFUNC void ggDumpStem(struct gg_api *, struct gg_stem *);
 
 
 
