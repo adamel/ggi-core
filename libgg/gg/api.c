@@ -674,7 +674,8 @@ ggCreateModuleInstance(struct gg_api *api,
 	int res;
 	
 	if(api->ops.open == NULL) {
-		DPRINT_API("! api %p can not open modules.\n");
+		DPRINT_API("! api \"%s\" can not open modules.\n",
+			api->name);
 		return NULL;
 	}
 	
