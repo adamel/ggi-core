@@ -145,7 +145,9 @@ GII_mouse_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_mouse = {
+EXPORTVAR struct gii_module_source GII_mouse;
+
+struct gii_module_source GII_mouse = {
 	GG_MODULE_INIT("input-mouse", 0, 1, GII_MODULE_SOURCE),
 	GII_mouse_init
 };
@@ -153,6 +155,6 @@ static struct gii_module_source _GIIdl_mouse = {
 EXPORTVAR struct gii_module_source *GIIdl_mouse[];
 
 struct gii_module_source *GIIdl_mouse[] = {
-	&_GIIdl_mouse,
+	&GII_mouse,
 	NULL
 };

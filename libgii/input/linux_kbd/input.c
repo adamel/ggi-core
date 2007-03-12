@@ -677,7 +677,9 @@ GII_linux_kbd_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_linux_kbd = {
+EXPORTVAR struct gii_module_source GII_linux_kbd;
+
+struct gii_module_source GII_linux_kbd = {
 	GG_MODULE_INIT("input-linux-kbd", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_kbd_init
 };
@@ -685,6 +687,6 @@ static struct gii_module_source _GIIdl_linux_kbd = {
 EXPORTVAR struct gii_module_source *GIIdl_linux_kbd[];
 
 struct gii_module_source *GIIdl_linux_kbd[] = {
-	&_GIIdl_linux_kbd,
+	&GII_linux_kbd,
 	NULL
 };

@@ -253,7 +253,9 @@ GII_stdin_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_stdin = {
+EXPORTVAR struct gii_module_source GII_stdin;
+
+struct gii_module_source GII_stdin = {
 	GG_MODULE_INIT("input-stdin", 0, 1, GII_MODULE_SOURCE),
 	GII_stdin_init
 };
@@ -261,6 +263,6 @@ static struct gii_module_source _GIIdl_stdin = {
 EXPORTVAR struct gii_module_source *GIIdl_stdin[];
 
 struct gii_module_source *GIIdl_stdin[] = {
-	&_GIIdl_stdin,
+	&GII_stdin,
 	NULL
 };

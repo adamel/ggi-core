@@ -525,7 +525,9 @@ GII_fdselect_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_fdselect = {
+EXPORTVAR struct gii_module_source GII_fdselect;
+
+struct gii_module_source GII_fdselect = {
 	GG_MODULE_INIT("input-fdselect", 0, 1, GII_MODULE_SOURCE),
 	GII_fdselect_init
 };
@@ -533,6 +535,6 @@ static struct gii_module_source _GIIdl_fdselect = {
 EXPORTVAR struct gii_module_source *GIIdl_fdselect[];
 
 struct gii_module_source *GIIdl_fdselect[] = {
-	&_GIIdl_fdselect,
+	&GII_fdselect,
 	NULL
 };

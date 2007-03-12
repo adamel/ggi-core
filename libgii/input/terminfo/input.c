@@ -419,7 +419,9 @@ GII_terminfo_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_terminfo = {
+EXPORTVAR struct gii_module_source GII_terminfo;
+
+struct gii_module_source GII_terminfo = {
 	GG_MODULE_INIT("input-terminfo", 0, 1, GII_MODULE_SOURCE),
 	GII_terminfo_init
 };
@@ -427,6 +429,6 @@ static struct gii_module_source _GIIdl_terminfo = {
 EXPORTVAR struct gii_module_source *GIIdl_terminfo[];
 
 struct gii_module_source *GIIdl_terminfo[] = {
-	&_GIIdl_terminfo,
+	&GII_terminfo,
 	NULL
 };

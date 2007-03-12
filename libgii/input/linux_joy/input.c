@@ -370,7 +370,9 @@ GII_linux_joy_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_linux_joy = {
+EXPORTVAR struct gii_module_source GII_linux_joy;
+
+struct gii_module_source GII_linux_joy = {
 	GG_MODULE_INIT("input-linux-joy", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_joy_init
 };
@@ -378,6 +380,6 @@ static struct gii_module_source _GIIdl_linux_joy = {
 EXPORTVAR struct gii_module_source *GIIdl_linux_joy[];
 
 struct gii_module_source *GIIdl_linux_joy[] = {
-	&_GIIdl_linux_joy,
+	&GII_linux_joy,
 	NULL
 };

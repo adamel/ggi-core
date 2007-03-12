@@ -140,8 +140,9 @@ GII_filter_save_init(struct gii_source *src,
 	return 0;
 }
 
+EXPORTVAR struct gii_module_source GII_filter_save;
 
-static struct gii_module_source _GIIdl_filter_save = {
+struct gii_module_source GII_filter_save = {
 	GG_MODULE_INIT("filter-save", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_save_init
 };
@@ -149,6 +150,6 @@ static struct gii_module_source _GIIdl_filter_save = {
 EXPORTVAR struct gii_module_source *GIIdl_filter_save[];
 
 struct gii_module_source *GIIdl_filter_save[] = {
-	&_GIIdl_filter_save,
+	&GII_filter_save,
 	NULL
 };

@@ -850,14 +850,17 @@ err0:
 }
 
 
-static struct gii_module_source _GIIdl_cocoa = {
+EXPORTVAR struct gii_module_source GII_cocoa;
+
+struct gii_module_source GII_cocoa = {
 	GG_MODULE_INIT("input-cocoa", 0, 1, GII_MODULE_SOURCE),
 	GII_cocoa_init
 };
 
+
 EXPORTVAR struct gii_module_source *GIIdl_cocoa[];
 
 struct gii_module_source *GIIdl_cocoa[] = {
-	&_GIIdl_cocoa,
+	&GII_cocoa,
 	NULL
 };

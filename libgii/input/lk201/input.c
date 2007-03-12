@@ -653,7 +653,9 @@ GII_lk201_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_lk201 = {
+EXPORTVAR struct gii_module_source GII_lk201;
+
+struct gii_module_source GII_lk201 = {
 	GG_MODULE_INIT("input-lk201", 0, 1, GII_MODULE_SOURCE),
 	GII_lk201_init
 };
@@ -661,6 +663,6 @@ static struct gii_module_source _GIIdl_lk201 = {
 EXPORTVAR struct gii_module_source *GIIdl_lk201[];
 
 struct gii_module_source *GIIdl_lk201[] = {
-	&_GIIdl_lk201,
+	&GII_lk201,
 	NULL
 };

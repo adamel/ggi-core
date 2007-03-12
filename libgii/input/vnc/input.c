@@ -383,7 +383,10 @@ GII_vnc_init(struct gii_source *src,
 	return 0;
 }
 
-static struct gii_module_source _GIIdl_vnc = {
+
+EXPORTVAR struct gii_module_source GII_vnc;
+
+struct gii_module_source GII_vnc = {
 	GG_MODULE_INIT("input-vnc", 0, 1, GII_MODULE_SOURCE),
 	GII_vnc_init
 };
@@ -391,6 +394,6 @@ static struct gii_module_source _GIIdl_vnc = {
 EXPORTVAR struct gii_module_source *GIIdl_vnc[];
 
 struct gii_module_source *GIIdl_vnc[] = {
-	&_GIIdl_vnc,
+	&GII_vnc,
 	NULL
 };

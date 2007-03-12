@@ -234,7 +234,9 @@ GII_tcp_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_tcp = {
+EXPORTVAR struct gii_module_source GII_tcp;
+
+struct gii_module_source GII_tcp = {
 	GG_MODULE_INIT("input-tcp", 0, 1, GII_MODULE_SOURCE),
 	GII_tcp_init
 };
@@ -242,6 +244,6 @@ static struct gii_module_source _GIIdl_tcp = {
 EXPORTVAR struct gii_module_source *GIIdl_tcp[];
 
 struct gii_module_source *GIIdl_tcp[] = {
-	&_GIIdl_tcp,
+	&GII_tcp,
 	NULL
 };

@@ -138,7 +138,9 @@ error:
 }
 
 
-static struct gii_module_source _GIIdl_vgl = {
+EXPORTVAR struct gii_module_source GII_vgl;
+
+static struct gii_module_source GII_vgl = {
 	GG_MODULE_INIT("input-vgl", 0, 1, GII_MODULE_SOURCE),
 	GII_vgl_init
 };
@@ -146,6 +148,6 @@ static struct gii_module_source _GIIdl_vgl = {
 EXPORTVAR struct gii_module_source *GIIdl_vgl[];
 
 struct gii_module_source *GIIdl_vgl[] = {
-	&_GIIdl_vgl,
+	&GII_vgl,
 	NULL
 };

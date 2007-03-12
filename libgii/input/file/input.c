@@ -225,7 +225,10 @@ GII_file_init(struct gii_source *src,
 	return 0;
 }
 
-static struct gii_module_source _GIIdl_file = {
+
+EXPORTVAR struct gii_module_source GII_file;
+
+struct gii_module_source GII_file = {
 	GG_MODULE_INIT("input-file", 0, 1, GII_MODULE_SOURCE),
 	GII_file_init
 };
@@ -233,6 +236,6 @@ static struct gii_module_source _GIIdl_file = {
 EXPORTVAR struct gii_module_source *GIIdl_file[];
 
 struct gii_module_source *GIIdl_file[] = {
-	&_GIIdl_file,
+	&GII_file,
 	NULL
 };

@@ -1018,7 +1018,9 @@ cleanup:
 }
 
 
-static struct gii_module_source _GIIdl_directx = {
+EXPORTVAR struct gii_module_source GII_directx;
+
+struct gii_module_source GII_directx = {
 	GG_MODULE_INIT("input-directx", 0, 1, GII_MODULE_SOURCE),
 	GII_directx_init
 };
@@ -1026,6 +1028,6 @@ static struct gii_module_source _GIIdl_directx = {
 EXPORTVAR struct gii_module_source *GIIdl_directx[];
 
 struct gii_module_source *GIIdl_directx[] = {
-	&_GIIdl_directx,
+	&GII_directx,
 	NULL
 };

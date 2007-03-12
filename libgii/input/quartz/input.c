@@ -230,7 +230,9 @@ err0:
 }	/* GIIdlinit */
 
 
-static struct gii_module_source _GIIdl_quartz = {
+EXPORTVAR struct gii_module_source GII_quartz;
+
+struct gii_module_source GII_quartz = {
 	GG_MODULE_INIT("input-quartz", 0, 1, GII_MODULE_SOURCE),
 	GII_quartz_init
 };
@@ -238,6 +240,6 @@ static struct gii_module_source _GIIdl_quartz = {
 EXPORTVAR struct gii_module_source *GIIdl_quartz[];
 
 struct gii_module_source *GIIdl_quartz[] = {
-	&_GIIdl_quartz,
+	&GII_quartz,
 	NULL
 };

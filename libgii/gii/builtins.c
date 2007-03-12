@@ -27,205 +27,206 @@
 
 #include "config.h"
 #include <ggi/gg.h>
+#include <ggi/gg-api.h>
 #include <ggi/gii-module.h>
 #include <ggi/internal/gii_debug.h>
 #include <string.h>
 
 
 #ifdef BUILTIN_FILTER_KEYTRANS
-extern struct gii_module GIIdl_filter_keytrans;
+extern struct gg_module GII_filter_keytrans;
 #endif
 #ifdef BUILTIN_FILTER_MOUSE
-extern struct gii_module GIIdl_filter_mouse;
+extern struct gg_module GII_filter_mouse;
 #endif
 #ifdef BUILTIN_FILTER_TCP
-extern struct gii_module GIIdl_filter_tcp;
+extern struct gg_module GII_filter_tcp;
 #endif
 #ifdef BUILTIN_FILTER_SAVE
-extern struct gii_module GIIdl_filter_save;
+extern struct gg_module GII_filter_save;
 #endif
 #ifdef BUILTIN_INPUT_AA
-extern struct gii_module GIIdl_aa;
+extern struct gg_module GII_aa;
 #endif
 #ifdef BUILTIN_INPUT_COCOA
-extern struct gii_module GIIdl_cocoa;
+extern struct gg_module GII_cocoa;
 #endif
 #ifdef BUILTIN_INPUT_DIRECTX
-extern struct gii_module GIIdl_directx;
+extern struct gg_module GII_directx;
 #endif
 #ifdef BUILTIN_INPUT_FDSELECT
-extern struct gii_module GIIdl_fdselect;
+extern struct gg_module GII_fdselect;
 #endif
 #ifdef BUILTIN_INPUT_FILE
-extern struct gii_module GIIdl_file;
+extern struct gg_module GII_file;
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
-extern struct gii_module GIIdl_ipaq;
+extern struct gg_module GII_ipaq;
 #endif
 #ifdef BUILTIN_INPUT_KII
-extern struct gii_module GIIdl_kii;
+extern struct gg_module GII_kii;
 #endif
 #ifdef BUILTIN_INPUT_LINUX_EVDEV
-extern struct gii_module GIIdl_linux_evdev;
+extern struct gg_module GII_linux_evdev;
 #endif
 #ifdef BUILTIN_INPUT_LINUX_KBD
-extern struct gii_module GIIdl_linux_kbd;
+extern struct gg_module GII_linux_kbd;
 #endif
 #ifdef BUILTIN_INPUT_LINUX_JOY
-extern struct gii_module GIIdl_linux_joy;
+extern struct gg_module GII_linux_joy;
 #endif
 #ifdef BUILTIN_INPUT_LINUX_MOUSE
-extern struct gii_module GIIdl_linux_mouse;
+extern struct gg_module GII_linux_mouse;
 #endif
 #ifdef BUILTIN_INPUT_LK201
-extern struct gii_module GIIdl_lk201;
+extern struct gg_module GII_lk201;
 #endif
 #ifdef BUILTIN_INPUT_MEMORY
-extern struct gii_module GIIdl_memory;
+extern struct gg_module GII_memory;
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
-extern struct gii_module GIIdl_mouse;
+extern struct gg_module GII_mouse;
 #endif
 #ifdef BUILTIN_INPUT_NULL
-extern struct gii_module GIIdl_null;
+extern struct gg_module GII_null;
 #endif
 #ifdef BUILTIN_INPUT_PCJOY
-extern struct gii_module GIIdl_pcjoy;
+extern struct gg_module GII_pcjoy;
 #endif
 #ifdef BUILTIN_INPUT_QUARTZ
-extern struct gii_module GIIdl_quartz;
+extern struct gg_module GII_quartz;
 #endif
 #ifdef BUILTIN_INPUT_SPACEORB
-extern struct gii_module GIIdl_spaceorb;
+extern struct gg_module GII_spaceorb;
 #endif
 #ifdef BUILTIN_INPUT_STDIN
-extern struct gii_module GIIdl_stdin;
+extern struct gg_module GII_stdin;
 #endif
 #ifdef BUILTIN_INPUT_TCP
-extern struct gii_module GIIdl_tcp;
+extern struct gg_module GII_tcp;
 #endif
 #ifdef BUILTIN_INPUT_TELE
-extern struct gii_module GIIdl_tele;
+extern struct gg_module GII_tele;
 #endif
 #ifdef BUILTIN_INPUT_TERMINFO
-extern struct gii_module GIIdl_terminfo;
+extern struct gg_module GII_terminfo;
 #endif
 #ifdef BUILTIN_INPUT_VGL
-extern struct gii_module GIIdl_vgl;
+extern struct gg_module GII_vgl;
 #endif
 #ifdef BUILTIN_INPUT_VNC
-extern struct gii_module GIIdl_vnc;
+extern struct gg_module GII_vnc;
 #endif
 #ifdef BUILTIN_INPUT_X
-extern struct gii_module GIIdl_x;
-extern struct gii_module GIIdl_xwin;
+extern struct gg_module GII_x;
+extern struct gg_module GII_xwin;
 #ifdef HAVE_XF86DGA
-extern struct gii_module GIIdl_xf86dga;
+extern struct gg_module GII_xf86dga;
 #endif
 #endif
 #ifdef BUILTIN_INPUT_ZAURUS_TS
-extern struct gii_module GIIdl_zaurus;
+extern struct gg_module GII_zaurus;
 #endif
 
 
-static struct gii_module *gii_modules[] = {
+static struct gg_module *modules[] = {
 #ifdef BUILTIN_FILTER_KEYTRANS
-	&GIIdl_filter_keytrans,
+	&GII_filter_keytrans,
 #endif
 #ifdef BUILTIN_FILTER_MOUSE
-	&GIIdl_filter_mouse,
+	&GII_filter_mouse,
 #endif
 #ifdef BUILTIN_FILTER_SAVE
-	&GIIdl_filter_save,
+	&GII_filter_save,
 #endif
 #ifdef BUILTIN_FILTER_TCP
-	&GIIdl_filter_tcp,
+	&GII_filter_tcp,
 #endif
 #ifdef BUILTIN_INPUT_AA
-	&GIIdl_aa,
+	&GII_aa,
 #endif
 #ifdef BUILTIN_INPUT_COCOA
-	&GIIdl_cocoa,
+	&GII_cocoa,
 #endif
 #ifdef BUILTIN_INPUT_DIRECTX
-	&GIIdl_directx,
+	&GII_directx,
 #endif
 #ifdef BUILTIN_INPUT_FDSELECT
-	&GIIdl_fdselect,
+	&GII_fdselect,
 #endif
 #ifdef BUILTIN_INPUT_FILE
-	&GIIdl_file,
+	&GII_file,
 #endif
 #ifdef BUILTIN_INPUT_IPAQ_TS
-	&GIIdl_ipaq,
+	&GII_ipaq,
 #endif
 #ifdef BUILTIN_INPUT_KII
-	&GIIdl_kii,
+	&GII_kii,
 #endif
 #ifdef BUILTIN_INPUT_LK201
-	&GIIdl_lk201,
+	&GII_lk201,
 #endif
 #ifdef BUILTIN_INPUT_LINUX_EVDEV
-	&GIIdl_linux_evdev,
+	&GII_linux_evdev,
 #endif
 #ifdef BUILTIN_INPUT_LINUX_JOY
-	&GIIdl_linux_joy,
+	&GII_linux_joy,
 #endif
 #ifdef BUILTIN_INPUT_LINUX_KBD
-	&GIIdl_linux_kbd,
+	&GII_linux_kbd,
 #endif
 #ifdef BUILTIN_INPUT_LINUX_MOUSE
-	&GIIdl_linux_mouse,
+	&GII_linux_mouse,
 #endif
 #ifdef BUILTIN_INPUT_MEMORY
-	&GIIdl_memory,
+	&GII_memory,
 #endif
 #ifdef BUILTIN_INPUT_MOUSE
-	&GIIdl_mouse,
+	&GII_mouse,
 #endif
 #ifdef BUILTIN_INPUT_NULL
-	&GIIdl_null,
+	&GII_null,
 #endif
 #ifdef BUILTIN_INPUT_PCJOY
-	&GIIdl_pcjoy,
+	&GII_pcjoy,
 #endif
 #ifdef BUILTIN_INPUT_QUARTZ
-	&GIIdl_quartz,
+	&GII_quartz,
 #endif
 #ifdef BUILTIN_INPUT_SPACEORB
-	&GIIdl_spaceorb,
+	&GII_spaceorb,
 #endif
 #ifdef BUILTIN_INPUT_STDIN
-	&GIIdl_stdin,
+	&GII_stdin,
 #endif
 #ifdef BUILTIN_INPUT_TCP
-	&GIIdl_tcp,
+	&GII_tcp,
 #endif
 #ifdef BUILTIN_INPUT_TERMINFO
-	&GIIdl_terminfo,
+	&GII_terminfo,
 #endif
 #ifdef BUILTIN_INPUT_VGL
-	&GIIdl_vgl,
+	&GII_vgl,
 #endif
 #ifdef BUILTIN_INPUT_VNC
-	&GIIdl_vnc,
+	&GII_vnc,
 #endif
 #ifdef BUILTIN_INPUT_X
-        &GIIdl_x,
-	&GIIdl_xwin,
+        &GII_x,
+	&GII_xwin,
 #ifdef HAVE_XF86DGA
-	&GIIdl_xf86dga,
+	&GII_xf86dga,
 #endif
 #endif
 #ifdef BUILTIN_INPUT_ZAURUS_TS
-	&GIIdl_zaurus,
+	&GII_zaurus,
 #endif
 	NULL
 };
 
 static void * _builtins_get(void * _, const char *symbol) {
 	if(!strcmp(symbol, GII_DLINIT_SYM))
-		return (void *)gii_modules;
+		return (void *)modules;
 	DPRINT_LIBS("! builtin symbol '%s' not found\n",symbol);
 	return NULL;
 }

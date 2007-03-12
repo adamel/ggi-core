@@ -315,7 +315,9 @@ GII_aa_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_aa = {
+EXPORTVAR struct gii_module_source GII_aa;
+
+struct gii_module_source GII_aa = {
 	GG_MODULE_INIT("input-aa", 0, 1, GII_MODULE_SOURCE),
 	GII_aa_init
 };
@@ -323,6 +325,6 @@ static struct gii_module_source _GIIdl_aa = {
 EXPORTVAR struct gii_module_source *GIIdl_aa[];
 
 struct gii_module_source *GIIdl_aa[] = {
-	&_GIIdl_aa,
+	&GII_aa,
 	NULL
 };

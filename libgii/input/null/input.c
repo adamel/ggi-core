@@ -63,7 +63,9 @@ GII_null_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_null = {
+EXPORTVAR struct gii_module_source GII_null;
+
+struct gii_module_source GII_null = {
 	GG_MODULE_INIT("input-null", 0, 1, GII_MODULE_SOURCE),
 	GII_null_init
 };
@@ -71,6 +73,6 @@ static struct gii_module_source _GIIdl_null = {
 EXPORTVAR struct gii_module_source *GIIdl_null[];
 
 struct gii_module_source *GIIdl_null[] = {
-	&_GIIdl_null,
+	&GII_null,
 	NULL
 };

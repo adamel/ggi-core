@@ -480,7 +480,9 @@ GII_x_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_x = {
+EXPORTVAR struct gii_module_source GII_x;
+
+struct gii_module_source GII_x = {
 	GG_MODULE_INIT("input-x", 0, 1, GII_MODULE_SOURCE),
 	GII_x_init
 };
@@ -488,6 +490,6 @@ static struct gii_module_source _GIIdl_x = {
 EXPORTVAR struct gii_module_source *GIIdl_x[];
 
 struct gii_module_source *GIIdl_x[] = {
-	&_GIIdl_x,
+	&GII_x,
 	NULL
 };

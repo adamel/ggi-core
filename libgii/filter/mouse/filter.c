@@ -478,7 +478,9 @@ GII_filter_mouse_init(struct gii_source *src,
 }
 
 
-static struct gii_module_source _GIIdl_filter_mouse = {
+EXPORTVAR struct gii_module_source GII_filter_mouse;
+
+struct gii_module_source GII_filter_mouse = {
 	GG_MODULE_INIT("filter-mouse", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_mouse_init
 };
@@ -486,6 +488,6 @@ static struct gii_module_source _GIIdl_filter_mouse = {
 EXPORTVAR struct gii_module_source *GIIdl_filter_mouse[];
 
 struct gii_module_source *GIIdl_filter_mouse[] = {
-	&_GIIdl_filter_mouse,
+	&GII_filter_mouse,
 	NULL
 };

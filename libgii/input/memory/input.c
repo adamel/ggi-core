@@ -386,7 +386,9 @@ out:
 }
 
 
-static struct gii_module_source _GIIdl_memory = {
+EXPORTVAR struct gii_module_source GII_memory;
+
+struct gii_module_source GII_memory = {
 	GG_MODULE_INIT("input-memory", 0, 1, GII_MODULE_SOURCE),
 	GII_memory_init
 };
@@ -394,6 +396,6 @@ static struct gii_module_source _GIIdl_memory = {
 EXPORTVAR struct gii_module_source *GIIdl_memory[];
 
 struct gii_module_source *GIIdl_memory[] = {
-	&_GIIdl_memory,
+	&GII_memory,
 	NULL
 };
