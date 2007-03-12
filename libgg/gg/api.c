@@ -612,6 +612,7 @@ ggOpenModule(struct gg_api * api, const char *name)
 				break;
 			if(!strcmp(module->name, name))
 				break;
+			modules++;
 		}
 		
 		if (module == NULL) {
