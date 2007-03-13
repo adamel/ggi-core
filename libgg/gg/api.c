@@ -568,6 +568,8 @@ ggOpenModule(struct gg_api * api, const char *name)
 	struct gg_module *module;
 	struct gg_module **modules;
 	struct gg_location_iter location;
+	ggfunc_dlentry *dlentry;
+	void *pass;
 	const char * symbol;
 	
 	DPRINT_API("ggOpenModule(api=%p, name=\"%s\")\n", api, name);
@@ -578,7 +580,7 @@ ggOpenModule(struct gg_api * api, const char *name)
 	location.config = api->config;
 	ggConfigIterLocation(&location);
 	GG_ITER_FOREACH(&location) {
-		
+
 		module = NULL;
 		
 		DPRINT("- trying location \"%s:%s\"\n",
@@ -596,16 +598,23 @@ ggOpenModule(struct gg_api * api, const char *name)
 			}
 			location.symbol = symbol;
 		}
-		
-		modules = ggFromScope(scope, location.symbol);
-		
-		if (modules == NULL) {
+
+		dlentry = ggFromScope(scope, location.symbol);
+		if (dlentry == NULL) {
 			DPRINT("! symbol \"%s\" not found.\n",
 			       location.symbol);
 			ggDelScope(scope);
 			continue;
 		}
-		
+
+		pass = &modules;
+		if (dlentry(GG_DLENTRY_MODULES, pass) < 0) {
+			DPRINT("! location \"%s\" has no module\n",
+			       location.symbol);
+			ggDelScope(scope);
+			continue;
+		}
+
 		for(;;) {
 			module = *modules;
 			if (module == NULL)
@@ -614,15 +623,17 @@ ggOpenModule(struct gg_api * api, const char *name)
 				break;
 			modules++;
 		}
-		
+
 		if (module == NULL) {
 			DPRINT("! module \"%s\" not found.\n", name);
 			ggDelScope(scope);
 			continue;
 		}
 		
-		/* XXX do we allow NULL here? maybe the module must
-		   always set the api correctly. */
+		/*
+		 * XXX do we allow NULL here? maybe the module must
+		 * always set the api correctly.
+		 */
 		if (module->api == NULL)
 			module->api = api;
 		

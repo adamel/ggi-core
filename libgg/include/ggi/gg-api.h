@@ -105,11 +105,11 @@ struct gg_api_slot {
  */
 struct gg_stem {
 
-#define GG_MESSAGE_STEM_DELETE 0  /* stem is going to be deleted */
-#define GG_MESSAGE_STEM_ATTACH 1  /* an api has been attached on a stem */
-#define GG_MESSAGE_STEM_DETACH 2  /* an api is going to be detached */
+#define GG_MESSAGE_STEM_DELETE 0xff000000 /* stem is going to be deleted */
+#define GG_MESSAGE_STEM_ATTACH 0xff000001 /* an api has been attached */
+#define GG_MESSAGE_STEM_DETACH 0xff000002 /* an api is going to be detached */
 
-#define GG_CONTROL_STEM_DUMP 0  /* tell a stem to write its state */
+#define GG_CONTROL_STEM_DUMP   0xff000000 /* tell a stem to write its state */
 
 	struct gg_channel *channel;
 	
@@ -221,7 +221,6 @@ struct gg_plugin {
 ************************************************************************
 */
 
-
 typedef int  (ggfunc_api_op_init)(struct gg_api *);
 typedef void (ggfunc_api_op_exit)(struct gg_api *);
 typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
@@ -332,11 +331,11 @@ struct gg_api {
 	/*
 	 * This is the channel on which API level events are notified.
 	 */
-#define GG_MESSAGE_API_ATTACH 0
-#define GG_MESSAGE_API_DETACH 1
-#define GG_MESSAGE_API_EXIT   2
+#define GG_MESSAGE_API_ATTACH 0xff000000
+#define GG_MESSAGE_API_DETACH 0xff000001
+#define GG_MESSAGE_API_EXIT   0xff000002
 
-#define GG_CONTROL_API_DUMP   0
+#define GG_CONTROL_API_DUMP   0xff000000
 
 	struct gg_channel *channel;
 	

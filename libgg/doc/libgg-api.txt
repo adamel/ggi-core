@@ -299,10 +299,12 @@ be safely registered to libgg at runtime::
 This will define the API named "foo", with version number ``0.0`` and
 with the ``foo_*`` ops.  None of these ops is required, but your
 interface is probably useless if there is no way to attach it to a
-stem.  if you provide a ``plug`` op, you must also procide an
+stem.  If you provide a ``plug`` op, you must also procide an
 ``unplug`` call.  It is also a good idea to define a global pointer to
 this structure that user code will use to refer to you API.
 
+
+These are the prototypes for the API ops::
 
     typedef int  (ggfunc_api_op_init)(struct gg_api *);
     typedef void (ggfunc_api_op_exit)(struct gg_api *);
