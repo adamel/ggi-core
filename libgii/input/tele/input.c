@@ -358,16 +358,28 @@ GII_tele_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_tele;
-
 struct gii_module_source GII_tele = {
 	GG_MODULE_INIT("input-tele", 0, 1, GII_MODULE_SOURCE),
 	GII_tele_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_tele[];
 
-struct gii_module_source *GIIdl_tele[] = {
+static struct gii_module_source *_GIIdl_tele[] = {
 	&GII_tele,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_tele(int item, void **itemptr);
+int GIIdl_tele(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_tele;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

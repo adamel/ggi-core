@@ -140,16 +140,28 @@ GII_filter_save_init(struct gii_source *src,
 	return 0;
 }
 
-EXPORTVAR struct gii_module_source GII_filter_save;
 
 struct gii_module_source GII_filter_save = {
 	GG_MODULE_INIT("filter-save", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_save_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_save[];
-
-struct gii_module_source *GIIdl_filter_save[] = {
+static struct gii_module_source *_GIIdl_filter_save[] = {
 	&GII_filter_save,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_filter_save(int item, void **itemptr);
+int GIIdl_filter_save(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_filter_save;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

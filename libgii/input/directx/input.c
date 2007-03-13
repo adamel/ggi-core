@@ -1018,16 +1018,28 @@ cleanup:
 }
 
 
-EXPORTVAR struct gii_module_source GII_directx;
-
 struct gii_module_source GII_directx = {
 	GG_MODULE_INIT("input-directx", 0, 1, GII_MODULE_SOURCE),
 	GII_directx_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_directx[];
-
-struct gii_module_source *GIIdl_directx[] = {
+static struct gii_module_source *_GIIdl_directx[] = {
 	&GII_directx,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_directx(int item, void **itemptr);
+int GIIdl_directx(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_directx;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

@@ -233,16 +233,27 @@ GII_filter_keytrans_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_filter_keytrans;
-
 struct gii_module_source GII_filter_keytrans = {
 	GG_MODULE_INIT("filter-keytrans", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_keytrans_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_keytrans[];
-
-struct gii_module_source *GIIdl_filter_keytrans[] = {
+static struct gii_module_source *_GIIdl_filter_keytrans[] = {
 	&GII_filter_keytrans,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_filter_keytrans(int item, void **itemptr);
+int GIIdl_filter_keytrans(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_filter_keytrans;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

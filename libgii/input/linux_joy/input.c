@@ -370,16 +370,28 @@ GII_linux_joy_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_linux_joy;
-
 struct gii_module_source GII_linux_joy = {
 	GG_MODULE_INIT("input-linux-joy", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_joy_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_joy[];
-
-struct gii_module_source *GIIdl_linux_joy[] = {
+static struct gii_module_source *_GIIdl_linux_joy[] = {
 	&GII_linux_joy,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_linux_joy(int item, void **itemptr);
+int GIIdl_linux_joy(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_linux_joy;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

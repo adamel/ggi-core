@@ -525,16 +525,28 @@ GII_fdselect_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_fdselect;
-
 struct gii_module_source GII_fdselect = {
 	GG_MODULE_INIT("input-fdselect", 0, 1, GII_MODULE_SOURCE),
 	GII_fdselect_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_fdselect[];
-
-struct gii_module_source *GIIdl_fdselect[] = {
+static struct gii_module_source *_GIIdl_fdselect[] = {
 	&GII_fdselect,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_fdselect(int item, void **itemptr);
+int GIIdl_fdselect(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_fdselect;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

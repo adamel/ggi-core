@@ -276,16 +276,28 @@ GII_linux_evdev_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_linux_evdev;
-
 struct gii_module_source GII_linux_evdev = {
 	GG_MODULE_INIT("input-evdev", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_evdev_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_evdev[];
-
-struct gii_module_source *GIIdl_linux_evdev[] = {
+static struct gii_module_source *_GIIdl_linux_evdev[] = {
 	&GII_linux_evdev,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_linux_evdev(int item, void **itemptr);
+int GIIdl_linux_evdev(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_linux_evdev;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

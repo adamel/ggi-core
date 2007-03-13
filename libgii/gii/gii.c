@@ -1409,9 +1409,6 @@ gii_plug(struct gg_api * api,
 	struct gii_module_source *module;
 
 	LIB_ASSERT(api == libgii, "API mismatch!");
-	
-	printf("module: %s (%i)\n", _module->name, _module->class);
-	
 	LIB_ASSERT(_module->class == GII_MODULE_SOURCE,
 		   "module is not a source!");
 	

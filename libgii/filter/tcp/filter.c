@@ -194,16 +194,27 @@ GII_filter_tcp_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_filter_tcp;
-
 struct gii_module_source GII_filter_tcp = {
 	GG_MODULE_INIT("filter-tcp", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_tcp_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_tcp[];
-
-struct gii_module_source *GIIdl_filter_tcp[] = {
+static struct gii_module_source *_GIIdl_filter_tcp[] = {
 	&GII_filter_tcp,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_filter_tcp(int item, void **itemptr);
+int GIIdl_filter_tcp(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_filter_tcp;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

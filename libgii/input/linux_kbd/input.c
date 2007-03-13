@@ -677,16 +677,28 @@ GII_linux_kbd_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_linux_kbd;
-
 struct gii_module_source GII_linux_kbd = {
 	GG_MODULE_INIT("input-linux-kbd", 0, 1, GII_MODULE_SOURCE),
 	GII_linux_kbd_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_linux_kbd[];
-
-struct gii_module_source *GIIdl_linux_kbd[] = {
+static struct gii_module_source *_GIIdl_linux_kbd[] = {
 	&GII_linux_kbd,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_linux_kbd(int item, void **itemptr);
+int GIIdl_linux_kbd(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_linux_kbd;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

@@ -384,16 +384,27 @@ GII_vnc_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_vnc;
-
 struct gii_module_source GII_vnc = {
 	GG_MODULE_INIT("input-vnc", 0, 1, GII_MODULE_SOURCE),
 	GII_vnc_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_vnc[];
-
-struct gii_module_source *GIIdl_vnc[] = {
+static struct gii_module_source *_GIIdl_vnc[] = {
 	&GII_vnc,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_vnc(int item, void **itemptr);
+int GIIdl_vnc(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_vnc;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

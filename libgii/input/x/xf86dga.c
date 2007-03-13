@@ -247,9 +247,23 @@ struct gii_module_source GII_xf86dga = {
 	GII_xf86dga_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_xf86dga[];
-
-struct gii_module_source *GIIdl_xf86dga[] = {
+static struct gii_module_source *_GIIdl_xf86dga[] = {
 	&GII_xf86dga,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_xf86dga(int item, void **itemptr);
+int GIIdl_xf86dga(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_xf86dga;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

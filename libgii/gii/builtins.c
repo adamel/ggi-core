@@ -224,9 +224,23 @@ static struct gg_module *modules[] = {
 	NULL
 };
 
-static void * _builtins_get(void * _, const char *symbol) {
+static int
+GIIdl(int item, void **itemptr) {
+	struct gg_module ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gg_module ***)itemptr;
+		*modulesptr = modules;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}
+
+static void * _builtins_get(void *_, const char *symbol) {
 	if(!strcmp(symbol, GII_DLINIT_SYM))
-		return (void *)modules;
+		return GIIdl;
 	DPRINT_LIBS("! builtin symbol '%s' not found\n",symbol);
 	return NULL;
 }

@@ -230,16 +230,28 @@ err0:
 }	/* GIIdlinit */
 
 
-EXPORTVAR struct gii_module_source GII_quartz;
-
 struct gii_module_source GII_quartz = {
 	GG_MODULE_INIT("input-quartz", 0, 1, GII_MODULE_SOURCE),
 	GII_quartz_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_quartz[];
-
-struct gii_module_source *GIIdl_quartz[] = {
+static struct gii_module_source *_GIIdl_quartz[] = {
 	&GII_quartz,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_quartz(int item, void **itemptr);
+int GIIdl_quartz(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_quartz;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

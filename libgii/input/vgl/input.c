@@ -138,16 +138,28 @@ error:
 }
 
 
-EXPORTVAR struct gii_module_source GII_vgl;
-
 static struct gii_module_source GII_vgl = {
 	GG_MODULE_INIT("input-vgl", 0, 1, GII_MODULE_SOURCE),
 	GII_vgl_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_vgl[];
-
-struct gii_module_source *GIIdl_vgl[] = {
+static struct gii_module_source *GIIdl_vgl[] = {
 	&GII_vgl,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_vgl(int item, void **itemptr);
+int GIIdl_vgl(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_vgl;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

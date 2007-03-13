@@ -716,16 +716,28 @@ GII_spaceorb_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_spaceorb;
-
 struct gii_module_source GII_spaceorb = {
 	GG_MODULE_INIT("input-spaceorb", 0, 1, GII_MODULE_SOURCE),
 	GII_spaceorb_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_spaceorb[];
-
-struct gii_module_source *GIIdl_spaceorb[] = {
+static struct gii_module_source *_GIIdl_spaceorb[] = {
 	&GII_spaceorb,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_spaceorb(int item, void **itemptr);
+int GIIdl_spaceorb(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_spaceorb;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

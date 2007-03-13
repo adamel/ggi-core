@@ -419,16 +419,28 @@ GII_terminfo_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_terminfo;
-
 struct gii_module_source GII_terminfo = {
 	GG_MODULE_INIT("input-terminfo", 0, 1, GII_MODULE_SOURCE),
 	GII_terminfo_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_terminfo[];
-
-struct gii_module_source *GIIdl_terminfo[] = {
+static struct gii_module_source *_GIIdl_terminfo[] = {
 	&GII_terminfo,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_terminfo(int item, void **itemptr);
+int GIIdl_terminfo(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_terminfo;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

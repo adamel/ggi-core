@@ -386,16 +386,28 @@ out:
 }
 
 
-EXPORTVAR struct gii_module_source GII_memory;
-
 struct gii_module_source GII_memory = {
 	GG_MODULE_INIT("input-memory", 0, 1, GII_MODULE_SOURCE),
 	GII_memory_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_memory[];
-
-struct gii_module_source *GIIdl_memory[] = {
+static struct gii_module_source *_GIIdl_memory[] = {
 	&GII_memory,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_memory(int item, void **itemptr);
+int GIIdl_memory(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_memory;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

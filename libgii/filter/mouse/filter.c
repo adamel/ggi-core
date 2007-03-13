@@ -478,16 +478,28 @@ GII_filter_mouse_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_filter_mouse;
-
 struct gii_module_source GII_filter_mouse = {
 	GG_MODULE_INIT("filter-mouse", 0, 1, GII_MODULE_SOURCE),
 	GII_filter_mouse_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_filter_mouse[];
 
-struct gii_module_source *GIIdl_filter_mouse[] = {
+static struct gii_module_source *_GIIdl_filter_mouse[] = {
 	&GII_filter_mouse,
 	NULL
 };
+
+EXPORTFUNC
+int GIIdl_filter_mouse(int item, void **itemptr);
+int GIIdl_filter_mouse(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_filter_mouse;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

@@ -754,9 +754,23 @@ struct gii_module_source GII_xwin = {
 	GII_xwin_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_xwin[];
-
-struct gii_module_source *GIIdl_xwin[] = {
+static struct gii_module_source *_GIIdl_xwin[] = {
 	&GII_xwin,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_xwin(int item, void **itemptr);
+int GIIdl_xwin(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_xwin;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

@@ -253,16 +253,28 @@ GII_stdin_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_stdin;
-
 struct gii_module_source GII_stdin = {
 	GG_MODULE_INIT("input-stdin", 0, 1, GII_MODULE_SOURCE),
 	GII_stdin_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_stdin[];
-
-struct gii_module_source *GIIdl_stdin[] = {
+static struct gii_module_source *_GIIdl_stdin[] = {
 	&GII_stdin,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_stdin(int item, void **itemptr);
+int GIIdl_stdin(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_stdin;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}

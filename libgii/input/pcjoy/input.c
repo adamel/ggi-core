@@ -161,8 +161,6 @@ static int GII_pcjoy_close(gii_input *inp)
 }
 
 
-EXPORTFUNC int GIIdl_pcjoy(gii_input *inp,const char *args, void *argptr);
-
 int GIIdl_pcjoy(gii_input *inp,const char *args, void *argptr)
 {
 	struct joyinfo *joy;

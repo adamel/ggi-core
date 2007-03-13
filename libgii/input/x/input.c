@@ -480,16 +480,28 @@ GII_x_init(struct gii_source *src,
 }
 
 
-EXPORTVAR struct gii_module_source GII_x;
-
 struct gii_module_source GII_x = {
 	GG_MODULE_INIT("input-x", 0, 1, GII_MODULE_SOURCE),
 	GII_x_init
 };
 
-EXPORTVAR struct gii_module_source *GIIdl_x[];
-
-struct gii_module_source *GIIdl_x[] = {
+static struct gii_module_source *_GIIdl_x[] = {
 	&GII_x,
 	NULL
 };
+
+
+EXPORTFUNC
+int GIIdl_x(int item, void **itemptr);
+int GIIdl_x(int item, void **itemptr) {
+	struct gii_module_source ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gii_module_source ***)itemptr;
+		*modulesptr = _GIIdl_x;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}
