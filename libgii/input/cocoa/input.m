@@ -861,8 +861,10 @@ static struct gii_module_source *_GIIdl_cocoa[] = {
 };
 
 EXPORTFUNC
-int GIIdl_cocoa(int, void*);
-int GIIdl_cocoa(int item, void **itemptr) {
+int GIIdl_cocoa(int, void **itemptr);
+
+int GIIdl_cocoa(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
 	switch(item) {
 	case GG_DLENTRY_MODULES:
