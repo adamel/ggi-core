@@ -1021,6 +1021,7 @@ int GGI_lin24_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h,
 
 	/* No optimizations yet for reverse endian and other such weirdness */
 	if (LIBGGI_PIXFMT(src)->flags) goto fallback;
+	if (LIBGGI_PIXFMT(dst)->flags) goto fallback;
 
 	PREPARE_FB(src);
 

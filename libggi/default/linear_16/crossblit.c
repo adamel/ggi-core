@@ -903,6 +903,7 @@ int GGI_lin16_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h,
 
 	/* No optimizations yet for reverse endian and other such weirdness */
 	if (LIBGGI_PIXFMT(src)->flags) goto fallback;
+	if (LIBGGI_PIXFMT(dst)->flags) goto fallback;
 
 	PREPARE_FB(src);
 
@@ -1251,6 +1252,7 @@ int GGI_lin16_crossblit_64bitc(struct ggi_visual *src, int sx, int sy, int w, in
 
 	/* No optimizations yet for reverse endian and other such weirdness */
 	if (LIBGGI_PIXFMT(src)->flags) goto fallback;
+	if (LIBGGI_PIXFMT(dst)->flags) goto fallback;
 
 	PREPARE_FB(src);
 
@@ -1640,6 +1642,7 @@ int GGI_lin16_crossblit_mmx(struct ggi_visual *src, int sx, int sy, int w, int h
 
 	/* No optimizations yet for reverse endian and other such weirdness */
 	if (LIBGGI_PIXFMT(src)->flags) goto fallback;
+	if (LIBGGI_PIXFMT(dst)->flags) goto fallback;
 
 	PREPARE_FB(src);
 
