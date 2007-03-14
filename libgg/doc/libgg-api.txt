@@ -24,9 +24,11 @@ Synopsis
 	const char *name;
 	struct gg_version version;
 	struct gg_channel *channel;
-	struct gg_api_ops *ops; 
+	/* end of read-only public members */
+	struct gg_api_ops *ops;
 	uint32_t debug;
 	struct gg_config *config;
+	/* the following is for libgg internals */
 	struct gg_api_state *state;
   };
 
@@ -50,23 +52,24 @@ Synopsis
 Overview
 --------
 
-These functions provide a framework for managing dynamic interfaces,
-or capacities attached to or revoked from *objects* at runtime.  There
-are two primary structures involved: `gg_api`, and `gg_stem`.  A
-`gg_stem` is an *void object*.  As the name suggests, it is an object
-that has no application-specific behavior when created, but that can
-be *blessed* with various capabilities at runtime, by *attaching* an
-interface to it.  Once an interface is attached to a stem, the stem
-*provides* this interface (meaning that interface-specific functions
-can be used with this item) until the interface is *detached*.  Each
-interface that can be attached dynamically to a stem is described by a
-`gg_api` structure.  To be usable, an interface must first be
-*initialzed* (registered to libgg).
+These structures and functions provide a framework for managing
+dynamic interfaces, or capacities attached to or revoked from
+*objects* at runtime.  There are two primary structures involved:
+`gg_api`, and `gg_stem`.  A `gg_stem` is an *void object*.  As the
+name suggests, it is an object that has no application-specific
+behavior when created, but that can be *blessed* with various
+capabilities at runtime, by *attaching* an interface to it.  Once an
+interface is attached to a stem, the stem *provides* this interface
+(meaning that interface-specific functions can be used with this item)
+until the interface is *detached*.  Each interface that can be
+attached dynamically to a stem is described by a `gg_api` structure.
+To be usable, an interface must first be *initialzed* (registered to
+libgg).
 
 Note that the framework is very generic and does not impose any
-restriction on interfaces which can be attached to stems, providing it
-with orthogonal capabilities.  The only requirements is that each API
-must have a unique name.  The point is to allow possible (but not
+restriction on interfaces which can be attached to stems, providing
+them with orthogonal capabilities.  The only requirements is that each
+API must have a unique name.  The point is to allow possible (but not
 mandatory) cooperations between interfaces installed on the same stem.
 Using simple message passing features offered by the observer
 implementation, interfaces can be notified of each other's presence
@@ -84,7 +87,6 @@ is initialized.  Code that successfully calls `ggInitAPI` is
 responsible for calling `ggExitAPI` *symetrically* later. Technically
 ggInitAPI grabs a reference to the :p:`api`, so it must release it
 later.
-
 
 `ggExitAPI` is used to bring an interface down when not needed any
 more, freeing all resources it holds.  If the interface is still in
@@ -127,6 +129,7 @@ registered (0 means first time) or a negative error code:
   but the interface-specific initialization failed, or if libgg could
   be initialized.
 
+
 `ggExitAPI` returns the number of time this interface is still
 installed (0 means not anymore) or a negatice error code:
 
@@ -167,8 +170,7 @@ Standard channels
 The API framework relies on the channel infrastucture as a generic
 message passing mechanism between various elements that must
 communicate at runtime, without knowing each other at compile time.  A
-default channel is defined for the following structures: `gg_plugin`,
-`gg_api`, `gg_stem`, `gg_api_slot`.
+default channel is defined for `gg_stem` and `gg_api`.
 
 The channel installed on every stem has the following observable
 events:
@@ -217,7 +219,8 @@ The channel installed on the gg_api has the following messages:
 See also
 --------
 
-:man:`ggAddObserver(3)`, :man:`ggDelObserver(3)`
+:man:`ggAddObserver(3)`, :man:`ggDelObserver(3)`,
+:man:`ggPlugModule(3)`, :man:`gg_api_ops(3)`.
 
 
 
@@ -423,6 +426,7 @@ Synopsis
 	struct gg_version version;
 	int class;
 	struct gg_api *api;
+	/* the rest is for libgg management */
 	struct gg_module_state *state;
   };
 
@@ -452,7 +456,8 @@ supposed to do and return. See `Module management`_ below for further
 explanation on modules.
 
 
-`ggClosePlugin` ask the underlying API to dispose a plugin.
+`ggClosePlugin` asks the underlying API to remove and completely frees
+a plugin.  Its address becomes invalid.
 
 
 Return value
@@ -467,38 +472,42 @@ Module management
 
 The term ``module`` refers to pluggable code that can be requested at
 runtime. This code is found in a dynamic library (it is called dynamic
-but it can also be static) defined as a `gg_scope`. Opening a module
+but it can also be static) accessed as a `gg_scope`. Opening a module
 consists of the following steps::
 
   1) locate the scope for the library where the module is implemented,
-  2) retreive the module list from that scope
-  4) find the module with requested name
+  2) retreive the module list from that scope,
+  4) find the module with the requested name,
   3) call the API-specific plug function.
 
 Each API is supposed to know what to do with these modules.  They are
 mostly used to provide the functionality defined by the API. For
 example, the LibGII inputs are modules that know how to handle a
-specific device to feed the LibGII event queue.  So the `gg_plugin`
-returned by `ggPlugModule` is really an **instance** of a module.
+specific device to feed the LibGII event queue.  When plugging a
+module to an input pool, an instance of the source is created,
+initialized and registered to the input.  So the `gg_plugin` returned
+by `ggPlugModule` is really an **instance** of a module.
 
 Usually, each library will provide one or more API function(s)
 intended for the user to indirectly open and plug modules.  For
 example the man:`giiOpen(3)` call will try to load and add multiple
 inputs to the current input set.  The idea is that the user does not
-really care about the module objects themselves.  He just wants the
+really care about the created plugins themselves.  He just wants the
 functionnality.  One call may result in multiple modules being opened
 behind the scene.
 
 The `ggPlugModule` is a bit different.  It is supposed to open and
 return **one** specific plugin, when the caller explicitely wants a
-reference to the opened module for a good reason.  For example, a
+reference to the opened plugin for a good reason.  For example, a
 LibGGI target, such as X, will use this call to conviently add an X
 input module if LibGII is attached to the stem, without having to
 depend on libgii at runtime. Schematically::
 
    /*  ... visual initialisation ... */
 
-   if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
+   if ((libgii = ggGetAPIByName(stem, "libgii"))
+       && !config->noInput
+       && STEM_HAS_API(stem, libgii)) {
           priv->associatedInput = ggPlugModule(libgii, stem, "input-x", "",
 					       priv->relevantResource);
    }
@@ -512,16 +521,49 @@ modules, providing part of the interface implementation.
 
 
 Exporting Modules in a Dynamic Library
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------------------
+
 
 For libgg, a dynamic library is simply an entry point in a scope.
 This entry point is a function with the following prototype::
 
   typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 
-It is used to portably retreive addresses from the scope.
+It is used to portably retreive addresses from the scope.  The actual
+name of the function is defined by the relevant API, and can be
+overridden in the configuration file.  LibGG defines the reserved
+entry value ``GG_DLENTRY_MODULES`` for retreiving modules in a dynamic
+library.  The code looks like this::
 
-XXX continue
+  struct gg_module **modules;
+  void ** pass;
+
+  pass = &modules;
+  if (dlentry(GG_DLENTRY_MODULES, pass) == GGI_OK) {
+     /* modules is set and valid */
+  }
+
+The dlentry function in the dynamic library should look like this:
+
+  static struct gg_module *modules[] = {
+	 &module0,
+	 &module1,
+	 NULL
+  };
+
+  int dlentry(int entry, void **entryptr) {
+	struct gg_module ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gg_module ***)entryptr;
+		*modulesptr = modules;
+		return GGI_OK;
+	default:
+		*entryptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}
+
 
 See Also
 --------

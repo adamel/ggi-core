@@ -14,11 +14,12 @@ struct gg_module {
       struct gg_version version;
       int class;
       struct gg_api *api;
+      /* the rest is for libgg management */
       struct gg_module_state *state;
 };
 
 struct gg_plugin {
-      struct gg_module *module;       
+      struct gg_module *module;
       struct gg_channel *channel;
       struct gg_stem *stem;
 };
@@ -40,41 +41,44 @@ caller knows enough about the given API to know what it is actually
 supposed to do and return. See Module management below for further
 explanation on modules.
 
-\fBggClosePlugin\fR ask the underlying API to dispose a plugin.
+\fBggClosePlugin\fR asks the underlying API to remove and completely frees
+a plugin.  Its address becomes invalid.
 .SH RETURN VALUE
 \fBggPlugModule\fR returns the resulting plugin instance or \f(CWNULL\fR on
 failure.
 .SH MODULE MANAGEMENT
 The term \f(CWmodule\fR refers to pluggable code that can be requested at
 runtime. This code is found in a dynamic library (it is called dynamic
-but it can also be static) defined as a \fBgg_scope\fR. Opening a module
+but it can also be static) accessed as a \fBgg_scope\fR. Opening a module
 consists of the following steps:
 
 .nb
 .nf
 1) locate the scope for the library where the module is implemented,
-2) retreive the module list from that scope
-4) find the module with requested name
+2) retreive the module list from that scope,
+4) find the module with the requested name,
 3) call the API-specific plug function.
 .fi
 
 Each API is supposed to know what to do with these modules.  They are
 mostly used to provide the functionality defined by the API. For
 example, the LibGII inputs are modules that know how to handle a
-specific device to feed the LibGII event queue.  So the \fBgg_plugin\fR
-returned by \fBggPlugModule\fR is really an \fBinstance\fR of a module.
+specific device to feed the LibGII event queue.  When plugging a
+module to an input pool, an instance of the source is created,
+initialized and registered to the input.  So the \fBgg_plugin\fR returned
+by \fBggPlugModule\fR is really an \fBinstance\fR of a module.
 
 Usually, each library will provide one or more API function(s)
 intended for the user to indirectly open and plug modules.  For
 example the man:\fBgiiOpen(3)\fR call will try to load and add multiple
 inputs to the current input set.  The idea is that the user does not
-really care about the module objects themselves.  He just wants the
+really care about the created plugins themselves.  He just wants the
 functionnality.  One call may result in multiple modules being opened
 behind the scene.
 
 The \fBggPlugModule\fR is a bit different.  It is supposed to open and
 return \fBone\fR specific plugin, when the caller explicitely wants a
-reference to the opened module for a good reason.  For example, a
+reference to the opened plugin for a good reason.  For example, a
 LibGGI target, such as X, will use this call to conviently add an X
 input module if LibGII is attached to the stem, without having to
 depend on libgii at runtime. Schematically:
@@ -83,7 +87,9 @@ depend on libgii at runtime. Schematically:
 .nf
 /*  ... visual initialisation ... */
 
-if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
+if ((libgii = ggGetAPIByName(stem, "libgii"))
+    && !config->noInput
+    && STEM_HAS_API(stem, libgii)) {
        priv->associatedInput = ggPlugModule(libgii, stem, "input-x", "",
                                             priv->relevantResource);
 }
@@ -95,3 +101,64 @@ ggClosePlugin(priv->associatedInput);
 
 It can also be used by a LibGGI target to open and bind helper
 modules, providing part of the interface implementation.
+.SH EXPORTING MODULES IN A DYNAMIC LIBRARY
+For libgg, a dynamic library is simply an entry point in a scope.
+This entry point is a function with the following prototype:
+
+.nb
+.nf
+typedef int (ggfunc_dlentry)(int entry, void** entryptr)
+.fi
+
+It is used to portably retreive addresses from the scope.  The actual
+name of the function is defined by the relevant API, and can be
+overridden in the configuration file.  LibGG defines the reserved
+entry value \f(CWGG_DLENTRY_MODULES\fR for retreiving modules in a dynamic
+library.  The code looks like this:
+
+.nb
+.nf
+struct gg_module **modules;
+void ** pass;
+
+pass = &modules;
+if (dlentry(GG_DLENTRY_MODULES, pass) == GGI_OK) {
+   /* modules is set and valid */
+}
+.fi
+
+The dlentry function in the dynamic library should look like this:
+.RS
+.TP
+static struct gg_module modules[] = {
+&module0,
+&module1,
+NULL
+
+.PP
+};
+.TP
+int dlentry(int entry, void entryptr) {
+struct gg_module modulesptr;
+switch(item) {
+case GG_DLENTRY_MODULES:
+.RS
+modulesptr = (struct gg_module )entryptr;
+modulesptr = modules;
+return GGI_OK;
+.RE
+.RS
+.TP
+default:
+entryptr = NULL;
+
+.PP
+}
+return GGI_ENOTFOUND;
+
+.RE
+.PP
+.RE
+}
+.SH SEE ALSO
+man:\fBgg_api(3)\fR, man:\fBgg_api_ops(3)\fR

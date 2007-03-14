@@ -19,9 +19,11 @@ struct gg_api {
       const char *name;
       struct gg_version version;
       struct gg_channel *channel;
-      struct gg_api_ops *ops; 
+      /* end of read-only public members */
+      struct gg_api_ops *ops;
       uint32_t debug;
       struct gg_config *config;
+      /* the following is for libgg internals */
       struct gg_api_state *state;
 };
 
@@ -43,23 +45,24 @@ int  ggDetach(struct gg_api *, struct gg_stem *);
 .fi
 
 .SH OVERVIEW
-These functions provide a framework for managing dynamic interfaces,
-or capacities attached to or revoked from \fIobjects\fR at runtime.  There
-are two primary structures involved: \fBgg_api\fR, and \fBgg_stem\fR.  A
-\fBgg_stem\fR is an \fIvoid object\fR.  As the name suggests, it is an object
-that has no application-specific behavior when created, but that can
-be \fIblessed\fR with various capabilities at runtime, by \fIattaching\fR an
-interface to it.  Once an interface is attached to a stem, the stem
-\fIprovides\fR this interface (meaning that interface-specific functions
-can be used with this item) until the interface is \fIdetached\fR.  Each
-interface that can be attached dynamically to a stem is described by a
-\fBgg_api\fR structure.  To be usable, an interface must first be
-\fIinitialzed\fR (registered to libgg).
+These structures and functions provide a framework for managing
+dynamic interfaces, or capacities attached to or revoked from
+\fIobjects\fR at runtime.  There are two primary structures involved:
+\fBgg_api\fR, and \fBgg_stem\fR.  A \fBgg_stem\fR is an \fIvoid object\fR.  As the
+name suggests, it is an object that has no application-specific
+behavior when created, but that can be \fIblessed\fR with various
+capabilities at runtime, by \fIattaching\fR an interface to it.  Once an
+interface is attached to a stem, the stem \fIprovides\fR this interface
+(meaning that interface-specific functions can be used with this item)
+until the interface is \fIdetached\fR.  Each interface that can be
+attached dynamically to a stem is described by a \fBgg_api\fR structure.
+To be usable, an interface must first be \fIinitialzed\fR (registered to
+libgg).
 
 Note that the framework is very generic and does not impose any
-restriction on interfaces which can be attached to stems, providing it
-with orthogonal capabilities.  The only requirements is that each API
-must have a unique name.  The point is to allow possible (but not
+restriction on interfaces which can be attached to stems, providing
+them with orthogonal capabilities.  The only requirements is that each
+API must have a unique name.  The point is to allow possible (but not
 mandatory) cooperations between interfaces installed on the same stem.
 Using simple message passing features offered by the observer
 implementation, interfaces can be notified of each other's presence
@@ -73,7 +76,6 @@ is initialized.  Code that successfully calls \fBggInitAPI\fR is
 responsible for calling \fBggExitAPI\fR \fIsymetrically\fR later. Technically
 ggInitAPI grabs a reference to the \fIapi\fR, so it must release it
 later.
-
 \fBggExitAPI\fR is used to bring an interface down when not needed any
 more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements
@@ -149,8 +151,7 @@ same realm.
 The API framework relies on the channel infrastucture as a generic
 message passing mechanism between various elements that must
 communicate at runtime, without knowing each other at compile time.  A
-default channel is defined for the following structures: \fBgg_plugin(3)\fR,
-\fBgg_api\fR, \fBgg_stem\fR, \fBgg_api_slot\fR.
+default channel is defined for \fBgg_stem\fR and \fBgg_api\fR.
 
 The channel installed on every stem has the following observable
 events:
@@ -203,4 +204,5 @@ This message is sent when the API is really exiting (init count
 goes down to 0). The parameter is the API pointer.
 .RE
 .SH SEE ALSO
-\f(CWggAddObserver(3)\fR, \f(CWggDelObserver(3)\fR
+\f(CWggAddObserver(3)\fR, \f(CWggDelObserver(3)\fR,
+\f(CWggPlugModule(3)\fR, \f(CWgg_api_ops(3)\fR.
