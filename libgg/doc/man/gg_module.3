@@ -1,0 +1,97 @@
+.TH "gg_module" 3 "2007-03-14" "libgg-current" GGI
+.SH NAME
+\fBgg_module\fR, \fBgg_plugin\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : External Libraries and Modules
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gg-api.h>
+
+struct gg_api;
+struct gg_module_state;
+
+struct gg_module {
+      const char *name;
+      struct gg_version version;
+      int class;
+      struct gg_api *api;
+      struct gg_module_state *state;
+};
+
+struct gg_plugin {
+      struct gg_module *module;       
+      struct gg_channel *channel;
+      struct gg_stem *stem;
+};
+
+struct gg_plugin *ggPlugModule(struct gg_api *, struct gg_stem *,
+                               const char *, const char *, void *);
+
+void ggClosePlugin(struct gg_plugin *);
+.fi
+
+.SH DESCRIPTION
+\fBggPlugModule\fR asks the API given as first argument to install a
+plugin, defined by a module, on the stem given as second argument. The
+three last arguments are the name of the module (well-known
+contractual name, as found in configuration), a parameter string, and
+an opaque pointer parameter that will be passed to the internal API
+plugging function.  Calling this function only makes sense if the
+caller knows enough about the given API to know what it is actually
+supposed to do and return. See Module management below for further
+explanation on modules.
+
+\fBggClosePlugin\fR ask the underlying API to dispose a plugin.
+.SH RETURN VALUE
+\fBggPlugModule\fR returns the resulting plugin instance or \f(CWNULL\fR on
+failure.
+.SH MODULE MANAGEMENT
+The term \f(CWmodule\fR refers to pluggable code that can be requested at
+runtime. This code is found in a dynamic library (it is called dynamic
+but it can also be static) defined as a \fBgg_scope\fR. Opening a module
+consists of the following steps:
+
+.nb
+.nf
+1) locate the scope for the library where the module is implemented,
+2) retreive the module list from that scope
+4) find the module with requested name
+3) call the API-specific plug function.
+.fi
+
+Each API is supposed to know what to do with these modules.  They are
+mostly used to provide the functionality defined by the API. For
+example, the LibGII inputs are modules that know how to handle a
+specific device to feed the LibGII event queue.  So the \fBgg_plugin\fR
+returned by \fBggPlugModule\fR is really an \fBinstance\fR of a module.
+
+Usually, each library will provide one or more API function(s)
+intended for the user to indirectly open and plug modules.  For
+example the man:\fBgiiOpen(3)\fR call will try to load and add multiple
+inputs to the current input set.  The idea is that the user does not
+really care about the module objects themselves.  He just wants the
+functionnality.  One call may result in multiple modules being opened
+behind the scene.
+
+The \fBggPlugModule\fR is a bit different.  It is supposed to open and
+return \fBone\fR specific plugin, when the caller explicitely wants a
+reference to the opened module for a good reason.  For example, a
+LibGGI target, such as X, will use this call to conviently add an X
+input module if LibGII is attached to the stem, without having to
+depend on libgii at runtime. Schematically:
+
+.nb
+.nf
+/*  ... visual initialisation ... */
+
+if ((libgii = ggGetAPIByName(stem, "libgii") && !config->noInput)) {
+       priv->associatedInput = ggPlugModule(libgii, stem, "input-x", "",
+                                            priv->relevantResource);
+}
+
+/*  ... visual shutdown ... */
+
+ggClosePlugin(priv->associatedInput);
+.fi
+
+It can also be used by a LibGGI target to open and bind helper
+modules, providing part of the interface implementation.

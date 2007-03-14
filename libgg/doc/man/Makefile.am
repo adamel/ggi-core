@@ -41,6 +41,8 @@ man_MANS = \
            ggControl.3 \
            ggstrlcpy.3 \
            ggstrlcat.3 \
+           gg_api.3 \
+           gg_stem.3 \
            ggInitAPI.3 \
            ggExitAPI.3 \
            ggNewStem.3 \
@@ -48,6 +50,9 @@ man_MANS = \
            ggAttach.3 \
            ggDetach.3 \
            ggGetAPIByName.3 \
+           gg_api_ops.3 \
+           gg_module.3 \
+           gg_plugin.3 \
            ggPlugModule.3 \
            ggClosePlugin.3 \
            gg-types.3 \

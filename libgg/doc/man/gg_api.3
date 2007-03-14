@@ -1,0 +1,206 @@
+.TH "gg_api" 3 "2007-03-14" "libgg-current" GGI
+.SH NAME
+\fBgg_api\fR, \fBgg_stem\fR, \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR : Dynamic Interface Infrastructure
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gg-api.h>
+
+struct gg_api_ops;
+struct gg_api_state;
+
+struct gg_version {
+      uint32_t major;
+      uint32_t minor;
+};
+
+struct gg_api {
+      int id;
+      const char *name;
+      struct gg_version version;
+      struct gg_channel *channel;
+      struct gg_api_ops *ops; 
+      uint32_t debug;
+      struct gg_config *config;
+      struct gg_api_state *state;
+};
+
+struct gg_stem;
+
+int ggInitAPI(struct gg_api *);
+
+int ggExitAPI(struct gg_api *);
+
+struct gg_api* ggGetAPIByName(const char *);
+
+struct gg_stem* ggNewStem(struct gg_api *, ...);
+
+void ggDelStem(struct gg_stem *);
+
+int  ggAttach(struct gg_api *, struct gg_stem *);
+
+int  ggDetach(struct gg_api *, struct gg_stem *);
+.fi
+
+.SH OVERVIEW
+These functions provide a framework for managing dynamic interfaces,
+or capacities attached to or revoked from \fIobjects\fR at runtime.  There
+are two primary structures involved: \fBgg_api\fR, and \fBgg_stem\fR.  A
+\fBgg_stem\fR is an \fIvoid object\fR.  As the name suggests, it is an object
+that has no application-specific behavior when created, but that can
+be \fIblessed\fR with various capabilities at runtime, by \fIattaching\fR an
+interface to it.  Once an interface is attached to a stem, the stem
+\fIprovides\fR this interface (meaning that interface-specific functions
+can be used with this item) until the interface is \fIdetached\fR.  Each
+interface that can be attached dynamically to a stem is described by a
+\fBgg_api\fR structure.  To be usable, an interface must first be
+\fIinitialzed\fR (registered to libgg).
+
+Note that the framework is very generic and does not impose any
+restriction on interfaces which can be attached to stems, providing it
+with orthogonal capabilities.  The only requirements is that each API
+must have a unique name.  The point is to allow possible (but not
+mandatory) cooperations between interfaces installed on the same stem.
+Using simple message passing features offered by the observer
+implementation, interfaces can be notified of each other's presence
+and activity on the same stem, without depending on one another at
+build time.
+.SH DESCRIPTION
+\fBggInitAPI\fR registers an interface and initializes it if
+needed. \fIapi\fR must be a pointer to a valid structure describing the
+interface.  This function will count the number of time an interface
+is initialized.  Code that successfully calls \fBggInitAPI\fR is
+responsible for calling \fBggExitAPI\fR \fIsymetrically\fR later. Technically
+ggInitAPI grabs a reference to the \fIapi\fR, so it must release it
+later.
+
+\fBggExitAPI\fR is used to bring an interface down when not needed any
+more, freeing all resources it holds.  If the interface is still in
+used (ggInitAPI has been called more than once), it simply decrements
+the use count,thus releasing a refernce.
+
+\fBggGetAPIByName\fR is used to retreive an installed interface by its
+well-known name.  The name is supposed to be unique by design.
+
+\fBggNewStem\fR is used to create new stem objects.  When created, a stem
+does not provide any functionnality (besides the ones defined in this
+framework) until one or more APIs are attached on it.  As a shortcut,
+this function takes a NULL-terminated list of APIs that should be
+attached to this stem when it is created.  These APIs will be
+automatically be initialized and attached on the new stem.  If any of
+the above step fails for any reason the stem creation is completly
+aborted.  If fine-grained control and error reporting is needed, the
+user must explicitely attach the requested APIs via the \fBggAttach\fR
+function.
+
+\fBggDelStem\fR frees a stem previously allocated with ggNewStem.  Upon
+deletion, all interfaces still attached on it will be cleanly
+detached.
+
+\fBggAttach\fR and \fBggDetach\fR are used to attach and detach an interface
+on a stem respectively.  An attachment count is kept internally, so
+initialization/finalization will only occur if necessary (on first
+attachment or when the counter is down to 0).
+.SH RETURN VALUE
+\fBggInitAPI\fR returns the number of time this interface is already
+registered (0 means first time) or a negative error code:
+.IP \(bu 4
+\fBGGI_EBUSY\fR if this interface is already installed on another relam,
+or if an interface with the same name is already installed.
+.IP \(bu 4
+\fBGGI_EUNKNOWN\fR if the interface was installed for the first time,
+but the interface-specific initialization failed, or if libgg could
+be initialized.
+.PP
+\fBggExitAPI\fR returns the number of time this interface is still
+installed (0 means not anymore) or a negatice error code:
+.IP \(bu 4
+\fBGGI_ENOTALLOC\fR if the interface is not currently installed.
+.IP \(bu 4
+\fBGGI_EBUSY\fR if the usage count for this interface is 0 but it is
+still attached on a stem.
+.PP
+\fBggGetAPIByName\fR returns the given interface structure or \f(CWNULL\fR if
+not found.
+
+\fBggNewStem\fR returns a newly allocated stem or \f(CWNULL\fR.
+
+\fBggAttach\fR returns the number of time this interface is already
+attached on the stem (0 means first time) or a negative error code:
+.IP \(bu 4
+\fBGGI_ENOMATCH\fR if the interface and the stem do not belong to the
+same realm.
+.IP \(bu 4
+\fBGGI_ENOMEM\fR if the stem object could not be expanded to hold
+this new attachement.
+.IP \(bu 4
+\fBGGI_UNKNOWN\fR if the library-specific attachement code failed.
+.PP
+\fBggDetach\fR returns the number of time this interface is still
+attached on the stem (0 means the interface is revoked) or a negative
+error code:
+.IP \(bu 4
+\fBGGI_ENOMATCH\fR if the interface and the stem do not belong to the
+same realm.
+.IP \(bu 4
+\fBGGI_ENOTALLOC\fR if the interface is not attached on that stem.
+.PP
+.SH STANDARD CHANNELS
+The API framework relies on the channel infrastucture as a generic
+message passing mechanism between various elements that must
+communicate at runtime, without knowing each other at compile time.  A
+default channel is defined for the following structures: \fBgg_plugin(3)\fR,
+\fBgg_api\fR, \fBgg_stem\fR, \fBgg_api_slot\fR.
+
+The channel installed on every stem has the following observable
+events:
+
+\fBGG_MESSAGE_STEM_ATTACH\fR, \fBGG_MESSAGE_STEM_DETACH\fR
+.RS
+These events will be triggered respectively when a API is
+successfully attached on that stem for the first time, and before
+it is detached completely.  The data structure is:
+
+.nb
+.nf
+struct gg_message_api_stem {
+    struct gg_api  *api;
+    struct gg_stem *stem;
+};
+.fi
+
+.RE
+\fBGG_MESSAGE_STEM_DELETE\fR
+.RS
+This message will be triggered before the stem is deleted. This
+allow third-party code to know when they need to drop a weak
+reference they hold on this stem.
+
+The message data is the stem itself.
+.RE
+Currently, there is no control defined on this channel.
+
+The channel installed on the gg_api has the following messages:
+
+\fBGG_MESSAGE_API_ATTACH\fR, \fBGG_MESSAGE_API_DETACH\fR
+.RS
+These events will be triggered respectively when a API is
+successfully attached on a stem for the first time, and before
+it is detached completely.  The data structure is:
+
+.nb
+.nf
+struct gg_message_api_stem {
+    struct gg_api  *api;
+    struct gg_stem *stem;
+};
+.fi
+
+.RE
+\fBGG_MESSAGE_API_EXIT\fR
+.RS
+This message is sent when the API is really exiting (init count
+goes down to 0). The parameter is the API pointer.
+.RE
+.SH SEE ALSO
+\f(CWggAddObserver(3)\fR, \f(CWggDelObserver(3)\fR
