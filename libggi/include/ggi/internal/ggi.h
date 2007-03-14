@@ -124,7 +124,8 @@ GGIAPIFUNC int _ggi_parse_pixfmtstr(const char *pixfmtstr,
 		char separator, const char **endptr,
 		size_t pixfmtstr_len,
 		ggi_pixel *r_mask, ggi_pixel *g_mask,
-		ggi_pixel *b_mask, ggi_pixel *a_mask);
+		ggi_pixel *b_mask, ggi_pixel *a_mask,
+		uint32_t *pixfmt_flags);
 GGIAPIFUNC int _ggi_build_pixfmtstr(struct ggi_visual *vis, char *pixfmtstr,
 			size_t pixfmtstr_len, int flags);
 
