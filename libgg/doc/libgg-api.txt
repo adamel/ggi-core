@@ -1,7 +1,7 @@
-Dynamic Interface Management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Dynamic Interface Infrastructure
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttach ggDetach ggGetAPIByName ggPlugModule ggClosePlugin
+.. manpage:: 3 gg_api gg_stem ggInitAPI ggExitAPI ggNewStem ggDelStem ggAttach ggDetach ggGetAPIByName
 
 
 Synopsis
@@ -10,6 +10,27 @@ Synopsis
 ::
 
   #include <ggi/gg-api.h>
+
+  struct gg_api_ops;
+  struct gg_api_state;
+
+  struct gg_version {
+	uint32_t major;
+	uint32_t minor;
+  };
+
+  struct gg_api {
+	int id;
+	const char *name;
+	struct gg_version version;
+	struct gg_channel *channel;
+	struct gg_api_ops *ops; 
+	uint32_t debug;
+	struct gg_config *config;
+	struct gg_api_state *state;
+  };
+
+  struct gg_stem;
 
   int ggInitAPI(struct gg_api *);
 
@@ -25,30 +46,22 @@ Synopsis
 
   int  ggDetach(struct gg_api *, struct gg_stem *);
 
-  struct gg_plugin *ggPlugModule(struct gg_api *, struct gg_stem *,
-				 const char *, const char *, void *);
-
-  void ggClosePlugin(struct gg_plugin *);
-
 
 Overview
 --------
 
 These functions provide a framework for managing dynamic interfaces,
-or capacities attached to or revoked from object at runtime.  There
-are three structures involved: gg_realm, gg_api, and gg_stem.  A
-`gg_stem` is an *void object*. As the name suggests, it is an object
+or capacities attached to or revoked from *objects* at runtime.  There
+are two primary structures involved: `gg_api`, and `gg_stem`.  A
+`gg_stem` is an *void object*.  As the name suggests, it is an object
 that has no application-specific behavior when created, but that can
-be *blessed* with any capability at runtime, by *attaching* an
-interface to it. Once an interface is attached to a stem, the stem
+be *blessed* with various capabilities at runtime, by *attaching* an
+interface to it.  Once an interface is attached to a stem, the stem
 *provides* this interface (meaning that interface-specific functions
 can be used with this item) until the interface is *detached*.  Each
 interface that can be attached dynamically to a stem is described by a
 `gg_api` structure.  To be usable, an interface must first be
-*installed* on a `gg_realm`.  A realm basically defines a pool of
-interfaces that can be attached at the same on a stem.  The realm is
-also responsible for creating new stems. Every stem belong to only one
-realm, and can be blessed with any interface installed on that realm.
+*initialzed* (registered to libgg).
 
 Note that the framework is very generic and does not impose any
 restriction on interfaces which can be attached to stems, providing it
@@ -60,8 +73,6 @@ implementation, interfaces can be notified of each other's presence
 and activity on the same stem, without depending on one another at
 build time.
 
-Currently, the realms are not exposed on the API. LibGG will provide a
-default realm, so the programmer should not care about this.
 
 Description
 -----------
@@ -69,45 +80,39 @@ Description
 `ggInitAPI` registers an interface and initializes it if
 needed. :p:`api` must be a pointer to a valid structure describing the
 interface.  This function will count the number of time an interface
-is installed on a stem.  Code that successfully calls `ggInitAPI` is
-responsible for calling `ggExitAPI` *symetrically* later.
+is initialized.  Code that successfully calls `ggInitAPI` is
+responsible for calling `ggExitAPI` *symetrically* later. Technically
+ggInitAPI grabs a reference to the :p:`api`, so it must release it
+later.
+
 
 `ggExitAPI` is used to bring an interface down when not needed any
 more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements
-the use count.
+the use count,thus releasing a refernce.
 
 `ggGetAPIByName` is used to retreive an installed interface by its
 well-known name.  The name is supposed to be unique by design.
 
 `ggNewStem` is used to create new stem objects.  When created, a stem
-does not provide any functionnality, besides the ones defined in this
-framework, until one or more APIs are attached on it.  As a shortcut,
+does not provide any functionnality (besides the ones defined in this
+framework) until one or more APIs are attached on it.  As a shortcut,
 this function takes a NULL-terminated list of APIs that should be
 attached to this stem when it is created.  These APIs will be
-initialized and attached on the new stem.  If any of the above step
-fails for any reason the stem creation is completly aborted.  If
-fine-grained control and error reporting is needed, the user must
-explicitely attach the requested APIs via the `ggAttach` function.
+automatically be initialized and attached on the new stem.  If any of
+the above step fails for any reason the stem creation is completly
+aborted.  If fine-grained control and error reporting is needed, the
+user must explicitely attach the requested APIs via the `ggAttach`
+function.
 
 `ggDelStem` frees a stem previously allocated with ggNewStem.  Upon
 deletion, all interfaces still attached on it will be cleanly
 detached.
 
 `ggAttach` and `ggDetach` are used to attach and detach an interface
-on a stem respectively. An attachment count is kept internally, so
+on a stem respectively.  An attachment count is kept internally, so
 initialization/finalization will only occur if necessary (on first
 attachment or when the counter is down to 0).
-
-`ggPlugModule` asks the API given as first argument to install a
-plugin, defined by a module, on the stem given as second argument. The
-three last arguments are the name of the module (well-known
-contractual name, as found in configuration), a parameter string, and
-an opaque pointer parameter that will be passed to the internal API
-plugging function.  See `Module management`_ below for further
-explanation on modules.
-
-`ggClosePlugin` ask the underlying API to dispose a plugin.
 
 
 Return value
@@ -154,12 +159,6 @@ error code:
 - `GGI_ENOMATCH` if the interface and the stem do not belong to the
   same realm.
 - `GGI_ENOTALLOC` if the interface is not attached on that stem.
-
-
-`ggPlugModule` returns a newly allocated plugin instance or ``NULL``
-on failure.
-
-
 
 
 Standard channels
@@ -215,41 +214,288 @@ The channel installed on the gg_api has the following messages:
     goes down to 0). The parameter is the API pointer.
 
 
+See also
+--------
+
+:man:`ggAddObserver(3)`, :man:`ggDelObserver(3)`
+
+
+
+Internal API protocol and operation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gg_api_ops 
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg-api.h>
+
+  typedef int  (ggfunc_api_op_init)(struct gg_api *);
+
+  typedef void (ggfunc_api_op_exit)(struct gg_api *);
+
+  typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
+
+  typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
+
+  typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
+
+  typedef int (ggfunc_api_op_plug)(struct gg_api *,
+				   struct gg_module *,
+				   struct gg_stem *,
+				   const char *,
+				   void *,
+				   struct gg_plugin **);
+
+  typedef int (ggfunc_api_op_unplug)(struct gg_api *, struct gg_module *);
+
+
+  struct gg_api_ops {
+	ggfunc_api_op_init *init;
+	ggfunc_api_op_exit *exit;
+	ggfunc_api_op_attach *attach;
+	ggfunc_api_op_detach *detach;
+	ggfunc_api_op_getenv *getenv;
+	ggfunc_api_op_plug *plug;
+	ggfunc_api_op_unplug *unplug;
+  };
+
+
+Description
+-----------
+
+
+The semi-internal `gg_api_ops` structure contains all the operations
+that a `gg_api` can provide, and on which libgg relies to operate
+porperly.  It is only interresting when developping a new API for the
+libgg-api framework.  See the section `Interface Implementation` below
+for details on how to implement such an API.
+
+
+Interface Implementation
+------------------------
+
+This section describes the method and requirements for writing a LibGG
+compatible API that defines one (or more) dynamic interfaces.
+
+
+First you must choose a canonical name for you API.  A canonical name
+is a name that is ``well-known`` to every one, and that publicly and
+uniquely identifies this specific API.  For example, it is a bad idea
+to use "libgii", because it would confuses other libraries into
+thinking that they are talking to the official "libgii".
+
+
+Your source must define a `gg_api` singleton that will represent your
+API for libgg, and other libraries.  It can be static and you must
+initialize it correctly at compile time, so that it can be safely
+registered to libgg at runtime.  Supposing that we write an API called
+"foo", the source code will look like::
+
+    static struct gg_api_ops foo_ops = {
+        foo_init,
+	foo_exit,
+	foo_attach,
+	foo_detach,
+	foo_getenv,
+	foo_plug,
+	foo_unplug,
+    }
+
+    static struct gg_api foo = GG_API_INIT("foo", 1, 0, &foo_ops);
+    struct gg_api *libfoo = &foo;
+
+
+This will define the API named "foo", with version number ``1.0`` and
+with the ``foo_*`` ops.  None of these ops is required, but your
+interface is probably useless if there is no way to attach it to a
+stem.  If your API supports the ``plug`` op, it must also provide an
+``unplug`` call.
+
+
+``init``
+	Called the first time the interface is
+	initialized. ``api->id`` will be initialized with the unique
+	API runtime identifier, that is used to add/get private data
+	on stems. It is a good idea to define a macro for accessing
+	them::
+
+	  #define FOO_PRIV(stem) STEM_API_PRIV(stem, (&foo))
+	  #define FOO_DATA(stem) STEM_API_DATA(stem, (&foo), struct foo_data*)
+
+	The former accesses it directly as ``void*`` (useful for
+	setting the value), whereas the latter does the typecast.
+
+	The init op must is responsible for allocating and
+	initializing all the necessary resources, including loading
+	its configuration files.
+
+	It must returns ``GGI_OK`` on success, or an error
+	code on failure. In this case case, all resources partially
+	allocated must be freed there, because ``exit`` will not be
+	called.
+
+``exit``
+	Called when the interface not used anymore. It is supposed to
+	free all resources allocated in init.  When called, it is
+	guaranteed that this API is not attached on any stem.
+
+``attach``
+	Called when the API is attached on the stem for the first
+	time. It will mostly allocate a private data structure for it,
+	using the macros defined above::
+
+	  if((FOO_PRIV(stem) = malloc(sizeof(struct foo_data))) == NULL) {
+		return GGI_ENOMEM;
+	  }
+
+	  /*  initialize with FOO_DATA(stem)->...  */
+
+	  return GGI_OK;
+
+	Returns ``GGI_OK`` on success or an error code.
+
+
+``detach``
+	Called to unbind this API from the stem.
+
+
+``getenv``
+
+	Return the value of the API environment variables, or NULL if
+	it is not known.  The call is really a placeholder for things
+	that are not worth abstracting more.  Typical variable names
+	are::
+	
+	- ``CONFDIR`` : absolute path to the library configurtion
+		        directory;
+	- ``DLSYMBOL`` : symbol to use for retreiving entries
+		         initialization function in dynamic library.
+
+
+``plug``
+	Request a new plugin (implemented by the given module) to be
+	created and "installed" (whatever that could mean for this
+	specific API) on the given stem.
+
+	This call is supposed to setup a structure deriving (in the C
+	sense) from ``struct gg_plugin`` as required by the given
+	module.  What this means and how it works is entirely
+	depending on the API design.
+	
+	The resulting plugin instance is returned through the last
+	argument.  On failure, it must return an error code.
+
+``unplug``
+	Closes and frees a plugin.
+
+
+
+See also
+--------
+
+:man:`gg_api(3)`, :man:`gg_module(3)`, :man:`gg_plugin(3)`.
+
+
+
+
+External Libraries and Modules
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gg_module gg_plugin ggPlugModule ggClosePlugin
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg-api.h>
+
+  struct gg_api;
+  struct gg_module_state;
+
+  struct gg_module {
+	const char *name;
+	struct gg_version version;
+	int class;
+	struct gg_api *api;
+	struct gg_module_state *state;
+};
+
+  struct gg_plugin {
+	struct gg_module *module;	
+	struct gg_channel *channel;
+	struct gg_stem *stem;
+  };
+
+  struct gg_plugin *ggPlugModule(struct gg_api *, struct gg_stem *,
+				 const char *, const char *, void *);
+
+  void ggClosePlugin(struct gg_plugin *);
+
+
+Description
+-----------
+
+`ggPlugModule` asks the API given as first argument to install a
+plugin, defined by a module, on the stem given as second argument. The
+three last arguments are the name of the module (well-known
+contractual name, as found in configuration), a parameter string, and
+an opaque pointer parameter that will be passed to the internal API
+plugging function.  Calling this function only makes sense if the
+caller knows enough about the given API to know what it is actually
+supposed to do and return. See `Module management`_ below for further
+explanation on modules.
+
+
+`ggClosePlugin` ask the underlying API to dispose a plugin.
+
+
+Return value
+------------
+
+`ggPlugModule` returns the resulting plugin instance or ``NULL`` on
+failure.
+
+
 Module management
 -----------------
 
-NOTE: this will be updated soon.
+The term ``module`` refers to pluggable code that can be requested at
+runtime. This code is found in a dynamic library (it is called dynamic
+but it can also be static) defined as a `gg_scope`. Opening a module
+consists of the following steps:
 
-The term ``module`` refers to pluggable code that can be requested
-dynamically at runtime. This code is found in a `gg_scope` that
-abstracts the underlying dynamic code loading mechanism. Opening
-a module consists of the following steps:
+1) locate the scope for the library where the module is implemented,
+2) retreive the module list from that scope
+4) find the module with requested name
+3) call the API-specific plug function.
 
-1) locate the scope where the module is implemented,
-2) instanciate a new instance of the module,
-3) pass this instance, along with additional parameters, to the
-   initialization function.
-
-Each library is supposed to know what to do with these modules.  They
-are mostly used to provide the functionality defined by the
-library. For example, the LibGII inputs are modules that know how to
-handle a specific device to feed the LibGII event queue.  So the
-`gg_module` returned by `ggOpenModule` is really an **instance** of a
-module, defined by a code found at a location.
+Each API is supposed to know what to do with these modules.  They are
+mostly used to provide the functionality defined by the API. For
+example, the LibGII inputs are modules that know how to handle a
+specific device to feed the LibGII event queue.  So the `gg_plugin`
+returned by `ggPlugModule` is really an **instance** of a module.
 
 Usually, each library will provide one or more API function(s)
-intended for the user to indirectly open modules. For example the
-man:`giiOpen(3)` call will try to load and add multiple inputs to the
-current input set.  The idea is that the user does not really care
-about the module objects themselves. He just wants the functionnality.
-One call may result in multiple modules being opened behind the scene.
+intended for the user to indirectly open and plug modules.  For
+example the man:`giiOpen(3)` call will try to load and add multiple
+inputs to the current input set.  The idea is that the user does not
+really care about the module objects themselves.  He just wants the
+functionnality.  One call may result in multiple modules being opened
+behind the scene.
 
-The `ggPlugModule` is a bit different. It is supposed to open and
-return **one** specific plugin module, when the caller explicitely
-wants a reference to the opened module for a good reason.  For
-example, a LibGGI target, such as X, will use this call to conviently
-add an X input module if LibGII is attached to the stem, without
-having to depend on libgii at runtime. Schematically::
+The `ggPlugModule` is a bit different.  It is supposed to open and
+return **one** specific plugin, when the caller explicitely wants a
+reference to the opened module for a good reason.  For example, a
+LibGGI target, such as X, will use this call to conviently add an X
+input module if LibGII is attached to the stem, without having to
+depend on libgii at runtime. Schematically::
 
    /*  ... visual initialisation ... */
 
@@ -266,124 +512,19 @@ It can also be used by a LibGGI target to open and bind helper
 modules, providing part of the interface implementation.
 
 
-Interface implementation
-------------------------
+Exporting Modules in a Dynamic Library
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-This section describes requirements for writing a LibGG compatible
-library that defines one (or more) dynamic interfaces.
+For libgg, a dynamic library is simply an entry point in a scope.
+This entry point is a function with the following prototype::
 
-First you must choose a canonical name for you library.  A canonical
-name is a name that is ``well known`` to every one, and that publicly
-and uniquely identifies this specific API.  For example, it is a bad
-idea to use "libgii", beacuse it would confuses other libraries into
-thinking that the official "libgii" is available.
+  typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 
-Your source must define a `gg_api` singleton that will represent your
-API for libgg, and other libraries.  It can (even should) be static
-and you must initialize it correctly at compile time, so that it can
-be safely registered to libgg at runtime::
+It is used to portably retreive addresses from the scope.
 
-    static struct gg_api_ops foo_ops = {
-        foo_init,
-	foo_exit,
-	foo_attach,
-	foo_detach,
-	foo_getenv,
-	foo_plug,
-	foo_unplug,
-    }
+XXX continue
 
-    static struct gg_api foo = GG_API("foo", 1, 0, &foo_ops);
-    struct gg_api *libfoo = &foo;
-
-This will define the API named "foo", with version number ``0.0`` and
-with the ``foo_*`` ops.  None of these ops is required, but your
-interface is probably useless if there is no way to attach it to a
-stem.  If you provide a ``plug`` op, you must also procide an
-``unplug`` call.  It is also a good idea to define a global pointer to
-this structure that user code will use to refer to you API.
-
-
-These are the prototypes for the API ops::
-
-    typedef int  (ggfunc_api_op_init)(struct gg_api *);
-    typedef void (ggfunc_api_op_exit)(struct gg_api *);
-    typedef int  (ggfunc_api_op_attach)(struct gg_api *, struct gg_stem *);
-    typedef void (ggfunc_api_op_detach)(struct gg_api *, struct gg_stem *);
-    typedef const char* (ggfunc_api_op_env)(struct gg_api *, const char *);
-    typedef int (ggfunc_api_op_plug)(struct gg_api *,
-				     struct gg_module *,
-				     struct gg_stem *,
-				     const char *,
-				     void *,
-				     struct gg_plugin **);
-    typedef int (ggfunc_api_op_unplug)(struct gg_api *, struct gg_module *);
-
-
-``init``
-	Called the first time the interface is
-	initialized. ``api->id`` will be initialized with the unique
-	API runtime identifier, that is used to add/get private data
-	on the stem. It is a good idea to define a macro for accessing
-	it::
-
-	  #define FOO_DATA(stem) STEM_API_DATA(stem, (&listen), struct foo_data*)
-	  #define FOO_PRIV(stem) STEM_API_PRIV(stem, (&listen))
-
-	It must return ``GGI_OK`` on success, or an error code on
-	failure. In the latter case, all resources partially allocated
-	must be freed there, because ``exit`` will not be called.
-
-``exit``
-	Called when the interface not used anymore. It is supposed to
-	free all resources allocated in init.  When called, it is
-	guaranteed that this api is not attached to any stem.
-
-``attach``
-	Called when the api is attached on the stem for the first
-	time. It will mostly allocate a private data structure for it,
-	using the macros above::
-
-	  if((FOO_PRIV(stem) = malloc(sizeof(struct foo_data))) == NULL) {
-		return GGI_ENOMEM;
-	  }
-	  /*  initialize with FOO_DATA(stem)->...  */
-	  return GGI_OK;
-
-
-``detach``
-	Called to unbind this interface from the stem.
-
-
-``getenv``	
-	Return the value of the interface environment variable of the
-	given name, or NULL if it is not known. The call is really a
-	placeholder for things that are not worth abstracting more.
-	Typical variable names are
-	
-	- ``CONFDIR`` : absolute path to the library configurtion
-          directory;
-	- ``DLSYMBOL`` : symbol to use for retreiving module
-		       initialization function in dynamic module.
-
-``plug``
-	Request a new plugin (implmented by the given module) to be
-	created and "installed" (whatever that could mean for this
-	specific API) on the given stem.
-
-	This call is supposed to allocate a structure deriving (in the
-	C sense) ``struct gg_plugin``, initialize it with the help of
-	the given module, and perform all necessary internal state
-	change on the stem. The resulting plugin instance is returned
-	through the last argument.
-	
-	On failure, it must return an error code.
-
-``unplug``
-	Closes and frees a plugin.
-
-
-See also
+See Also
 --------
 
-:man:`ggAddObserver(3)`, :man:`ggDelObserver(3)`
+man:`gg_api(3)`, man:`gg_api_ops(3)`
