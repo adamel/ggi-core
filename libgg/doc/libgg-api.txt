@@ -371,10 +371,9 @@ stem.  If your API supports the ``plug`` op, it must also provide an
 	that are not worth abstracting more.  Typical variable names
 	are::
 	
-	- ``CONFDIR`` : absolute path to the library configurtion
-		        directory;
+	- ``CONFDIR`` : absolute path to the library configurtion directory.
 	- ``DLSYMBOL`` : symbol to use for retreiving entries
-		         initialization function in dynamic library.
+	initialization function in dynamic library.
 
 
 ``plug``
@@ -425,7 +424,7 @@ Synopsis
 	int class;
 	struct gg_api *api;
 	struct gg_module_state *state;
-};
+  };
 
   struct gg_plugin {
 	struct gg_module *module;	
@@ -469,12 +468,12 @@ Module management
 The term ``module`` refers to pluggable code that can be requested at
 runtime. This code is found in a dynamic library (it is called dynamic
 but it can also be static) defined as a `gg_scope`. Opening a module
-consists of the following steps:
+consists of the following steps::
 
-1) locate the scope for the library where the module is implemented,
-2) retreive the module list from that scope
-4) find the module with requested name
-3) call the API-specific plug function.
+  1) locate the scope for the library where the module is implemented,
+  2) retreive the module list from that scope
+  4) find the module with requested name
+  3) call the API-specific plug function.
 
 Each API is supposed to know what to do with these modules.  They are
 mostly used to provide the functionality defined by the API. For
