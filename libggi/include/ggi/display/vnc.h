@@ -78,6 +78,8 @@ typedef struct ggi_vnc_client_t {
 	void *tight_ctx;
 
 	ggi_pixelformat pixfmt;
+	ggi_pixelformat requested_pixfmt;
+	int update_pixfmt;
 	struct ggi_visual *vis;
 	int palette_dirty;
 	int reverse_endian;
