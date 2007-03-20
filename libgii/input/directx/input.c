@@ -624,9 +624,10 @@ di_poll(struct gii_source *src)
 					DIMOFS_X, CurPos.x,
 					DIMOFS_Y, CurPos.y);
 				sent_abs = 1;
+				break;
 			}
 
-			if(!(src->reqmask & emPtrRelative))
+			if(sent_abs || !(src->reqmask & emPtrRelative))
 				break;
 			if((i+1 < Ptr_Elements)
 			   && (Ptr_Buffer[2*i] == DIMOFS_X)
@@ -813,8 +814,7 @@ di_event(struct gii_source *src, gii_event *ev)
 
 	do {
 #if 0
-FIXME
-		if ((ev->any.target & GII_MAINMASK) == src->origin)
+		if ((ev->any.target & GII_SOURCEMASK) == src->origin)
 			break;
 #endif
 		if (ev->any.target == GII_EV_TARGET_ALL)
