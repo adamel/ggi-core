@@ -243,7 +243,22 @@ GII_vnc_pointer(void *arg, uint8_t mask, uint16_t x, uint16_t y)
 	ev.pmove.y        = y;
 	giiPostEvent(src, &ev);
 
+	if (mask & ~same & (3 << 3)) {
+		giiEventBlank(&ev, sizeof(gii_pmove_event));
+		ev.any.size       = sizeof(gii_pmove_event);
+		ev.any.type       = evPtrRelative;
+		ev.any.origin     = priv->origin;
+		if (mask & ~same & (1 << 3))
+			ev.pmove.wheel += 120;
+		if (mask & ~same & (1 << 4))
+			ev.pmove.wheel -= 120;
+		giiPostEvent(src, &ev);
+	}
+
 	for (btn = 0; btn < 8; ++btn) {
+		if (btn == 3 || btn == 4) /* wheel emulation */
+			continue;
+
 		if (same & (1 << btn))
 			continue;
 
@@ -321,7 +336,7 @@ static struct gii_cmddata_devinfo devinfo =
 	"VNC Input",				/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKeyPress | emKeyRelease | emPtrRelative | emPtrButton,
+	emKeyPress | emKeyRelease | emPointer,
 	1,
 	0,		/* all valuators */
 	256,		/* buttons */
