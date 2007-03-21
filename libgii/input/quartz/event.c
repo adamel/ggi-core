@@ -553,9 +553,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 						sizeof(EventMouseWheelAxis),
 						0, &wheel_axis);
 
-				/* Wheel values are inverse */
-				wheel = -wheel;
-
 				DPRINT("Wheel moved: %i axis %u\n",
 					wheel, wheel_axis);
 
