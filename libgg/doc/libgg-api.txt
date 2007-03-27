@@ -372,11 +372,10 @@ stem.  If your API supports the ``plug`` op, it must also provide an
 	Return the value of the API environment variables, or NULL if
 	it is not known.  The call is really a placeholder for things
 	that are not worth abstracting more.  Typical variable names
-	are::
+	are:
 	
 	- ``CONFDIR`` : absolute path to the library configurtion directory.
-	- ``DLSYMBOL`` : symbol to use for retreiving entries
-	initialization function in dynamic library.
+	- ``DLSYMBOL`` : symbol to use for retreiving entries initialization function in dynamic library.
 
 
 ``plug``
