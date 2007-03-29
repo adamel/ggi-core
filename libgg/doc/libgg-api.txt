@@ -542,15 +542,16 @@ library.  The code looks like this::
      /* modules is set and valid */
   }
 
-The dlentry function in the dynamic library should look like this:
+The dlentry function in the dynamic library should look like this::
 
   static struct gg_module *modules[] = {
-	 &module0,
-	 &module1,
-	 NULL
+	&module0,
+	&module1,
+	NULL
   };
 
-  int dlentry(int entry, void **entryptr) {
+  int dlentry(int entry, void **entryptr)
+  {
 	struct gg_module ***modulesptr;
 	switch(item) {
 	case GG_DLENTRY_MODULES:
@@ -561,7 +562,7 @@ The dlentry function in the dynamic library should look like this:
 		*entryptr = NULL;
 	}
 	return GGI_ENOTFOUND;
-}
+  }
 
 
 See Also
