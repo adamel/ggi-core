@@ -30,8 +30,8 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/internal/ggi_debug.h>
 #include <ggi/display/svgalib.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int

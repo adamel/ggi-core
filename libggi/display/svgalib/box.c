@@ -64,7 +64,7 @@ GGI_svga_putbox(struct ggi_visual *vis, int x, int y, int w, int h, const void *
 				    LIBGGI_VIRTX(vis)/4, w, h);
 	} else {
 		while (h--) {
-			ggiPutHLine(vis, x, y, w, buf);
+			_ggiPutHLine(vis, x, y, w, buf);
 			y++;
 			buf += rowadd;
 		}

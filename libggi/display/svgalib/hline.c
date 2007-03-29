@@ -61,11 +61,11 @@ int GGI_svga_puthline(struct ggi_visual *vis,int x,int y,int w,const void *buffe
 	if (SVGA_PRIV(vis)->ismodex && x%4 != 0) {
 		/* ModeX is always 8bpp */
 		for (;x%4 != 0; x++,w--) {
-			ggiPutPixel(vis, x, y, *buf);
+			_ggiPutPixel(vis, x, y, *buf);
 			buf++;
 		}
 		for (;w%4 != 0; w--) {
-			ggiPutPixel(vis, x, y, *(buf+w));
+			_ggiPutPixel(vis, x, y, *(buf+w));
 		}
 	}
         vga_drawscansegment((uint8_t *)buf, x, y, w*pixelsize);

@@ -78,6 +78,9 @@ void _GGI_svga_freedbs(struct ggi_visual *);
 typedef struct svga_priv {
 	PHYSZ_DATA
 
+	/* observer */
+	struct gg_channel *linvt_channel;
+
 	ggi_modelistmode *availmodes;
 	uint8_t	         *memorigin;
 	uint32_t pixperframe;
@@ -85,6 +88,9 @@ typedef struct svga_priv {
 	int	ismodex;
 	int	isbanked;
 	int	inputs;
+	struct gg_instance *kbd_inp;	/* keyboard */
+	struct gg_instance *ms_inp;	/* mouse */
+
 	int	dohalt;
 	int	autoswitch;
 	int	switchpending;
