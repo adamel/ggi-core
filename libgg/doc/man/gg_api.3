@@ -1,4 +1,4 @@
-.TH "gg_api" 3 "2007-03-14" "libgg-current" GGI
+.TH "gg_api" 3 "2007-03-29" "libgg-current" GGI
 .SH NAME
 \fBgg_api\fR, \fBgg_stem\fR, \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR : Dynamic Interface Infrastructure
 .SH SYNOPSIS
@@ -76,6 +76,7 @@ is initialized.  Code that successfully calls \fBggInitAPI\fR is
 responsible for calling \fBggExitAPI\fR \fIsymetrically\fR later. Technically
 ggInitAPI grabs a reference to the \fIapi\fR, so it must release it
 later.
+
 \fBggExitAPI\fR is used to bring an interface down when not needed any
 more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements

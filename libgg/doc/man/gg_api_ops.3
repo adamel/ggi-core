@@ -1,4 +1,4 @@
-.TH "gg_api_ops" 3 "2007-03-14" "libgg-current" GGI
+.TH "gg_api_ops" 3 "2007-03-29" "libgg-current" GGI
 .SH NAME
 \fBgg_api_ops\fR : Internal API protocol and operation
 .SH SYNOPSIS
@@ -142,14 +142,11 @@ Return the value of the API environment variables, or NULL if
 it is not known.  The call is really a placeholder for things
 that are not worth abstracting more.  Typical variable names
 are:
-
-.nb
-.nf
-- ``CONFDIR`` : absolute path to the library configurtion directory.
-- ``DLSYMBOL`` : symbol to use for retreiving entries
-.fi
-
-initialization function in dynamic library.
+.IP \(bu 4
+\f(CWCONFDIR\fR : absolute path to the library configurtion directory.
+.IP \(bu 4
+\f(CWDLSYMBOL\fR : symbol to use for retreiving entries initialization function in dynamic library.
+.PP
 .RE
 .TP
 \f(CWplug\fR
