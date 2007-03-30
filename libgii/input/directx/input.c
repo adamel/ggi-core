@@ -877,6 +877,26 @@ FIXME
 	return GGI_EEVUNKNOWN;	/* Unknown command */
 }
 
+static int
+di_controller(void *arg, uint32_t flag, void *data)
+{
+	struct gii_source *src = arg;
+	gii_event *ev_ = data;
+	gii_event ev;
+
+	if (flag != GII_CMDCODE_RESIZE)
+		return GGI_OK;
+
+	giiEventBlank(&ev, sizeof(gii_cmd_event));
+	memcpy(ev.cmd.data, ev_->cmd.data, sizeof(ev.cmd.data));
+	ev.any.size = ev_->any.size;
+	ev.any.type = ev_->any.type;
+	ev.cmd.code = ev_->cmd.code;
+	/* XXX Threadsafe? */
+	giiPostEvent(src, &ev);
+
+	return GGI_OK;
+}
 
 static int
 GII_directx_init(struct gii_source *src,
@@ -994,6 +1014,8 @@ not enabled yet
 	src->ops.event = di_event;
 	src->ops.poll = di_poll;
 	src->ops.close = di_close;
+
+	ggSetController(src->instance.channel, di_controller);
 
 	initkb();
 

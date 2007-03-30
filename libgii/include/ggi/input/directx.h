@@ -38,4 +38,6 @@ typedef struct {
 	void *settings_changed_arg;
 } gii_inputdx_arg;
 
+#define GII_CMDCODE_RESIZE		0x01
+
 #endif /* _GGI_INPUT_DIRECTX_H */
