@@ -439,10 +439,10 @@ ggDelStem(struct gg_stem *stem)
 	struct gg_api_slot *slot;
 	int i, latest;
 
+	DPRINT_API("ggDelStem(stem=%p)\n", stem);
+		
 	LIB_ASSERT(stem != NULL, "invalid stem\n");
 
-	DPRINT_API("ggDelStem(stem=%p)\n", *stem);
-		
 	/*
 
 	Here we must correctly detach all APIs still attached on this
