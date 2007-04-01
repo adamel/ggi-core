@@ -756,9 +756,9 @@ static void usage(void)
 
 int main(int argc, const char *argv[])
 { 
-	char *prog;
-	char *target_str = NULL;
-	char *input_str  = NULL;
+	const char *prog;
+	const char *target_str = NULL;
+	const char *input_str = NULL;
 	int   quit = 0;
 	gii_event ev;
 	int ch_w, ch_h;
