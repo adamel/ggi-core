@@ -45,6 +45,7 @@ ggifunc_getpixel	GGI_lin32_getpixela;
 ggifunc_drawhline_nc	GGI_lin32_drawhline_nc;
 ggifunc_drawhline	GGI_lin32_drawhline;
 ggifunc_puthline	GGI_lin32_puthline;
+ggifunc_gethline_nc	GGI_lin32_gethline_nc;
 ggifunc_gethline	GGI_lin32_gethline;
 
 ggifunc_drawvline_nc	GGI_lin32_drawvline_nc;

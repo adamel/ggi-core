@@ -117,6 +117,7 @@ typedef int (ggifunc_drawline)(struct ggi_visual *vis,int x,int y,int xe,int ye)
 typedef int (ggifunc_drawhline_nc)(struct ggi_visual *vis,int x,int y,int w);
 typedef int (ggifunc_drawhline)(struct ggi_visual *vis,int x,int y,int w);
 typedef int (ggifunc_puthline)(struct ggi_visual *vis,int x,int y,int w,const void *buf);
+typedef int (ggifunc_gethline_nc)(struct ggi_visual *vis,int x,int y,int w,void *buf);
 typedef int (ggifunc_gethline)(struct ggi_visual *vis,int x,int y,int w,void *buf);
 
 typedef int (ggifunc_drawvline_nc)(struct ggi_visual *vis,int x,int y,int h);
