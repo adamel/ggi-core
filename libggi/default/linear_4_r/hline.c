@@ -140,7 +140,7 @@ int GGI_lin4r_packed_gethline_nc(struct ggi_visual *vis,int x,int y,int w,void *
 	}
 	
 	/* x is odd. */
-	color = *fb & 0x0f;
+	color = (*fb & 0xf0)>>4;
 	
 	for (; w > 1; w -= 2) {
 		color |= *(++fb) << 4;
