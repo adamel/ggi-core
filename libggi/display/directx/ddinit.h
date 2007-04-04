@@ -39,6 +39,7 @@
 #define WM_DDEND		0x7FFD
 #define WM_DDFULLSCREEN		0x7FFC
 #define WM_DDSETPALETTE		0x7FFB
+#define WM_DDHOTKEY		0x7FFA
 
 typedef struct directx_fullscreen
 {
