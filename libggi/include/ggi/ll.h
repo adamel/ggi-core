@@ -462,7 +462,7 @@ struct ggi_llobj {
 #define GGI_LL_FIT(obj, shift, num) \
 do { \
   fprintf(stderr, "Tell skids to implement GGI_LL_FIT."); \
-} while (0);
+} while (0)
 
 
 #endif /* _GGI_LL_H */
