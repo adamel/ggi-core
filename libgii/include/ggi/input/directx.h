@@ -38,6 +38,14 @@ typedef struct {
 	void *settings_changed_arg;
 } gii_inputdx_arg;
 
+typedef struct {
+	int id;
+	int mod;
+	int vk;
+} gii_inputdx_hotkey;
+	
+
 #define GII_CMDCODE_RESIZE		0x01
+#define GII_INPUTDX_HOTKEY              0x02
 
 #endif /* _GGI_INPUT_DIRECTX_H */

@@ -303,6 +303,16 @@ send_key(struct gii_source *src, uint32_t scan, uint8_t press)
 	gii_event ev;
 	gii_event_mask ret = 0;
 
+	do {
+		if (scan != DIK_TAB)
+			break;
+		if (priv->di_modifiers & (GII_DI_RCTRL | GII_DI_LCTRL))
+			break;
+		if (!(priv->di_modifiers & (GII_DI_RALT | GII_DI_LALT)))
+			break;
+		return ret;
+	} while(0);
+
 	giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size = sizeof(gii_key_event);
@@ -881,19 +891,65 @@ static int
 di_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
+	gii_di_priv *priv = DI_PRIV(src);
 	gii_event *ev_ = data;
 	gii_event ev;
+	gii_inputdx_hotkey *hotkey = data;
+	int scan;
 
-	if (flag != GII_CMDCODE_RESIZE)
-		return GGI_OK;
+	switch (flag) {
+	case GII_CMDCODE_RESIZE:
+		giiEventBlank(&ev, sizeof(gii_cmd_event));
+		memcpy(ev.cmd.data, ev_->cmd.data, sizeof(ev.cmd.data));
+		ev.any.size = ev_->any.size;
+		ev.any.type = ev_->any.type;
+		ev.cmd.code = ev_->cmd.code;
+		/* XXX Threadsafe? */
+		giiPostEvent(src, &ev);
+		break;
 
-	giiEventBlank(&ev, sizeof(gii_cmd_event));
-	memcpy(ev.cmd.data, ev_->cmd.data, sizeof(ev.cmd.data));
-	ev.any.size = ev_->any.size;
-	ev.any.type = ev_->any.type;
-	ev.cmd.code = ev_->cmd.code;
-	/* XXX Threadsafe? */
-	giiPostEvent(src, &ev);
+	case GII_INPUTDX_HOTKEY:
+		DPRINT("Send synthetic hotkey\n");
+		giiEventBlank(&ev, sizeof(gii_key_event));
+		ev.any.size = sizeof(gii_key_event);
+		ev.any.origin = priv->originkey;
+		ev.any.type = evKeyPress;
+		ev.key.modifiers = priv->modifiers;
+		switch (hotkey->vk) {
+		case VK_TAB:
+			scan = DIK_TAB;
+			break;
+		default:
+			scan = 0;
+			break;
+		}
+		if (!scan)
+			break;
+		ev.key.button = scan;
+		/* Store sym & label for release event */
+		map_key(src, scan, &ev.key.sym, &ev.key.label);
+		priv->symlabel[scan][0] = ev.key.sym;
+		priv->symlabel[scan][1] = ev.key.label;
+
+		if(ev.key.label == GIIK_CapsLock)
+			priv->modifiers ^= GII_MOD_CAPS;
+
+		giiPostEvent(src, &ev);
+
+		giiEventBlank(&ev, sizeof(gii_key_event));
+		ev.any.size = sizeof(gii_key_event);
+		ev.any.origin = priv->originkey;
+		ev.any.type = evKeyRelease;
+		ev.key.modifiers = priv->modifiers;
+		ev.key.button = scan;
+		/* Retrieve stored sym & label */
+		ev.key.sym   = priv->symlabel[scan][0];
+		ev.key.label = priv->symlabel[scan][1];
+		priv->symlabel[scan][0] = GIIK_NIL;
+		priv->symlabel[scan][1] = GIIK_NIL;
+
+		giiPostEvent(src, &ev);
+	}
 
 	return GGI_OK;
 }
