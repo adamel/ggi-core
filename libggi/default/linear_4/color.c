@@ -69,7 +69,7 @@ int GGI_lin4_unpackpixels(struct ggi_visual *vis, const void *outbuf, ggi_color 
 	
 	if (len & 1) {
 		tmp = *obuf >> 4;
-		LIBGGIUnmapPixel(vis, tmp, cols++);
+		LIBGGIUnmapPixel(vis, tmp, cols);
 	}
 
 	return 0;
