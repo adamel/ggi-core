@@ -852,11 +852,14 @@ DDEventLoop(void *lpParm)
 					MOD_ALT, VK_TAB);
 				RegisterHotKey(priv->hWnd, 0x0001,
 					MOD_ALT | MOD_SHIFT, VK_TAB);
+				RegisterHotKey(priv->hWnd, 0x0002,
+					MOD_ALT, VK_F4);
 			}
 			else {
 				DPRINT("Ungrab hotkeys\n");
 				UnregisterHotKey(priv->hWnd, 0x0000);
 				UnregisterHotKey(priv->hWnd, 0x0001);
+				UnregisterHotKey(priv->hWnd, 0x0002);
 			}
 			continue;
 		}
