@@ -92,6 +92,7 @@ typedef struct {
 	/* Mouse */
 	uint32_t       		originptr;
 	BYTE			ptrbtn[8];
+	int			outside;
 	uint32_t		nerve;
 	void			*settings_changed_lock;
 } gii_di_priv;

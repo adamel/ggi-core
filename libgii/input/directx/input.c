@@ -508,6 +508,28 @@ tv_compare(struct timeval *tv1, struct timeval *tv2)
 }
 
 static int
+di_ptr_button_is_down(gii_di_priv *priv)
+{
+	int i;
+
+	for (i = 0; i < sizeof(priv->ptrbtn) / sizeof(priv->ptrbtn[0]); ++i) {
+		if (priv->ptrbtn[i])
+			return 1;
+	}
+
+	return 0;
+}
+
+static void
+di_ptr_button_force_up(gii_di_priv *priv)
+{
+	int i;
+
+	for (i = 0; i < sizeof(priv->ptrbtn) / sizeof(priv->ptrbtn[0]); ++i)
+		priv->ptrbtn[i] = 0;
+}
+
+static int
 di_poll(struct gii_source *src)
 {
 	gii_di_priv *priv = DI_PRIV(src);
@@ -524,6 +546,7 @@ di_poll(struct gii_source *src)
 	DWORD Joy_Buffer[2 * GII_DX_BUFFER_SIZE];
 	struct timeval now = { 0, 0 };
 	int sent_abs;
+	int ptrbtn_down;
 
 	if(!ggTryLock(priv->settings_changed_lock))
 		get_system_keyboard_repeat(priv);
@@ -608,19 +631,34 @@ di_poll(struct gii_source *src)
 		}
 	}
 
+	ptrbtn_down = di_ptr_button_is_down(priv);
 	_gii_dx_GetPtrInput(priv, &Ptr_Elements, Ptr_Buffer);
 	if(Ptr_Elements && (src->reqmask & emPtrAbsolute)) {
+		int outside = 0;
 		GetCursorPos(&CurPos);
 		ScreenToClient(priv->hWnd, &CurPos);
 		GetClientRect(priv->hWnd, &WinSize);
-		if (CurPos.x < 0)
+
+		if (CurPos.x < 0) {
+			CurPos.x = 0;
+			outside = 1;
+		}
+		if (CurPos.y < 0) {
+			CurPos.y = 0;
+			outside = 1;
+		}
+		if (CurPos.x >= WinSize.right) {
+			CurPos.x = WinSize.right - 1;
+			outside = 1;
+		}
+		if (CurPos.y >= WinSize.bottom) {
+			CurPos.y = WinSize.bottom - 1;
+			outside = 1;
+		}
+		if (outside && !ptrbtn_down) {
+			di_ptr_button_force_up(priv);
 			Ptr_Elements = 0;
-		if (CurPos.y < 0)
-			Ptr_Elements = 0;
-		if (CurPos.x >= WinSize.right)
-			Ptr_Elements = 0;
-		if (CurPos.y >= WinSize.bottom)
-			Ptr_Elements = 0;
+		}
 	}
 	sent_abs = 0;
 	for (i = 0; i < Ptr_Elements; i++) {
