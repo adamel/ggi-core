@@ -115,8 +115,8 @@ int GGI_lin4r_packed_puthline(struct ggi_visual *vis, int x, int y, int w, const
 		}
 		memcpy(fb, buf, (size_t)(w>>1));
 		if (w & 1)
-			*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0xF0)
-				| (*(buf+(w>>1)) >> 4);
+			*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0xf0)
+				| (*(buf+(w>>1)) & 0x0f);
 		return 0;
 	}
 	
