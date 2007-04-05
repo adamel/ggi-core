@@ -510,7 +510,7 @@ tv_compare(struct timeval *tv1, struct timeval *tv2)
 static int
 di_ptr_button_is_down(gii_di_priv *priv)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < sizeof(priv->ptrbtn) / sizeof(priv->ptrbtn[0]); ++i) {
 		if (priv->ptrbtn[i])
@@ -523,7 +523,7 @@ di_ptr_button_is_down(gii_di_priv *priv)
 static void
 di_ptr_button_force_up(gii_di_priv *priv)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < sizeof(priv->ptrbtn) / sizeof(priv->ptrbtn[0]); ++i)
 		priv->ptrbtn[i] = 0;
