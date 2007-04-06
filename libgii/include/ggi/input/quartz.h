@@ -37,7 +37,7 @@ typedef struct {
 } gii_inputquartz_arg;
 
 
-#define GII_CMDCODE_RESIZE		0x01
+#define GII_CMDCODE_RESIZE		(0x01 | GII_CMDFLAG_PRIVATE)
 struct gii_cmddata_resize {
 	WindowRef window;
 	Rect origRect;		/* Original Bounds */
