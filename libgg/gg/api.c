@@ -716,6 +716,7 @@ ggPlugModule(struct gg_api *api,
 			     &plugin);
 	if(res) {
 		ggCloseModule(module);
+		return NULL;
 	}
 	
 	LIB_ASSERT(plugin->module == module, "! module mismatch.\n");
