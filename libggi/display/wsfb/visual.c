@@ -84,7 +84,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32_t *dlret)
 {
 	wsfb_priv *priv = NULL;
-	int error = 0, i;
+	int error = 0;
 
 	DPRINT("GGIopen\n");
 	
