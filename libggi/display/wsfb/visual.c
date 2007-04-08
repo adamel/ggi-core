@@ -108,13 +108,12 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		error = GGI_ENOMEM;
 		goto error;
 	}
-	WSFB_PRIV(vis) = malloc(sizeof(struct wsfb_priv));
-	if (WSFB_PRIV(vis) == NULL) {
+	priv = LIBGGI_PRIVATE(vis) = calloc(1, sizeof(struct wsfb_priv));
+	if (priv == NULL) {
 		do_cleanup(vis);
 		error = GGI_ENOMEM;
 		goto error;
 	}
-	priv = WSFB_PRIV(vis);
 	memset(priv, 0, sizeof(*priv));
 
 	priv->devname = strdup("/dev/ttyC0");
