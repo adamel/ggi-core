@@ -647,6 +647,7 @@ int
 ggConfigIterLocation(struct gg_location_iter *iter)
 {
 	DPRINT("ggConfigIterLocation(%p)\n", iter);
+	APP_ASSERT(iter->config != NULL, "! invalid configuration");
 	
 	GG_ITER_PREPARE(iter, _location_next, NULL);
 	iter->location = NULL;
@@ -661,6 +662,9 @@ _getAlias(struct gg_config *cfg, const char *alias)
 {
 	struct _gg_entry *entry;
 	
+	DPRINT("_getAlias(%p, %s) called\n", cfg, alias);
+	APP_ASSERT(cfg != NULL, "! invalid config file");
+
 	GG_SLIST_FOREACH(entry, &cfg->entries, entries)
 		if (entry->type == GG_ENTRY_ALIAS &&
 		    !strcmp(alias, entry->_.alias.name))
