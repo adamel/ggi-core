@@ -1628,9 +1628,9 @@ Synopsis
 
   struct gg_channel;
 
-  typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t flag, void *data);
+  typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t ctl, void *data);
 
-  typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t flag, void *data);
+  typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t msg, void *data);
 
   struct gg_channel * ggNewChannel(void *arg, ggfunc_channel_control_cb* cb);
 
@@ -1644,9 +1644,9 @@ Synopsis
 
   void ggDelObserver(struct gg_observer *);
 
-  void ggBroadcast(struct gg_channel *channel, uint32_t flag, void *message);
+  void ggBroadcast(struct gg_channel *channel, uint32_t msg, void *data);
 
-  int ggControl(struct gg_channel *channel, uint32_t flag, void *message);
+  int ggControl(struct gg_channel *channel, uint32_t ctl, void *data);
 
 
 Description
@@ -1708,12 +1708,12 @@ non-zero value.
 
 
 `ggBroadcast` triggers all observers registered on the
-:p:`channel`. The :p:`flag` and :p:`message` will be passed to the
+:p:`channel`. :p:`msg` and :p:`data` will be passed to the
 observers' callback.
 
 
-`ggControl` sends a specific control code identified by :p:`flag` to
-the :p:`channel`.  This triggers the channel controllers to let them
+`ggControl` sends a specific control code identified by :p:`ctl` to
+the :p:`channel`.  This triggers the channel controllers.
 
 
 Return values
@@ -1743,17 +1743,17 @@ Example
   #include <ggi/gg.h>
   #include <stdio.h>
 
-  int update(void* o, uint32_t f, void *d) {
-      printf("update called for observer %p, flag=%i, data=%p\n", o, f ,d);
-      if (f == 1) {
+  int update(void* o, uint32_t msg, void *d) {
+      printf("update called for observer %p, msg=%i, data=%p\n", o, f ,d);
+      if (msg == 1) {
 	 return 1; /* unregister */
       }
       return 0;
   }
   
-  int control(void *a, uint32_t c, void *s) {
+  int control(void *a, uint32_t ctl, void *s) {
   
-    switch(c) {
+    switch(ctl) {
       case 0:
         printf("You say \"%s\", I say \"Hello\"!\n", );
 	break;

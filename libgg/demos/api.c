@@ -85,7 +85,7 @@ changeTaste(struct gg_stem *stem, const char *new)
 
 
 static int
-_apiChange(void *arg, uint32_t flag, void *data)
+_apiChange(void *arg, uint32_t msg, void *data)
 {
 	struct gg_message_api_stem *change;
 	
@@ -94,7 +94,7 @@ _apiChange(void *arg, uint32_t flag, void *data)
 	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
 	       change->api->name,
 	       (void *)change->stem,
-	       flag);
+	       msg);
 	return 0;
 }
 

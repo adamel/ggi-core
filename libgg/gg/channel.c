@@ -145,19 +145,18 @@ ggDelObserver(struct gg_observer *observer)
 
 
 void
-ggBroadcast(struct gg_channel *channel, uint32_t flag, void *data)
+ggBroadcast(struct gg_channel *channel, uint32_t msg, void *data)
 {
 	struct gg_observer *curr, *next;
 
-	DPRINT_MISC("ggBroadcast(channel=%p, flag=0x%x, data=%p)\n",
-		    channel, flag, data);
+	DPRINT_MISC("ggBroadcast(channel=%p, msg=0x%x, data=%p)\n",
+		    channel, msg, data);
 
 	for (curr = GG_LIST_FIRST(&(channel->observers));
 	     curr != NULL;
-	     curr = next)
-	{
+	     curr = next) {
 		next = GG_LIST_NEXT(curr, _others);
-		if (curr->cb(curr->arg, flag, data)) {
+		if (curr->cb(curr->arg, msg, data)) {
 			ggDelObserver(curr);
 		}
 	}
@@ -165,18 +164,18 @@ ggBroadcast(struct gg_channel *channel, uint32_t flag, void *data)
 
 
 int
-ggControl(struct gg_channel *channel, uint32_t flag, void *data)
+ggControl(struct gg_channel *channel, uint32_t ctl, void *data)
 {
 	int err, i;
 	
-	DPRINT_MISC("ggControl(channel=%p, flag=0x%x, data=%p)\n",
-		    channel, flag, data);
+	DPRINT_MISC("ggControl(channel=%p, ctl=0x%x, data=%p)\n",
+		    channel, ctl, data);
 	
 	err = GGI_ENOFUNC;
 	
 	for(i=0; i < NHANDLERS && err == GGI_ENOFUNC; i++) {
 		if (channel->handler[i]) {
-			err = channel->handler[i](channel->arg, flag, data);
+			err = channel->handler[i](channel->arg, ctl, data);
 		}
 	}
 	
