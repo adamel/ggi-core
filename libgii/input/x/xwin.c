@@ -76,6 +76,7 @@ typedef struct {
 	char	 key_vector[32];
 
 	struct gg_observer *observer;
+	int	exit_on_delete_window;
 } xwin_priv;
 
 #define XWIN_PRIV(src)	((xwin_priv*)((src)->priv))
@@ -121,6 +122,21 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 		priv->win = setparam->win;
 		priv->parentwin = setparam->parentwin;
 		update_winparam(priv);
+		break;
+
+	case GII_CMDCODE_EXITONCLOSE:
+		{
+			struct gii_xwin_cmddata_exitonclose *eocparm;
+			eocparm = (struct gii_xwin_cmddata_exitonclose *)data;
+			priv->exit_on_delete_window=eocparm->exitonclose;
+		}
+		break;
+	case GII_CMDCODE_INJECT_EVENT: 
+		{
+			gii_event *evptr = data;
+			evptr->any.origin=src->origin;
+			giiPostEvent(src, evptr);
+		}
 		break;
 
 	default:
@@ -466,7 +482,24 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 			break;
 
 		case FocusIn:
+			{
+				struct gii_xwin_cmddata_focus focusdata;
+				focusdata.has_focus=1;
+
+			    	DPRINT_EVENTS("GII_xwin_eventpoll: FocusIn\n");
+			    	ggBroadcast(src->instance.channel,
+			    		GII_CMDCODE_FOCUS, &focusdata);
+			}
+			break;
 		case FocusOut:
+			{
+				struct gii_xwin_cmddata_focus focusdata;
+				focusdata.has_focus=0;
+
+			    	DPRINT_EVENTS("GII_xwin_eventpoll: FocusOut\n");
+			    	ggBroadcast(src->instance.channel,
+			    		GII_CMDCODE_FOCUS, &focusdata);
+			}
 			break;
 
 		case Expose:
@@ -517,6 +550,25 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 			} while (0);
 			break;
 
+		case ClientMessage:
+			do {
+				Atom wm_del_win;
+			    	DPRINT_EVENTS("GII_xwin_eventpoll: ClientMessage\n");
+				wm_del_win = XInternAtom(priv->disp, "WM_DELETE_WINDOW", True);
+				if (xev.xclient.format == 32 &&
+				    (Atom) xev.xclient.data.l[0] == wm_del_win) {
+				    	/* We got a WM_DELETE_WINDOW event */
+				    	DPRINT_EVENTS("GII_xwin_eventpoll: WM_DELETE\n");
+
+				    	ggBroadcast(src->instance.channel,
+				    		GII_CMDCODE_CLOSE, NULL);
+
+					if (priv->exit_on_delete_window) {
+						exit(0);
+					}
+				}
+			} while(0);
+			break;
 		case ResizeRequest:
 			do {
 				struct gii_cmddata_resize resize;
@@ -703,6 +755,7 @@ GII_xwin_init(struct gii_source *src,
 	priv->lockarg		= xwinarg->lockarg;
 	priv->unlockfunc	= xwinarg->unlockfunc;
 	priv->unlockarg		= xwinarg->unlockarg;
+	priv->exit_on_delete_window = 1;
 
 	memset(priv->key_vector,0,sizeof(priv->key_vector));
 

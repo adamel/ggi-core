@@ -78,4 +78,20 @@ struct gii_xwin_cmddata_pointer {
 	int ptralwaysrel;	/* Pointer events are always relative */
 };
 
+#define GII_CMDCODE_CLOSE		(0x10 | GII_CMDFLAG_PRIVATE)
+/* No data */
+
+#define GII_CMDCODE_EXITONCLOSE		(0x20 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_exitonclose {
+	int exitonclose;
+};
+
+#define GII_CMDCODE_INJECT_EVENT	(0x40 | GII_CMDFLAG_PRIVATE)
+/* takes an event to inject */
+
+#define GII_CMDCODE_FOCUS		(0x80 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_focus {
+	int has_focus;
+};
+
 #endif /* _GGI_INPUT_XWIN_H */

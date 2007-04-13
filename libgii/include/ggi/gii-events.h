@@ -53,6 +53,8 @@ typedef enum {
 
 	evValRelative,	/* valuator change (reported relative)	*/
 	evValAbsolute,	/* valuator change (reported absolute)	*/
+	
+	evSublibInfo,	/* notification from sub-libraries	*/
 
 	evLast		/* must be less than 33			*/
 
@@ -85,6 +87,8 @@ typedef enum {
 	EVMASK(ValRelative),
 	EVMASK(ValAbsolute),
 	emValuator	= emValRelative | emValAbsolute,
+
+	EVMASK(SublibInfo),
 
 	emZero  = 0,
 	emAll	= ((1 << evLast) - 1) & ~emNothing
@@ -119,6 +123,7 @@ typedef struct {
 	GII_EV_COMMON_DATA;
 	
 } gii_any_event;
+
 
 
 /*
@@ -439,6 +444,31 @@ typedef struct {
 
 } gii_val_event;
 
+/*
+******************************************************************************
+ Sublibrary Information events
+******************************************************************************
+*/
+
+typedef struct {
+
+	GII_EV_COMMON_DATA;
+
+	int32_t		api_id;		/* The API that sent out this event */
+	uint32_t        code;		/* The type of information sent */
+
+} gii_sublibinfo_nodata_event;
+
+#define GII_SUBLIBINFO_DATA_MAX  (248-sizeof(gii_sublibinfo_nodata_event))
+typedef struct {
+	GII_EV_COMMON_DATA;
+
+	int32_t		api_id;		/* The API that sent out this event */
+	uint32_t        code;		/* The type of information sent */
+
+	uint8_t	        data[GII_SUBLIBINFO_DATA_MAX];	/* related data */
+} gii_sublibinfo_event;
+
 
 typedef union {
 
@@ -451,6 +481,7 @@ typedef union {
 	gii_key_event		key;		/* key press/release	*/
 	gii_pmove_event		pmove;		/* pointer move		*/
 	gii_pbutton_event	pbutton;	/* pointer buttons	*/
+	gii_sublibinfo_event	sublibinfo;	/* sub-library information */
 
 } gii_event;
 
