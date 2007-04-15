@@ -730,7 +730,7 @@ queue after an existing element, before an existing element, at the head
 of the queue, or at the end the queue. A `GG_TAILQ_HEAD` structure is
 declared as follows::
 
-  TAILQ_HEAD(HEADNAME, TYPE) head;
+  GG_TAILQ_HEAD(HEADNAME, TYPE) head;
 
 where :p:`HEADNAME` is the name of the structure to be defined, and :p:`TYPE` is
 the type of the elements to be linked into the tail queue.  A pointer to
