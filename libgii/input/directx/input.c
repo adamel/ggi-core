@@ -926,7 +926,7 @@ FIXME
 }
 
 static int
-di_controller(void *arg, uint32_t flag, void *data)
+di_controller(void *arg, uint32_t ctl, void *data)
 {
 	struct gii_source *src = arg;
 	gii_di_priv *priv = DI_PRIV(src);
@@ -935,7 +935,7 @@ di_controller(void *arg, uint32_t flag, void *data)
 	gii_inputdx_hotkey *hotkey = data;
 	int scan;
 
-	switch (flag) {
+	switch (ctl) {
 	case GII_CMDCODE_RESIZE:
 		giiEventBlank(&ev, sizeof(gii_cmd_event));
 		memcpy(ev.cmd.data, ev_->cmd.data, sizeof(ev.cmd.data));
@@ -987,6 +987,14 @@ di_controller(void *arg, uint32_t flag, void *data)
 		priv->symlabel[scan][1] = GIIK_NIL;
 
 		giiPostEvent(src, &ev);
+		break;
+
+	case GII_CMDCODE_INJECT_EVENT: 
+		{
+			ev_->any.origin = src->origin;
+			giiPostEvent(src, ev_);
+		}
+		break;
 	}
 
 	return GGI_OK;
