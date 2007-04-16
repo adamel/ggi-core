@@ -62,7 +62,7 @@ main(int argc, const char *argv[])
 
 	vis = ggNewStem(libgii, libggi, NULL);
 	if (!vis) {
-		fprintf(stderr, "%s: unable to creat stem, exiting.\n",
+		fprintf(stderr, "%s: unable to create stem, exiting.\n",
 			argv[0]);
 		goto out;
 	}
