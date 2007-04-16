@@ -957,6 +957,9 @@ di_controller(void *arg, uint32_t ctl, void *data)
 		case VK_TAB:
 			scan = DIK_TAB;
 			break;
+		case VK_F4:
+			scan = DIK_F4;
+			break;
 		default:
 			scan = 0;
 			break;
