@@ -1,4 +1,4 @@
-.TH "ggNewChannel" 3 "2007-03-10" "libgg-current" GGI
+.TH "ggNewChannel" 3 "2007-04-13" "libgg-current" GGI
 .SH NAME
 \fBggNewChannel\fR, \fBggDelChannel\fR, \fBggSetController\fR, \fBggObserve\fR, \fBggDelObserver\fR, \fBggBroadcast\fR, \fBggControl\fR : generic message framework
 .SH SYNOPSIS
@@ -6,9 +6,9 @@
 .nf
 struct gg_channel;
 
-typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t flag, void *data);
+typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t ctl, void *data);
 
-typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t flag, void *data);
+typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t msg, void *data);
 
 struct gg_channel * ggNewChannel(void *arg, ggfunc_channel_control_cb* cb);
 
@@ -22,9 +22,9 @@ struct gg_observer * ggObserve(struct gg_channel *channel,
 
 void ggDelObserver(struct gg_observer *);
 
-void ggBroadcast(struct gg_channel *channel, uint32_t flag, void *message);
+void ggBroadcast(struct gg_channel *channel, uint32_t msg, void *data);
 
-int ggControl(struct gg_channel *channel, uint32_t flag, void *message);
+int ggControl(struct gg_channel *channel, uint32_t ctl, void *data);
 .fi
 
 .SH DESCRIPTION
@@ -76,11 +76,11 @@ frees it. Note that within a callback, an observer \fBmust not\fR call
 non-zero value.
 
 \fBggBroadcast\fR triggers all observers registered on the
-\fIchannel\fR. The \fIflag\fR and \fImessage\fR will be passed to the
+\fIchannel\fR. \fImsg\fR and \fIdata\fR will be passed to the
 observers' callback.
 
-\fBggControl\fR sends a specific control code identified by \fIflag\fR to
-the \fIchannel\fR.  This triggers the channel controllers to let them
+\fBggControl\fR sends a specific control code identified by \fIctl\fR to
+the \fIchannel\fR.  This triggers the channel controllers.
 .SH RETURN VALUES
 \fBggNewChannel\fR returns a newly allocated channel, or \f(CWNULL\fR on error.
 
@@ -99,17 +99,17 @@ not recognized.
 #include <ggi/gg.h>
 #include <stdio.h>
 
-int update(void* o, uint32_t f, void *d) {
-    printf("update called for observer %p, flag=%i, data=%p\en", o, f ,d);
-    if (f == 1) {
+int update(void* o, uint32_t msg, void *d) {
+    printf("update called for observer %p, msg=%i, data=%p\en", o, f ,d);
+    if (msg == 1) {
        return 1; /* unregister */
     }
     return 0;
 }
 
-int control(void *a, uint32_t c, void *s) {
+int control(void *a, uint32_t ctl, void *s) {
 
-  switch(c) {
+  switch(ctl) {
     case 0:
       printf("You say \e"%s\e", I say \e"Hello\e"!\en", );
       break;
