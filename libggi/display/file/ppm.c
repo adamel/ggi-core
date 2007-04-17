@@ -60,6 +60,9 @@ void _ggi_file_ppm_write(struct ggi_visual *vis)
 	ggi_pixel last;
 	ggi_color col;
 
+	/* PPM files rewind and write from scratch */
+	/* FIXME shouldn't we truncate the file as well? Size changes? */
+	_ggi_file_rewind(vis);
 
 	/* write header info */
 
