@@ -56,6 +56,7 @@ An `input-x` module understands the following command codes sent by
 	struct gii_xwin_cmddata_setparam {
 	       Window	 win;
 	       Window	 parentwin;
+	       int       frames;
 	};
 
 

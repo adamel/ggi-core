@@ -58,6 +58,7 @@ typedef struct {
 	unsigned int    oldcode;
 	uint32_t       	symstat[0x60];
 	int      width, height;
+	int      frames;
 	int      oldx, oldy;
 	int	 alwaysrel;
 	int	 relptr;
@@ -121,6 +122,7 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 		setparam = (struct gii_xwin_cmddata_setparam*)data;
 		priv->win = setparam->win;
 		priv->parentwin = setparam->parentwin;
+		priv->frames = setparam->frames;
 		update_winparam(priv);
 		break;
 
@@ -209,8 +211,9 @@ static inline void update_winparam(xwin_priv *priv)
 		DPRINT_MISC("update_winparam: XGetGeometry() done, w=%u, h=%u\n",
 				w, h);
 		priv->width = w;
-		priv->height = h;
+		priv->height = h / priv->frames;
 		priv->oldx = w/2;
+		/* XXX FIXME - this logic is broken for multiple frames */
 		priv->oldy = h/2;
 	}
 	if (priv->xim) {
@@ -460,6 +463,18 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 					giiev.any.type = evPtrRelative;
 					/* rc |= emPtrRelative; */
 				} else {
+					unsigned int dummy;
+					Window dummywin;
+					int h;
+					XGetGeometry(priv->disp, priv->win,
+						&dummywin,
+						(int *)&dummy, &h,
+						&dummy, &dummy,
+						&dummy, &dummy);
+					while (h <= -priv->height) {
+						h += priv->height;
+						xev.xmotion.y -= priv->height;
+					}
 					giiev.any.type = evPtrAbsolute;
 					/* rc |= emPtrAbsolute; */
 				}
@@ -756,6 +771,7 @@ GII_xwin_init(struct gii_source *src,
 	priv->unlockfunc	= xwinarg->unlockfunc;
 	priv->unlockarg		= xwinarg->unlockarg;
 	priv->exit_on_delete_window = 1;
+	priv->frames            = 1;
 
 	memset(priv->key_vector,0,sizeof(priv->key_vector));
 

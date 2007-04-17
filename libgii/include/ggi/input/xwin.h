@@ -71,6 +71,7 @@ struct gii_cmddata_expose {
 struct gii_xwin_cmddata_setparam {
 	Window	 win;
 	Window	 parentwin;
+	int	 frames;
 };
 
 #define GII_CMDCODE_XWINPOINTER		(0x08 | GII_CMDFLAG_PRIVATE)
