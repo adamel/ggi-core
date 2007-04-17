@@ -716,6 +716,7 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 			data.win = priv->parentwin;
 		}
 		data.parentwin = priv->parentwin;
+		data.frames = tm->frames;
 		
 		ggControl(priv->inp->channel, GII_CMDCODE_XWINSETPARAM,
 		    &data);
