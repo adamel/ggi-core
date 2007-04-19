@@ -1,4 +1,4 @@
-.TH "libgalloc-usage" 7 "2006-03-24" "libgalloc-current" GGI
+.TH "libgalloc-usage" 7 "2006-03-23" "libgalloc-current" GGI
 .SH NAME
 \fBlibgalloc-usage\fR : Introduction to LibGAlloc usage
 .SH SYNOPSIS
@@ -71,7 +71,7 @@ ggiGASet(vis, reqlist, NULL);
 
 In the above listing, we see that we have an additional step.  The
 function \fBggiGAAddSimpleMode(3)\fR is a lot like
-\fBggiSetSimpleMode(3)\fR, except that it puts a request for a video
+\fBggiSetSimpleMode\fR, except that it puts a request for a video
 mode into a request list, rather than checking/setting it right away.  There 
 are also ggiGAAdd* functions that look like the other ggiSet* functions.  
 The variable \fBreqlist\fR is what is then checked and set.
