@@ -728,7 +728,9 @@ ggPlugModule(struct gg_api *api,
 void
 ggClosePlugin(struct gg_plugin *plugin)
 {
-	struct gg_api * api;
-	api = plugin->module->api;
+	struct gg_module * module = plugin->module;
+	struct gg_api * api = module->api;
 	api->ops->unplug(api, plugin);
+	module->state->usecount--;
+	ggCloseModule(module);
 }
