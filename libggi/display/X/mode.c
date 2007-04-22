@@ -659,6 +659,13 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 		err = priv->createdrawable(vis);
 		if (err)
 			goto err1;
+		
+		if(priv->initdrawable == NULL)
+			goto err1;
+			
+		err = priv->initdrawable(vis);
+		if (err)
+			goto err1;
 	}
 
 	DPRINT_MODE("X (setmode): mlfuncs.enter = %p\n",

@@ -205,8 +205,9 @@ static void update_frame(void)
 		}
 	}
 
-	if(async)
+	if(async) {
 		ggiFlush(vis);
+	}
 }
 
 static void init_textures(void)
