@@ -1,4 +1,4 @@
-.TH "gg_api_ops" 3 "2007-03-30" "libgg-current" GGI
+.TH "gg_api_ops" 3 "2007-04-23" "libgg-current" GGI
 .SH NAME
 \fBgg_api_ops\fR : Internal API protocol and operation
 .SH SYNOPSIS
@@ -39,7 +39,7 @@ struct gg_api_ops {
 
 .SH DESCRIPTION
 The semi-internal \fBgg_api_ops\fR structure contains all the operations
-that a \fBgg_api(3)\fR can provide, and on which libgg relies to operate
+that a \fBgg_api(3)\fR can provide and on which libgg relies to operate
 porperly.  It is only interresting when developping a new API for the
 libgg-api framework.  See the section \fBInterface Implementation\fR below
 for details on how to implement such an API.
@@ -47,14 +47,14 @@ for details on how to implement such an API.
 This section describes the method and requirements for writing a LibGG
 compatible API that defines one (or more) dynamic interfaces.
 
-First you must choose a canonical name for you API.  A canonical name
+First you must choose a canonical name for your API.  A canonical name
 is a name that is \f(CWwell-known\fR to every one, and that publicly and
 uniquely identifies this specific API.  For example, it is a bad idea
-to use "libgii", because it would confuses other libraries into
+to use "libgii", because it would confuse other libraries into
 thinking that they are talking to the official "libgii".
 
 Your source must define a \fBgg_api(3)\fR singleton that will represent your
-API for libgg, and other libraries.  It can be static and you must
+API for libgg and other libraries.  It can be static and you must
 initialize it correctly at compile time, so that it can be safely
 registered to libgg at runtime.  Supposing that we write an API called
 "foo", the source code will look like:

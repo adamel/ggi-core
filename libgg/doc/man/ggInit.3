@@ -1,4 +1,4 @@
-.TH "ggInit" 3 "2007-04-13" "libgg-current" GGI
+.TH "ggInit" 3 "2007-04-23" "libgg-current" GGI
 .SH NAME
 \fBggInit\fR, \fBggExit\fR, \fBggPanic\fR : Initialize and uninitialize LibGG
 .SH SYNOPSIS
@@ -15,7 +15,7 @@ void ggPanic(const char* format, ...);
 
 .SH DESCRIPTION
 \fBggInit\fR initializes LibGG for use, allocates resources, examines
-the runtime environment for options, and performs initializations 
+the runtime environment for options and performs initializations 
 necessary to provide the LibGG API.  This function must be called 
 by the application (or by proxy by another library used by the 
 application) and must return successfully before using any other 

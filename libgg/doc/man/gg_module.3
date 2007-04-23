@@ -1,4 +1,4 @@
-.TH "gg_module" 3 "2007-03-30" "libgg-current" GGI
+.TH "gg_module" 3 "2007-04-23" "libgg-current" GGI
 .SH NAME
 \fBgg_module\fR, \fBgg_plugin\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : External Libraries and Modules
 .SH SYNOPSIS
@@ -79,7 +79,7 @@ behind the scene.
 The \fBggPlugModule\fR is a bit different.  It is supposed to open and
 return \fBone\fR specific plugin, when the caller explicitely wants a
 reference to the opened plugin for a good reason.  For example, a
-LibGGI target, such as X, will use this call to conviently add an X
+LibGGI target, such as X, will use this call to conveniently add an X
 input module if LibGII is attached to the stem, without having to
 depend on libgii at runtime. Schematically:
 
@@ -111,7 +111,7 @@ typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 .fi
 
 It is used to portably retreive addresses from the scope.  The actual
-name of the function is defined by the relevant API, and can be
+name of the function is defined by the relevant API and can be
 overridden in the configuration file.  LibGG defines the reserved
 entry value \f(CWGG_DLENTRY_MODULES\fR for retreiving modules in a dynamic
 library.  The code looks like this:
