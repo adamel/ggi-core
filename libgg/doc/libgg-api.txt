@@ -55,7 +55,7 @@ Overview
 These structures and functions provide a framework for managing
 dynamic interfaces, or capacities attached to or revoked from
 *objects* at runtime.  There are two primary structures involved:
-`gg_api`, and `gg_stem`.  A `gg_stem` is an *void object*.  As the
+`gg_api` and `gg_stem`.  A `gg_stem` is an *void object*.  As the
 name suggests, it is an object that has no application-specific
 behavior when created, but that can be *blessed* with various
 capabilities at runtime, by *attaching* an interface to it.  Once an
@@ -97,7 +97,7 @@ the use count,thus releasing a refernce.
 well-known name.  The name is supposed to be unique by design.
 
 `ggNewStem` is used to create new stem objects.  When created, a stem
-does not provide any functionnality (besides the ones defined in this
+does not provide any functionality (besides the ones defined in this
 framework) until one or more APIs are attached on it.  As a shortcut,
 this function takes a NULL-terminated list of APIs that should be
 attached to this stem when it is created.  These APIs will be
@@ -151,7 +151,7 @@ attached on the stem (0 means first time) or a negative error code:
 - `GGI_ENOMATCH` if the interface and the stem do not belong to the
   same realm.
 - `GGI_ENOMEM` if the stem object could not be expanded to hold
-  this new attachement.
+  this new attachment.
 - `GGI_UNKNOWN` if the library-specific attachement code failed.
 
 
