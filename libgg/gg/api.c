@@ -377,8 +377,6 @@ ggNewStem(struct gg_api *api, ...)
 {
        va_list apis;
        struct gg_stem *stem;
-       struct gg_api *start = api;
-       struct gg_api *end;
        int n;
 
        DPRINT_API("ggNewStem(...)\n");
@@ -418,15 +416,7 @@ ggNewStem(struct gg_api *api, ...)
        if (!api)
                return stem;
 
-       /* An error happend, cleanup */
-       end = api;
-       api = start;
-       for (va_start(apis, api); api != end; api = va_arg(apis, void *)) {
-               ggDetach(api, stem);
-               ggExitAPI(api);
-       }
-       va_end(apis);
-
+       /* An error happened, cleanup */
        ggDelStem(stem);
        return NULL;
 }
