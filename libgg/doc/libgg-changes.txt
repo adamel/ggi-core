@@ -15,7 +15,7 @@ data structures
       
       LibGG include a rather large set of C macros that can be used to
       define and manage common data structures: various flavour of
-      lists, queues, splay trees and red-black trees.  These are only
+      lists, queues, splay and red-black trees.  These are only
       macro based and do not add any symbol to the library.
 
       These are largely used throughout GGI for internal data
@@ -26,7 +26,7 @@ iterator
 
       Iterators, as defined by libgg, are more a convention to write
       iterators in a readable way than a library infrastructure.  An
-      iterator consists in one (or more) initialiser(s), an internal
+      iterator consists in one (or more) initializer(s), an internal
       state, a next function and a cleanup function.  The idea is to
       let user code iterate over internal infrastructure without
       having to expose the implementation details.  The iterator can
@@ -76,12 +76,12 @@ Scopes
 ======
 
 
-The scope were introduced in libgii-current, as a replacement for the
-gg*Module api.  A scope can be defined as namespace with seizable
-things in it.  The scope interface was introduced to abstract module
-loading, allowing dynamic modules or builtin modules to be used
-transparently.  The scope API can be used as a portable dynamic code
-loader.
+The scope were introduced in libgii 1.0 (part of GGI 2.2),
+as a replacement for the gg*Module api.  A scope can be defined
+as namespace with seizable things in it.  The scope interface
+was introduced to abstract module loading, allowing dynamic
+modules or builtin modules to be used transparently.  The scope
+API can be used as a portable dynamic code loader.
 
 
 Config parsing and module location
