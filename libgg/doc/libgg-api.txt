@@ -273,7 +273,7 @@ Description
 
 
 The semi-internal `gg_api_ops` structure contains all the operations
-that a `gg_api` can provide, and on which libgg relies to operate
+that a `gg_api` can provide and on which libgg relies to operate
 porperly.  It is only interresting when developping a new API for the
 libgg-api framework.  See the section `Interface Implementation` below
 for details on how to implement such an API.
@@ -286,15 +286,15 @@ This section describes the method and requirements for writing a LibGG
 compatible API that defines one (or more) dynamic interfaces.
 
 
-First you must choose a canonical name for you API.  A canonical name
+First you must choose a canonical name for your API.  A canonical name
 is a name that is ``well-known`` to every one, and that publicly and
 uniquely identifies this specific API.  For example, it is a bad idea
-to use "libgii", because it would confuses other libraries into
+to use "libgii", because it would confuse other libraries into
 thinking that they are talking to the official "libgii".
 
 
 Your source must define a `gg_api` singleton that will represent your
-API for libgg, and other libraries.  It can be static and you must
+API for libgg and other libraries.  It can be static and you must
 initialize it correctly at compile time, so that it can be safely
 registered to libgg at runtime.  Supposing that we write an API called
 "foo", the source code will look like::
@@ -498,7 +498,7 @@ behind the scene.
 The `ggPlugModule` is a bit different.  It is supposed to open and
 return **one** specific plugin, when the caller explicitely wants a
 reference to the opened plugin for a good reason.  For example, a
-LibGGI target, such as X, will use this call to conviently add an X
+LibGGI target, such as X, will use this call to conveniently add an X
 input module if LibGII is attached to the stem, without having to
 depend on libgii at runtime. Schematically::
 
@@ -529,7 +529,7 @@ This entry point is a function with the following prototype::
   typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 
 It is used to portably retreive addresses from the scope.  The actual
-name of the function is defined by the relevant API, and can be
+name of the function is defined by the relevant API and can be
 overridden in the configuration file.  LibGG defines the reserved
 entry value ``GG_DLENTRY_MODULES`` for retreiving modules in a dynamic
 library.  The code looks like this::
