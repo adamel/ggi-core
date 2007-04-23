@@ -24,7 +24,7 @@ Description
 -----------
 
 `ggInit` initializes LibGG for use, allocates resources, examines
-the runtime environment for options, and performs initializations 
+the runtime environment for options and performs initializations 
 necessary to provide the LibGG API.  This function must be called 
 by the application (or by proxy by another library used by the 
 application) and must return successfully before using any other 
@@ -263,7 +263,7 @@ Return value
 
 `ggGetUserDir` returns a NULL-terminated string holding the path the
 the current user home directory.  This string may be a reference to
-memory belonging to OS facilities, and **must not** be freed or altered.
+memory belonging to OS facilities and **must not** be freed or altered.
 
 
 Lowest common denominator locking facilities
