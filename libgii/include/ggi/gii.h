@@ -62,7 +62,7 @@ GIIAPIFUNC int giiDetach(struct gg_stem*);
 */
 GIIAPIVAR struct gg_api *libgii;
 
-/*  A stem on wich the gii api is attached.
+/*  A stem on which the gii api is attached.
 */
 typedef struct gg_stem *gii_input;
 
