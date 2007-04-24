@@ -5,7 +5,7 @@ LibGII Functions
 Initialize and uninitialize LibGII
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 giiInit giiExit
+.. manpage:: 3 giiInit giiExit giiAttach giiDetach
 
 
 Synopsis
@@ -18,6 +18,22 @@ Synopsis
   int giiInit(void);
 
   int giiExit(void);
+
+  int giiAttach(struct gg_stem *);
+
+  int giiDetach(struct gg_stem *);
+
+
+Overview
+--------
+
+In most cases, applications initialize libgii with::
+
+	stem = ggNewStem(libgii, NULL);
+
+But if fine-grained control and error reporting is needed or
+this library should be optional at compile time, then
+initialize libgii with `giiInit` and `giiAttach` it onto a stem. 
 
 
 Description
@@ -38,25 +54,20 @@ results will be undefined.
 maintained, and to completely uninitialize the library, `giiExit` must
 be called as many times as `giiInit` has been called beforehand.
 
+
+`giiAttach` attaches libgii on the :p:`stem`.
+
+`giiDetach` detaches libgii from the :p:`stem`.
+
+
 Return value
 ------------
 
-`giiInit` returns `0` for OK, otherwise an :man:`gii-error(3)` code.
+The return codes for `giiInit` and `giiExit` are equivalent to
+:man:`ggInitAPI(3)` and :man:`ggExitAPI(3)`.
 
-`giiExit` returns:
-
-0
-        after successfully cleaning up,
-
->0
-        the number of 'open' `giiInit` calls, if there has been more
-	than one call to `giiInit`.  As `giiInit` and `giiExit` must
-	be used in properly nested pairs, e.g. the first `giiExit`
-	after two `giiInit` will return 1.
-
-<0
-        :man:`gii-error(3)`, especially if more `giiExit` calls have been done than
-        `giiInit` calls.
+The return codes for `giiAttach` and `giiDetach` are equivalent to
+:man:`ggAttach(3)` and :man:`ggDetach(3)`.
 
 
 Examples
@@ -64,19 +75,44 @@ Examples
 
 Initialize and uninitialize LibGII::
 
-  if (!giiInit()) {
+  struct gg_stem *stem;
+
+  stem = ggNewStem(NULL);
+  if (stem == NULL) {
+    exit(EXIT_FAILURE);  /* could not create a stem */
+  }
+
+  if (giiInit() < 0) {
     exit(EXIT_FAILURE);  /* can't start! */
+  }
+
+  if (giiAttach(stem) < 0) {
+    exit(EXIT_FAILURE);
   }
 
   /* Do some libgii stuff */	
 
+  giiDetach(stem);
   giiExit();
 
+  ggDelStem(stem);
 
-See also
+The alternative way::
+
+  struct gg_stem *stem;
+
+  stem = ggNewStem(libgii, NULL);
+  if (stem == NULL) {
+    exit(EXIT_FAILURE);
+  }
+
+  ggDelStem(stem);
+
+
+See Also
 --------
 
-:man:`giiMTInit(3)`, :man:`giiOpen(3)`
+:man:`ggNewStem(3)`, :man:`ggInitAPI(3)`, :man:`ggExitAPI(3)`, :man:`ggAttach(3)`, :man:`ggDetach(3)`, :man:`giiMTInit(3)`, :man:`giiOpen(3)`
 
 
 
