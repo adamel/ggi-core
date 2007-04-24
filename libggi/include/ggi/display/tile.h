@@ -105,6 +105,7 @@ typedef struct {
 
 	void *buf;			/* Blitting buffer */
 	ggi_directbuffer *d_frame;	/* Current display frame */
+	struct gg_instance *filter;
 
 	MANSYNC_DATA;
 } ggi_tile_priv;
