@@ -5,6 +5,8 @@ man_MANS = \
            libgii.conf.5 \
            giiInit.3 \
            giiExit.3 \
+           giiAttach.3 \
+           giiDetach.3 \
            giiMTInit.3 \
            giiOpen.3 \
            giiClose.3 \
