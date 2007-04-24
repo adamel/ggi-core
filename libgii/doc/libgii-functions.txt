@@ -24,8 +24,8 @@ Synopsis
   int giiDetach(struct gg_stem *);
 
 
-Overview
---------
+Description
+-----------
 
 In most cases, applications initialize libgii with::
 
@@ -35,9 +35,6 @@ But if fine-grained control and error reporting is needed or
 this library should be optional at compile time, then
 initialize libgii with `giiInit` and `giiAttach` it onto a stem. 
 
-
-Description
------------
 
 `giiInit` initializes the library. This function must be called before
 using other LibGII functions; otherwise the results will be undefined.
