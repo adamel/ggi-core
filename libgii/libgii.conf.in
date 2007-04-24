@@ -60,6 +60,7 @@ filter-keytrans			filter/keytrans.@DLLEXT@:GIIdl_filter_keytrans
 alias	filter-key	filter-keytrans
 filter-save			filter/save.@DLLEXT@:GIIdl_filter_save
 filter-tcp			filter/tcp.@DLLEXT@:GIIdl_filter_tcp
+filter-tile			filter/tile.@DLLEXT@:GIIdl_filter_tile
 
 #
 # Builtins targets

@@ -132,3 +132,7 @@ else
 builtins_libs += ${filterdir}/tcp/libfiltertcp.la ${inputdir}/tcp/libtcpconv.la
 endif
 endif
+
+if BUILTIN_FILTER_TILE
+builtins_libs += ${filterdir}/tile/libfiltertile.la
+endif

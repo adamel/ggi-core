@@ -1,7 +1,7 @@
 filterdir=$(top_builddir)/filter
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
-EXTRA_LTLIBRARIES = mouse.la keytrans.la save.la tcp.la
+EXTRA_LTLIBRARIES = mouse.la keytrans.la save.la tcp.la tile.la
 filterlib_LTLIBRARIES = @FILTERMODULES@
 
 libgii = ${top_builddir}/gii/libgii.la
@@ -29,6 +29,12 @@ tcp_la_SOURCES =
 tcp_la_LDFLAGS = -rpath $(filterlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/filter/tcp/EXPSYMS
+
+tile_la_LIBADD = ${top_builddir}/filter/tile/libtile.la ${libgii}
+tile_la_SOURCES =
+tile_la_LDFLAGS = -rpath $(filterlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/filter/tile/EXPSYMS
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

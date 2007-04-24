@@ -45,6 +45,9 @@ extern struct gg_module GII_filter_tcp;
 #ifdef BUILTIN_FILTER_SAVE
 extern struct gg_module GII_filter_save;
 #endif
+#ifdef BUILTIN_FILTER_TILE
+extern struct gg_module GII_filter_tile;
+#endif
 #ifdef BUILTIN_INPUT_AA
 extern struct gg_module GII_aa;
 #endif
@@ -141,6 +144,9 @@ static struct gg_module *modules[] = {
 #endif
 #ifdef BUILTIN_FILTER_TCP
 	&GII_filter_tcp,
+#endif
+#ifdef BUILTIN_FILTER_TILE
+	&GII_filter_tile,
 #endif
 #ifdef BUILTIN_INPUT_AA
 	&GII_aa,

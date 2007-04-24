@@ -89,6 +89,7 @@ build_keytrans_filter="auto"
 build_mouse_filter="auto"
 build_save_filter="auto"
 build_tcp_filter="auto"
+build_tile_filter="auto"
 
 
 dnl ========================================================================
@@ -138,6 +139,9 @@ build_tcp_filter=$enableval)
 AC_ARG_ENABLE(filter_mouse,
 [  --disable-filter-mouse  don't build the mouse filterlib],
 build_mouse_filter=$enableval)
+AC_ARG_ENABLE(filter_tile,
+[  --disable-filter-tile   don't build the tile filterlib],
+build_tile_filter=$enableval)
 
 AC_ARG_ENABLE(aa,
 [  --disable-aa            don't build the aa inputlib],
@@ -866,6 +870,11 @@ GGI_CHECK_TARGET(filter-tcp, build_tcp_filter,
 		FILTERSUBDIRS, FILTERMODULES, tcp, tcp.la,
 		BUILTIN_FILTER_TCP, [], [TCPCONV="libtcpconv.la"])
 
+GGI_CHECK_TARGET(filter-tile, build_tile_filter,
+		FILTERSUBDIRS, FILTERMODULES, tile, tile.la,
+		BUILTIN_FILTER_TILE)
+
+
 
 dnl ===============================================================================
 dnl System specific things
@@ -1052,11 +1061,13 @@ filter/keytrans/Makefile
 filter/mouse/Makefile
 filter/save/Makefile
 filter/tcp/Makefile
+filter/tile/Makefile
 input-shared/Makefile
 filter-shared/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
+include/ggi/filter/Makefile
 include/ggi/input/Makefile
 include/ggi/internal/Makefile
 doc/Makefile
