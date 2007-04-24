@@ -104,8 +104,8 @@ attached to this stem when it is created.  These APIs will be
 automatically be initialized and attached on the new stem.  If any of
 the above step fails for any reason the stem creation is completly
 aborted.  If fine-grained control and error reporting is needed, the
-user must explicitely attach the requested APIs via the `ggAttach`
-function.
+user must explicitely initialize and attach the requested APIs via
+`ggInitAPI` and `ggAttach` functions.
 
 `ggDelStem` frees a stem previously allocated with ggNewStem.  Upon
 deletion, all interfaces still attached on it will be cleanly
