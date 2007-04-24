@@ -38,6 +38,7 @@ man_MANS = \
            gii_cmddata_getvalinfo.3 \
            gii_phystype.3 \
            gii_valrange.3 \
+           gii_input.3 \
            filter-key.7 \
            filter-keytrans.7 \
            filter-mouse.7 \
