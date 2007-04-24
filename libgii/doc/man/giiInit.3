@@ -15,7 +15,7 @@ int giiAttach(struct gg_stem *);
 int giiDetach(struct gg_stem *);
 .fi
 
-.SH OVERVIEW
+.SH DESCRIPTION
 In most cases, applications initialize libgii with:
 
 .nb
@@ -26,7 +26,7 @@ stem = ggNewStem(libgii, NULL);
 But if fine-grained control and error reporting is needed or
 this library should be optional at compile time, then
 initialize libgii with \fBgiiInit\fR and \fBgiiAttach\fR it onto a stem.
-.SH DESCRIPTION
+
 \fBgiiInit\fR initializes the library. This function must be called before
 using other LibGII functions; otherwise the results will be undefined.
 
