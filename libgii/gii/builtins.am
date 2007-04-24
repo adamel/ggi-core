@@ -134,5 +134,5 @@ endif
 endif
 
 if BUILTIN_FILTER_TILE
-builtins_libs += ${filterdir}/tile/libfiltertile.la
+builtins_libs += ${filterdir}/tile/libtile.la
 endif
