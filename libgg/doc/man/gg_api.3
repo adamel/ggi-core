@@ -1,4 +1,4 @@
-.TH "gg_api" 3 "2007-04-23" "libgg-current" GGI
+.TH "gg_api" 3 "2007-04-24" "libgg-current" GGI
 .SH NAME
 \fBgg_api\fR, \fBgg_stem\fR, \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR : Dynamic Interface Infrastructure
 .SH SYNOPSIS
@@ -93,8 +93,8 @@ attached to this stem when it is created.  These APIs will be
 automatically be initialized and attached on the new stem.  If any of
 the above step fails for any reason the stem creation is completly
 aborted.  If fine-grained control and error reporting is needed, the
-user must explicitely attach the requested APIs via the \fBggAttach\fR
-function.
+user must explicitely initialize and attach the requested APIs via
+\fBggInitAPI\fR and \fBggAttach\fR functions.
 
 \fBggDelStem\fR frees a stem previously allocated with ggNewStem.  Upon
 deletion, all interfaces still attached on it will be cleanly
