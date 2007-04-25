@@ -78,6 +78,7 @@ typedef struct ggi_palemu_priv {
 
 	ggi_visual_t parent;
 	ggi_mode parent_mode;
+	ggi_mode parent_defmode;
 
 	ggi_coord size;
 	ggi_coord accuracy;
