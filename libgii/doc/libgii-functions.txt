@@ -172,18 +172,18 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  gii_input_t giiOpen(const char * input, ...);
+  int giiOpen(gii_input inp, const char *input, void *argptr);
 
-  int giiClose(gii_input_t inp);
+  int giiClose(gii_input inp, uint32_t source);
 
 
 Description
 -----------
 
-`giiOpen` opens an input. This function is given the name of an input
-driver to load. Passing `NULL` here results in an auto-select
-mechanism, which currently means examining the contents of
-`GII_INPUT`.
+`giiOpen` opens and adds one or more sources to an input :p:`inp`.
+This function is given the name of an input driver to load.
+Passing `NULL` here results in an auto-select mechanism,
+which currently means examining the contents of `GII_INPUT`.
 
 
 The optional arguments are a `NULL`-terminated list of pointers, which
@@ -197,68 +197,60 @@ Parameters which can be represented in text format are usually
 transfered in the :p:`input` parameter, in the format:
 ``library_name:arguments``
 
-`giiClose` releases and destroys an open input and its associated
-internal control structures. This will put back input streams to their
-default modes, etc.
-
-.. important::
-
-    If you want to handle input while also using LibGGI, using LibGII
-    functions such as `giiOpen` is almost certainly **not** what you
-    want.  Use LibGGI functions such as :man:`ggiEventRead(3)` with
-    the LibGGI visual instead.
+`giiClose` closes the given :p:`source` from the input :p:`inp`.
+If source is GII_EV_TARGET_ALL, all sources are closed.
 
 
 Return value
 ------------
 
-`giiOpen` return the opened or joined input, or `NULL`
-for error.  The `gii_input_t` type is opaque to the programmer and can
-only be used through GII functions.
-
+`giiOpen` returns the number of added sources, 0 for none or an
+error code.
 
 `giiClose` returns `GGI_OK` (== 0) on success, otherwise an
-:man:`gii-error(3)` code.
+:man:`gg-error(3)` code.
 
 Examples
 --------
 
 GII input management::
 
-  gii_input_t inp, inp2, inp3;
+  gii_input inp;
+  int rc;
 
-  /* Initialize the GII library. This must be called before any other
-   * GII function. */
-  if (giiInit() != 0) exit(1);
+  inp = ggNewStem(libgii, NULL);
+  if (inp == NULL) {
+    exit(EXIT_FAILURE);
+  }
 
   /* Open the nulldevice for testing ... */
-  if ((inp=giiOpen("input-null",NULL)) == NULL) {
-      giiExit();
-      exit(1);
+  rc = giiOpen(inp, "input-null", NULL);
+  if (rc < 0) {
+      ggDelStem(inp);
+      exit(EXIT_FAILURE);
   }
 
   /* Open stdin for testing ... */
-  if ((inp2=giiOpen("input-stdin",NULL)) == NULL) {
-      giiExit();
-      exit(1);
+  rc = giiOpen(inp, "input-stdin", NULL);
+  if (rc < 0) {
+      ggDelStem(inp);
+      exit(EXIT_FAILURE);
   }
 
   /* Open evdev for testing ... */
-  if ((inp3=giiOpen("input-linux-evdev",NULL)) == NULL) {
-      giiExit();
-      exit(1);
+  rc = giiOpen(inp, "input-linux-evdev", NULL);
+  if (rc < 0) {
+      ggDelStem(inp);
+      exit(EXIT_FAILURE);
   }
 
   /* ... do the real work here ... */
 
-  /* Close the single input */
-  giiClose(inp2);
-
-  /* Close the joined input */
   giiClose(inp);
 
   /* Now close down LibGII. */
-  giiExit();
+  ggDelStem(inp);
+  ggExit();
 
 
 See Also
