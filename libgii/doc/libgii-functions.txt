@@ -645,7 +645,7 @@ input devices::
 See Also
 --------
 
-:man:`giiQueryDeviceInfo(3)`,:man:`giiQueryValInfo(3)`
+:man:`giiQueryDeviceInfo(3)`, :man:`giiQueryValInfo(3)`
 
 
 
