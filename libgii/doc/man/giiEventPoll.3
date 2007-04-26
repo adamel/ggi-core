@@ -6,16 +6,16 @@
 .nf
 #include <ggi/gii.h>
 
-gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
+gii_event_mask giiEventPoll(gii_input inp, gii_event_mask mask,
                             struct timeval *t);
 
-int giiEventSelect(gii_input_t inp, gii_event_mask *mask, int n,
+int giiEventSelect(gii_input inp, gii_event_mask *mask, int n,
                    fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
                    struct timeval *timeout);
 
-int giiEventsQueued(gii_input_t inp, gii_event_mask mask);
+int giiEventsQueued(gii_input inp, gii_event_mask mask);
 
-int giiEventRead(gii_input_t inp, gii_event *ev, gii_event_mask mask);
+int giiEventRead(gii_input inp, gii_event *ev, gii_event_mask mask);
 .fi
 
 .SH DESCRIPTION

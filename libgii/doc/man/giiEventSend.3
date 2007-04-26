@@ -6,7 +6,7 @@
 .nf
 #include <ggi/gii.h>
 
-int giiEventSend(gii_input_t inp, gii_event *ev);
+int giiEventSend(gii_input inp, gii_event *ev);
 .fi
 
 .SH DESCRIPTION
@@ -23,6 +23,6 @@ Sending command events to inputs, like querying the axis
 of a valuator device.
 .PP
 .SH RETURN VALUE
-\fBgiiEventSend\fR returns \fB0\fR on success, or an \f(CWgii-error(3)\fR code otherwise.
+\fBgiiEventSend\fR returns \fB0\fR on success, or an \f(CWgg-error(3)\fR code otherwise.
 .SH SEE ALSO
 \f(CWgiiEventPoll(3)\fR

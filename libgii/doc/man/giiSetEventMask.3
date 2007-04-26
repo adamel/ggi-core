@@ -6,13 +6,13 @@
 .nf
 #include <ggi/gii.h>
 
-int giiSetEventMask(gii_input_t inp, gii_event_mask evm);
+int giiSetEventMask(gii_input inp, gii_event_mask evm);
 
-gii_event_mask giiGetEventMask(gii_input_t inp);
+gii_event_mask giiGetEventMask(gii_input inp);
 
-int giiAddEventMask(gii_input_t inp, gii_event_mask evm);
+int giiAddEventMask(gii_input inp, gii_event_mask evm);
 
-int giiRemoveEventMask(gii_input_t inp, gii_event_mask evm);
+int giiRemoveEventMask(gii_input inp, gii_event_mask evm);
 .fi
 
 .SH DESCRIPTION
@@ -33,7 +33,7 @@ event reading functions.
 .RE
 .SH RETURN VALUE
 \fBgiiSetEventMask\fR, \fBgiiAddEventMask\fR and \fBgiiRemoveEventMask\fR return
-\fB0\fR on success or an \f(CWgii-error(3)\fR code otherwise.
+\fB0\fR on success or an \f(CWgg-error(3)\fR code otherwise.
 
 \fBgiiGetEventMask\fR returns the currently set mask.
 .SH SEE ALSO
