@@ -192,8 +192,6 @@ GIIAPIFUNC int giiQueryValInfo(gii_input stem,
 ************************************************************************
 */
 
-GIIAPIFUNC const char * giiGetConfDir(void);
-
 /*
 ************************************************************************
 **  Publishers
