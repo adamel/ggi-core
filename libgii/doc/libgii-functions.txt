@@ -340,7 +340,7 @@ Return value
 ------------
 
 `giiSetEventMask`, `giiAddEventMask` and `giiRemoveEventMask` return
-`0` on success or an :man:`gii-error(3)` code otherwise.
+`0` on success or an :man:`gg-error(3)` code otherwise.
 
 
 `giiGetEventMask` returns the currently set mask.
@@ -500,7 +500,7 @@ are three main uses for this function:
 Return value
 ------------
 
-`giiEventSend` returns `0` on success, or an :man:`gii-error(3)` code otherwise.
+`giiEventSend` returns `0` on success, or an :man:`gg-error(3)` code otherwise.
 
 
 See Also
