@@ -305,13 +305,13 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  int giiSetEventMask(gii_input_t inp, gii_event_mask evm);
+  int giiSetEventMask(gii_input inp, gii_event_mask evm);
 
-  gii_event_mask giiGetEventMask(gii_input_t inp);
+  gii_event_mask giiGetEventMask(gii_input inp);
 
-  int giiAddEventMask(gii_input_t inp, gii_event_mask evm);
+  int giiAddEventMask(gii_input inp, gii_event_mask evm);
 
-  int giiRemoveEventMask(gii_input_t inp, gii_event_mask evm);
+  int giiRemoveEventMask(gii_input inp, gii_event_mask evm);
 
 
 Description
@@ -366,16 +366,16 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  gii_event_mask giiEventPoll(gii_input_t inp, gii_event_mask mask,
+  gii_event_mask giiEventPoll(gii_input inp, gii_event_mask mask,
 			      struct timeval *t);
 
-  int giiEventSelect(gii_input_t inp, gii_event_mask *mask, int n,
+  int giiEventSelect(gii_input inp, gii_event_mask *mask, int n,
                      fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 		     struct timeval *timeout);
 
-  int giiEventsQueued(gii_input_t inp, gii_event_mask mask);
+  int giiEventsQueued(gii_input inp, gii_event_mask mask);
 
-  int giiEventRead(gii_input_t inp, gii_event *ev, gii_event_mask mask);
+  int giiEventRead(gii_input inp, gii_event *ev, gii_event_mask mask);
 
 
 Description
@@ -480,7 +480,7 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  int giiEventSend(gii_input_t inp, gii_event *ev);
+  int giiEventSend(gii_input inp, gii_event *ev);
 
 
 Description
@@ -686,7 +686,7 @@ Synopsis
 
   #include <ggi/gii.h>`
 
-  int giiQueryDeviceInfo (gii_input_t inp, uint32_t origin,
+  int giiQueryDeviceInfo (gii_input inp, uint32_t origin,
 			  struct gii_cmddata_devinfo *info);
 
 
@@ -732,7 +732,7 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  int giiQueryValInfo(gii_input_t inp, uint32_t origin,
+  int giiQueryValInfo(gii_input inp, uint32_t origin,
                       uint32_t valnumber, gii_cmddata_getvalinfo *info);
 
 
