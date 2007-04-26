@@ -259,6 +259,38 @@ See Also
 :man:`giiInit(3)`
 
 
+Transfer a source between inputs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 giiTransfer
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii.h>
+
+  int giiTransfer(gii_input src, gii_input dst, uint32_t source);
+
+
+Description
+-----------
+
+`giiTransfer` transfers a :p:`source` from the input :p:`src`
+to the input :p:`dst`.
+
+Return value
+------------
+
+`giiTransfer` returns the number of transfered inputs.
+
+See Also
+--------
+
+:man:`giiOpen(3)`
+
 
 Set the types of events queued
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
