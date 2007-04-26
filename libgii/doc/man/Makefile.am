@@ -10,6 +10,7 @@ man_MANS = \
            giiMTInit.3 \
            giiOpen.3 \
            giiClose.3 \
+           giiTransfer.3 \
            giiSetEventMask.3 \
            giiGetEventMask.3 \
            giiAddEventMask.3 \
