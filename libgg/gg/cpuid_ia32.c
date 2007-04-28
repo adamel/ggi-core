@@ -36,7 +36,7 @@ gg_swartype swars_enabled = GG_SWAR_ALL;
 #ifdef _MSC_VER
 #pragma message("warning: You must implement CPU detection for this compiler or OS to use SWAR")
 #else
-#warning You must implement CPU detection for this compiler or OS to use SWAR
+#error You must implement CPU detection for this compiler or OS to use SWAR
 #endif
 #else
 
