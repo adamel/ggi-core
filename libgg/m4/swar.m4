@@ -34,7 +34,10 @@ AC_DEFUN([GGI_CC_CAN_CPUID],
 	#ifdef _MSC_VER
 	__asm cpuid
 	#else
-	asm("cpuid": "=a" (a), "=b" (b), "=c" (c), "=d" (d) : "a" (in));
+	asm("mov %%ebx, %%esi\n\t"
+	    "cpuid\n\t"
+	    "xchg %%esi, %%ebx\n\t"
+	    : "=a" (a), "=S" (b), "=c" (c), "=d" (d) : "a" (in));
 	#endif
 	return d;],
 	ggi_cv_cc_can_cpuid="yes", ggi_cv_cc_can_cpuid="no")])
