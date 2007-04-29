@@ -43,6 +43,11 @@ ggifunc_gethline	_GGI_stubs_L2_gethline;
 ggifunc_gethline	_GGI_stubs_L3_gethline;
 ggifunc_gethline	_GGI_stubs_L4_gethline;
 
+ggifunc_gethline	_GGI_stubs_L1_gethline_nc;
+ggifunc_gethline	_GGI_stubs_L2_gethline_nc;
+ggifunc_gethline	_GGI_stubs_L3_gethline_nc;
+ggifunc_gethline	_GGI_stubs_L4_gethline_nc;
+
 ggifunc_getvline	_GGI_stubs_L1_getvline;
 ggifunc_getvline	_GGI_stubs_L2_getvline;
 ggifunc_getvline	_GGI_stubs_L3_getvline;
