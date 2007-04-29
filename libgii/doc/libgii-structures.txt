@@ -106,6 +106,7 @@ The different types of events are defined as an enumeration of type
 - `evPtrButtonRelease` : a pointer button has been released.
 - `evValRelative`      : valuator change reported as a relative value.
 - `evValAbsolute`      : valuator change reported as an absolute value.
+- `evFromAPI`          : notification from a certain API
 
 Event masks
 -----------
@@ -133,6 +134,7 @@ below sums the available event masks:
 - `emValuator`       : Any of `evValRelative` or `evValAbsolute`
 - `emAll`            : Any event type
 - `emNothing`        : Matches no event type
+- `emFromAPI`        : Notification from a certain API
 
 
 See Also
@@ -140,7 +142,8 @@ See Also
 
 :man:`gii_key_event(3)`, :man:`gii_pmove_event(3)`,
 :man:`gii_pbutton_event(3)`, :man:`gii_cmd_event(3)`,
-:man:`gii_val_event(3)`, :man:`gii_expose_event(3)`
+:man:`gii_val_event(3)`, :man:`gii_expose_event(3)`,
+:man:`gii_fromapi_event(3)`
 
 
 
@@ -159,9 +162,9 @@ Synopsis
 
   #include <ggi/gii-events.h>
 
-  typedef struct gii_key_event {
+  typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
       
       uint32_t  modifiers;
       uint32_t  sym;
@@ -310,9 +313,9 @@ Synopsis
 
   #include <ggi/gii-events.h>
 
-  typedef struct gii_pmove_event {
+  typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       int32_t  x, y;           /* absolute/relative position   */
       int32_t  z, wheel;
@@ -421,9 +424,9 @@ Synopsis
 
   #include <ggi/gii-events.h>
 
-  typedef struct gii_pbutton_event {
+  typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       uint32_t  button;
 
@@ -487,7 +490,7 @@ Synopsis
 
   typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       uint32_t	code;
 
@@ -495,9 +498,9 @@ Synopsis
 
   #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 
-  typedef struct gii_cmd_event {
+  typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       uint32_t  code;
       uint8_t   data[GII_CMD_DATA_MAX];
@@ -565,13 +568,14 @@ Synopsis
 
   typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       uint32_t  first;          /* first valuator reported      */
       uint32_t  count;          /* number reported              */
       int32_t   value[32];      /* absolute/relative values     */
 
   } gii_val_event;
+
 
 Description
 -----------
@@ -624,9 +628,9 @@ Synopsis
 
   #include <ggi/gii-events.h>
 
-  typedef struct gii_expose_event {
+  typedef struct {
 
-      COMMON_DATA;
+      GII_EV_COMMON_DATA;
 
       uint32_t  x,y;
       uint32_t  h,w;
@@ -687,8 +691,61 @@ See Also
 :man:`gii_event(3)`
 
 
+Notification from certain API
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gii_fromapi_event
 
 
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-events.h>
+
+  typedef struct {
+	GII_EV_COMMON_DATA;
+
+	int32_t api_id;
+	uint32_t code;
+  } gii_fromapi_nodata_event;
+
+  typedef struct {
+	GII_EV_COMMON_DATA;
+
+	int32_t api_id;
+	uint32_t code;
+
+        uint8_t data[GII_FROMAPI_DATA_MAX];
+  } gii_fromapi_event;
+
+
+Description
+-----------
+
+TODO
+
+Generated Events
+----------------
+
+The `gii_fromapi_event` is used for the `evFromAPI` event.
+
+
+Structure Members
+-----------------
+
+TODO
+
+Example
+-------
+
+TODO
+
+See Also
+--------
+
+:man:`gii_event(3)`
 
 
 GII device capabilities description
