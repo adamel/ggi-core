@@ -1106,9 +1106,10 @@ _giiDump(struct gg_api *api, struct gg_stem *stem) {
 static int
 _giiController(void *arg, uint32_t cmd, void *data)
 {
+#if 0
 	struct gg_api * api = arg;
+
 	/* XXX Finish this. */
-	/*
 	switch(cmd) {
 		
 		
@@ -1122,7 +1123,8 @@ _giiController(void *arg, uint32_t cmd, void *data)
 	}
 	
 	return 0;
-	*/
+#endif
+
 	return GGI_ENOFUNC;
 }
 
