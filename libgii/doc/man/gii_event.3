@@ -1,4 +1,4 @@
-.TH "gii_event" 3 "2007-04-24" "libgii-current" GGI
+.TH "gii_event" 3 "2007-04-28" "libgii-current" GGI
 .SH NAME
 \fBgii_event\fR, \fBgii_any_event\fR, \fBgii_event_type\fR, \fBgii_event_mask\fR : LibGII event structures
 .SH SYNOPSIS
@@ -104,6 +104,8 @@ The different types of events are defined as an enumeration of type
 \fBevValRelative\fR      : valuator change reported as a relative value.
 .IP \(bu 4
 \fBevValAbsolute\fR      : valuator change reported as an absolute value.
+.IP \(bu 4
+\fBevFromAPI\fR          : notification from a certain API
 .PP
 .SH EVENT MASKS
 \fBgii_event_mask\fR is passed to various event handling functions to
@@ -147,8 +149,11 @@ below sums the available event masks:
 \fBemAll\fR            : Any event type
 .IP \(bu 4
 \fBemNothing\fR        : Matches no event type
+.IP \(bu 4
+\fBemFromAPI\fR        : Notification from a certain API
 .PP
 .SH SEE ALSO
 \f(CWgii_key_event(3)\fR, \f(CWgii_pmove_event(3)\fR,
 \f(CWgii_pbutton_event(3)\fR, \f(CWgii_cmd_event(3)\fR,
-\f(CWgii_val_event(3)\fR, \f(CWgii_expose_event(3)\fR
+\f(CWgii_val_event(3)\fR, \f(CWgii_expose_event(3)\fR,
+\f(CWgii_fromapi_event(3)\fR

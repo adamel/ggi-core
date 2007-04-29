@@ -1,4 +1,4 @@
-.TH "gii_cmd_event" 3 "2007-04-24" "libgii-current" GGI
+.TH "gii_cmd_event" 3 "2007-04-28" "libgii-current" GGI
 .SH NAME
 \fBgii_cmd_event\fR, \fBgii_cmd_nodata_event\fR : LibGII commands and information events
 .SH SYNOPSIS
@@ -8,7 +8,7 @@
 
 typedef struct {
 
-    COMMON_DATA;
+    GII_EV_COMMON_DATA;
 
     uint32_t  code;
 
@@ -16,9 +16,9 @@ typedef struct {
 
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 
-typedef struct gii_cmd_event {
+typedef struct {
 
-    COMMON_DATA;
+    GII_EV_COMMON_DATA;
 
     uint32_t  code;
     uint8_t   data[GII_CMD_DATA_MAX];

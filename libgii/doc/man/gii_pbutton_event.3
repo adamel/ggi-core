@@ -1,4 +1,4 @@
-.TH "gii_pbutton_event" 3 "2007-04-24" "libgii-current" GGI
+.TH "gii_pbutton_event" 3 "2007-04-28" "libgii-current" GGI
 .SH NAME
 \fBgii_pbutton_event\fR : LibGII pointer button events
 .SH SYNOPSIS
@@ -6,9 +6,9 @@
 .nf
 #include <ggi/gii-events.h>
 
-typedef struct gii_pbutton_event {
+typedef struct {
 
-    COMMON_DATA;
+    GII_EV_COMMON_DATA;
 
     uint32_t  button;
 

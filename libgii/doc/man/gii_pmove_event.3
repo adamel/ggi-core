@@ -1,4 +1,4 @@
-.TH "gii_pmove_event" 3 "2007-04-24" "libgii-current" GGI
+.TH "gii_pmove_event" 3 "2007-04-28" "libgii-current" GGI
 .SH NAME
 \fBgii_pmove_event\fR : LibGII pointer movement events
 .SH SYNOPSIS
@@ -6,9 +6,9 @@
 .nf
 #include <ggi/gii-events.h>
 
-typedef struct gii_pmove_event {
+typedef struct {
 
-    COMMON_DATA;
+    GII_EV_COMMON_DATA;
 
     int32_t  x, y;           /* absolute/relative position   */
     int32_t  z, wheel;
