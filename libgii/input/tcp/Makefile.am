@@ -1,6 +1,6 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.tcp"'
 INCLUDES = -I$(top_builddir)/include \
-	-I$(top_srcdir)/common -I$(top_srcdir)/include
+	-I$(top_srcdir)/input/tcp -I$(top_srcdir)/include
 
 libtcpconv_la_LIBADD = $(NETLIBS)
 EXTRA_LTLIBRARIES = libtcpconv.la
