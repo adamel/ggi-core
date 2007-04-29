@@ -49,6 +49,7 @@ ggifunc_drawhline_nc	GGI_lin4r_drawhline_nc;
 ggifunc_drawhline	GGI_lin4r_drawhline;
 ggifunc_puthline	GGI_lin4r_packed_puthline;
 ggifunc_gethline	GGI_lin4r_packed_gethline;
+ggifunc_gethline	GGI_lin4r_packed_gethline_nc;
 ggifunc_puthline	GGI_lin4r_unpacked_puthline;
 ggifunc_gethline	GGI_lin4r_unpacked_gethline;
 
