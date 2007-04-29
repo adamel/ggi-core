@@ -310,7 +310,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/* event management */
 	do {
-		struct gg_instance *inp = NULL;
+		struct gg_plugin *inp = NULL;
 		struct gg_api *api;
 		gii_terminfo_arg _args;
 

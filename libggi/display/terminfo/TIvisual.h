@@ -56,7 +56,7 @@ struct TIhooks {
 	int virgin;
 	chtype color16_table[256];
 	chtype charmap[256];
-	struct gg_module *inp;
+	struct gg_plugin *inp;
 
 	PHYSZ_DATA
 };
