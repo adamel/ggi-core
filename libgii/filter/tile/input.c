@@ -81,6 +81,8 @@ add_rule(struct gii_source *src, struct gii_tile_rule *tile_rule)
 	rule->shift_y = tile_rule->shift_y;
 
 	APPEND_RULE(priv, rule);
+
+	return GGI_OK;
 }
 
 
