@@ -18,12 +18,19 @@
 
 
 #include "config.h"
+
+#ifndef HAVE_RANDOM
+#define random  rand
+#define srandom srand
+#endif
+
 #include <ggi/internal/ggi.h>
 #include <ggi/internal/ggi_debug.h>
 #include <ggi/gii.h>
 #include <ggi/ggi.h>
 #include <ggi/errors.h>
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "testsuite.inc.c"
