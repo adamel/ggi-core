@@ -194,6 +194,9 @@ GGI_lin2r_packed_gethline_nc(struct ggi_visual *vis,
 		return 0;
 	}
 
+	if (x < 0)
+		--adr;
+
 	j = i + (w << 1) - 8;
 	*buff = *adr++ >> i;
 
