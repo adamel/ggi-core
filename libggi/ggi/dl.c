@@ -76,7 +76,7 @@ static int _ggiLoadDL(const char *filename, const char *symprefix,
 		nameptr++;
 	}
 	
-	snprintf(symname, GGI_SYMNAME_MAX+1, "%s%s", symprefix, nameptr);
+	snprintf(symname, sizeof(symname), "%s%s", symprefix, nameptr);
 	extptr = strrchr(symname, '.');
 	if (extptr) {
 		*extptr = '\0';
@@ -268,8 +268,6 @@ int _ggiAddDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 		}
 	} else {
 		dlh->usecnt = 1;
-		tmp = _ggi_malloc(sizeof(ggi_dlhandle_l));
-		tmp->handle = dlh;
 	}
 
 	if (dlh->usecnt == 0) {
