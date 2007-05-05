@@ -41,7 +41,7 @@ static void GGI_DBE_swap(struct ggi_visual *vis)
 	/* Set swapping informations */
 	swapInfo.swap_window = priv->win;
 	swapInfo.swap_action = XdbeUndefined;
-	
+
 	XdbeSwapBuffers(priv->disp, &swapInfo, 1); /* Swap buffer */
 }
 
