@@ -50,6 +50,7 @@ ggifunc_getpixel	GGI_lin1r_getpixela;
 ggifunc_drawhline_nc	GGI_lin1r_drawhline_nc;
 ggifunc_drawhline	GGI_lin1r_drawhline;
 ggifunc_puthline	GGI_lin1r_packed_puthline;
+ggifunc_gethline_nc	GGI_lin1r_packed_gethline_nc;
 ggifunc_gethline	GGI_lin1r_packed_gethline;
 ggifunc_puthline	GGI_lin1r_unpacked_puthline;
 ggifunc_gethline	GGI_lin1r_unpacked_gethline;
