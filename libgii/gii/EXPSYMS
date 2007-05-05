@@ -11,10 +11,12 @@ giiEventRead
 giiEventSend
 giiEventsQueued
 giiExit
+giiGetc
 giiGetEventMask
 giiInit
 giiIterDevices
 giiIterSources
+giiKbhit
 giiOpen
 giiPostEvent
 giiQueryDeviceInfo

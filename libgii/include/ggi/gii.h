@@ -122,6 +122,9 @@ GIIAPIFUNC int            giiEventsQueued(gii_input inp,
 					  gii_event_mask mask);
 GIIAPIFUNC int            giiEventSend(gii_input inp, gii_event *ev);
 
+GIIAPIFUNC int giiKbhit(gii_input inp);
+
+GIIAPIFUNC int giiGetc(gii_input inp);
 
 /*
 ************************************************************************

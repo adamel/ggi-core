@@ -931,6 +931,27 @@ giiEventSend(gii_input stem, gii_event *ev)
 	return GGI_EEVNOTARGET;
 }
 
+int
+giiKbhit(gii_input inp)
+{
+	struct timeval t = { 0, 0 };
+
+	return (giiEventPoll(inp, emKeyPress | emKeyRepeat, &t)
+		!= emZero);
+}
+
+int
+giiGetc(gii_input inp)
+{
+	gii_event ev;
+
+	/* Block until we get a key. */
+	giiEventRead(inp, &ev, emKeyPress | emKeyRepeat);
+
+	return ev.key.sym;
+}
+
+
 static int _source_next(struct gii_source_iter *iter)
 {
 	struct gii_source *src;
