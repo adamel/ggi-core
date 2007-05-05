@@ -73,21 +73,10 @@ static void usage(const char *prog)
 	exit(1);
 }
 
-static int
-myGetc(ggi_visual_t _vis)
-{
-	gii_event ev;
-
-	/* Block until we get a key. */
-	giiEventRead(_vis, &ev, emKeyPress | emKeyRepeat);
-
-	return ev.key.sym;
-}
-
 int waitabit(ggi_visual_t _vis)
 {
 	int key;
-	key = myGetc(_vis);
+	key = giiGetc(_vis);
 
 	if (toupper((uint8_t)key) == 'Q') {
 		/* Q pressed */

@@ -42,27 +42,6 @@ static int show_fps = 0;
 
 static ggi_color black = { 0x0000, 0x0000, 0x0000 };
 
-static int
-myKbhit(ggi_visual_t vis)
-{
-	struct timeval t={0,0};
-
-	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
-		!= emZero);
-}
-
-static int
-myGetc(ggi_visual_t vis)
-{
-	gii_event ev;
-
-	/* Block until we get a key. */
-	giiEventRead(vis, &ev, emKeyPress | emKeyRepeat);
-
-	return ev.key.sym;
-}
-
-
 
 static void fail(const char *reason)
 {
@@ -295,8 +274,8 @@ static void RunSpinner(void)
 	a = 0;
 	tt = time(NULL);
 	do {
-		if (myKbhit(disp)) {
-			int key = myGetc(disp);
+		if (giiKbhit(disp)) {
+			int key = giiGetc(disp);
 			if ((key == 'f') || (key == 'F'))
 				show_fps = !show_fps;
 			else

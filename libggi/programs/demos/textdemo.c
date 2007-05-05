@@ -29,17 +29,6 @@
 
 static ggi_visual_t vis;
 
-static int
-myGetc(ggi_visual_t _vis)
-{
-	gii_event ev;
-
-	/* Block until we get a key. */
-	giiEventRead(_vis, &ev, emKeyPress | emKeyRepeat);
-
-	return ev.key.sym;
-}
-
 int main(int argc, const char *argv[])
 {
 	const char hex[] = { '0', '1', '2', '3', '4', '5', '6', '7',
@@ -138,7 +127,7 @@ int main(int argc, const char *argv[])
 	ggiPuts(vis, (mode.visible.x - 7) / 2, mode.visible.y / 2, hello);
 	ggiFlush(vis);
 
-	myGetc(vis);
+	giiGetc(vis);
 
 	for (a = 0; a <= 0xff; a++) {
 		ggiSetGCForeground(vis, (unsigned) (a) << 8);
@@ -149,7 +138,7 @@ int main(int argc, const char *argv[])
 		ggUSleep(20000);
 	}
 
-	myGetc(vis);
+	giiGetc(vis);
 
 	ggiSetGCForeground(vis, 1 << 8);
 	for (a = 0; a < mode.visible.y; a++) {
@@ -211,7 +200,7 @@ int main(int argc, const char *argv[])
 	}
 #endif
 
-	myGetc(vis);
+	giiGetc(vis);
 
 	ggDelStem(vis);
 	ggiExit();

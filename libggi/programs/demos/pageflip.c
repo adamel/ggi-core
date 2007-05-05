@@ -45,16 +45,6 @@
 static ggi_color black = { 0x0000, 0x0000, 0x0000 };
 static ggi_color white = { 0xffff, 0xffff, 0xffff };
 
-static int myGetc(ggi_visual_t vis)
-{
-	gii_event ev;
-
-	/* Block until we get a key. */
-	giiEventRead(vis, &ev, emKeyPress | emKeyRepeat);
-
-	return ev.key.sym;
-}
-
 static void animate_one_frame(ggi_visual_t vis, int x, int y, int w, int h,
 			      ggi_pixel * buf, int x2)
 {
@@ -278,7 +268,7 @@ int main(int argc, const char *argv[])
 
 			key = giiEventPoll(vis, emKeyPress, &tv);
 			if (key & emKeyPress)
-				c = myGetc(vis);
+				c = giiGetc(vis);
 			ggUSleep(50000);
 			animate(vis, &mode, j);
 			j++;

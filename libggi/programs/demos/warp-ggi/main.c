@@ -31,16 +31,6 @@
 #include "rawpict.h"
 #include "warp.h"
 
-static int
-myKbhit(ggi_visual_t vis)
-{
-	struct timeval t={0,0};
-
-	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
-		!= emZero);
-}
-
-
 /* Selects the best display mode for the picture, if possible */
 
 static int checkmode(uint32_t width, uint32_t height, uint32_t depth,
@@ -312,11 +302,11 @@ int main(int argc, const char *argv[])
 			else
 				warpfunc = doWarp32bpp;
 
-			while (myKbhit(disp));
+			while (giiKbhit(disp));
 
 			tval = 0;
 
-			while (!myKbhit(disp)) {
+			while (!giiKbhit(disp)) {
 				int32_t xw, yw, cw;
 				char *src, *dest;
 

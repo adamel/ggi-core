@@ -314,7 +314,7 @@ void interactive(int wantx, int wanty)
 
 		testpic(&trymode, mmode);
 	      retry:
-		switch ((y = ggiGetc(vis)) | mmode) {
+		switch ((y = giiGetc(vis)) | mmode) {
 		case MM_MOVE | GIIK_Left:
 			if (trymode.x.syncend + 8 < trymode.x.total) {
 				trymode.x.syncstart += 8;

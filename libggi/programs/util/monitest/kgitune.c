@@ -272,7 +272,7 @@ interactive(ggi_visual *vis)
 	trymode = origmode = curtiming;
 
 	do {
-		c = ggiGetc(vis);
+		c = giiGetc(vis);
 		if (calc_change(&trymode, mode, c)) {
 			do_change(vis, &trymode);
 		} else {
