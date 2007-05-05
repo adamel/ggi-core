@@ -19,6 +19,8 @@ man_MANS = \
            giiEventSelect.3 \
            giiEventsQueued.3 \
            giiEventRead.3 \
+           giiGetc.3 \
+           giiKbhit.3 \
            giiEventSend.3 \
            giiIterSources.3 \
            giiIterFillSources.3 \
