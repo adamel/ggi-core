@@ -360,7 +360,7 @@ ggiFPrintMode(FILE *s, const ggi_mode *m)
 {
 	char buf[256];
 	
-	ggiSPrintMode(buf, m);
+	ggiSNPrintMode(buf, sizeof(buf), m);
 
 	return fprintf(s, buf);
 }
