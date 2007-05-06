@@ -344,18 +344,6 @@ ggiSNPrintMode(char *s, size_t size, const ggi_mode *m)
 
 
 int
-ggiSPrintMode(char *s, const ggi_mode *m)
-{
-	char buf[256];
-	
-	ggiSNPrintMode(buf, sizeof(buf), m);
-	strcpy(s, buf);
-
-	return 0;
-}
-
-
-int
 ggiFPrintMode(FILE *s, const ggi_mode *m)
 {
 	char buf[256];
