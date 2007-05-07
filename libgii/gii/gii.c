@@ -177,7 +177,7 @@ _giiAddEvent(struct gii_ev_queue *qp, gii_event *ev)
 			   at 0, but head == tail means an empty buffer).
 			*/
 			if (qp->tail == 0) {
-				DPRINT_EVENTS("! event queue overflow\n");
+				DPRINT_EVENTS("! event queue overflow (threshold)\n");
 				return GGI_EEVOVERFLOW;
 			}
 		}
