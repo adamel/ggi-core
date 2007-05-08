@@ -177,6 +177,11 @@ typedef struct ggi_x_priv {
 	/* These are here to support early setting of window titles
 	 */
 	const char *windowtitle,*icontitle;
+	
+	/* Remember the y offset of the window when pageflipping.
+	 * Needed for translating mouse events
+	 */
+	int pf_offset;
 
 } ggi_x_priv;
 

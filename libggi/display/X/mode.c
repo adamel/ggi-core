@@ -728,6 +728,9 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 	/* ggiOpen will dirty the whole screen for us by calling fillscreen */
 	priv->dirtytl.x = 1;
 	priv->dirtybr.x = 0;
+	
+	/* Reset displayed frame offset to 0 */
+	priv->pf_offset = 0;
 
 	if (priv->opmansync)
 		MANSYNC_cont(vis);
