@@ -95,4 +95,9 @@ struct gii_xwin_cmddata_focus {
 	int has_focus;
 };
 
+#define GII_CMDCODE_SET_PAGE_OFFSET	(0x100 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_set_page_offset {
+	int yoffset;
+};
+
 #endif /* _GGI_INPUT_XWIN_H */

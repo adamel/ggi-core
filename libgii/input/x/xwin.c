@@ -78,6 +78,7 @@ typedef struct {
 
 	struct gg_observer *observer;
 	int	exit_on_delete_window;
+	int	yoffset;
 } xwin_priv;
 
 #define XWIN_PRIV(src)	((xwin_priv*)((src)->priv))
@@ -138,6 +139,13 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 			gii_event *evptr = data;
 			evptr->any.origin=src->origin;
 			giiPostEvent(src, evptr);
+		}
+		break;
+	case GII_CMDCODE_SET_PAGE_OFFSET: 
+		{
+			struct gii_xwin_cmddata_set_page_offset *spoparm;
+			spoparm = (struct gii_xwin_cmddata_set_page_offset *)data;
+			priv->yoffset=spoparm->yoffset;
 		}
 		break;
 
@@ -213,8 +221,8 @@ static inline void update_winparam(xwin_priv *priv)
 		priv->width = w;
 		priv->height = h / priv->frames;
 		priv->oldx = w/2;
-		/* XXX FIXME - this logic is broken for multiple frames */
-		priv->oldy = h/2;
+		/* XXX CHECKME is that correct? */
+		priv->oldy = h/2 + priv->yoffset;
 	}
 	if (priv->xim) {
 		XDestroyIC(priv->xic);
@@ -246,7 +254,6 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 	gii_event releasecache;
 	Time      releasetime = 0;
 	int       havecached = 0;
-	int	  winheight = -1;
 	
 	DPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", src);
 
@@ -466,20 +473,15 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 					giiev.any.type = evPtrRelative;
 					/* rc |= emPtrRelative; */
 				} else {
-					unsigned int dummy;
-					Window dummywin;
-					if (winheight==-1) {
-						XGetGeometry(priv->disp, priv->win,
-							&dummywin,
-							(int *)&dummy, &winheight,
-							&dummy, &dummy,
-							&dummy, &dummy);
-						DPRINT_EVENTS("GII_xwin_eventpoll(%p) XGetGeometry\n", src);
+					xev.xmotion.y-=priv->yoffset;
+#if DEBUG_FRAME_SYNC_WITH_GII
+					/* Fixme, in some rare cases, events are queued between changing yoffset
+					 * and reading them. Any ideas?
+					 */
+					if (xev.xmotion.y<0||xev.xmotion.y>=priv->height) {
+						fprintf(stderr,"FIXME: %d %d at yoffset=%d ph=%d\n",xev.xmotion.x,xev.xmotion.y,priv->yoffset,priv->height);
 					}
-					while (winheight <= -priv->height) {
-						winheight += priv->height;
-						xev.xmotion.y -= priv->height;
-					}
+#endif
 					giiev.any.type = evPtrAbsolute;
 					/* rc |= emPtrAbsolute; */
 				}
@@ -777,6 +779,7 @@ GII_xwin_init(struct gii_source *src,
 	priv->unlockarg		= xwinarg->unlockarg;
 	priv->exit_on_delete_window = 1;
 	priv->frames            = 1;
+	priv->yoffset		= 0;
 
 	memset(priv->key_vector,0,sizeof(priv->key_vector));
 
