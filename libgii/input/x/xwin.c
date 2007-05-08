@@ -246,6 +246,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 	gii_event releasecache;
 	Time      releasetime = 0;
 	int       havecached = 0;
+	int	  winheight = -1;
 	
 	DPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", src);
 
@@ -257,6 +258,8 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 		gii_event giiev;
 		unsigned int keycode;
 		
+		DPRINT_EVENTS("GII_xwin_eventpoll(%p) handling %d events\n", src, n);
+
 		n--;
 
 		XNextEvent(priv->disp, &xev);
@@ -465,14 +468,16 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				} else {
 					unsigned int dummy;
 					Window dummywin;
-					int h;
-					XGetGeometry(priv->disp, priv->win,
-						&dummywin,
-						(int *)&dummy, &h,
-						&dummy, &dummy,
-						&dummy, &dummy);
-					while (h <= -priv->height) {
-						h += priv->height;
+					if (winheight==-1) {
+						XGetGeometry(priv->disp, priv->win,
+							&dummywin,
+							(int *)&dummy, &winheight,
+							&dummy, &dummy,
+							&dummy, &dummy);
+						DPRINT_EVENTS("GII_xwin_eventpoll(%p) XGetGeometry\n", src);
+					}
+					while (winheight <= -priv->height) {
+						winheight += priv->height;
 						xev.xmotion.y -= priv->height;
 					}
 					giiev.any.type = evPtrAbsolute;
