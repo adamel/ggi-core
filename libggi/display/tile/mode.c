@@ -428,6 +428,12 @@ int GGI_tile_checkmode(struct ggi_visual *vis,ggi_mode *tm)
 	if (tm->frames == GGI_AUTO)
 		tm->frames = 1;
 
+	if (GT_SUBSCHEME(tm->graphtype) & GT_SUB_PACKED_GETPUT) {
+		err = GGI_ENOMATCH;
+		GT_SETSUBSCHEME(tm->graphtype,
+			GT_SUBSCHEME(tm->graphtype) & ~GT_SUB_PACKED_GETPUT);
+	}
+
 	tm->size.x = tm->size.y = GGI_AUTO;
 
 	i = 0;
