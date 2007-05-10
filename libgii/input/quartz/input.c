@@ -68,12 +68,12 @@ static int update_winparam(struct gii_source *src)
 }	/* update_winparam */
 
 
-static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
+static int _gii_quartz_controller(void *arg, uint32_t ctl, void *data)
 {
 	struct gii_source *src = arg;
 	quartz_priv *priv = QUARTZ_PRIV(src);
 
-	if ((flag & GII_CMDCODE_QZSETPARAM) == GII_CMDCODE_QZSETPARAM) {
+	if ((ctl & GII_CMDCODE_QZSETPARAM) == GII_CMDCODE_QZSETPARAM) {
 		struct gii_quartz_cmddata_setparam param;
 		Rect contentRect, winRect;
 		DPRINT_MISC("received setparam event\n");
@@ -89,11 +89,17 @@ static int _gii_quartz_controller(void *arg, uint32_t flag, void *data)
 		update_winparam(src);
 	}
 
-	if (flag & GII_CMDCODE_RESIZE) {
+	if (ctl == GII_CMDCODE_RESIZE) {
 		DPRINT_MISC("received resize event\n");
 	}
 
-	return 0;	
+	if (ctl == GII_CMDCODE_INJECT_EVENT) {
+		gii_event *ev = data;
+		ev->any.origin = src->origin;
+		giiPostEvent(src, ev);
+	}
+
+	return 0;
 }
 
 
