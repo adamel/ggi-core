@@ -294,22 +294,6 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 			} while (0);
 			break;
 
-		case kEventWindowClosed:
-			do {
-				struct gii_quartz_cmddata_winclose param;
-
-				DPRINT_EVENTS("Received kEventClassWindow::kEventWindowClosed\n");
-
-				GetEventParameter(event,
-					kEventParamDirectObject, typeWindowRef,
-					NULL, sizeof(WindowRef), NULL,
-					&param.theWindow);
-
-				ggBroadcast(src->instance.channel,
-					GII_CMDCODE_QZWINCLOSED, &param);
-			} while (0);
-			break;
-
 		case kEventWindowBoundsChanging:
 		case kEventWindowBoundsChanged:
 			do {

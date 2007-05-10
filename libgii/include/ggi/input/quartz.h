@@ -53,11 +53,8 @@ struct gii_quartz_cmddata_setparam {
 
 /* GII_CMDCODE_QZWINCLOSE: User clicked on window close, but
  *     but application has chance to react on this.
- * GII_CMDCODE_QZWINCLOSED: Window is going to be closed
- *     unconditionally.
  */
 #define GII_CMDCODE_QZWINCLOSE		(0x08 | GII_CMDFLAG_PRIVATE)
-#define GII_CMDCODE_QZWINCLOSED		(0x09 | GII_CMDFLAG_PRIVATE)
 struct gii_quartz_cmddata_winclose {
 	WindowRef theWindow;
 };
