@@ -92,6 +92,14 @@ GGAPIFUNC int
 vsnprintf(char *str, size_t count, const char *fmt, va_list args);
 #endif
 
+@REPLACE_GAI_STRERROR@
+
+#ifdef _GG_REPLACE_GAI_STRERROR
+#define gai_strerror _gg_gai_strerror
+GGAPIFUNC const char *
+gai_strerror(int error);
+#endif
+
 @REPLACE_STRLCPY@
 @REPLACE_STRLCAT@
 
@@ -100,5 +108,6 @@ vsnprintf(char *str, size_t count, const char *fmt, va_list args);
 
 @REPLACE_POPEN@
 @REPLACE_PCLOSE@
+
 
 #endif /* _GGI_INTERNAL_GG_REPLACE_H */
