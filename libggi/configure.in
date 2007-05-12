@@ -587,6 +587,7 @@ AC_CHECK_LIB(socket, connect,
   )
 )
 
+GGI_FUNC_GETADDRINFO
 
 if test "x$ac_cv_func_gethostbyname" = "xno"; then
   AC_CHECK_LIB(c, gethostbyname, ,
