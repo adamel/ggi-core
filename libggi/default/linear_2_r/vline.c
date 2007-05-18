@@ -133,7 +133,7 @@ GGI_lin2r_packed_getvline(struct ggi_visual *vis,
 	if (y < 0) {
 		height -= -y;
 		buff += -y >> 2;
-		shift = 6 - (((y - 1) & 3) << 1);
+		shift = (-y & 3) << 1;
 		y = 0;
 	}
 	if (y + height > LIBGGI_VIRTY(vis))
