@@ -8,7 +8,7 @@
    Copyright (C) 1998 Jim Ursetto	[jim.ursetto@ggi-project.org]
    Copyright (C) 1998 Andrew Apted	[andrew.apted@ggi-project.org]
    Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
-   Copyright (C) 2005 Eric Faurot	[eric.faurot@gmail.com]
+   Copyright (C) 2005,2007 Eric Faurot	[eric.faurot@gmail.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -155,107 +155,18 @@ _giiEvTimestamp(gii_event *ev)
 }
 
 /*
-******************************************************************************
-**  EvQueue mechanisms
-******************************************************************************
-*/
-
-/* Add event to a queue
- */
-static inline int
-_giiAddEvent(struct gii_ev_queue *qp, gii_event *ev)
-{
-	if (qp->head < qp->tail) {
-		if ((unsigned)(qp->tail - qp->head - 1) < ev->size) {
-			DPRINT_EVENTS("! event queue overflow\n");
-			return GGI_EEVOVERFLOW;
-		}
-	} else if (qp->head > qp->tail) {
-		if ((qp->head + ev->size) > GII_Q_THRESHOLD) {
-			/* Event crosses threshold, thus we need space
-			   at start of buffer to put head (tail may be
-			   at 0, but head == tail means an empty buffer).
-			*/
-			if (qp->tail == 0) {
-				DPRINT_EVENTS("! event queue overflow (threshold)\n");
-				return GGI_EEVOVERFLOW;
-			}
-		}
-	}
-	
-	/* Add the event, and mark that we've seen it.. */
-	memcpy(qp->buf + qp->head, ev, ev->size);
-	
-	qp->count++;
-	qp->head += ev->size;
-	
-	if (qp->head > GII_Q_THRESHOLD)
-		qp->head = 0;
-	
-	return GGI_OK;
-}
-
-/* Peek at event at tail of queue
- * WARNING: The returned pointer may be misaligned.
- *   Use it in conjunction with memcpy(3) to ensure
- *   aligned memory access.
- *   Some platforms (i.e. NetBSD/sparc64) rely on this.
- */
-static inline gii_event *
-_giiPeekEvent(struct gii_ev_queue *qp)
-{
-	return (gii_event*)(qp->buf + qp->tail);
-}
-
-/* Delete event at tail of queue
- */
-static inline void
-_giiDeleteEvent(struct gii_ev_queue *qp)
-{
-	qp->count--;
-	qp->tail += qp->buf[qp->tail];
-	
-	if (qp->tail > GII_Q_THRESHOLD) {
-		qp->tail = 0;
-	}
-}	
-
-/* Get event at tail of queue
- */
-static inline void
-_giiGetEvent(struct gii_ev_queue *qp, gii_event *ev)
-{
-	uint8_t size = qp->buf[qp->tail];
-	
-	/* Pull event out of queue.. */
-	memcpy(ev, qp->buf + qp->tail, size);
-	
-	qp->count--;
-	qp->tail += size;
-	
-	if (qp->tail > GII_Q_THRESHOLD) {
-		qp->tail = 0;
-	}
-}
-
-/* Put an event on an input.
+ * Queue an event on an input.  The event is first passed through all filters
+ * registered on this input.
  */
 static int
-_giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
+_giiQueueEvent(struct gii_input *inp, gii_event *ev)
 {
-	struct gii_ev_queue *qp;
 	struct gii_source *src;
-	int ret;
 	
-	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p)\n", inp, ev);
-	
-	/* Check if type is in range */
-	if (ev->any.type >= evLast) {
-		DPRINT_EVENTS("! bad event type: 0x%x\n", ev->any.type );
-		return GGI_EARGINVAL;
-	}
-	
-	/* Tell all the filters */
+	DPRINT_EVENTS("_giiQueueEvent(%p, %p)\n", inp, ev);
+
+	LIB_ASSERT(ev->any.type < evLast, "! bad event type");
+
 	input_FOREACH_SOURCE(inp, src)
 		if (src->ops.filter)
 			/*  the source is not allowed to close the input
@@ -269,126 +180,26 @@ _giiEvQueueAdd(struct gii_input *inp, gii_event *ev)
 				return GGI_OK;
 			}
 	
-	if (_gii_threadsafe)
-		ggLock(inp->queue.mutex);
-	
-	if (inp->queue.queues[ev->any.type])
-		qp = inp->queue.queues[ev->any.type];
-	else {
-		if ((qp = calloc(1, sizeof(*qp))) == NULL) {
-			DPRINT_EVENTS("! cannot allocate event queue.\n");
-			if (_gii_threadsafe)
-				ggUnlock(inp->queue.mutex);
-			return GGI_ENOMEM;
-		}
-		inp->queue.queues[ev->any.type] = qp;
-	}
-	
-	DPRINT_EVENTS("- adding event type %d, size %d at pos %d\n",
-		      ev->any.type, ev->size, qp->count);
-	
-	ret = _giiAddEvent(qp, ev);
-	if (ret != 0) {
-		if (_gii_threadsafe)
-			ggUnlock(inp->queue.mutex);
-		return ret;
-	}
-	
-	inp->queue.seen |= (1 << ev->any.type);
-	
-	if (_gii_threadsafe) {
-		/* Notify any other threads which may be blocking on
-		   this input */
-		/* _giiAsyncNotify(inp); */
-		ggUnlock(inp->queue.mutex);
-	}
-	
-	return GGI_OK;
+	return _giiEvQueuePush(inp->queue, ev);
 }
 
-/* Release an event from the queue set. Select the earliest one.
+/*
+ * Retreive an event from the input. Select the earliest one.
  * Returns event-size. 0 = fail.
  */
 static int
-_giiEvQueueRelease(struct gii_input *inp,
-		   gii_event *ev,
-		   gii_event_mask mask)
+_giiPickEvent(struct gii_input *inp, gii_event *ev, gii_event_mask mask)
 {
-	struct gii_ev_queue *qp = NULL;
-	gii_event_mask evm;
-	struct timeval t_min;
-	int queue;
-	
-	DPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x)\n", inp, ev, mask);
-	
-	if (_gii_threadsafe)
-		ggLock(inp->queue.mutex);
-	
-	evm = mask & inp->queue.seen;
-	
-	/* Got nothing.. */
-	if (evm == 0) {
-		if (_gii_threadsafe)
-			ggUnlock(inp->queue.mutex);
-		return 0;
-	}
-	
-	/* Max timestamp.. */
-	t_min.tv_sec  = 0x7FFFFFFF;
-	t_min.tv_usec = 0x7FFFFFFF;
-	
-	/* Get the specified event out of the queue.  If the user asks
-	 * for more than one event type, return the one that has been
-	 * waiting the longest.
-	 */
-	for (queue=0; queue < evLast; queue++) {
-		struct gii_ev_queue *qp_tmp;
+	DPRINT_EVENTS("_giiPickEvent(%p, %p, 0x%x)\n", inp, ev, mask);
 		
-		DPRINT2_EVENTS("- queue = %p, queue->queues = %p, "
-			       "queue->queues[queue] = %p\n",
-			       inp->queue, inp->queue.queues,
-			       inp->queue.queues[queue]);
-		qp_tmp = inp->queue.queues[queue];
-		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
-			uint8_t *e_tmp = (uint8_t *)_giiPeekEvent(qp_tmp);
-			struct timeval t_tmp;
-			
-			/* Assure aligned memory access. Some platforms
-			 * (i.e. NetBSD/sparc64) rely on this.
-			 */
-			memcpy(&t_tmp,
-			       e_tmp + ((int)&(((gii_event*)0)->any.time)),
-			       sizeof(struct timeval));
-			
-			if (t_tmp.tv_sec < t_min.tv_sec || 
-			    (t_tmp.tv_sec == t_min.tv_sec &&
-                             t_tmp.tv_usec < t_min.tv_usec)) {
-				DPRINT2_EVENTS("- plausible found.\n");
-				qp = qp_tmp;
-				t_min = t_tmp;
-			}
-		}
-	}
-	
-	/* Shouldn't happen.. */
-	LIB_ASSERT(qp != NULL, "! Arrgghh!! Nothing plausible");
-	if (qp == NULL) {
-		if (_gii_threadsafe)
-			ggUnlock(inp->queue.mutex);
+	if (_giiEvQueuePickFirst(inp->queue, ev, mask) != GGI_OK) {
+		DPRINT_EVENTS("- no event queued for mask 0x%x\n", mask);
 		return 0;
 	}
 	
-	_giiGetEvent(qp, ev);
-	
-	if (qp->count == 0)
-		inp->queue.seen &= ~(1 << ev->any.type);
-	
-	if (_gii_threadsafe)
-		ggUnlock(inp->queue.mutex);
-	
-	DPRINT_EVENTS("- retrieved event type %d, size %d.\n", 
-		      ev->any.type, ev->size);
-	
+	DPRINT_EVENTS("- retrieved event type %d, size %d.\n",
+	    ev->any.type, ev->size);
+
 	return ev->size;
 }
 
@@ -421,7 +232,7 @@ _giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
 	dinfo = (struct gii_cmddata_devinfo *) ev.cmd.data;
 	*dinfo = *dev->devinfo;
 #undef EVSIZE	
-	return _giiEvQueueAdd(src->impl.inp, &ev);
+	return _giiQueueEvent(src->impl.inp, &ev);
 }
 
 /* Default valuator sender
@@ -455,7 +266,7 @@ _giiStdSendValEvent(struct gii_source *src,
 	
 	*VI = vi[val];
 	
-	return _giiEvQueueAdd(src->impl.inp, &ev);
+	return _giiQueueEvent(src->impl.inp, &ev);
 }
 
 /*
@@ -511,13 +322,7 @@ void
 giiEventBlank(gii_event *ev, size_t size)
 {
 	memset(ev, 0, size);
-	
-	/*
-	ev->any.error  = 0;
-	ev->any.origin = GII_EV_ORIGIN_NONE;
-	ev->any.target = GII_EV_TARGET_ALL;
-	*/
-	
+	ev->any.size = size;
 	_giiEvTimestamp(ev);
 }
 
@@ -629,7 +434,7 @@ giiPostEvent(struct gii_source *src, gii_event *ev)
 		return GGI_EARGINVAL;
 	}
 	
-	return _giiEvQueueAdd(src->impl.inp, ev);
+	return _giiQueueEvent(src->impl.inp, ev);
 }
 
 int
@@ -773,27 +578,15 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 int
 giiEventsQueued(gii_input stem, gii_event_mask mask)
 {
-	int count = 0;
-	int i;
 	struct gii_input *inp;
 	
 	DPRINT_EVENTS("giiEventsQueued(%p, 0x%x)\n", stem, mask);
 	
 	inp = GII_INPUT(stem);
 	
-	if (_gii_threadsafe)
-		ggLock(inp->queue.mutex);
-	
-	mask &= inp->queue.seen;
-	for (i = 0; mask; i++, mask >>= 1)
-		if ((mask & 1))
-			count += inp->queue.queues[i]->count;
-	
-	if (_gii_threadsafe)
-		ggUnlock(inp->queue.mutex);
-	
-	return count;
+	return _giiEvQueueCount(inp->queue, mask);
 }
+
 
 gii_event_mask
 giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
@@ -805,13 +598,13 @@ giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
 	
 	inp = GII_INPUT(stem);
 	
-	if ((tmpmask = (mask & inp->queue.seen)))
+	if ((tmpmask = _giiEvQueueMask(inp->queue, mask)))
 		return tmpmask;
 
 	for (;;) {
 		if (reactor->poll(inp, timeout) < 0)
 			return 0;
-		if ((tmpmask = (mask & inp->queue.seen)))
+		if ((tmpmask = _giiEvQueueMask(inp->queue, mask)))
 			break;
 		/* Nothing so far, should we wait longer? */
 		if (!timeout)
@@ -827,23 +620,23 @@ int
 giiEventRead(gii_input stem, gii_event *ev, gii_event_mask mask)
 {
 	struct gii_input  *inp;
+	int r;
 	
 	DPRINT_EVENTS("giiEventRead(%p, %p, 0x%x)\n", stem, ev, mask);
 	
 	inp = GII_INPUT(stem);
-	
-	if (! (mask & inp->queue.seen))
-		/*  block until an event comes in.  */
+
+	/* poll until we get an event */
+	while((r = _giiPickEvent(inp, ev, mask)) == 0)
 		giiEventPoll(stem, mask, NULL);
-	
-	return _giiEvQueueRelease(inp, ev, mask);
+
+	return r;
 }
 
 int
 giiSetEventMask(gii_input stem, gii_event_mask evm)
 {
 	struct gii_source *src;
-	int i;
 	struct gii_input  *inp;
 	
 	DPRINT_EVENTS("giiSetEventMask(%p, 0x%x)\n", stem, evm);
@@ -866,19 +659,7 @@ giiSetEventMask(gii_input stem, gii_event_mask evm)
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy
 	 */
-	if (_gii_threadsafe)
-		ggLock(inp->queue.mutex);
-	
-	for (i=0; i < evLast; i++)
-		if (((evm & (1 << i)) == 0) && inp->queue.queues[i]) {
-			inp->queue.queues[i]->head  = 0;
-			inp->queue.queues[i]->tail  = 0;
-			inp->queue.queues[i]->count = 0;
-			inp->queue.seen&=~(1 << i);	/* Not seen ! */
-		}
-	
-	if (_gii_threadsafe)
-		ggUnlock(inp->queue.mutex);
+	_giiEvQueueDrop(inp->queue, ~evm);
 	
 	return GGI_OK;
 }
@@ -911,7 +692,7 @@ giiEventSend(gii_input stem, gii_event *ev)
 	ev->any.origin = GII_EV_ORIGIN_SENDEVENT;
 	
 	if (ev->any.target == GII_EV_TARGET_QUEUE)
-		return _giiEvQueueAdd(inp, ev);
+		return _giiQueueEvent(inp, ev);
 	
 	/* XXX Intercept protocol events (handled by libgii)) like devinfo requests etc.
 	 * only other events are passed to the sources.
@@ -1325,25 +1106,23 @@ gii_attach(struct gg_api* api, struct gg_stem *stem)
 
 	LIB_ASSERT(api == libgii, "API mismatch!");
 	
+	err = GGI_ENOMEM;
 	if((inp = calloc(1, sizeof(struct gii_input))) == NULL) {
 		DPRINT_CORE("! could not allocate input struct.\n");
-		return GGI_ENOMEM;
+		goto fail;
 	}
-	
-	GII_PRIV(stem) = inp;
 	
 	input_INIT_SOURCES(inp);
 	
-	if ((inp->queue.mutex = ggLockCreate()) == NULL) {
-		DPRINT_CORE("! could not create input queue mutex.\n");
-		return GGI_EUNKNOWN;
+	inp->queue = _giiEvQueueNew();
+	if(!inp->queue) {
+		DPRINT_CORE("! could not allocate input queue.\n");
+		goto fail;
 	}
 	
 	if ((err = reactor->init(inp)) != GGI_OK) {
 		DPRINT_CORE("! could not install reactor on input.\n");
-		if (inp->queue.mutex)
-			ggLockDestroy(inp->queue.mutex);
-		return err;
+		goto fail;
 	}
 	
 	/* By default, we listen to all events */
@@ -1352,8 +1131,17 @@ gii_attach(struct gg_api* api, struct gg_stem *stem)
 	
 	if (_gii_threadsafe)
 		inp->mutex = ggLockCreate();
-	
+
+	GII_PRIV(stem) = inp;
+
 	return GGI_OK;
+ fail:
+	if(inp) {
+		if(inp->queue)
+			_giiEvQueueDel(inp->queue);
+		free(inp);
+	}
+	return err;
 	/* gcc warning */
 	api = NULL;
 }
@@ -1363,7 +1151,6 @@ static void
 gii_detach(struct gg_api* api, struct gg_stem *stem)
 {
 	struct gii_input *inp;
-	int queue;
 
 	LIB_ASSERT(api == libgii, "API mismatch!");
 	
@@ -1372,15 +1159,9 @@ gii_detach(struct gg_api* api, struct gg_stem *stem)
 	/* close all sources */
 	giiClose(stem, GII_EV_TARGET_ALL);
 	
-	/* destroy all queues */
-	for (queue = 0; queue < evLast; queue++)
-		if (inp->queue.queues[queue])
-			free(inp->queue.queues[queue]);
-	
-	/* destroy queue lock */
-	if (inp->queue.mutex)
-		ggLockDestroy(inp->queue.mutex);
-	
+	/* destroy queue */
+	_giiEvQueueDel(inp->queue);
+			
 	/* destroy reactor */
 	reactor->exit(inp);
 	

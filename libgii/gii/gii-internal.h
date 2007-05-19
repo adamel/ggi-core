@@ -48,36 +48,13 @@
 
 #define GII_IS_SAME_SOURCE(a,b) ((a&GII_SOURCEMASK) == (b&GII_SOURCEMASK))
 
-#define GII_QUEUE_SIZE      8192
-#define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - (int)sizeof(gii_event) - 1)
-
-/* The threshold the point where events wrap back to the start of the
- * buffer.  Events are stored in the buffer in whole; they do not get
- * split in half at the end of the buffer.  Instead, the event that
- * crosses the threshold will physically be the last, and the next event
- * has offset 0 in the buffer.
- *
- * Corollary: head is always <= Q_THRESHOLD.
- */
-struct gii_ev_queue {
-	int     count;	/* number of events in the buffer */
-	int     head;	/* offset into buf[] where next event is put */
-	int     tail;	/* offset into buf[] of last event */
-	uint8_t buf[GII_QUEUE_SIZE];
-};
-
-struct gii_ev_queue_set {
-	gii_event_mask	    seen;
-	struct gii_ev_queue *queues[evLast];
-	void		    *mutex;
-};
-
 /*
 ************************************************************************
 **  Internal input implementation
 ************************************************************************
 */
 
+struct gii_evqueue;
 struct gii_input;
 struct gii_source;
 union  gii_nerve;
@@ -89,12 +66,12 @@ GG_LIST_HEAD(gii_sources, gii_source);
  *  generate events and post them on the queue.
  */
 struct gii_input {
-	void                   *mutex;     /* lock for this input    */
-	struct gii_ev_queue_set	queue;     /* event queue            */
-	gii_event_mask          reqmask;   /* desired events         */
-	gii_event_mask          canmask;   /* possible events        */
-	struct gii_sources      sources;   /* list of opened sources */
-	void *                  reactor;   /* reactor specific data  */
+	void                 *mutex;    /* lock for this input    */
+	struct gii_evqueue   *queue;    /* event queue            */
+	gii_event_mask       reqmask;   /* desired events         */
+	gii_event_mask       canmask;   /* possible events        */
+	struct gii_sources   sources;   /* list of opened sources */
+	void *               reactor;   /* reactor specific data  */
 };
 
 #define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
@@ -160,6 +137,14 @@ void _giiInitBuiltins(void);
 void _giiExitBuiltins(void);
 
 int giiCloseSource(struct gii_source *);
+
+struct gii_evqueue * _giiEvQueueNew(void);
+void _giiEvQueueDel(struct gii_evqueue *);
+int _giiEvQueuePush(struct gii_evqueue *, gii_event *);
+int _giiEvQueuePickFirst(struct gii_evqueue *, gii_event *, gii_event_mask);
+int _giiEvQueueCount(struct gii_evqueue *, gii_event_mask);
+gii_event_mask _giiEvQueueMask(struct gii_evqueue *, gii_event_mask);
+int _giiEvQueueDrop(struct gii_evqueue *, gii_event_mask);
 
 /*
 ************************************************************************
