@@ -37,7 +37,7 @@ struct _queued_event {
 
 struct gii_evqueue {
 	GG_TAILQ_HEAD(, _queued_event) events;
-	int count[evLast - 1];
+	int count[evLast];
 	gii_event_mask seen;
 };
 
@@ -68,7 +68,6 @@ event_new(void)
 		GG_TAILQ_REMOVE(evpool, e, l);
 	else
 		e = calloc(1, sizeof(*e));
-	
 	return e;
 }
 
@@ -132,12 +131,13 @@ _giiEvQueuePickFirst(struct gii_evqueue *q, gii_event *ev, gii_event_mask m)
 	
 	if (m & q->seen)
 		GG_TAILQ_FOREACH(e, &q->events, l)
-			if (1 << e->ev.any.type & m) {
+			if ((1 << e->ev.any.type) & m) {
 				GG_TAILQ_REMOVE(&q->events, e, l);
 				memmove(ev, &e->ev, e->ev.any.size);
 				if( --q->count[ev->any.type] == 0)
 					q->seen &=  ~(1 << ev->any.type);
 				event_del(e);
+				
 				return GGI_OK;
 			}
 		
@@ -149,12 +149,9 @@ _giiEvQueueCount(struct gii_evqueue *q, gii_event_mask m)
 {
 	int n, i;
 
-	n = i =0;
-	while(m) {
-		if (m & 0x1)
+	for(n=0, i=0; i < evLast; i++) {
+		if (m & (1 << i))
 			n += q->count[i];
-		i++;
-		m >>= 1;
 	}
 
 	return n;
@@ -178,7 +175,7 @@ _giiEvQueueDrop(struct gii_evqueue *q, gii_event_mask m)
 		e = GG_TAILQ_FIRST(&q->events);
 		do {
 			n = GG_TAILQ_NEXT(e, l);
-			if (1 << e->ev.any.type & m) {
+			if ((1 << e->ev.any.type) & m) {
 				GG_TAILQ_REMOVE(&q->events, e, l);
 				if( --q->count[e->ev.any.type] == 0)
 					q->seen &=  ~(1 << e->ev.any.type);
