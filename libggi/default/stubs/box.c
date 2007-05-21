@@ -110,6 +110,14 @@ int GGI_stubs_getbox(struct ggi_visual *vis, int x, int y, int w, int h, void *b
 		rowadd = w * GT_ByPP(LIBGGI_GT(vis));
 	}
 
+	if (y < 0) {
+		dest += -y * rowadd;
+		h += y;
+		y = 0;
+	}
+	if (y + h > LIBGGI_VIRTY(vis))
+		h = LIBGGI_VIRTY(vis) - y;
+
 	for (; h > 0; h--, y++, dest += rowadd) {
 		_ggiGetHLine(vis, x, y, w, dest);
 	}
