@@ -76,7 +76,7 @@ GGI_lin1r_unpacked_putvline(struct ggi_visual *vis,
 	const uint8_t *buff = (const uint8_t *)buffer;
 	int sw, i, bm;
 
-	LIBGGICLIP_XYH_BUFMOD(vis, x, y, height, buff, >> 3);
+	LIBGGICLIP_XYH_BUFMOD(vis, x, y, height, buff, *1);
 	PREPARE_FB(vis);
 
 	bm = 1 << (x & 7);
