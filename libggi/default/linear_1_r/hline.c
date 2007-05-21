@@ -206,6 +206,18 @@ GGI_lin1r_unpacked_gethline(struct ggi_visual *vis,
 	int i;
 	uint8_t bm;
 
+	if (y < 0 || y >= LIBGGI_VIRTY(vis))
+		return 0;
+	if (x < 0) {
+		w -= -x;
+		buff += -x;
+		x = 0;
+	}
+	if (x + w > LIBGGI_VIRTX(vis))
+		w = LIBGGI_VIRTX(vis) - x;
+	if (w <= 0)
+		return 0;
+
 	PREPARE_FB(vis);
 
 	adr = (uint8_t *)LIBGGI_CURREAD(vis) +
