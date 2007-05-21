@@ -255,7 +255,7 @@ static void testcase1(const char *desc)
 	ggDelStem(vis);
 	ggExit();
 
-	if (err) printfailure("One of the HLine tests returned unexpected results.");
+	if (err) printfailure("One of the HLine tests returned unexpected results.\n");
 	else printsuccess();
 	return;
 }
@@ -397,7 +397,7 @@ static void testcase2(const char *desc)
 	ggDelStem(vis);
 	ggExit();
 
-	if (err) printfailure("One of the VLine tests returned unexpected results.");
+	if (err) printfailure("One of the VLine tests returned unexpected results.\n");
 	else printsuccess();
 	return;
 }
