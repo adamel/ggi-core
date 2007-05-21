@@ -93,7 +93,7 @@ GGI_lin1_unpacked_puthline(struct ggi_visual *vis,
 	int i;
 	uint8_t bm;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buff, >> 3);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buff, *1);
 	PREPARE_FB(vis);
 
 	adr = (uint8_t *)LIBGGI_CURWRITE(vis) +
