@@ -99,8 +99,6 @@ dnl font-lock-mode prettyfier '
 dnl ========================================================================
 dnl Checks for libraries.
 
-GGI_FUNC_GETADDRINFO
-
 dnl Replace `main' with a function in -lICE:
 dnl AC_CHECK_LIB(ICE, main)
 dnl Replace `main' with a function in -lSM:
@@ -329,7 +327,7 @@ AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	popen pclose	\
 	)
 
-AC_REPLACE_FUNCS(strtoul getopt)
+AC_REPLACE_FUNCS(strtoul getopt gai_strerror)
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -520,6 +518,14 @@ if test "x$ac_cv_func_strtoul" != "xyes"; then
 	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
+fi
+
+if test "x$ac_cv_func_gai_strerror" != "xyes"; then
+	AC_SUBST(REPLACE_GAI_STRERROR, ["#define _GG_REPLACE_STRERROR"])
+	echo _gg_gai_strerror >> gg/EXPSYMS
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_GAI_STRERROR, ["/* using system gai_strerror */"])
 fi
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
