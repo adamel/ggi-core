@@ -520,14 +520,6 @@ else
 	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
 fi
 
-if test "x$ac_cv_func_gai_strerror" != "xyes"; then
-	AC_SUBST(REPLACE_GAI_STRERROR, ["#define _GG_REPLACE_STRERROR"])
-	echo _gg_gai_strerror >> gg/EXPSYMS
-	gg_link_with_replace=yes
-else
-	AC_SUBST(REPLACE_GAI_STRERROR, ["/* using system gai_strerror */"])
-fi
-
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
 	echo _gg_getopt   >> gg/EXPSYMS
