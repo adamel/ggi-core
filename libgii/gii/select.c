@@ -282,8 +282,9 @@ new_tick(struct gii_source *src, uint32_t *nrv, unsigned int freq)
  *  Count all exhausted timers and add the associated sources to the given poll list.
  *  The timers reactions are deleted. Returns the number of exhausted timers.
  */
+GG_LIST_HEAD(gii_sources, gii_source);
 static inline int
-check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval *now)
+check_timers(struct gii_input* inp, struct gii_sources *to_poll, struct timeval *now)
 {
 	struct gii_reaction *rea, *tmp;
 	struct timeval tv;

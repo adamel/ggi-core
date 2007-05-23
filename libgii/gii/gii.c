@@ -39,6 +39,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gg-api.h>
+#include <ggi/internal/gii-evqueue.h>
 #include <ggi/internal/gii_debug.h>
 
 #include <stdio.h>
@@ -55,6 +56,13 @@
 #include <signal.h>
 #endif
 
+#define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
+#define input_FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
+#define input_NEXT_SOURCE(inp,v)    GG_LIST_NEXT(v,impl.le0)
+#define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl.le0)
+#define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.le0)
+#define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl.le0)
+
 /*
 ******************************************************************************
 **  Static variables
@@ -64,8 +72,6 @@
 static struct gii_reactor * reactor = NULL;
 
 static uint32_t _origins          = GII_MAXDEVICES; /* next available */
-static int      _gii_threadsafe   = 0; /* XXX always 0 for now. */
-
 
 static ggfunc_api_op_init gii_init;
 static ggfunc_api_op_exit gii_exit;
@@ -1129,9 +1135,6 @@ gii_attach(struct gg_api* api, struct gg_stem *stem)
 	inp->canmask = emNothing;
 	inp->reqmask = emAll;
 	
-	if (_gii_threadsafe)
-		inp->mutex = ggLockCreate();
-
 	GII_PRIV(stem) = inp;
 
 	return GGI_OK;
@@ -1164,10 +1167,6 @@ gii_detach(struct gg_api* api, struct gg_stem *stem)
 			
 	/* destroy reactor */
 	reactor->exit(inp);
-	
-	/* destroy input lock */
-	if (inp->mutex) 
-		ggLockDestroy(inp->mutex);
 	
 	free(inp);
 	

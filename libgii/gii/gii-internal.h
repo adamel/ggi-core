@@ -33,6 +33,7 @@
 #include <ggi/gg-api.h>
 #include <ggi/gg-queue.h>
 #include <ggi/gii-events.h>
+#include <ggi/internal/gii-input.h>
 
 /*
 ************************************************************************
@@ -48,38 +49,8 @@
 
 #define GII_IS_SAME_SOURCE(a,b) ((a&GII_SOURCEMASK) == (b&GII_SOURCEMASK))
 
-/*
-************************************************************************
-**  Internal input implementation
-************************************************************************
-*/
 
-struct gii_evqueue;
-struct gii_input;
-struct gii_source;
-union  gii_nerve;
-
-GG_LIST_HEAD(gii_sources, gii_source);
-
-/*  An input holds a queue of events, organized per event type.
- *  It also holds a doubly linked list of underlying sources that
- *  generate events and post them on the queue.
- */
-struct gii_input {
-	void                 *mutex;    /* lock for this input    */
-	struct gii_evqueue   *queue;    /* event queue            */
-	gii_event_mask       reqmask;   /* desired events         */
-	gii_event_mask       canmask;   /* possible events        */
-	struct gii_sources   sources;   /* list of opened sources */
-	void *               reactor;   /* reactor specific data  */
-};
-
-#define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
-#define input_FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
-#define input_NEXT_SOURCE(inp,v)    GG_LIST_NEXT(v,impl.le0)
-#define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl.le0)
-#define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.le0)
-#define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl.le0)
+union gii_nerve;
 
 /*
 ************************************************************************
@@ -137,14 +108,6 @@ void _giiInitBuiltins(void);
 void _giiExitBuiltins(void);
 
 int giiCloseSource(struct gii_source *);
-
-struct gii_evqueue * _giiEvQueueNew(void);
-void _giiEvQueueDel(struct gii_evqueue *);
-int _giiEvQueuePush(struct gii_evqueue *, gii_event *);
-int _giiEvQueuePickFirst(struct gii_evqueue *, gii_event *, gii_event_mask);
-int _giiEvQueueCount(struct gii_evqueue *, gii_event_mask);
-gii_event_mask _giiEvQueueMask(struct gii_evqueue *, gii_event_mask);
-int _giiEvQueueDrop(struct gii_evqueue *, gii_event_mask);
 
 /*
 ************************************************************************
