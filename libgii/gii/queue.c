@@ -27,7 +27,7 @@
 
 #include <ggi/errors.h>
 #include <ggi/gg-queue.h>
-#include <ggi/gii-events.h>
+#include <ggi/internal/gii-evqueue.h>
 
 
 struct _queued_event {
