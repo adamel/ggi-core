@@ -384,14 +384,14 @@ GII_fd_poll(struct gii_source *src)
 					fdset.maxfd = fd->fd + 1;
 			}
 			else if (priv->notify == NOTIFY_FD)
-				ggBroadcast(src->instance.channel,
+				ggBroadcast(src->plugin.channel,
 					GII_FDSELECT_READY, &fd_ready);
 			post = 1;
 		}
 	}
 	if (post) {
 		if (priv->notify == NOTIFY_SET)
-			ggBroadcast(src->instance.channel,
+			ggBroadcast(src->plugin.channel,
 				GII_FDSELECT_READY_FDSET, &fdset);
 		post_event(src, 0, fd_ready.fd);
 	}
@@ -517,7 +517,7 @@ GII_fdselect_init(struct gii_source *src,
 	src->ops.poll  = GII_fd_poll;
 	src->ops.close = GII_fd_close;
 
-	ggSetController(src->instance.channel, GII_fd_controller);
+	ggSetController(src->plugin.channel, GII_fd_controller);
 
 	DPRINT_MISC("fully up\n");
 

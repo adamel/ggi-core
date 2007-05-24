@@ -27,8 +27,6 @@
 ******************************************************************************
 */
 
-#define _GII_INTERNAL
-
 #include <ggi/gg.h>
 #include <ggi/gg-api.h>
 #include <ggi/gg-queue.h>
@@ -87,11 +85,11 @@ struct gii_source_internal {
 	void                     *reactor;   /* reactor specific data     */
 };
 
-#define source_INIT_DEVICES(src)     GG_LIST_INIT(&src->impl.devices)
-#define source_FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl.devices)
+#define source_INIT_DEVICES(src)     GG_LIST_INIT(&src->impl->devices)
+#define source_FIRST_DEVICE(src)     GG_LIST_FIRST(&src->impl->devices)
 #define source_NEXT_DEVICE(src,v)    GG_LIST_NEXT(v,devices)
-#define source_FOREACH_DEVICE(src,v) GG_LIST_FOREACH(v,&src->impl.devices,devices)
-#define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
+#define source_FOREACH_DEVICE(src,v) GG_LIST_FOREACH(v,&src->impl->devices,devices)
+#define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl->devices,v,devices)
 #define source_REM_DEVICE(src,v)     GG_LIST_REMOVE(v,devices)
 
 

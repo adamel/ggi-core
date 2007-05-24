@@ -509,7 +509,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				focusdata.has_focus=1;
 
 			    	DPRINT_EVENTS("GII_xwin_eventpoll: FocusIn\n");
-			    	ggBroadcast(src->instance.channel,
+			    	ggBroadcast(src->plugin.channel,
 			    		GII_CMDCODE_FOCUS, &focusdata);
 			}
 			break;
@@ -519,7 +519,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				focusdata.has_focus=0;
 
 			    	DPRINT_EVENTS("GII_xwin_eventpoll: FocusOut\n");
-			    	ggBroadcast(src->instance.channel,
+			    	ggBroadcast(src->plugin.channel,
 			    		GII_CMDCODE_FOCUS, &focusdata);
 			}
 			break;
@@ -535,7 +535,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggBroadcast(src->instance.channel,
+				ggBroadcast(src->plugin.channel,
 				    GII_CMDCODE_XWINEXPOSE, &expose);	
 				
 				giiev.any.size = sizeof(gii_expose_event);
@@ -559,7 +559,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				expose.h = xev.xgraphicsexpose.height;
 				expose.arg = priv->exposearg;
 
-				ggBroadcast(src->instance.channel,
+				ggBroadcast(src->plugin.channel,
 				    GII_CMDCODE_XWINEXPOSE, &expose);
 
 				giiev.any.size = sizeof(gii_expose_event);
@@ -582,7 +582,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				    	/* We got a WM_DELETE_WINDOW event */
 				    	DPRINT_EVENTS("GII_xwin_eventpoll: WM_DELETE\n");
 
-				    	ggBroadcast(src->instance.channel,
+				    	ggBroadcast(src->plugin.channel,
 				    		GII_CMDCODE_CLOSE, NULL);
 
 					if (priv->exit_on_delete_window) {
@@ -600,7 +600,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				resize.height = xev.xresizerequest.height;
 				resize.arg = priv->resizearg;
 				
-				ggBroadcast(src->instance.channel,
+				ggBroadcast(src->plugin.channel,
 				    GII_CMDCODE_RESIZE, &resize);
 
 				giiev.any.origin = src->origin;	/* XXX fix this? */
@@ -814,7 +814,7 @@ GII_xwin_init(struct gii_source *src,
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(priv->disp));
 	giiSetNerveTick(src, &priv->nerve_tick, 100);
 	
-	ggSetController(src->instance.channel, _gii_xwin_controller);
+	ggSetController(src->plugin.channel, _gii_xwin_controller);
 	
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);

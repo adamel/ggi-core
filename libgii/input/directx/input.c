@@ -1120,7 +1120,7 @@ not enabled yet
 	src->ops.poll = di_poll;
 	src->ops.close = di_close;
 
-	ggSetController(src->instance.channel, di_controller);
+	ggSetController(src->plugin.channel, di_controller);
 
 	initkb();
 

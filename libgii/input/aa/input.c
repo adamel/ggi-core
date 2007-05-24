@@ -307,7 +307,7 @@ GII_aa_init(struct gii_source *src,
 
 	giiSetNerveTick(src, &priv->nerve, 10);
 
-	ggSetController(src->instance.channel, _gii_aa_controller);
+	ggSetController(src->plugin.channel, _gii_aa_controller);
 
 	DPRINT_MISC("input-aa fully up\n");
 

@@ -128,7 +128,7 @@ static void handle_telecmd_event(struct gii_source *src, TeleEvent *ev)
 		reply.type = ev->type;
 		reply.sequence = ev->sequence;
 
-		ggBroadcast(src->instance.channel,
+		ggBroadcast(src->plugin.channel,
 		    GII_CMDCODE_TELE_UNLOCK, &reply);
 	} while (0);
 }
@@ -234,7 +234,7 @@ translate_to_gii(struct gii_source *src, gii_event *ev, TeleEvent *tv)
 			ev->expose.w = priv->width;
 			ev->expose.h = priv->height;
 
-			ggBroadcast(src->instance.channel,
+			ggBroadcast(src->plugin.channel,
 			    GII_CMDCODE_EXPOSE, ev);
 
 			return 0;
@@ -349,7 +349,7 @@ GII_tele_init(struct gii_source *src,
 	src->ops.poll  = GII_tele_poll;
 	src->ops.close = GII_tele_close;
 
-	ggSetController(src->instance.channel, GII_tele_controller);
+	ggSetController(src->plugin.channel, GII_tele_controller);
 	
 	giiSetNerveTick(src, &priv->nerve, 10);
 	DPRINT_MISC("input-tele fully up\n");

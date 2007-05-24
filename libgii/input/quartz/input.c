@@ -217,7 +217,7 @@ GII_quartz_init(struct gii_source *src, const char *target,
 	/* Register a tic, as this used to be polled */
 	giiSetNerveTick(src, &priv->nerve, 10 /* msec, but ignored */);
 
-	ggSetController(src->instance.channel, _gii_quartz_controller);
+	ggSetController(src->plugin.channel, _gii_quartz_controller);
 	
 	if (GGI_OK != QuartzFinishLaunch(src)) {
 		rc = GGI_ENODEVICE;

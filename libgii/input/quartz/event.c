@@ -288,7 +288,7 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 					NULL, sizeof(WindowRef), NULL,
 					&param.theWindow);
 
-				ggBroadcast(src->instance.channel,
+				ggBroadcast(src->plugin.channel,
 					GII_CMDCODE_QZWINCLOSE, &param);
 
 			} while (0);
@@ -311,8 +311,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 				GetEventParameter(event, kEventParamCurrentBounds, typeQDRectangle,
 					NULL, sizeof(Rect), NULL, &resize.curRect);
 
-				ggBroadcast(src->instance.channel,
-				    GII_CMDCODE_RESIZE, &resize);
+				ggBroadcast(src->plugin.channel,
+					    GII_CMDCODE_RESIZE, &resize);
 			} while (0);
 			break;
 

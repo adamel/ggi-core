@@ -82,7 +82,7 @@ struct gii_reactor_src {
 	int seen; /* number of reactions that were triggered */
 };
 
-#define SOURCE_REACTOR(src)   ((struct gii_reactor_src*)(src->impl.reactor))
+#define SOURCE_REACTOR(src)   ((struct gii_reactor_src*)(src->impl->reactor))
 
 #define SOURCE_REACTIONS(src)      (&(SOURCE_REACTOR(src)->rcts))
 #define SOURCE_FIRST_REACTION(src) GG_LIST_FIRST(SOURCE_REACTIONS(src))
@@ -201,7 +201,7 @@ new_fd(struct gii_source *src, uint32_t *nrv, int  fd, int mode)
 	rea->_.fd.fd   = fd;
 	rea->_.fd.mode = mode;
 	
-	INPUT_ADD_FD(src->impl.inp, rea);
+	INPUT_ADD_FD(src->impl->inp, rea);
 
 	return GGI_OK;
 }
@@ -244,7 +244,7 @@ new_timer(struct gii_source *src, uint32_t *nrv, unsigned int delay)
 	tv.tv_usec = delay % 1000;
 	ggCurTime(&rea->_.timer.at);
 	ggTimeAdd(&rea->_.timer.at, &tv, &rea->_.timer.at);
-	add_timer(rea->source->impl.inp, rea);
+	add_timer(rea->source->impl->inp, rea);
 	
 	return GGI_OK;
 }
@@ -260,19 +260,19 @@ new_tick(struct gii_source *src, uint32_t *nrv, unsigned int freq)
 	if((rea = new_reaction(src, GII_NERVE_TICK, nrv)) == NULL)
 		return GGI_ENOMEM;
 	
-	if (INPUT_HAS_TICK(rea->source->impl.inp) == NULL) {
+	if (INPUT_HAS_TICK(rea->source->impl->inp) == NULL) {
 		/* We are the first to use ticks, so we need to schedule the
 		 * fake tick reaction (100ms). Freq is not used right now.
 		 */
-		tick = INPUT_REACTOR(rea->source->impl.inp)->tick;
+		tick = INPUT_REACTOR(rea->source->impl->inp)->tick;
 		tv.tv_sec  = 0;
 		tv.tv_usec = 100000;
 		ggCurTime(&tick->_.timer.at);
 		ggTimeAdd(&tick->_.timer.at, &tv, &tick->_.timer.at);
-		add_timer(rea->source->impl.inp, tick);
+		add_timer(rea->source->impl->inp, tick);
 	}
 	
-	INPUT_ADD_TICK(rea->source->impl.inp, rea);
+	INPUT_ADD_TICK(rea->source->impl->inp, rea);
 	
 	return GGI_OK;
 }
@@ -311,7 +311,7 @@ check_timers(struct gii_input* inp, struct gii_sources *to_poll, struct timeval 
 				timers++;
 				if(SOURCE_REACTOR(tmp->source)->seen++ == 0) {
 					DPRINT("- adding source %p to poll list\n", (void*)tmp->source);
-					GG_LIST_INSERT_HEAD(to_poll, tmp->source, impl.le1);
+					GG_LIST_INSERT_HEAD(to_poll, tmp->source, impl->le1);
 				}
 			}
 			/* We will reschedule it later if needed */
@@ -326,7 +326,7 @@ check_timers(struct gii_input* inp, struct gii_sources *to_poll, struct timeval 
 		
 		if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
 			DPRINT("- adding source %p to poll list\n", (void*)rea->source);
-			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
+			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl->le1);
 		}
 		/* consume this timer event */
 		GG_LIST_REMOVE(rea,le0);
@@ -505,7 +505,7 @@ select_fds:
 				(*rea->nerve)++;
 				if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
 					DPRINT("- adding source %p to poll list\n", (void*)rea->source);
-					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
+					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl->le1);
 				}
 				evts++;
 			}
@@ -530,11 +530,11 @@ poll_candidates:
 	 * what event to generate (eg: detecting a very quick key
 	 * sequence).
 	 */
-	GG_LIST_FOREACH(src, &to_poll, impl.le1) {
+	GG_LIST_FOREACH(src, &to_poll, impl->le1) {
 	skip:
 		if (src->ops.poll == NULL) {
 			DPRINT_REACTOR("! source %p has no poll function.\n",src);
-			GG_LIST_REMOVE(src, impl.le1);
+			GG_LIST_REMOVE(src, impl->le1);
 			SOURCE_FOREACH_REACTION(src, rea)
 				*rea->nerve = 0;
 			continue;
@@ -548,7 +548,7 @@ poll_candidates:
 			continue; /* Leave the source in the poll list */
 		}
 		/* We will not poll this source anymore */
-		GG_LIST_REMOVE(src, impl.le1); /* 'next' is still valid */
+		GG_LIST_REMOVE(src, impl->le1); /* 'next' is still valid */
 		
 		if(ret == GII_OP_DONE) {
 			DPRINT_REACTOR("- normal return code.\n",src);
@@ -562,7 +562,7 @@ poll_candidates:
 			DPRINT_REACTOR("- source want to be closed.\n",src);
 			/* Tricky, 'next' will be invalidated when source is freed */
 			src2 = src;
-			src = src->impl.le1.le_next;
+			src = src->impl->le1.le_next;
 			
 			/* Close the source */
 			giiCloseSource(src2);
@@ -651,7 +651,7 @@ select_bind(struct gii_source * src)
 	if ((r = calloc(1, sizeof(*r))) == NULL)
 		return GGI_ENOMEM;
 	
-	src->impl.reactor = (void*)r;
+	src->impl->reactor = (void*)r;
 	
 	return GGI_OK;
 }
@@ -664,8 +664,8 @@ select_unbind(struct gii_source * src)
 	while((rea = SOURCE_FIRST_REACTION(src)))
 		select_cut_nerve(src, rea->nerve);
 	
-	free(src->impl.reactor);
-	src->impl.reactor = NULL;
+	free(src->impl->reactor);
+	src->impl->reactor = NULL;
 }
 
 static int

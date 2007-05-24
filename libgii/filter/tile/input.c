@@ -170,7 +170,7 @@ tile_init(struct gii_source *src,
 	src->ops.filter = tile_filter;
 	src->ops.close  = tile_close;
 
-	ggSetController(src->instance.channel, tile_controller);
+	ggSetController(src->plugin.channel, tile_controller);
 
 	DPRINT_MISC("fully up\n");
 

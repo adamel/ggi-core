@@ -61,6 +61,9 @@ GIIAPIFUNC void giiEventBlank(gii_event *, size_t size);
  */
 struct gii_source;
 
+/* reactor-specific */
+struct gii_source_internal;
+
 
 #define GII_MODULE_SOURCE 0
 
@@ -102,8 +105,8 @@ struct gii_source_ops {
 };
 
 struct gii_source {
-	/**  A source is an instance of a module **/
-	struct gg_instance    instance;
+	/*  A source is a plugin */
+	struct gg_plugin plugin;
 	
 	/**  These must not be changed by the module code itself.  **/
 	
@@ -117,11 +120,8 @@ struct gii_source {
 	void                  *priv;    /* source private data          */
 	struct gii_source_ops ops;
 	
-	/** The rest is implementation specific. **/
-	
-#ifdef _GII_INTERNAL
-	struct gii_source_internal impl;
-#endif
+	/* implementation-specific part */
+	struct gii_source_internal *impl;
 };
 
 /*  These functions are used to add/remove logical devices on a source.

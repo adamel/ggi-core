@@ -705,7 +705,7 @@ GII_mouse_init(struct gii_source *src,
 	snprintf(argstring, MAX_OPTLEN+1+128,
 		 "input-mouse:%d,%s", mhook->fd, mhook->type->name);
 	
-	if ((giiOpen(src->instance.stem, argstring, NULL)) < GGI_OK) {
+	if ((giiOpen(src->plugin.stem, argstring, NULL)) < GGI_OK) {
 		GII_mouse_close(src);
 		return GGI_ENODEVICE;
 	}

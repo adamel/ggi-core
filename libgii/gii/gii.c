@@ -58,10 +58,10 @@
 
 #define input_INIT_SOURCES(inp)     GG_LIST_INIT(&inp->sources)
 #define input_FIRST_SOURCE(inp)     GG_LIST_FIRST(&inp->sources)
-#define input_NEXT_SOURCE(inp,v)    GG_LIST_NEXT(v,impl.le0)
-#define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl.le0)
-#define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl.le0)
-#define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl.le0)
+#define input_NEXT_SOURCE(inp,v)    GG_LIST_NEXT(v,impl->le0)
+#define input_FOREACH_SOURCE(inp,v) GG_LIST_FOREACH(v,&inp->sources,impl->le0)
+#define input_ADD_SOURCE(inp,v)     GG_LIST_INSERT_HEAD(&inp->sources,v,impl->le0)
+#define input_REM_SOURCE(inp,v)     GG_LIST_REMOVE(v,impl->le0)
 
 /*
 ******************************************************************************
@@ -238,7 +238,7 @@ _giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
 	dinfo = (struct gii_cmddata_devinfo *) ev.cmd.data;
 	*dinfo = *dev->devinfo;
 #undef EVSIZE	
-	return _giiQueueEvent(src->impl.inp, &ev);
+	return _giiQueueEvent(src->impl->inp, &ev);
 }
 
 /* Default valuator sender
@@ -272,7 +272,7 @@ _giiStdSendValEvent(struct gii_source *src,
 	
 	*VI = vi[val];
 	
-	return _giiQueueEvent(src->impl.inp, &ev);
+	return _giiQueueEvent(src->impl->inp, &ev);
 }
 
 /*
@@ -348,7 +348,7 @@ giiAddDevice(struct gii_source *src,
 		return 0;
 	}
 	
-	if((src->impl.next_origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
+	if((src->impl->next_origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
 		DPRINT_CORE("! origin overflowed.");
 		return 0;
 	}
@@ -360,12 +360,12 @@ giiAddDevice(struct gii_source *src,
 	
 	dev->devinfo = devinfo;
 	dev->valinfo = valinfo;
-	dev->origin = ++src->impl.next_origin;
+	dev->origin = ++src->impl->next_origin;
 	
 	source_ADD_DEVICE(src, dev);
 	
 	src->devmask |= devinfo->can_generate;
-	src->impl.inp->canmask |= src->devmask;
+	src->impl->inp->canmask |= src->devmask;
 	
 	/*  If the device was added during the source initialization,
 	 *  we do not want to send the device info right now in case
@@ -421,7 +421,7 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	
 	if(src->devmask != mask) {
 		src->devmask = mask;
-		_updateMask(src->impl.inp);
+		_updateMask(src->impl->inp);
 	}
 	
 	return GGI_OK;
@@ -434,13 +434,13 @@ giiPostEvent(struct gii_source *src, gii_event *ev)
 	DPRINT_EVENTS("giiPostEvent(%p, %p)\n", src, ev);
 	
 	/* block event if not in the current event mask */
-	if(!(src->impl.inp->reqmask & (1 << ev->any.type))) {
+	if(!(src->impl->inp->reqmask & (1 << ev->any.type))) {
 		DPRINT_EVENTS("! blocking event type=%i origin=0x%08x\n",
 			     ev->any.type, ev->any.origin);
 		return GGI_EARGINVAL;
 	}
 	
-	return _giiQueueEvent(src->impl.inp, ev);
+	return _giiQueueEvent(src->impl->inp, ev);
 }
 
 int
@@ -573,7 +573,7 @@ giiTransfer(gii_input s1, gii_input s2, uint32_t target)
 	
 	_updateMask(inp1);
 
-	src->impl.inp = inp2;
+	src->impl->inp = inp2;
 
 	source_FOREACH_DEVICE(src, dev)
 		_giiSendDevInfo(src, dev);
@@ -882,9 +882,9 @@ _giiShowSource(struct gii_source *src) {
 	       "             reqmask=0x%08x devmask=0x%08x flags=0x%08x\n"
 	       "             priv=%p",
 	       src->origin,
-	       src->instance.module->name,
-	       src->instance.module->version.major,
-	       src->instance.module->version.minor,
+	       src->plugin.module->name,
+	       src->plugin.module->version.major,
+	       src->plugin.module->version.minor,
 	       src->reqmask, src->devmask, src->flags,
 	       src->priv);
 	
@@ -955,7 +955,7 @@ giiCloseSource(struct gii_source *src)
 	
 	/* notify the observers */
 	ggBroadcast(libgii->channel, GII_OBSERVE_SOURCE_CLOSED, src);
-	ggBroadcast(src->instance.channel, GII_OBSERVE_SOURCE_CLOSED, src);
+	ggBroadcast(src->plugin.channel, GII_OBSERVE_SOURCE_CLOSED, src);
 	
 	/* free all devices */
 	while((dev = source_FIRST_DEVICE(src))) {
@@ -975,13 +975,14 @@ giiCloseSource(struct gii_source *src)
 	if(src->ops.close)
 		src->ops.close(src);
 	
-	ggDelChannel(src->instance.channel);
-	src->instance.channel = NULL;
+	ggDelChannel(src->plugin.channel);
+	src->plugin.channel = NULL;
 	
 	/* remove the source from the input */
 	input_REM_SOURCE(inp, src);
 
 	/* free the module */
+	free(src->impl);
 	free(src);
 
 	return GGI_OK;
@@ -1195,7 +1196,7 @@ gii_plug(struct gg_api * api,
 	 struct gg_stem *stem,
 	 const char * argstr,
 	 void *argptr,
-	 struct gg_instance **res)
+	 struct gg_plugin **res)
 {
 	/*
 	**  XXX closing a module may require to call updateMask,
@@ -1223,27 +1224,35 @@ gii_plug(struct gg_api * api,
 		DPRINT_CORE("! calloc failed\n");
 		return GGI_ENOMEM;
 	}
-	
-	src->instance.stem = stem;
-	src->instance.module = _module;
+
+	if((src->impl = calloc(1, sizeof(*src->impl))) == NULL) {
+		DPRINT_CORE("! calloc failed\n");
+		free(src);
+		return GGI_ENOMEM;
+	}
+
+	src->plugin.stem = stem;
+	src->plugin.module = _module;
 	
 	source_INIT_DEVICES(src);
 	
 	src->devmask = emNothing;
 	src->reqmask = inp->reqmask;
-	src->impl.inp = inp;
+	src->impl->inp = inp;
 	src->origin = _origins;
-	src->impl.next_origin = _origins;
+	src->impl->next_origin = _origins;
 	src->flags = GII_SRCFLAG_OPENING;
-	if((src->instance.channel = ggNewChannel(src, NULL)) == NULL) {
+	if((src->plugin.channel = ggNewChannel(src, NULL)) == NULL) {
 		DPRINT_CORE("! could not alloc channel\n");
+		free(src->impl);
 		free(src);
 		return GGI_ENOMEM;
 	}
 	
 	if(reactor->bind(src) < 0) {
 		DPRINT_CORE("! could not bind reactor to source\n");
-		ggDelChannel(src->instance.channel);
+		ggDelChannel(src->plugin.channel);
+		free(src->impl);
 		free(src);
 		return GGI_EUNKNOWN;
 	}
@@ -1261,7 +1270,7 @@ gii_plug(struct gg_api * api,
 		  it cannot be closed by ggCloseModule.
 		*/
 		src->ops.close = NULL;
-		gii_unplug(libgii, (struct gg_instance *)src);
+		gii_unplug(libgii, (struct gg_plugin *)src);
 		return GGI_EUNKNOWN;
 	}
 	
@@ -1282,16 +1291,16 @@ gii_plug(struct gg_api * api,
 	ggBroadcast(GG_STEM_API_CHANNEL(stem, api),
 		    GII_OBSERVE_SOURCE_OPENED, src);
 	
-	*res = &(src->instance);
+	*res = &(src->plugin);
 	
 	return GGI_OK;
 }
 
 
 static int
-gii_unplug(struct gg_api * api, struct gg_instance *instance)
+gii_unplug(struct gg_api * api, struct gg_plugin *plugin)
 {
 	LIB_ASSERT(api == libgii, "API mismatch!");
 
-	return giiCloseSource((struct gii_source *)instance);
+	return giiCloseSource((struct gii_source *)plugin);
 }
