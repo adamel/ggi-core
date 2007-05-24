@@ -105,7 +105,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	fltime         = atof(options[OPT_FLUSHTIME].result);
 	priv->flushcnt   = 0;
 	priv->flushtotal = 0;
-	gettimeofday(&priv->flushlast,NULL);
+	ggCurTime(&priv->flushlast);
 	priv->flushstep.tv_sec  = fltime;
 	priv->flushstep.tv_usec = (fltime-priv->flushstep.tv_sec)*1000000;
 
