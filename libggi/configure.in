@@ -394,7 +394,7 @@ AC_FUNC_ALLOCA
 AC_FUNC_MEMCMP
 GGI_FUNC_MMAP_FILEIO
 AC_FUNC_VPRINTF
-AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv putenv getopt \
+AC_CHECK_FUNCS(select strdup strerror setenv putenv getopt \
 	random herror gethostbyname sigpending fork kill)
 
 dnl ========================================================================
