@@ -423,7 +423,7 @@ Synopsis
   struct gg_module {
 	const char *name;
 	struct gg_version version;
-	int class;
+	int klass;
 	struct gg_api *api;
 	/* the rest is for libgg management */
 	struct gg_module_state *state;

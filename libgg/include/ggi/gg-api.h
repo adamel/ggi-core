@@ -177,7 +177,7 @@ struct gg_module {
 	 * It is also used by the internal API implementation to known
 	 * what to do when a new instance is created.
 	 */
-	int class;
+	int klass;
 	
 	/*
 	 * Must be set to the API that will handle this module.  XXX:
