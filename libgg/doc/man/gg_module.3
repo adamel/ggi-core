@@ -1,4 +1,4 @@
-.TH "gg_module" 3 "2007-04-24" "libgg-current" GGI
+.TH "gg_module" 3 "2007-05-25" "libgg-current" GGI
 .SH NAME
 \fBgg_module\fR, \fBgg_plugin\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : External Libraries and Modules
 .SH SYNOPSIS
@@ -12,7 +12,7 @@ struct gg_module_state;
 struct gg_module {
       const char *name;
       struct gg_version version;
-      int class;
+      int klass;
       struct gg_api *api;
       /* the rest is for libgg management */
       struct gg_module_state *state;
