@@ -380,6 +380,8 @@ struct gg_api {
 ************************************************************************
 */
 
+__BEGIN_DECLS
+
 GGAPIFUNC int ggInitAPI(struct gg_api *);
 
 GGAPIFUNC int ggExitAPI(struct gg_api *);
@@ -404,5 +406,6 @@ GGAPIFUNC void ggClosePlugin(struct gg_plugin *);
 
 GGAPIFUNC const char *ggGetEnv(struct gg_api *, const char *);
 
+__END_DECLS
 
 #endif /* _GGI_GG_API_H */
