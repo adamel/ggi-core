@@ -1213,7 +1213,7 @@ gii_plug(struct gg_api * api,
 	struct gii_module_source *module;
 
 	LIB_ASSERT(api == libgii, "API mismatch!");
-	LIB_ASSERT(_module->class == GII_MODULE_SOURCE,
+	LIB_ASSERT(_module->klass == GII_MODULE_SOURCE,
 		   "module is not a source!");
 	
 	module = (struct gii_module_source*)_module;
