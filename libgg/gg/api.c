@@ -551,7 +551,7 @@ ggGetEnv(struct gg_api * api, const char *var)
 }
 
 
-static struct gg_module *
+struct gg_module *
 ggOpenModule(struct gg_api * api, const char *name)
 {
 	struct gg_scope *scope;
@@ -659,7 +659,7 @@ ggOpenModule(struct gg_api * api, const char *name)
 }
 
 
-static void
+void
 ggCloseModule(struct gg_module *module)
 {
 	struct gg_scope *scope;

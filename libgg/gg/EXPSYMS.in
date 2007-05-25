@@ -2,6 +2,7 @@ ggAddTask
 ggAttach
 ggBroadcast
 ggCleanupForceExit
+ggCloseModule
 ggClosePlugin
 ggConfigIterLocation
 ggConfigIterTarget
@@ -33,6 +34,7 @@ ggNewChannel
 ggNewScope
 ggNewStem
 ggObserve
+ggOpenModule
 ggPanic
 ggParseOptions
 ggParseTarget

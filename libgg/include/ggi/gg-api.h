@@ -396,6 +396,10 @@ GGAPIFUNC int ggAttach(struct gg_api *, struct gg_stem *);
 
 GGAPIFUNC int ggDetach(struct gg_api *, struct gg_stem *);
 
+GGAPIFUNC struct gg_module *ggOpenModule(struct gg_api *, const char*);
+
+GGAPIFUNC void ggCloseModule(struct gg_module*);
+
 GGAPIFUNC struct gg_plugin *ggPlugModule(struct gg_api *api,
 					 struct gg_stem *stem,
 					 const char *name,
