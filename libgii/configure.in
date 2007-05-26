@@ -598,6 +598,9 @@ if test "x$non_network_fd" != "xyes"; then
 	build_stdin_input="no"
 	build_mouse_input="no"
 	build_linux_mouse_input="no"
+fi
+
+if test "x$ac_cv_func_select" != "xyes"; then
 	build_fdselect_input="no"
 fi
 
