@@ -131,7 +131,7 @@ int GGI_directfb_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h,
   /* Later */
 #if 0
 	/* Software clip so we don't read/write unused data. */
-	LIBGGICLIP_COPYBOX(dst, sx, sy, w, h, dx, dy);
+	LIBGGICLIP_CROSSBLIT(src, sx, sy, w, h, dst, dx, dy);
 
 	if (src->r_frame && src->r_frame->layout == dst->w_frame->layout) {
 		uint32_t srcformat

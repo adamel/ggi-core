@@ -1011,7 +1011,7 @@ static inline void cb32to24(struct ggi_visual *src, int sx, int sy, int w, int h
 int GGI_lin24_crossblit(struct ggi_visual *src, int sx, int sy, int w, int h, 
 			struct ggi_visual *dst, int dx, int dy)
 {
-	LIBGGICLIP_COPYBOX(dst,sx,sy,w,h,dx,dy);
+	LIBGGICLIP_CROSSBLIT(src, sx, sy, w, h, dst, dx, dy);
 
 	PREPARE_FB(dst);
 
