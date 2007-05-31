@@ -174,7 +174,7 @@ Initialize `input-fdselect`::
 	#include <ggi/input/fdselect.h>
 
 	struct context {
-		gg_stem *stem;
+		struct gg_stem *stem;
 		int fd;
 	};
 
