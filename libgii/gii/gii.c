@@ -599,6 +599,7 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	/*  Report if removed outside of the source initialization. */
 	if(!(src->flags & GII_SRCFLAG_OPENING)) {
 		giiEventBlank((gii_event*)&ev, sizeof(ev));
+		ev.size   = sizeof(ev);
 		ev.origin = tmp->origin;
 		ev.type   = evCommand;
 		ev.code   = GII_CMDCODE_DEVICE_CLOSE;
