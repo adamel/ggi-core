@@ -805,8 +805,13 @@ giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
 	
 	inp = GII_INPUT(stem);
 	
-	if ((tmpmask = (mask & inp->queue.seen)))
-		return tmpmask;
+	if (mask & inp->queue.seen) {
+		struct timeval zero;
+		zero.tv_sec = zero.tv_usec = 0;
+		if (reactor->poll(inp, &zero) < 0)
+			return 0;
+		return mask & inp->queue.seen;
+	}
 
 	for (;;) {
 		if (reactor->poll(inp, timeout) < 0)
