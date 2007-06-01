@@ -344,9 +344,9 @@ _giiEvQueueRelease(struct gii_input *inp,
 	for (queue=0; queue < evLast; queue++) {
 		struct gii_ev_queue *qp_tmp;
 		
-		DPRINT2_EVENTS("- queue = %p, queue->queues = %p, "
+		DPRINT2_EVENTS("- queue = %d, queue->queues = %p, "
 			       "queue->queues[queue] = %p\n",
-			       inp->queue, inp->queue.queues,
+			       queue, inp->queue.queues,
 			       inp->queue.queues[queue]);
 		qp_tmp = inp->queue.queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
@@ -918,8 +918,8 @@ giiEventSend(gii_input stem, gii_event *ev)
 	if (ev->any.target == GII_EV_TARGET_QUEUE)
 		return _giiEvQueueAdd(inp, ev);
 	
-	/* XXX Intercept protocol events (handled by libgii)) like devinfo requests etc.
-	 * only other events are passed to the sources.
+	/* XXX Intercept protocol events (handled by libgii) like devinfo
+	 * requests etc. only other events are passed to the sources.
 	 */
 	
 	if(ev->any.target == GII_EV_TARGET_ALL) {
