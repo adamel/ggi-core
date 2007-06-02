@@ -601,11 +601,16 @@ giiEventPoll(gii_input stem, gii_event_mask mask, struct timeval *timeout)
 	gii_event_mask tmpmask;
 	
 	DPRINT_EVENTS("giiEventPoll(%p, 0x%x, %p)\n", stem, mask, timeout);
-	
+
 	inp = GII_INPUT(stem);
-	
-	if ((tmpmask = _giiEvQueueMask(inp->queue, mask)))
-		return tmpmask;
+
+	if ((tmpmask = _giiEvQueueMask(inp->queue, mask))) {
+		struct timeval zero;
+		zero.tv_sec = zero.tv_usec = 0;
+		if (reactor->poll(inp, &zero) < 0)
+			return 0;
+		return _giiEvQueueMask(inp->queue, mask);
+	}
 
 	for (;;) {
 		if (reactor->poll(inp, timeout) < 0)
@@ -700,8 +705,8 @@ giiEventSend(gii_input stem, gii_event *ev)
 	if (ev->any.target == GII_EV_TARGET_QUEUE)
 		return _giiQueueEvent(inp, ev);
 	
-	/* XXX Intercept protocol events (handled by libgii)) like devinfo requests etc.
-	 * only other events are passed to the sources.
+	/* XXX Intercept protocol events (handled by libgii) like devinfo
+	 * requests etc. only other events are passed to the sources.
 	 */
 	
 	if(ev->any.target == GII_EV_TARGET_ALL) {

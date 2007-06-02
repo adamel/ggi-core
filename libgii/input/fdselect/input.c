@@ -339,7 +339,6 @@ GII_fd_poll(struct gii_source *src)
 		FD_ZERO(&efd);
 	}
 
-	fd = GG_LIST_FIRST(&priv->fds);
 	for (fd = GG_LIST_FIRST(&priv->fds); fd; fd = next) {
 		next = GG_LIST_NEXT(fd, others);
 

@@ -252,6 +252,15 @@ GII_linux_evdev_init(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
+	priv->fd = fd;
+	priv->eof = 0;
+
+	src->ops.poll = GII_levdev_poll;
+	src->ops.close = GIIclose;
+	src->priv = priv;
+
+	init_devinfo(src);
+
 	priv->origin = giiAddDevice(src, &priv->devinfo, &priv->valinfo[0]);
 	if (priv->origin == 0) {
 		free(priv);
@@ -259,16 +268,11 @@ GII_linux_evdev_init(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
-
-	src->ops.poll = GII_levdev_poll;
-	src->ops.close = GIIclose;
-
-	priv->fd = fd;
-	priv->eof = 0;
-
-	src->priv = priv;
-
-	init_devinfo(src);
+	if (giiSetNerveReadFD(src, &priv->nerve, priv->fd) < 0) {
+		free(priv);
+		close(fd);
+		return GGI_ENODEVICE;
+	}
 
 	DPRINT_LIBS("Linux evdev up.\n");
 

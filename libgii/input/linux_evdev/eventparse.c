@@ -38,6 +38,8 @@ static gii_event_mask
 dispatch_pmove(struct gii_source *src, struct input_event *event,
 	       gii_event *ev)
 {
+	gii_levdev_priv *priv = src->priv;
+
 	giiEventBlank(ev, sizeof(gii_pmove_event));
 
 	switch (event->code) {
@@ -59,7 +61,7 @@ dispatch_pmove(struct gii_source *src, struct input_event *event,
 
 	ev->any.size   = sizeof(gii_pmove_event);
 	ev->any.type   = evPtrRelative;
-	ev->any.origin = src->origin;
+	ev->any.origin = priv->origin;
 
 	return emPtrRelative;
 }
@@ -69,6 +71,7 @@ static gii_event_mask
 dispatch_pbutton(struct gii_source *src, struct input_event *event,
 		 gii_event *ev)
 {
+	gii_levdev_priv *priv = src->priv;
 	int ret;
 
 	giiEventBlank(ev, sizeof(gii_pbutton_event));
@@ -92,7 +95,7 @@ dispatch_pbutton(struct gii_source *src, struct input_event *event,
 	}
 
 	ev->any.size = sizeof(gii_pbutton_event);
-	ev->any.origin = src->origin;
+	ev->any.origin = priv->origin;
 	ev->pbutton.button = event->code + 1 - BTN_MOUSE;
 
 	return ret;
@@ -103,6 +106,7 @@ static gii_event_mask
 dispatch_key(struct gii_source *src, struct input_event *event,
 	gii_event *ev)
 {
+	gii_levdev_priv *priv = src->priv;
 	int ret;
 
 	giiEventBlank(ev, sizeof(gii_key_event));
@@ -125,7 +129,7 @@ dispatch_key(struct gii_source *src, struct input_event *event,
 	}
 
 	ev->any.size = sizeof(gii_key_event);
-	ev->any.origin = src->origin;
+	ev->any.origin = priv->origin;
 
 	ev->key.modifiers = 0;
 	ev->key.button = event->code;
@@ -152,11 +156,12 @@ static gii_event_mask
 dispatch_rel(struct gii_source *src, struct input_event *event,
 		gii_event *ev)
 {
+	gii_levdev_priv *priv = src->priv;
 	giiEventBlank(ev, sizeof(gii_val_event));
 
 	ev->any.type   = evValRelative;
 	ev->any.size   = sizeof(gii_val_event);
-	ev->any.origin = src->origin;
+	ev->any.origin = priv->origin;
 	ev->val.first  = event->code;
 	ev->val.count  = 1;
 	ev->val.value[0] = event->value;
@@ -169,11 +174,12 @@ static gii_event_mask
 dispatch_abs(struct gii_source *src, struct input_event *event,
 		gii_event *ev)
 {
+	gii_levdev_priv *priv = src->priv;
 	giiEventBlank(ev, sizeof(gii_val_event));
 
 	ev->any.type   = evValAbsolute;
 	ev->any.size   = sizeof(gii_val_event);
-	ev->any.origin = src->origin;
+	ev->any.origin = priv->origin;
 	ev->val.first  = event->code;
 	ev->val.count  = 1;
 	ev->val.value[0] = event->value;
