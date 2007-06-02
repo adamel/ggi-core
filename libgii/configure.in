@@ -138,6 +138,19 @@ AC_ARG_ENABLE(null,
 [  --disable-null          don't build the null inputlib (discouraged - this
                             is REQUIRED by LibGGI)],
 build_null_input=$enableval)
+AC_ARG_ENABLE(filter_mouse,
+[  --disable-filter-mouse  don't build the mouse filterlib],
+build_mouse_filter=$enableval)
+
+AC_ARG_ENABLE(cocoa,
+[  --disable-cocoa         don't build the cocoa inputlib],
+build_cocoa_input=$enableval)
+AC_ARG_ENABLE(directx,
+[  --disable-directx       don't build the directx inputlib],
+build_directx_input=$enableval)
+AC_ARG_ENABLE(fdselect,
+[  --disable-fdselect      don't build the fdselect inputlib],
+build_fdselect_input=$enableval)
 AC_ARG_ENABLE(file,
 [  --disable-file          don't build the file inputlib],
 build_file_input=$enableval)
@@ -180,20 +193,20 @@ build_vgl_input=$enableval)
 AC_ARG_ENABLE(directx,
 [  --disable-directx       don't build the directx inputlib],
 build_directx_input=$enableval)
-AC_ARG_ENABLE(pcjoy,
-[  --enable-pcjoy          build the pcjoy inputlib],
-build_pcjoy_input=$enableval)
 AC_ARG_ENABLE(lk201,
-[  --enable-lk201          build the lk201 DEC serial terminal inputlib],
+[  --disable-lk201         don't build the lk201 DEC serial terminal inputlib],
 build_lk201_input=$enableval)
 AC_ARG_ENABLE(kii,
-[  --enable-kii            build the kii inputlib],
+[  --disable-kii           don't build the kii inputlib],
 build_kii_input=$enableval)
-AC_ARG_ENABLE(cocoa,
-[  --enable-cocoa          build the cocoa inputlib],
-build_cocoa_input=$enableval)
+AC_ARG_ENABLE(mouse,
+[  --disable-mouse         don't build the mouse inputlib],
+build_mouse_input=$enableval)
+AC_ARG_ENABLE(pcjoy,
+[  --disable-pcjoy         don't build the pcjoy inputlib],
+build_pcjoy_input=$enableval)
 AC_ARG_ENABLE(quartz,
-[  --enable-quartz         build the quartz inputlib],
+[  --disable-quartz        don't build the quartz inputlib],
 build_quartz_input=$enableval)
 
 
