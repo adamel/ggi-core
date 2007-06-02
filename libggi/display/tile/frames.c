@@ -62,6 +62,7 @@ int GGI_tile_setdisplayframe(ggi_visual *vis, int num)
 		if (rc < 0) return rc;
 	}
 
+	vis->d_frame_num = num;
 	return 0;
 }
 
@@ -76,6 +77,7 @@ int GGI_tile_setreadframe(ggi_visual *vis, int num)
 		if (rc < 0) return rc;
 	}
 
+	vis->r_frame_num = num;
 	return 0;
 }
 
@@ -90,6 +92,7 @@ int GGI_tile_setwriteframe(ggi_visual *vis, int num)
 		if (rc < 0) return rc;
 	}
 
+	vis->w_frame_num = num;
 	return 0;
 }
 
