@@ -387,6 +387,13 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
 		err = -1;
 	}
+
+	if (GT_SUBSCHEME(tm->graphtype) & GT_SUB_PACKED_GETPUT) {
+		err = GGI_ENOMATCH;
+		GT_SETSUBSCHEME(tm->graphtype,
+			GT_SUBSCHEME(tm->graphtype) & ~GT_SUB_PACKED_GETPUT);
+	}
+
 	tm->size.x = tm->size.y = GGI_AUTO;
 
 	for(i = 0; i < priv->numvis; i++) {
