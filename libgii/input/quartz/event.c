@@ -127,12 +127,11 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 		symbol = label = GIIK_PAsterisk;
 		break;
 	case QUARTZ_KP_PERIOD:
-		fprintf(stderr, "Pressed QUATRZ_KP_PERIOD key!\n");
 		symbol = GIIUC_PeriodCentered;
-		label = GIIK_P5;
+		label = GIIUC_PeriodCentered;
 		break;
 	case QUARTZ_KP_PLUS:
-		symbol = label = GIIK_PMinus;
+		symbol = label = GIIK_PPlus;
 		break;
 	case QUARTZ_KP0:
 		symbol = label = GIIK_P0;
@@ -197,32 +196,52 @@ static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCo
 		break;
 
 	case QUARTZ_LSHIFT:
+		symbol = GIIK_Shift;
+		label = GIIK_ShiftL;
+		break;
+
 #if 0
 	case QUARTZ_RSHIFT:
-#endif
-		symbol = label = GIIK_Shift;
+		symbol = GIIK_Shift;
+		label = GIIK_ShiftR;
 		break;
+#endif
 
 	case QUARTZ_LCTRL:
+		symbol = GIIK_Ctrl;
+		label = GIIK_CtrlL;
+		break;
+
 #if 0
 	case QUARTZ_RCTRL:
-#endif
-		symbol = label = GIIK_Ctrl;
+		symbol = GIIK_Ctrl;
+		label = GIIK_CtrlR;
 		break;
+#endif
 
 	case QUARTZ_LALT:
-#if 0
-	case QUARTZ_RALT:
-#endif
-		symbol = label = GIIK_Alt;
+		symbol = GIIK_Alt;
+		label = GIIK_AltL;
 		break;
 
+#if 0
+	case QUARTZ_RALT:
+		symbol = GIIK_Alt;
+		label = GIIK_AltR;
+		break;
+#endif
+
 	case QUARTZ_LMETA:
+		symbol = GIIK_Meta;
+		label = GIIK_MetaL;
+		break;
+
 #if 0
 	case QUARTZ_RMETA:
-#endif
-		symbol = label = GIIK_Meta;
+		symbol = GIIK_Meta;
+		label = GIIK_MetaR;
 		break;
+#endif
 
 	case QUARTZ_HOME:
 		symbol = label = GIIK_Home;
