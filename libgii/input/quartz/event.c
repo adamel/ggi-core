@@ -548,9 +548,9 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 				DPRINT("Received kEventClassMouse::kEventMouseWheelMoved\n");
 
 				GetEventParameter(event, kEventParamMouseWheelDelta,
-						typeSInt32, 0, sizeof(int), 0, &wheel);
+						typeSInt32, 0, sizeof(int32_t), 0, &wheel);
 				GetEventParameter(event, kEventParamMouseWheelAxis,
-						kEventParamTabletPointRec, 0,
+						typeMouseWheelAxis, 0,
 						sizeof(EventMouseWheelAxis), 0, &wheel_axis);
 
 				DPRINT("Wheel moved: %i\n", wheel);
