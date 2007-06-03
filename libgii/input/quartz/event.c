@@ -67,7 +67,8 @@ gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg)
 
 
 
-static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode, char macCharCodes, uint32_t modifiers)
+static int transKeyQuartz2GII(gii_event *ev, uint32_t macKeyCode,
+			uint8_t macCharCodes, uint32_t modifiers)
 {
 	uint32_t symbol;
 	uint32_t label;
