@@ -488,12 +488,11 @@ _giiFindDevice(struct gii_input *inp, uint32_t origin)
 	struct gii_device *dev;
 	
 	input_FOREACH_SOURCE(inp, src) {
-		if (GII_IS_SAME_SOURCE(src->origin,origin)) {
-			source_FOREACH_DEVICE(src, dev)
-				if (dev->origin == origin)
-					return dev;
-		}
-		break;
+		if (!GII_IS_SAME_SOURCE(src->origin,origin))
+			continue;
+		source_FOREACH_DEVICE(src, dev)
+			if (dev->origin == origin)
+				return dev;
 	}
 	
 	return NULL;
