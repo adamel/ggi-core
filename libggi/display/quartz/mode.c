@@ -209,7 +209,8 @@ int GGI_quartz_updateWindowContext(struct ggi_visual *vis)
 	memcpy(&priv->winRect, &contentRect, sizeof(Rect));
 
 	/* Clear Background */
-	tmpBounds = CGRectMake(0, titleborder, priv->winRect.right, priv->winRect.bottom);
+	tmpBounds = CGRectMake(0, titleborder,
+			priv->winRect.right, priv->winRect.bottom);
 	CreateCGContextForPort(GetWindowPort(priv->theWindow), &priv->context);
 	CGContextClearRect(priv->context, tmpBounds);
 
