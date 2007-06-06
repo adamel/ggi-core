@@ -84,6 +84,13 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 	/* Restore gamma settings */
 	CGDisplayRestoreColorSyncSettings ();
 
+	if (priv->image != NULL) {
+		CGImageRelease(priv->image);
+		CGDataProviderRelease(priv->dataProviderRef);
+		priv->image = NULL;
+		priv->dataProviderRef = NULL;
+	}
+
 	if (vis->gamma) free(vis->gamma);
 	if (priv->opmansync) free(priv->opmansync);
 	free(priv);
