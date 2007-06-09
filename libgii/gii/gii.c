@@ -428,10 +428,10 @@ _giiSendDevInfo(struct gii_source *src, struct gii_device *dev)
  * Most input targets implement the valuator sender in this way.
  */
 static int
-_giiStdSendValEvent(struct gii_source *src,
+_giiStdSendValEvent(struct gii_source *src, struct gii_device *dev,
 		    struct gii_cmddata_valinfo *vi,
-		    int val,
-		    int maxval)
+		    uint32_t val,
+		    uint32_t maxval)
 {
 	struct gii_cmddata_valinfo *VI = NULL;
 	gii_event ev;
@@ -448,7 +448,7 @@ _giiStdSendValEvent(struct gii_source *src,
 	
 	ev.any.size	= size;
 	ev.any.type	= evCommand;
-	ev.any.origin	= src->origin;
+	ev.any.origin	= dev->origin;
 	ev.cmd.code	= GII_CMDCODE_VALUATOR_INFO;
 	
 	VI = (struct gii_cmddata_valinfo *) ev.cmd.data;
@@ -456,6 +456,65 @@ _giiStdSendValEvent(struct gii_source *src,
 	*VI = vi[val];
 	
 	return _giiEvQueueAdd(src->impl.inp, &ev);
+}
+
+static int
+_giiStdSendValInfo(struct gii_source *src, struct gii_device *dev,
+		   struct gii_cmddata_valinfo *vi,
+		   uint32_t val,
+		   uint32_t maxval)
+{
+	if (val == GII_VAL_QUERY_ALL) {
+		uint32_t i;
+		for (i = 0; i < maxval; ++i)
+			_giiStdSendValEvent(src, dev, vi, i, maxval);
+		return 0;
+	}
+
+	return _giiStdSendValEvent(src, dev, vi, val, maxval);
+}
+
+static int
+_giiEventIntercept(struct gii_source *src, gii_event *ev)
+{
+	struct gii_device *dev;
+	struct gii_cmddata_valinfo *vi;
+
+	if (ev->any.type != evCommand)
+		return GGI_EEVUNKNOWN;
+
+	switch (ev->cmd.code) {
+	case GII_CMDCODE_DEVICE_INFO:
+		if (ev->cmd.target & GII_DEVICEMASK) {
+			source_FOREACH_DEVICE(src, dev)
+				if (dev->origin == ev->cmd.target)
+					break;
+			if (!dev)
+				return 0;
+			return _giiSendDevInfo(src, dev);
+		}
+		source_FOREACH_DEVICE(src, dev)
+			_giiSendDevInfo(src, dev);
+		return 0;
+
+	case GII_CMDCODE_VALUATOR_INFO:
+		vi = (struct gii_cmddata_valinfo *)ev->cmd.data;
+		if (ev->cmd.target & GII_DEVICEMASK) {
+			source_FOREACH_DEVICE(src, dev)
+				if (dev->origin == ev->cmd.target)
+					break;
+			if (!dev)
+				return 0;
+			return _giiStdSendValInfo(src, dev, dev->valinfo,
+				vi->number, dev->devinfo->num_valuators);
+		}
+		source_FOREACH_DEVICE(src, dev)
+			_giiStdSendValInfo(src, dev, dev->valinfo,
+				vi->number, dev->devinfo->num_valuators);
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;
 }
 
 /*
@@ -905,6 +964,7 @@ giiEventSend(gii_input stem, gii_event *ev)
 {
 	struct gii_source *src;
 	struct gii_input *inp;
+	int intercept = 0;
 
 	DPRINT_EVENTS("giiEventSend(%p, %p)\n", stem, ev);
 	
@@ -921,17 +981,40 @@ giiEventSend(gii_input stem, gii_event *ev)
 	/* XXX Intercept protocol events (handled by libgii) like devinfo
 	 * requests etc. only other events are passed to the sources.
 	 */
-	
+	if (ev->any.type == evCommand) {
+		switch (ev->cmd.code) {
+		case GII_CMDCODE_DEVICE_INFO:
+		case GII_CMDCODE_VALUATOR_INFO:
+			intercept = 1;
+		}
+	}
+
+	/* XXX Should a source have a chance to override the core handler? */
+	if (intercept) {
+		if(ev->any.target == GII_EV_TARGET_ALL) {
+			input_FOREACH_SOURCE(inp, src)
+				_giiEventIntercept(src, ev);
+			return 0;
+		}
+
+		input_FOREACH_SOURCE(inp, src)
+			if (GII_IS_SAME_SOURCE(src->origin, ev->any.target))
+				return _giiEventIntercept(src, ev);
+
+		return GGI_EEVNOTARGET;
+	}
+
 	if(ev->any.target == GII_EV_TARGET_ALL) {
 		input_FOREACH_SOURCE(inp, src)
 			if(src->ops.event)
 				src->ops.event(src, ev);
+		return 0;
 	}
-	else
-		input_FOREACH_SOURCE(inp, src)
-			if(GII_IS_SAME_SOURCE(src->origin,ev->any.target))
-				if(src->ops.event)
-					return src->ops.event(src, ev);
+
+	input_FOREACH_SOURCE(inp, src)
+		if(GII_IS_SAME_SOURCE(src->origin,ev->any.target))
+			if(src->ops.event)
+				return src->ops.event(src, ev);
 	
 	return GGI_EEVNOTARGET;
 }
