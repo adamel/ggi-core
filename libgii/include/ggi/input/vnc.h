@@ -33,12 +33,16 @@
 typedef void (gii_vnc_new_client)(void *arg);
 typedef int  (gii_vnc_client_data)(void *arg, int fd);
 typedef int  (gii_vnc_write_client)(void *arg, int fd);
+typedef int  (gii_vnc_safe_write)(void *arg, const uint8_t *data, int count);
 typedef void (gii_vnc_add_cfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_del_cfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_add_cwfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_del_cwfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_key)(void *arg, int down, uint32_t key);
-typedef void (gii_vnc_pointer)(void *arg, uint8_t mask, uint16_t x, uint16_t y);
+typedef void (gii_vnc_pointer)(void *arg, uint8_t mask,
+	uint16_t x, uint16_t y);
+typedef int  (gii_vnc_inject)(void *arg, void *ctx,
+	uint8_t msg, uint16_t count, const uint8_t *buffer, int buf_size);
 
 typedef struct {
 	int	sfd;
@@ -46,6 +50,7 @@ typedef struct {
 	gii_vnc_new_client *new_client;
 	gii_vnc_client_data *client_data;
 	gii_vnc_write_client *write_client;
+	gii_vnc_safe_write *safe_write;
 	void *usr_ctx;
 
 	gii_vnc_add_cfd  *add_cfd;
@@ -54,6 +59,7 @@ typedef struct {
 	gii_vnc_del_cwfd *del_cwfd;
 	gii_vnc_key      *key;
 	gii_vnc_pointer  *pointer;
+	gii_vnc_inject   *inject;
 	void *gii_ctx;
 } gii_vnc_arg;
 
