@@ -1,4 +1,4 @@
-.TH "input-fdselect" 7 "2006-11-01" "libgii-current" GGI
+.TH "input-fdselect" 7 "2007-06-01" "libgii-current" GGI
 .SH NAME
 \fBinput-fdselect\fR : fdselect input
 .SH SYNOPSIS
@@ -197,7 +197,8 @@ Initialize \fBinput-fdselect\fR:
 #include <ggi/input/fdselect.h>
 
 struct context {
-        gg_stem *stem;
+        struct gg_stem *stem;
+        struct gg_plugin *fdselect;
         int fd;
 };
 
@@ -224,17 +225,22 @@ callback(void *arg, uint32_t flag, void *data)
 int
 init_read(struct context *ctx)
 {
-        struct gg_module *inp;
         struct gii_fdselect_fd fd;
 
-        inp = ggOpenModule(libgii, ctx->stem,
+        ctx->fdselect = ggPlugModule(libgii, ctx->stem,
                 "input-fdselect", "-notify=fd", NULL);
 
         fd.fd = ctx->fd;
         fd.mode = GII_FDSELECT_READ;
-        ggControl(inp->channel, GII_FDSELECT_ADD, &fd);
+        ggControl(ctx->fdselect->channel, GII_FDSELECT_ADD, &fd);
 
-        ggObserve(inp->channel, callback, ctx);
+        ggObserve(ctx->fdselect->channel, callback, ctx);
+}
+
+int
+cleanup(struct context *ctx)
+{
+        ggClosePlugin(ctx->fdselect);
 }
 .fi
 
