@@ -208,11 +208,14 @@ int GGI_quartz_updateWindowContext(struct ggi_visual *vis)
 	memcpy(LIBGGI_MODE(vis), &mode, sizeof(ggi_mode));
 	memcpy(&priv->winRect, &contentRect, sizeof(Rect));
 
-	/* Clear Background */
+	/* Create drawing context */
 	tmpBounds = CGRectMake(0, titleborder,
-			priv->winRect.right, priv->winRect.bottom);
-	CreateCGContextForPort(GetWindowPort(priv->theWindow), &priv->context);
-	CGContextClearRect(priv->context, tmpBounds);
+		priv->winRect.right, priv->winRect.bottom);
+	CreateCGContextForPort(GetWindowPort(priv->theWindow),
+		&priv->context);
+	
+	/* Refresh content */
+	_ggiFlush(vis);
 
 	return GGI_OK;
 }	/* GGI_quartz_updateWindowContext */
