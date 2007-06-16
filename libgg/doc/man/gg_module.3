@@ -1,4 +1,4 @@
-.TH "gg_module" 3 "2007-05-25" "libgg-current" GGI
+.TH "gg_module" 3 "2007-06-16" "libgg-current" GGI
 .SH NAME
 \fBgg_module\fR, \fBgg_plugin\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : External Libraries and Modules
 .SH SYNOPSIS
@@ -70,7 +70,7 @@ by \fBggPlugModule\fR is really an \fBinstance\fR of a module.
 
 Usually, each library will provide one or more API function(s)
 intended for the user to indirectly open and plug modules.  For
-example the man:\fBgiiOpen(3)\fR call will try to load and add multiple
+example the \f(CWgiiOpen(3)\fR call will try to load and add multiple
 inputs to the current input set.  The idea is that the user does not
 really care about the created plugins themselves.  He just wants the
 functionnality.  One call may result in multiple modules being opened
@@ -153,4 +153,4 @@ int dlentry(int entry, void **entryptr)
 .fi
 
 .SH SEE ALSO
-man:\fBgg_api(3)\fR, man:\fBgg_api_ops(3)\fR
+\f(CWgg_api(3)\fR, \f(CWgg_api_ops(3)\fR
