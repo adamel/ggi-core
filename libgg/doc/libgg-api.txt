@@ -489,7 +489,7 @@ by `ggPlugModule` is really an **instance** of a module.
 
 Usually, each library will provide one or more API function(s)
 intended for the user to indirectly open and plug modules.  For
-example the man:`giiOpen(3)` call will try to load and add multiple
+example the :man:`giiOpen(3)` call will try to load and add multiple
 inputs to the current input set.  The idea is that the user does not
 really care about the created plugins themselves.  He just wants the
 functionnality.  One call may result in multiple modules being opened
@@ -568,4 +568,4 @@ The dlentry function in the dynamic library should look like this::
 See Also
 --------
 
-man:`gg_api(3)`, man:`gg_api_ops(3)`
+:man:`gg_api(3)`, :man:`gg_api_ops(3)`
