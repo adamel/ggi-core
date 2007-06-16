@@ -1507,7 +1507,7 @@ gii_plug(struct gg_api * api,
 {
 	/*
 	**  XXX closing a module may require to call updateMask,
-	**  or perform other input state adpatation. But we do not
+	**  or perform other input state adaption. But we do not
 	**  know if this must always be done. In some cases, we will
 	**  be closing several module, and adapt the state after.
 	**  so we must probably add flags to the input that specify
