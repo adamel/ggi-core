@@ -134,11 +134,11 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->fastrender = (*args && options[OPT_FASTRENDER].result[0] == 'y');
 	}
 
-	err = _ggiAddDL(vis, _ggiGetConfigHandle(),
-			"helper-mansync", NULL, priv->opmansync, 0);
-	if (err) {
+	MANSYNC_open(vis, priv);
+	if (priv->mod_mansync == NULL) {
 		fprintf(stderr, 
 			"display-aa: Cannot load required helper-mansync!\n");
+		err = GGI_ENODEVICE;
 		goto out_freelock;
 	}
 
@@ -207,6 +207,7 @@ static int GGIexit(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 			MANSYNC_stop(vis);
 		}
 		MANSYNC_deinit(vis);
+		MANSYNC_close(priv);
 	}
 	return 0;
 }
