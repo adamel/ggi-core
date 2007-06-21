@@ -112,6 +112,12 @@ typedef struct ggi_x_priv {
 #define GGI_X_USE_EVI		8
 #define GGI_X_USE_VIDMODE	16
 
+	struct gg_plugin *helper_shm;
+	struct gg_plugin *helper_dbe;
+	struct gg_plugin *helper_dga;
+	struct gg_plugin *helper_evi;
+	struct gg_plugin *helper_vidmode;
+
 	Colormap    cmap, cmap2;/* Need second for DGA bug workaround */
 	int         activecmap;
 	unsigned int ncols;		/* Number of colors in the colormap */
