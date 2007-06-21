@@ -604,6 +604,8 @@ int main(int argc, const char *argv[])
 
         free_textures();
 
+	ggiClose(vis);
+
         ggDelStem(vis);
         ggiExit();
         giiExit();

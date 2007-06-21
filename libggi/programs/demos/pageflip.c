@@ -279,6 +279,8 @@ int main(int argc, const char *argv[])
 	} while (c != 'q' && c != 'Q' && c != 'x' && c != 'X' &&
 		 c != GIIUC_Escape);
 
+	ggiClose(vis);
+
 	ggDelStem(vis);
 	ggiExit();
 	giiExit();
