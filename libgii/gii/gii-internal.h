@@ -136,6 +136,7 @@ struct gii_source_internal {
 	GG_LIST_ENTRY(gii_source) le1;   /* spare list entry              */
 	
         struct gii_devices        devices;   /* device list               */
+        struct gii_devices        origins;   /* free origin list          */
 	void                     *reactor;   /* reactor specific data     */
 };
 
@@ -145,6 +146,14 @@ struct gii_source_internal {
 #define source_FOREACH_DEVICE(src,v) GG_LIST_FOREACH(v,&src->impl.devices,devices)
 #define source_ADD_DEVICE(src,v)     GG_LIST_INSERT_HEAD(&src->impl.devices,v,devices)
 #define source_REM_DEVICE(src,v)     GG_LIST_REMOVE(v,devices)
+
+#define source_INIT_ORIGINS(src)     GG_LIST_INIT(&src->impl.origins)
+#define source_FIRST_ORIGIN(src)     GG_LIST_FIRST(&src->impl.origins)
+#define source_NEXT_ORIGIN(src,v)    GG_LIST_NEXT(v,devices)
+#define source_FOREACH_ORIGIN(src,v) GG_LIST_FOREACH(v,&src->impl.origins,devices)
+#define source_ADD_ORIGIN(src,v)     GG_LIST_INSERT_HEAD(&src->impl.origins,v,devices)
+#define source_REM_ORIGIN(src,v)     GG_LIST_REMOVE(v,devices)
+#define source_IAFTER_ORIGIN(src,v1,v2) GG_LIST_INSERT_AFTER(v1,v2,devices)
 
 
 /*

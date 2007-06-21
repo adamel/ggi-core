@@ -595,20 +595,23 @@ giiAddDevice(struct gii_source *src,
 		return 0;
 	}
 	
-	if((src->impl.next_origin & GII_DEVICEMASK) == GII_DEVICEMASK ) {
+	if((src->impl.next_origin & GII_DEVICEMASK) != GII_DEVICEMASK ) {
+		if((dev = calloc(1, sizeof(*dev))) == NULL) {
+			DPRINT_CORE("! mem error.");
+			return 0;
+		}
+		dev->origin = ++src->impl.next_origin;
+	}
+	else if ((dev = source_FIRST_ORIGIN(src)))
+		source_REM_ORIGIN(src, dev);
+	else {
 		DPRINT_CORE("! origin overflowed.");
 		return 0;
 	}
-	
-	if((dev = calloc(1, sizeof(*dev))) == NULL) {
-		DPRINT_CORE("! mem error.");
-		return 0;
-	}
-	
+
 	dev->devinfo = devinfo;
 	dev->valinfo = valinfo;
-	dev->origin = ++src->impl.next_origin;
-	
+
 	source_ADD_DEVICE(src, dev);
 	
 	src->devmask |= devinfo->can_generate;
@@ -665,7 +668,15 @@ giiDelDevice(struct gii_source *src, uint32_t origin)
 	}
 	
 	source_REM_DEVICE(src, tmp);
-	free(tmp);
+	tmp->devinfo = NULL;
+	tmp->valinfo = NULL;
+	source_FOREACH_ORIGIN(src, dev)
+		if (!source_NEXT_ORIGIN(src, dev))
+			break;
+	if (dev)
+		source_IAFTER_ORIGIN(src, dev, tmp);
+	else
+		source_ADD_ORIGIN(src, tmp);
 	
 	if(src->devmask != mask) {
 		src->devmask = mask;
@@ -1270,6 +1281,10 @@ giiCloseSource(struct gii_source *src)
 		source_REM_DEVICE(src, dev);
 		free(dev);
 	}
+	while((dev = source_FIRST_ORIGIN(src))) {
+		source_REM_ORIGIN(src, dev);
+		free(dev);
+	}
 	
 	reactor->unbind(src);
 	
@@ -1536,6 +1551,7 @@ gii_plug(struct gg_api * api,
 	src->instance.module = _module;
 	
 	source_INIT_DEVICES(src);
+	source_INIT_ORIGINS(src);
 	
 	src->devmask = emNothing;
 	src->reqmask = inp->reqmask;
