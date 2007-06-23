@@ -88,9 +88,10 @@ typedef struct svga_priv {
 	int	ismodex;
 	int	isbanked;
 	int	inputs;
-	struct gg_instance *kbd_inp;	/* keyboard */
-	struct gg_instance *ms_inp;	/* mouse */
+	struct gg_plugin *kbd_inp;	/* keyboard */
+	struct gg_plugin *ms_inp;	/* mouse */
 
+	struct gg_plugin *mod_linvtsw;	/* helper-linux-vtswitch */
 	int	dohalt;
 	int	autoswitch;
 	int	switchpending;
