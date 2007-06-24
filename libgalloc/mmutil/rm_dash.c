@@ -26,7 +26,7 @@
 */
 
 /* Define this to make this file a standalone program to test algorithm
- * consistancy.
+ * consistency.
  */
 #undef CHECK
 
@@ -206,7 +206,7 @@ int mm_dashfit(unsigned int s1, unsigned int p1,
 #define MAXSZ 30
 #endif
 
-/* The brain-dead inefficient solution, for testing consistancy. */
+/* The brain-dead inefficient solution, for testing consistency. */
 int trivial_dash(unsigned int s1, unsigned int p1, 
 		 unsigned int w1, unsigned int h1, 
 		 unsigned int s2, unsigned int p2, 
