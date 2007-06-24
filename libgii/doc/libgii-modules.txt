@@ -137,7 +137,7 @@ Writing an input module
 
 The entry point for an input module is an init function that is used
 to bring a source up. The task of locating that init function and
-calling it is the responsability of the LibGII and LibGG configuration
+calling it is the responsibility of the LibGII and LibGG configuration
 and target loading code, so we won't discuss it here.  All you have to
 do is to write a function matching the ``giifunc_src_init``
 signature::
