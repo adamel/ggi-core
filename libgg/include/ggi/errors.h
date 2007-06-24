@@ -62,7 +62,7 @@
 #define GGI_EEVUNKNOWN	-40	/* Unknown event sent to or received from
 				   input source */
 #define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */
-#define GGI_EEVOVERFLOW	-42	/* Overflow when queuing event */
+#define GGI_EEVOVERFLOW	-42	/* Overflow when queueing event */
 
 #define GGI_EUNKNOWN	-99	/* Unknown error */
 

@@ -286,13 +286,13 @@ GGAPIFUNC struct gg_scope *ggNewScope(const char * location, void *handle,
 
 
 /*
- * Method used to portably retreive entries from a dynamic library.
+ * Method used to portably retrieve entries from a dynamic library.
  * A dynamic library must have a dlentry function with the following
  * prototype.
  */
 typedef int (ggfunc_dlentry)(int entry, void **entryptr);
 
-/* Retreive modules from the library (for gg-api) */
+/* Retrieve modules from the library (for gg-api) */
 #define GG_DLENTRY_MODULES 4
 
 

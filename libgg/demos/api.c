@@ -15,7 +15,7 @@ struct listen_data {
 };
 
 /*
- *  The macro to retreive that structure on a stem.
+ *  The macro to retrieve that structure on a stem.
  */
 #define LISTEN_DATA(stem) STEM_API_DATA(stem, (&listen_), struct listen_data*)
 #define LISTEN_PRIV(stem) STEM_API_PRIV(stem, (&listen_))

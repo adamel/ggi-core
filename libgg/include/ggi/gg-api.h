@@ -278,7 +278,7 @@ struct gg_api_ops {
 	ggfunc_api_op_detach *detach;
 	
 	/*
-	 * Function to retreive api-specific environnement variables.
+	 * Function to retrieve api-specific environnement variables.
 	 */
 	ggfunc_api_op_getenv *getenv;
 	

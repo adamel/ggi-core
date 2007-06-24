@@ -93,7 +93,7 @@ more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements
 the use count,thus releasing a refernce.
 
-`ggGetAPIByName` is used to retreive an installed interface by its
+`ggGetAPIByName` is used to retrieve an installed interface by its
 well-known name.  The name is supposed to be unique by design.
 
 `ggNewStem` is used to create new stem objects.  When created, a stem
@@ -375,7 +375,7 @@ stem.  If your API supports the ``plug`` op, it must also provide an
 	are:
 	
 	- ``CONFDIR`` : absolute path to the library configurtion directory.
-	- ``DLSYMBOL`` : symbol to use for retreiving entries initialization function in dynamic library.
+	- ``DLSYMBOL`` : symbol to use for retrieving entries initialization function in dynamic library.
 
 
 ``plug``
@@ -475,7 +475,7 @@ but it can also be static) accessed as a `gg_scope`. Opening a module
 consists of the following steps::
 
   1) locate the scope for the library where the module is implemented,
-  2) retreive the module list from that scope,
+  2) retrieve the module list from that scope,
   4) find the module with the requested name,
   3) call the API-specific plug function.
 
@@ -528,10 +528,10 @@ This entry point is a function with the following prototype::
 
   typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 
-It is used to portably retreive addresses from the scope.  The actual
+It is used to portably retrieve addresses from the scope.  The actual
 name of the function is defined by the relevant API and can be
 overridden in the configuration file.  LibGG defines the reserved
-entry value ``GG_DLENTRY_MODULES`` for retreiving modules in a dynamic
+entry value ``GG_DLENTRY_MODULES`` for retrieving modules in a dynamic
 library.  The code looks like this::
 
   struct gg_module **modules;

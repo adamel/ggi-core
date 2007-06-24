@@ -868,7 +868,7 @@ assigning the item a correct C type.
 `ggNewScope` allows to register a custom scope to libgg. The primary
 purpose is to allow libraries to provide builtin modules that are
 accessible through the same interface as dynamic ones. :p:`location`
-is the string at which the scope can be retreived. :p:`handle` is a
+is the string at which the scope can be retrieved. :p:`handle` is a
 opaque pointer provided by the caller that will be passed to the
 callbacks. :p:`get` is a function that take an opaque handle, a symbol
 name, and that must return the requested symbol address, or NULL if
@@ -1046,7 +1046,7 @@ string with classical line separator (LF or CR+LF).
 handle :p:`config`. This handle becomes invalid and should not be used
 anymore.
 
-`ggConfigIterLocation` allows to retreive the location and symbol
+`ggConfigIterLocation` allows to retrieve the location and symbol
 associated to canonical names. This function is mainly used together
 with the scope abstraction to query application modules at runtime.
 This function will prepare the :p:`iter` structure to be used as an
@@ -1118,7 +1118,7 @@ is::
 On the first line ``pattern`` is a canonical name that may contain one
 ``*`` as a wildcard, ``location`` is a string that corresponds to a
 scope location, and ``symbol`` is an optional string that gives the
-name of the symbol to retreive from the scope. If not given, NULL will
+name of the symbol to retrieve from the scope. If not given, NULL will
 be reported. The second line defines an alias. When a target called
 ``name`` is found while iterating over target spec strings, the
 iterator parse ``expansion`` as a sub-input spec, and aggregate all
@@ -1159,14 +1159,14 @@ libgg iterator scheme::
     
     GG_ITER_FOREACH(&match) {
 
-       /* try to retreive the collection at suggested location */
+       /* try to retrieve the collection at suggested location */
        if((scope = ggGetScope(match.location)) == NULL)
 		 continue;
 
        /* use default symbol if none suggested */
        if (match.symbol == NULL) match.symbol = defaultSymbol;
        
-       /* try to retreive the symbol from that scope */
+       /* try to retrieve the symbol from that scope */
        if((init = ggFromScope(scope, match.symbol)) == NULL) {
 		ggDelScope(scope);
 		continue;

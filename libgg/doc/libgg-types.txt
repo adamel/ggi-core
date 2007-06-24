@@ -94,7 +94,7 @@ The following error codes are defined:
   GGI_EEVUNKNOWN	-40	/* Unknown event sent to or received from
 				   input source */
   GGI_EEVNOTARGET	-41	/* No apropriate target for for sent event */
-  GGI_EEVOVERFLOW	-42	/* Overflow when queuing event */
+  GGI_EEVOVERFLOW	-42	/* Overflow when queueing event */
 
   GGI_EUNKNOWN		-99	/* Unknown error */
 
