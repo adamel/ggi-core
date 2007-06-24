@@ -629,7 +629,7 @@
 
 #define	XPWRCTRL				0xA0	/* Gx50+ */
 
-/* drawiung engine defintions */
+/* drawing engine definitions */
 
 #define DWGCTL					(MGAG_DWGREG0+0x00) /* WO */
 #	define DWGCTL_OPCOD_SHIFT		0

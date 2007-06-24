@@ -94,18 +94,18 @@ void dfb_gfxcard_unmap_mmio( GraphicsDevice *device,
 ModuleDirectory dfb_graphics_drivers;
 
 void dfb_modules_register(ModuleDirectory *directory,
-                      	  unsigned int     abi_version,
+			  unsigned int     abi_version,
                           const char      *name,
                           const void      *funcs )
 {
-	/* Abuse unused field in a global to retreive 
+	/* Abuse unused field in a global to retrieve
 	   driver-library-local pointer */
 	(GraphicsDriverFuncs *)(dfb_config->mouse_protocol) = funcs;
 }
 
 void dfb_graphics_register_module( GraphicsDriverFuncs *funcs )
 {
-	/* Abuse unused field in a global to retreive 
+	/* Abuse unused field in a global to retrieve
 	   driver-library-local pointer */
 	(GraphicsDriverFuncs *)(dfb_config->mouse_protocol) = funcs;
 }
