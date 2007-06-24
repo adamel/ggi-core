@@ -1205,7 +1205,7 @@
 
 	* include/ggi/input/xwin.h (1.3), input/xwin/input.c (1.6): Added
 	new members to the arg struct: exposefunc and exposearg.  These can
-	be used to have a function called when we recieve expose events,
+	be used to have a function called when we receive expose events,
 	instead of generating GII expose events.
 
 1999-02-01 19:09  Marcus Sundberg [marcus@ggi-project.org]
