@@ -973,7 +973,7 @@
 #define WARPREG_BASE				(MGAG_DWGREG1+0x100)
 #define WARPREG(x)   (WARPREG_BASE | ((x) << 2))
 
-/* Back-end Scaler defintions */
+/* Back-end Scaler definitions */
 
 #define BESA1ORG				(MGAG_BESREG+0x00)	/* WO */
 #define BESA2ORG				(MGAG_BESREG+0x04)	/* WO */
