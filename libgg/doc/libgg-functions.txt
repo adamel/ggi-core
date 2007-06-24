@@ -1680,7 +1680,7 @@ that channel.  If this callback is ``NULL``, or if it returns
 ``GGI_ENOFUNC``, then the secondary controller (set by
 `ggSetController`) will be tried.  This allows the creator of the
 channel to define a set of non-overridable controls, and let some
-other code (for example a module) install an additionnal set of
+other code (for example a module) install an additional set of
 specific controls.
 
 

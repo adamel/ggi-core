@@ -55,7 +55,7 @@ Overview
 These structures and functions provide a framework for managing
 dynamic interfaces, or capacities attached to or revoked from
 *objects* at runtime.  There are two primary structures involved:
-`gg_api` and `gg_stem`.  A `gg_stem` is an *void object*.  As the
+`gg_api` and `gg_stem`.  A `gg_stem` is a *void object*.  As the
 name suggests, it is an object that has no application-specific
 behavior when created, but that can be *blessed* with various
 capabilities at runtime, by *attaching* an interface to it.  Once an

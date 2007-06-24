@@ -87,14 +87,14 @@ A light-weight general purpose message passing system (`ggObserver`,
 `ggControl`).
 
 A very powerful framework for dynamically attaching various API
-implementations to an stem object (`ggInitAPI`, `ggExitAPI`,
+implementations to a stem object (`ggInitAPI`, `ggExitAPI`,
 `ggNewStem`, `ggDelStem`, `ggAttachAPI`, `ggDetachAPI`,
 `ggGetAPIByName`, `ggGetAPIByID`).  This feature is a generalization
 of the extension mechanism once developped for LibGGI, making it more
 flexible.  GGI 3.0 libraries will be implemented around this feature.
 
 
-LibGG provides a few additionnal tools that are used internaly, for
+LibGG provides a few additional tools that are used internaly, for
 other GGI libraries and that can also be useful to the application
 programmer: macros for managing data structures such as lists, queues,
 trees, a simple iterator scheme.  These features are mostly

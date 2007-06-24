@@ -454,7 +454,7 @@ macro. This structure contains a single pointer to the first element on
 the list. The elements are singly linked for minimum space and pointer
 manipulation overhead at the expense of O(n) removal for arbitrary elements.
 New elements can be added to the list after an existing element
-or at the head of the list.  An `GG_SLIST_HEAD` structure is declared as
+or at the head of the list.  A `GG_SLIST_HEAD` structure is declared as
 follows::
 
   GG_SLIST_HEAD(HEADNAME, TYPE) head;
