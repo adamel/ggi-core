@@ -58,7 +58,7 @@ struct cbcstate_s {
 #define CBC_FLUSHALOT	8	/* Do extra (slow) flushing to work 
 				   around any races. */
 #define CBC_NOTIMING	16	/* Don't time. */
-#define CBC_NOCONSIST	32	/* Don't run consistancy tests. */
+#define CBC_NOCONSIST	32	/* Don't run consistency tests. */
 };
 
 #define BAILOUT(string, label) \
