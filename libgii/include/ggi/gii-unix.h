@@ -34,7 +34,7 @@
 
 
 __BEGIN_DECLS
-/* Wait for filedescriptors and LibGII events the the same time */
+/* Wait for filedescriptors and LibGII events the same time */
 GIIAPIFUNC int giiEventSelect(struct gg_stem *inp, gii_event_mask *mask, int n,
 			      fd_set *readfds, fd_set *writefds,
 			      fd_set *exceptfds, struct timeval *timeout);
