@@ -691,7 +691,7 @@ field in negotiation of how many sprites it can display on the screen
 simultaneuously.
 
 The `flags` field is a generic variable for holding flags.  For example, 
-most motor resources will use the the two flags ``GA_PIXEL_MODE`` or 
+most motor resources will use the two flags ``GA_PIXEL_MODE`` or 
 ``GA_DOT_MODE`` to define what units the snap grid parameters are in
 (see below).
 

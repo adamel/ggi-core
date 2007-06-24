@@ -281,7 +281,7 @@ int ggiGADetach(ggi_visual_t vis)
 		ggiGADestroyList(&cur_reslist);
 	}	/* if */
 
-	/* Free what's on the the priv sublib hook
+	/* Free what's on the priv sublib hook
 	 * (should be free already!)
 	 */
 	if (priv != NULL) {
