@@ -33,7 +33,7 @@
 #include "giik2str.h"
 
 /* Hey, this function never claimed to be threadsafe... */
-static char retbuffer[32]; /* More than enough to hold an hex 32bit int */
+static char retbuffer[32]; /* More than enough to hold a hex 32bit int */
 
 const char *giik2str(uint32_t giik, int issym)
 {
