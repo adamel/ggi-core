@@ -1,4 +1,4 @@
-.TH "gg_module" 3 "2007-06-16" "libgg-current" GGI
+.TH "gg_module" 3 "2007-06-24" "libgg-current" GGI
 .SH NAME
 \fBgg_module\fR, \fBgg_plugin\fR, \fBggPlugModule\fR, \fBggClosePlugin\fR : External Libraries and Modules
 .SH SYNOPSIS
@@ -55,7 +55,7 @@ consists of the following steps:
 .nb
 .nf
 1) locate the scope for the library where the module is implemented,
-2) retreive the module list from that scope,
+2) retrieve the module list from that scope,
 4) find the module with the requested name,
 3) call the API-specific plug function.
 .fi
@@ -110,10 +110,10 @@ This entry point is a function with the following prototype:
 typedef int (ggfunc_dlentry)(int entry, void** entryptr)
 .fi
 
-It is used to portably retreive addresses from the scope.  The actual
+It is used to portably retrieve addresses from the scope.  The actual
 name of the function is defined by the relevant API and can be
 overridden in the configuration file.  LibGG defines the reserved
-entry value \f(CWGG_DLENTRY_MODULES\fR for retreiving modules in a dynamic
+entry value \f(CWGG_DLENTRY_MODULES\fR for retrieving modules in a dynamic
 library.  The code looks like this:
 
 .nb

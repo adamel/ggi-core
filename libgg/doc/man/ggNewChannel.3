@@ -1,4 +1,4 @@
-.TH "ggNewChannel" 3 "2007-04-23" "libgg-current" GGI
+.TH "ggNewChannel" 3 "2007-06-24" "libgg-current" GGI
 .SH NAME
 \fBggNewChannel\fR, \fBggDelChannel\fR, \fBggSetController\fR, \fBggObserve\fR, \fBggDelObserver\fR, \fBggBroadcast\fR, \fBggControl\fR : generic message framework
 .SH SYNOPSIS
@@ -53,7 +53,7 @@ that channel.  If this callback is \f(CWNULL\fR, or if it returns
 \f(CWGGI_ENOFUNC\fR, then the secondary controller (set by
 \fBggSetController\fR) will be tried.  This allows the creator of the
 channel to define a set of non-overridable controls, and let some
-other code (for example a module) install an additionnal set of
+other code (for example a module) install an additional set of
 specific controls.
 
 \fBggSetController\fR installs \fIcb\fR as the secondary controller on a

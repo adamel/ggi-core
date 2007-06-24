@@ -1,4 +1,4 @@
-.TH "ggGetScope" 3 "2007-04-23" "libgg-current" GGI
+.TH "ggGetScope" 3 "2007-06-24" "libgg-current" GGI
 .SH NAME
 \fBggGetScope\fR, \fBggFromScope\fR, \fBggDelScope\fR, \fBggNewScope\fR : Portable code module loading facilities
 .SH SYNOPSIS
@@ -64,7 +64,7 @@ assigning the item a correct C type.
 \fBggNewScope\fR allows to register a custom scope to libgg. The primary
 purpose is to allow libraries to provide builtin modules that are
 accessible through the same interface as dynamic ones. \fIlocation\fR
-is the string at which the scope can be retreived. \fIhandle\fR is a
+is the string at which the scope can be retrieved. \fIhandle\fR is a
 opaque pointer provided by the caller that will be passed to the
 callbacks. \fIget\fR is a function that take an opaque handle, a symbol
 name, and that must return the requested symbol address, or NULL if

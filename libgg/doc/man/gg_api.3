@@ -1,4 +1,4 @@
-.TH "gg_api" 3 "2007-06-16" "libgg-current" GGI
+.TH "gg_api" 3 "2007-06-24" "libgg-current" GGI
 .SH NAME
 \fBgg_api\fR, \fBgg_stem\fR, \fBggInitAPI\fR, \fBggExitAPI\fR, \fBggNewStem\fR, \fBggDelStem\fR, \fBggAttach\fR, \fBggDetach\fR, \fBggGetAPIByName\fR : Dynamic Interface Infrastructure
 .SH SYNOPSIS
@@ -48,7 +48,7 @@ int  ggDetach(struct gg_api *, struct gg_stem *);
 These structures and functions provide a framework for managing
 dynamic interfaces, or capacities attached to or revoked from
 \fIobjects\fR at runtime.  There are two primary structures involved:
-\fBgg_api\fR and \fBgg_stem\fR.  A \fBgg_stem\fR is an \fIvoid object\fR.  As the
+\fBgg_api\fR and \fBgg_stem\fR.  A \fBgg_stem\fR is a \fIvoid object\fR.  As the
 name suggests, it is an object that has no application-specific
 behavior when created, but that can be \fIblessed\fR with various
 capabilities at runtime, by \fIattaching\fR an interface to it.  Once an
@@ -82,7 +82,7 @@ more, freeing all resources it holds.  If the interface is still in
 used (ggInitAPI has been called more than once), it simply decrements
 the use count,thus releasing a refernce.
 
-\fBggGetAPIByName\fR is used to retreive an installed interface by its
+\fBggGetAPIByName\fR is used to retrieve an installed interface by its
 well-known name.  The name is supposed to be unique by design.
 
 \fBggNewStem\fR is used to create new stem objects.  When created, a stem

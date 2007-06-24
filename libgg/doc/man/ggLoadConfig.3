@@ -1,4 +1,4 @@
-.TH "ggLoadConfig" 3 "2007-04-23" "libgg-current" GGI
+.TH "ggLoadConfig" 3 "2007-06-24" "libgg-current" GGI
 .SH NAME
 \fBggLoadConfig\fR, \fBggFreeConfig\fR, \fBggConfigIterTarget\fR, \fBggConfigIterLocation\fR : Configuration helpers
 .SH SYNOPSIS
@@ -48,7 +48,7 @@ string with classical line separator (LF or CR+LF).
 handle \fIconfig\fR. This handle becomes invalid and should not be used
 anymore.
 
-\fBggConfigIterLocation\fR allows to retreive the location and symbol
+\fBggConfigIterLocation\fR allows to retrieve the location and symbol
 associated to canonical names. This function is mainly used together
 with the scope abstraction to query application modules at runtime.
 This function will prepare the \fIiter\fR structure to be used as an
@@ -111,7 +111,7 @@ alias <name> <expansion>
 On the first line \f(CWpattern\fR is a canonical name that may contain one
 \f(CW*\fR as a wildcard, \f(CWlocation\fR is a string that corresponds to a
 scope location, and \f(CWsymbol\fR is an optional string that gives the
-name of the symbol to retreive from the scope. If not given, NULL will
+name of the symbol to retrieve from the scope. If not given, NULL will
 be reported. The second line defines an alias. When a target called
 \f(CWname\fR is found while iterating over target spec strings, the
 iterator parse \f(CWexpansion\fR as a sub-input spec, and aggregate all
@@ -153,14 +153,14 @@ int openModule(struct gg_config *cfg, const char * moduleName,
   
   GG_ITER_FOREACH(&match) {
 
-     /* try to retreive the collection at suggested location */
+     /* try to retrieve the collection at suggested location */
      if((scope = ggGetScope(match.location)) == NULL)
                continue;
 
      /* use default symbol if none suggested */
      if (match.symbol == NULL) match.symbol = defaultSymbol;
      
-     /* try to retreive the symbol from that scope */
+     /* try to retrieve the symbol from that scope */
      if((init = ggFromScope(scope, match.symbol)) == NULL) {
               ggDelScope(scope);
               continue;
