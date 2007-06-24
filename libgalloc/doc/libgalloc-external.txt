@@ -152,7 +152,7 @@ Description
 `ggiGAAdd` places a resource of type t with a copy of the properties
 pointed to by :p:`props` at the end of a request list.  If not
 ``NULL``, the parameter :p:`handle` contains a handle to the resource in
-the request list, for use retreiving information from it later.
+the request list, for use retrieving information from it later.
 
 
 Usually instead of `ggiGAAdd`, extensions will provide their own
@@ -162,7 +162,7 @@ function to add a request for the type of objects that they manage.
 `ggiGAAddMode` places a resource of type `GA_RT_FRAME` with a copy of
 the ggi_mode pointed to by :p:`mode` at the end of a request list. If
 not ``NULL``, the parameter :p:`handle` is set to a handle to the
-framebuffer resource in the request list, for use retreiving
+framebuffer resource in the request list, for use retrieving
 information from it later.
 
 
@@ -265,7 +265,7 @@ See Also
 :man:`ggiGAAddMode(3)`, :man:`ggiGAAddMode(3)`
 
 
-Send and retreive a LibGAlloc request list to/from a visual
+Send and retrieve a LibGAlloc request list to/from a visual
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggiGAGet ggiGACheck ggiGASet ggiGAHandle
