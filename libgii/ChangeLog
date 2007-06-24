@@ -4278,7 +4278,7 @@
 2004-01-29 16:19  cegger
 
 	* configure.in: use GGI_CHECKOS. Simplifies maintainance of OS
-	  dependecy
+	  dependency
 
 2004-01-29 16:13  cegger
 

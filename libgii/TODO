@@ -48,7 +48,7 @@ Due : ???
 
   The application must then be able to do some basic things you might 
   expect to do to a hash -- add and delete keys, change key values, and 
-  retreive an index of all keys.  But it has to do so by exchanging 
+  retrieve an index of all keys.  But it has to do so by exchanging 
   gii_event size chunks of data, so we must essential perform SAR 
   (segmentation and reassembly) of the requests to read/change data.
 

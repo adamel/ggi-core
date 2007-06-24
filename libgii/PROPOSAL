@@ -68,11 +68,11 @@ II. From bundles to scopes
 The bundles were first thought to be used for loading dynamic or
 builtin libraries, the name "bundle" suggesting that more than one
 module could exist in the same library.  But what the bundle
-infrastructure really is is a generic way to retreive things given by
+infrastructure really is is a generic way to retrieve things given by
 their "well-known location" and name.  So basically a bundle is a
 namespace with seizable things in it. So we call them "scopes", and we
 use them for very much anything where that semantics makes
-sense. Another thing that comes to mind: retreiving configuration keys
+sense. Another thing that comes to mind: retrieving configuration keys
 from registers. This could be a solution for point (III.1) of the 'GGI
 DL System Rewrite rational and TODO List'. I also noted that a function
 named ggSystemOptions was documented but not implemented. The scope
@@ -132,7 +132,7 @@ Here is the big picture:
 The "realm" is the central authority that manages API registration and
 does the administrative work. The realm is able to produce "stem"
 objects on request. A stem object is a placeholder for "API"
-implementations. For libgg, it is an substanceless object, until it is
+implementations. For libgg, it is a substanceless object, until it is
 'reified' by an API implementation.
 
 An API would correspond to what we call now libraries or extensions.

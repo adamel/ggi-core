@@ -248,7 +248,7 @@ LibGII sources are actually filters, the difference with an input is
 that the filter intercepts events posted by other sources. It can
 block, alter or ignore these events, and it can also generate other
 events.  This is done by providing an ``ops.filter`` function. Thus,
-filters do not need to have an ``poll`` function. The difference
+filters do not need to have a ``poll`` function. The difference
 between an input and a filter is not strict; sources can set both
 ``ops.poll`` and ``ops.filter``.  Finally, note that the actually ops
 can change at runtime. Under certain circonstances, such as an

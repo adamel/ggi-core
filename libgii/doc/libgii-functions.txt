@@ -340,7 +340,7 @@ Return value
 ------------
 
 `giiSetEventMask`, `giiAddEventMask` and `giiRemoveEventMask` return
-`0` on success or an :man:`gg-error(3)` code otherwise.
+`0` on success or a :man:`gg-error(3)` code otherwise.
 
 
 `giiGetEventMask` returns the currently set mask.
@@ -553,7 +553,7 @@ are three main uses for this function:
 Return value
 ------------
 
-`giiEventSend` returns `0` on success, or an :man:`gg-error(3)` code otherwise.
+`giiEventSend` returns `0` on success, or a :man:`gg-error(3)` code otherwise.
 
 
 See Also
@@ -681,7 +681,7 @@ Return value
 return type is void.
 
 `giiIterSources` and `giiIterDevices` return GGI_OK on success
-or an `gg-error(3)` error code otherwise.
+or a `gg-error(3)` error code otherwise.
 
 Example
 -------
