@@ -1,4 +1,4 @@
-.TH "ggiGAAdd" 3 "2005-10-11" "libgalloc-current" GGI
+.TH "ggiGAAdd" 3 "2007-06-24" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAAdd\fR, \fBggiGAAddMode\fR : Add a resource given properties to a LibGAlloc request list
 .SH SYNOPSIS
@@ -19,7 +19,7 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 \fBggiGAAdd\fR places a resource of type t with a copy of the properties
 pointed to by \fIprops\fR at the end of a request list.  If not
 \f(CWNULL\fR, the parameter \fIhandle\fR contains a handle to the resource in
-the request list, for use retreiving information from it later.
+the request list, for use retrieving information from it later.
 
 Usually instead of \fBggiGAAdd\fR, extensions will provide their own
 function to add a request for the type of objects that they manage.
@@ -27,7 +27,7 @@ function to add a request for the type of objects that they manage.
 \fBggiGAAddMode\fR places a resource of type \fBGA_RT_FRAME\fR with a copy of
 the ggi_mode pointed to by \fImode\fR at the end of a request list. If
 not \f(CWNULL\fR, the parameter \fIhandle\fR is set to a handle to the
-framebuffer resource in the request list, for use retreiving
+framebuffer resource in the request list, for use retrieving
 information from it later.
 
 An optional ggi_directbuffer may be supplied to \fBggiGAAddMode\fR via the
