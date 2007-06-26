@@ -29,7 +29,7 @@
 #define _GGI_INTERNAL_GALLOC_OPS_H
 
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 
 /* "black-ops" section.  People who use these functions drive cars with
  * tinted windows and duct-tape lethal weapons to their thigh.

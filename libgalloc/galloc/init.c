@@ -29,6 +29,203 @@
 #include <string.h>
 
 #include "config.h"
+#include <ggi/errors.h>
+#include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
+#include <ggi/ggi_ext.h>
+
+#include <ggi/gg.h>
+
+/* libgalloc api */
+#define SUBLIB_PREFIX	"GALLOCdl_"
+
+static ggfunc_api_op_init ggiGA_init;
+static ggfunc_api_op_exit ggiGA_exit;
+static ggfunc_api_op_attach ggiGA_attach;
+static ggfunc_api_op_detach ggiGA_detach;
+/* static ggfunc_api_op_getenv ggiGA_getenv; */
+static ggfunc_api_op_plug ggiGA_plug;
+static ggfunc_api_op_unplug ggiGA_unplug;
+
+static struct gg_api_ops ggiGA_ops = {
+	ggiGA_init,
+	ggiGA_exit,
+	ggiGA_attach,
+	ggiGA_detach,
+	NULL /* ggiGA_getenv */,
+	ggiGA_plug,
+	ggiGA_unplug
+};
+
+static struct gg_api ggiGA = GG_API_INIT("GAlloc", 1, 0, &ggiGA_ops);
+
+struct gg_api * libgalloc = &ggiGA;
+
+#ifdef HAVE_CONFFILE
+static char      _galloc_confstub[512]=GALLOCCONFDIR;
+static char     *_galloc_confdir=_galloc_confstub+GALLOCTAGLEN;
+#else
+extern const char const *_ggiGAbuiltinconf[];
+#endif /* HAVE_CONFFILE */
+
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(GALLOCCONFFILE) + 1)
+#define CONF_FORMAT "%s/%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
+#define CONF_OFFSET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+                   strlen(confdir) + 1 + strlen(GALLOCCONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s/%s\n"
+#endif /* PIC */
+
+/* Returns the directory where global config files are kept */
+const char*
+ggiGAGetConfDir(void)
+{
+#ifdef HAVE_CONFFILE
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _gallocconfdir;
+#else /* HAVE_CONFFILE */
+	return NULL;
+#endif /* HAVE_CONFFILE */
+}
+
+/* Interface initialization */
+static int
+ggiGA_init(struct gg_api *api)
+{
+	int err;
+	char *str;
+#ifdef HAVE_CONFFILE
+	const char *confdir;
+	char *conffile;
+#endif
+
+	str = getenv("GA_DEBUGSYNC");
+	if (str == NULL) str = getenv("GALLOC_DEBUGSYNC");
+	if (str != NULL) {
+		_gallocDebug |= DEBUG_SYNC;
+	}	/* if */
+
+	str = getenv("GA_DEBUG");
+	if (str == NULL) str = getenv("GALLOC_DEBUG");
+	if (str != NULL) {
+		_gallocDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+				DEBUG_ISSYNC ? "sync" : "async",
+				_gallocDebug);
+	}	/* if */
+
+#ifdef HAVE_CONFFILE
+	confdir = ggiGAGetConfDir();
+	
+	/* two extra bytes needed. One for the slash and one for the
+	 * terminator (\0)
+	 */
+	conffile = malloc(CONF_SIZE);
+	if (!conffile) {
+		fprintf(stderr, "LibGAlloc: unable to allocate memory for config filename.\n");
+		err = GGI_ENOMEM;
+		goto err0;
+	}
+#ifndef PIC
+	snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+	snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+		CONF_FORMAT, confdir, GALLOCCONFFILE);
+
+	err = ggLoadConfig(conffile, &api->config);
+	free(conffile);
+	if (err != GGI_OK) {
+		fprintf(stderr,"LibGAlloc: couldn't open %s.\n",
+			conffile);
+		goto err0;
+	}
+#else /* HAVE_CONFFILE */
+	do {
+		char arrayconf[40];
+		snprintf(arrayconf, sizeof(arrayconf),
+			"array@%p", (const void *)_ggiGAbuiltinconf);
+		err = ggLoadConfig(arrayconf, &api->config);
+		if (err != GGI_OK) {
+			fprintf(stderr, "LibGAlloc: fatal error - "
+					"could not load builtin config\n");
+			goto err1;
+		}
+	} while (0);
+#endif /* HAVE_CONFFILE */
+
+	ggiInit();
+	observer = ggObserve(libggi->channel, _galloc_observe_libggi, NULL);
+
+	_ggigallocInitBuiltins();
+
+	return GGI_OK;
+
+#ifndef HAVE_CONFFILE
+err1:
+	ggFreeConfig(api->config);	
+	api->config = NULL;
+#else
+err0:
+#endif
+	return err;
+} /* ggiGA_init */
+
+/* Bring down interface */
+static void
+ggiGA_exit(struct gg_api *api)
+{
+	return ggExitAPI(libgalloc);
+}
+
+/* */
+static int
+ggiGA_attach(struct gg_api *api, struct gg_stem *stem)
+{
+}
+
+/* */
+static 
+ggiGA_detach(struct gg_api *api, struct gg_stem *stem)
+{
+}
+
+/*
+static const char*
+ggiGA_getenv(struct gg_api *, const char *)
+{}
+*/
+
+/* */
+static int
+ggiGA_plug(struct gg_api *api, struct gg_module *_module,
+	    struct gg_stem *stem, 
+	    const char *argstr,
+	    void *argptr,
+	    struct gg_instance **res)
+{
+}
+
+static int
+ggiGA_unplug(struct gg_api *api, struct gg_plugin *plugin)
+{
+}
+
+/* ---- OLD ---- */
+
+#include <stdio.h>
+#include <string.h>
+
+#include "config.h"
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
@@ -47,30 +244,12 @@ uint32_t _gallocDebug = 0;
 
 extern GAanprintf GALLOC_Stubs_anprintf;
 
-
-/* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
- * This is exported so that sublibs can use it.
- */
-ggi_extid _gallocID = -1;
-
-
 #define SUBLIB_PREFIX	"GALLOCdl_"
 
 
 /* 
  * Returns the directory where global config files are kept
  */
-
-const char *ggiGAGetConfDir(void)
-{
-#if defined(__WIN32__) && !defined(__CYGWIN__)
-	/* On Win32 we allow overriding of the compiled in path. */
-	const char *envdir = getenv("GGI_CONFDIR");
-	if (envdir) return envdir;
-#endif
-	return _gallocconfdir;
-}
-
 
 /* Dummy function which returns -1
    We use this to reset the function pointers */
@@ -136,70 +315,8 @@ static int changed(ggi_visual_t vis, int whatchanged)
 }	/* changed */
 
 
-
 void _ggigallocInitBuiltins(void);
 void _ggigallocExitBuiltins(void);
-
-
-/* Initialize the extension
- */
-int ggiGAInit(void)
-{
-	int err;
-	char *str;
-	char *conffile;
-
-	_gallocLibIsUp++;
-	if (_gallocLibIsUp > 1) return 0; /* Initialize only at first call. */
-
-	str = getenv("GA_DEBUGSYNC");
-	if (str == NULL) str = getenv("GALLOC_DEBUGSYNC");
-	if (str != NULL) {
-		_gallocDebug |= DEBUG_SYNC;
-	}	/* if */
-
-	str = getenv("GA_DEBUG");
-	if (str == NULL) str = getenv("GALLOC_DEBUG");
-	if (str != NULL) {
-		_gallocDebug |= atoi(str) & DEBUG_ALL;
-		DPRINT_CORE("%s Debugging=%d\n",
-				DEBUG_ISSYNC ? "sync" : "async",
-				_gallocDebug);
-	}	/* if */
-
-	conffile = malloc(strlen(ggiGAGetConfDir()) + 1
-			  + strlen(GALLOCCONFFILE) +1);
-	if (conffile == NULL) {
-		fprintf(stderr,"LibGAlloc: unable to allocate memory for config filename.\n");
-		_gallocLibIsUp--;
-		return GGI_ENOMEM;
-	}
-	sprintf(conffile, "%s%c%s",
-		ggiGAGetConfDir(), '/', GALLOCCONFFILE);
-	err = ggLoadConfig(conffile, &_gallocConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibGAlloc: couldn't open %s\n",
-			conffile);
-		free(conffile);
-		_gallocLibIsUp--;
-		return err;
-	}	/* if */
-	free(conffile);
-
-	_gallocID = ggiExtensionRegister("GAlloc", sizeof(gallocpriv), changed);
-
-	if (_gallocID < 0) {
-		fprintf(stderr,
-			"LibGAlloc: failed to register as extension.\n");
-		_gallocLibIsUp--;
-		ggFreeConfig(_gallocConfigHandle);
-		return _gallocID;
-	}	/* if */
-
-	_ggigallocInitBuiltins();
-
-	return 0;
-}	/* ggiGAInit */
 
 
 /* Deinitialize the extension

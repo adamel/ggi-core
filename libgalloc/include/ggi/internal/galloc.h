@@ -29,7 +29,7 @@
 #ifndef _GGI_INTERNAL_GALLOC_H
 #define _GGI_INTERNAL_GALLOC_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 
 #define HAVE_STRUCT_GALLOC
 #include <ggi/galloc.h>
@@ -37,10 +37,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-GGIGAAPIVAR ggi_extid    _gallocID;
-
-__END_DECLS
-
+GGIGAAPIVAR struct gg_api *libgalloc;
 
 struct ggiGA_template_state {
 	ggiGA_resource_handle	mode;
@@ -72,18 +69,18 @@ enum ggiGA_callback_command {
   /* This enum is only internally used and thus can't break
    * the API */
 
-  GA_CB_MATCH =		0x00000001, /* Call when doing rough match */
-  GA_CB_PRECHECK =	0x00000002, /* Call before checking storage */
-  GA_CB_CHECK =		0x00000004, /* Call to check storage */
-  GA_CB_POSTCHECK =	0x00000008, /* Call after checking storage */
-  GA_CB_UNCHECK =       0x00000010, /* Call to temporarily release storage */
-  GA_CB_RECHECK =       0x00000020, /* Call to restore unchecked storage */
-  GA_CB_SET = 		0x00000040, /* Call to activate resources */
-  GA_CB_UNSET =         0x00000080, /* Call to deactivate resources */
-  GA_CB_RELEASE =       0x00000100  /* Call to permanently release resources */
+  GA_CB_MATCH =     0x00000001, /* Call when doing rough match           */
+  GA_CB_PRECHECK =  0x00000002, /* Call before checking storage          */
+  GA_CB_CHECK =     0x00000004, /* Call to check storage                 */
+  GA_CB_POSTCHECK = 0x00000008, /* Call after checking storage           */
+  GA_CB_UNCHECK =   0x00000010, /* Call to temporarily release storage   */
+  GA_CB_RECHECK =   0x00000020, /* Call to restore unchecked storage     */
+  GA_CB_SET =       0x00000040, /* Call to activate resources            */
+  GA_CB_UNSET =     0x00000080, /* Call to deactivate resources          */
+  GA_CB_RELEASE =   0x00000100  /* Call to permanently release resources */
 };
 
-struct ggiGA_taghead;				/* needed for prototype. */
+struct ggiGA_taghead;                           /* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 
 typedef int (ggiGA_reset_checkstate)(ggi_visual_t vis,
@@ -105,8 +102,6 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_handle has,
 				     struct ggiGA_template_state *state,
 				     void *privstate);
-
-__BEGIN_DECLS
 
 
 /* Prototypes for functions available in templates.c:
@@ -131,9 +126,6 @@ GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_uncheck;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_set;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_unset;
 GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
-
-
-__END_DECLS
 
 
 /* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these
@@ -285,8 +277,6 @@ typedef struct gallocpriv {
 #include <ggi/internal/galloc_ops.h>
 
 
-__BEGIN_DECLS
-
 /* Functions in rescmp.c are useful for building custom target callbacks */
 
 typedef int (_ga_cmp_func)(struct ggiGA_resource_props *res,
@@ -299,9 +289,6 @@ _ga_cmp_func	_ga_cmp_storage;
 _ga_cmp_func	_ga_cmp_qty;
 _ga_cmp_func	_ga_cmp_factors;
 
-
-
-__END_DECLS
 
 /* Default strings for ggiGAanprintf */
 
@@ -396,10 +383,57 @@ struct ggiGA_shareable_types {
 	int dimension1, dimension2;
 };
 
+//---------------------------------------------------------------------
+
+#define GALLOC_RESOURCEFLAG_PUBLIC   0x0000ffff
+#define GALLOC_RESOURCEFLAG_PRIVATE  0xffff0000
+
+#define GALLOC_RESOURCEFLAG_OPENING  0x00010000
+#define GALLOC_RESOURCEFLAG_CLOSING  0x00020000
+
+/*
+ * A resource is a visual augmented with the galloc API 
+ */
+struct galloc_resource {
+	
+	struct gg_plugin plugin;
+	
+	uint32_t flags;
+
+	/* The visual that we manage */
+	struct ggi_visual *vis;
+	
+	/* */
+/*  struct galloc_ops *ops; */
+	
+	/* plugin private data */
+	void *priv;
+};
+
+/*
+ *  MODULE
+ *
+ * A galloc_module_resource is a module that defines an initializer for a
+ * galloc_resource.
+ */
+typedef int (gallocfunc_resource_init)(struct galloc_resource *,
+									const char *,
+									const char *,
+									void *);
+typedef int (gallocfunc_resource_exit)(struct galloc_resource *);
+
+#define GALLOC_MODULE_RESOURCE 0
+struct galloc_module_resource {
+	
+	struct gg_module module;
+	gallocfunc_resource_init *init; /* alloc priv and set up resource->ops */
+	gallocfunc_resource_exit *exit; /* free priv */
+};
+
+#define GALLOC_PRIV(stem) STEM_API_PRIV(stem, libggigalloc)
+#define GALLOC_RESOURCE(stem) STEM_API_DATA(stem, libggigalloc, struct galloc_resource*)
 
 #if 0
-
-__BEGIN_DECLS
 
 /* Search for a matching resource that can share with the given one.
  * ret_handle is NULL on failure.
@@ -425,8 +459,8 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 int ggiGAUndoShare(ggiGA_resource_list list,
 		   ggiGA_resource_handle handle);
 
-__END_DECLS
-
 #endif
+
+__END_DECLS
 
 #endif /* _GGI_INTERNAL_GALLOC_H */
