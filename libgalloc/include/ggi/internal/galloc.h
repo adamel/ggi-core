@@ -385,16 +385,42 @@ struct ggiGA_shareable_types {
 
 //---------------------------------------------------------------------
 
-#define GALLOC_RESOURCEFLAG_PUBLIC   0x0000ffff
-#define GALLOC_RESOURCEFLAG_PRIVATE  0xffff0000
+#define GALLOC_CONTEXTFLAG_PUBLIC   0x0000ffff
+#define GALLOC_CONTEXTFLAG_PRIVATE  0xffff0000
 
-#define GALLOC_RESOURCEFLAG_OPENING  0x00010000
-#define GALLOC_RESOURCEFLAG_CLOSING  0x00020000
+#define GALLOC_CONTEXTFLAG_OPENING  0x00010000
+#define GALLOC_CONTEXTFLAG_CLOSING  0x00020000
+
+struct galloc_context;
+
+typedef int (gallocfunc_check)(struct galloc_context *ga_res,
+		ggiGA_resource_list request,
+		ggiGA_resource_list *result);
+		      
+typedef int (gallocfunc_set)(struct galloc_context *ga_res,
+		ggiGA_resource_list request,
+		ggiGA_resource_list *result);
+
+typedef int (gallocfunc_release)(struct galloc_context *ga_res,
+		ggiGA_resource_list *list,
+		ggiGA_resource_handle *handle);
+
+typedef int (gallocfunc_anprintf)(struct galloc_context *ga_res,
+		ggiGA_resource_list request,
+		size_t size, const char *format, char **out);
+
+/* This one is private, for use by ggiGAAddMode */
+typedef int (gallocfunc_mode)(struct galloc_context *ga_res,, ggiGA_resource_handle *out);
+
+/* This one is private, for use by  ggiGASearchShareable */
+typedef int (gallocfunc_checkIfShareable)(struct galloc_context *ga_res,
+		 ggiGA_resource_handle reshandle,
+		 ggiGA_resource_handle tocompare);
 
 /*
  * A resource is a visual augmented with the galloc API 
  */
-struct galloc_resource {
+struct galloc_context {
 	
 	struct gg_plugin plugin;
 	
@@ -414,13 +440,13 @@ struct galloc_resource {
  *  MODULE
  *
  * A galloc_module_resource is a module that defines an initializer for a
- * galloc_resource.
+ * galloc_context.
  */
-typedef int (gallocfunc_resource_init)(struct galloc_resource *,
+typedef int (gallocfunc_resource_init)(struct galloc_context *,
 									const char *,
 									const char *,
 									void *);
-typedef int (gallocfunc_resource_exit)(struct galloc_resource *);
+typedef int (gallocfunc_resource_exit)(struct galloc_context *);
 
 #define GALLOC_MODULE_RESOURCE 0
 struct galloc_module_resource {
@@ -431,7 +457,7 @@ struct galloc_module_resource {
 };
 
 #define GALLOC_PRIV(stem) STEM_API_PRIV(stem, libggigalloc)
-#define GALLOC_RESOURCE(stem) STEM_API_DATA(stem, libggigalloc, struct galloc_resource*)
+#define GALLOC_CONTEXT(stem) STEM_API_DATA(stem, libggigalloc, struct galloc_context*)
 
 #if 0
 
