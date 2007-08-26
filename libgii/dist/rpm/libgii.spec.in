@@ -1,40 +1,82 @@
 Summary: Input library for GGI
 Name: @PACKAGE@
 Version: @VERSION@
-Release: 1
+Release: 4%{?dist}
 Group: System Environment/Libraries
-Source0: ftp://ftp.ggi-project.org/pub/ggi/%name-%{version}.tar.gz
-URL: http://www.ggi-project.org/
+Source0: http://www.ggi-project.org/ftp/ggi/v2.2/libgii-%{version}.src.tar.bz2
+URL: http://www.ggi-project.org/packages/libgii.html
 License: LGPL
-BuildRoot: %{_tmppath}/%{name}-%{version}-root
+BuildRoot: %{_tmppath}/%{name}-%{version}-root-%(%{__id_u}  -n)
 
+%if %{_lib)=="lib64"
+BuildRequires:  autoconf >= 2.59
+BuildRequires:  automake >= 1.9.6
+%endif
+BuildRequires:  aalib-devel
+BuildRequires:  pth-devel
+%ifarch %{ix86} x86_64
+BuildRequires:  svgalib-devel
+%endif
+BuildRequires:  xorg-x11-proto-devel
+BuildRequires:  libXxf86dga-devel
 
 %description
-Input library for GGI
+LibGII is based on the concept of input streams, which virtualize access
+to the underlying input drivers. Events from various input devices are
+abstracted into easy-to-use structures. LibGII also allows the application to
+join streams together, receiving input from an arbitrary combination of
+devices. LibGII is a separate component from LibGGI, although LibGGI
+depends on LibGII for input purposes.
+
+
+%package utils
+Summary: Utilities for ${name}
+Group: Development/Libraries
+Requires: %{name} = %{version}-%{release}
+
+
+%description utils
+LibGII is based on the concept of input streams, which virtualize access
+to the underlying input drivers. Events from various input devices are
+abstracted into easy-to-use structures. LibGII also allows the application to
+join streams together, receiving input from an arbitrary combination of
+devices. LibGII is a separate component from LibGGI, although LibGGI
 
 
 %package devel
-Summary: Header files and libraries for developing apps which will use libgii.
-Group: Development/Libraries
-Requires: %{name} = %{version}
-
+Summary: Development files for ${name}
+Group:   Development/Libraries
+Requires: %{name} = %{version}-%{release}
 
 %description devel
-Header files and libraries for developing apps which will use libgii.
-
+The %{name}-devel package contains libraries and header files for
+developping applications that use %{name}.
 
 %prep
 %setup -q
+%if %{_lib}=="lib64"
+install -pm 0644 libgii.conf.in lib64gii.conf.in
+sed -i -e 's|libgii.conf|lib64gii.conf|g' Makefile.am configure.in
+sh autogen.sh
+%endif
 
 
 %build
-%configure
-gmake
+%configure \
+  --disable-stateic \
+  --enable-pcjoy \
+  --enable-lk201 \
+  --enable-kii
+
+sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=""|g' libtool
+sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool
+gmake %{?_smp_mflags}
 
 
 %install
 [ -e "$RPM_BUILD_ROOT" -a "$RPM_BUILD_ROOT" != "/" ] && rm -rf $RPM_BUILD_ROOT
-%makeinstall
+%make install DESTDIR=$RPM_BUILD_ROOT
+find $RPM_BUILD_ROOT -name '*.la' -exec rm -f {} ';'
 
 
 %clean
@@ -48,30 +90,43 @@ gmake
 
 
 %files
-%defattr(-,root,root)
-%doc ChangeLog ChangeLog.1999 FAQ NEWS README TODO
-%doc doc/env.txt doc/inputs.txt doc/docbook/*.sgml
-%config %{_sysconfdir}/ggi
-%{_bindir}/*
+%defattr(-,root,root,-)
+%doc ChangeLog ChangeLog.1999 FAQ NEWS README
+#Under MIT
 %{_libdir}/*.so.*
-%{_libdir}/ggi
-%{_mandir}/man1/*
-%{_mandir}/man7/*
+%{_libdir}/ggi/
+%dir %{_sysconfdir}/ggi
+%config(noreplace) %{_sysconfdir}/ggi/%{_lib}gii.conf
+%dir %{_sysconfdir}/ggi/filter
+%config(noreplace) %{_sysconfdir}/ggi/filter/keytrans
+%config(noreplace) %{_sysconfdir}/ggi/filter/mouse
 
+%files utils
+%defattr(-,root,root,-)
+#Under BSD
+%{_bindir}/*
+%exclude %{_mandir}/man3/*
+${_mandir}/man?/*
 
 %files devel
-%defattr(-,root,root)
+%devattr(-root,root,-)
+%{_includedir}/ggi/
 %{_libdir}/*.la
 %{_libdir}/*.so
-%{_includedir}/*
 %{_mandir}/man3/*
-%{_mandir}/man9/*
 
 
 %changelog
+* Sun Aug 26 2007 Christoph Egger
+- Integrate updates from kwizart < kwizart at gmail.com > following below
+- Correct License
+- Use full package name for sub-packages.
+- Use sub package utils (multilib)
+- Move man3 to -devel
+- Initial spec file for Fedora
+ 
 * Wed Aug 22 2001 Thayne Harbaugh <thayne@plug.org>
 - added missing man9 and TODO files
 
 * Mon Jul 02 2001 Thayne Harbaugh <thayne@plug.org>
 - initial libgii.spec
-
