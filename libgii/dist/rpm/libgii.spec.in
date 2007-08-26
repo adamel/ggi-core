@@ -14,9 +14,6 @@ BuildRequires:  automake >= 1.9.6
 %endif
 BuildRequires:  aalib-devel
 BuildRequires:  pth-devel
-%ifarch %{ix86} x86_64
-BuildRequires:  svgalib-devel
-%endif
 BuildRequires:  xorg-x11-proto-devel
 BuildRequires:  libXxf86dga-devel
 
