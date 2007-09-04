@@ -114,7 +114,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}	/* foreach */
 
 	priv->rtstrings = rtstrings;
-	priv->rtsubstrings = malloc(GA_RTNUM * sizeof(char **));
+	priv->rtsubstrings = calloc(GA_RTNUM, sizeof(char **));
 	priv->rtsubstrings[0] = rtunsetstrings;
 	priv->rtsubstrings[1] = rtframestrings;
 	priv->rtsubstrings[2] = rtbufferstrings;
