@@ -387,7 +387,7 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 
 	res = GGI_ENOMEM;
 	_gg_task_thread.handles = 
-		malloc(_gg_task_thread.num * sizeof(pthread_t));
+		calloc(_gg_task_thread.num, sizeof(pthread_t));
 	if(_gg_task_thread.handles == NULL) goto bail;
 
 	res = GGI_EUNKNOWN;
