@@ -226,7 +226,7 @@ void SetupNewVisual(ggi_visual_t setvis)
 
 		int nocols = 1 << GT_DEPTH(mode.graphtype);
 
-		ggi_color *Palette = malloc(sizeof(ggi_color) * nocols);
+		ggi_color *Palette = calloc(nocols, sizeof(ggi_color));
 
 		if (Palette == NULL) {
 			ggPanic("Unable to allocate temporary memory!\n");

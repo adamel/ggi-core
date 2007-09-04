@@ -352,7 +352,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	priv->inputs = INP_KBD | INP_MOUSE;
 
-	priv->availmodes = malloc(M_VESA_MODE_MAX*sizeof(ggi_modelistmode));
+	priv->availmodes = calloc(M_VESA_MODE_MAX, sizeof(ggi_modelistmode));
 	if (priv->availmodes == NULL) {
 		do_cleanup(vis);
 		error = GGI_ENOMEM;

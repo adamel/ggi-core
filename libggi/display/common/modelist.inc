@@ -162,7 +162,7 @@ ggi_modelist *_GGI_modelist_create(int n)
 {
 	ggi_modelist *retv;
 	retv = malloc(sizeof(ggi_modelist));
-	retv->list = malloc(n * sizeof(ggi_mode_padded));
+	retv->list = calloc(n, sizeof(ggi_mode_padded));
 	retv->n = 0;
 	retv->max_n = n;
 	retv->adjust = _GGI_modelist_default_adjust;
