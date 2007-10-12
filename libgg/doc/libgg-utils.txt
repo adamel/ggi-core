@@ -561,7 +561,7 @@ to the head of the simple queue can later be declared as::
 
 (The names head and headp are user selectable.)
 
-The macro `GG_SIMPLEQ_ENTRYk` declares a structure that connects the elements
+The macro `GG_SIMPLEQ_ENTRY` declares a structure that connects the elements
 in the simple queue.
 
 The macro `GG_SIMPLEQ_HEAD_INITIALIZER` provides a value which can be used to
