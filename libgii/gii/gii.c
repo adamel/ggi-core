@@ -1504,7 +1504,8 @@ gii_getenv(struct gg_api * api, const char *var)
 	LIB_ASSERT(api == libgii, "API mismatch!");
 
 	if (!strcmp(var, "CONFDIR")) {
-		return GIICONFDIR + GIITAGLEN;
+		static char giiconfdir[512] = GIICONFDIR;
+		return giiconfdir + GIITAGLEN;
 	}
 	if (!strcmp(var, "DLSYMBOL")) {
 		return "GIIdlinit";
