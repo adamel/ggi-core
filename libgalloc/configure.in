@@ -22,7 +22,7 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 galloc_conffile="libgalloc.conf"
-ggi_subdir="ggi"
+ggi_subdir="ggi3"
 
 build_libgalloc="yes" # Build libgalloc core lib
 
