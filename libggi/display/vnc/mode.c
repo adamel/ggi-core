@@ -40,7 +40,7 @@
 #include <ggi/internal/ggi_debug.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
-#include "rect.h"
+#include "common.h"
 
 static int
 vnc_acquire(ggi_resource *res, uint32_t actype)
