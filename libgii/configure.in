@@ -23,7 +23,7 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 gii_conffile="libgii.conf"
-ggi_subdir="ggi"
+ggi_subdir="ggi3"
 
 use_debug="yes"
 use_conffile="yes"
