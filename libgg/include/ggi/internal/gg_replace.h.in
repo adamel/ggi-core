@@ -95,6 +95,9 @@ vsnprintf(char *str, size_t count, const char *fmt, va_list args);
 @REPLACE_GAI_STRERROR@
 
 #ifdef _GG_REPLACE_GAI_STRERROR
+#ifdef gai_strerror
+#undef gai_strerror
+#endif
 #define gai_strerror _gg_gai_strerror
 GGAPIFUNC const char *
 gai_strerror(int error);
