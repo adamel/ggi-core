@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   gai_strerror stub for ggivnc.
+   gai_strerror library function.
 
    Copyright (C) 2007 Peter Rosin  [peda@lysator.liu.se]
    Copyright (C) 2007 Christoph Egger
@@ -30,31 +30,28 @@
 
 #include <ggi/internal/gg_replace.h>
 
-static const char * const ai_errlist[] = {
-	"Success",
-	"Address family for hostname not supported",	/* EAI_ADDRFAMILY */
-	"Temporary failure in name resolution",		/* EAI_AGAIN      */
-	"Invalid value for ai_flags",		       	/* EAI_BADFLAGS   */
-	"Non-recoverable failure in name resolution", 	/* EAI_FAIL       */
-	"ai_family not supported",			/* EAI_FAMILY     */
-	"Memory allocation failure", 			/* EAI_MEMORY     */
-	"No address associated with hostname", 		/* EAI_NODATA     */
-	"hostname nor servname provided, or not known",	/* EAI_NONAME     */
-	"servname not supported for ai_socktype",	/* EAI_SERVICE    */
-	"ai_socktype not supported", 			/* EAI_SOCKTYPE   */
-	"System error returned in errno", 		/* EAI_SYSTEM     */
-	"Invalid value for hints",			/* EAI_BADHINTS	  */
-	"Resolved protocol is unknown",			/* EAI_PROTOCOL   */
-	"Argument buffer overflow",			/* EAI_OVERFLOW   */
-	"Unknown error", 				/* EAI_MAX        */
-};
+#if defined(_WIN32) && defined(HAVE_GETADDRINFO)
 
-#define EAI_MAX	(sizeof(ai_errlist) / sizeof(ai_errlist[0]))
+const char *
+gai_strerror(int error)
+{
+	/* Not MT safe... */
+	static char buf[2049];
+
+	FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM |
+		FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_MAX_WIDTH_MASK,
+		NULL, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+		buf, sizeof(buf) - 1, NULL);
+
+	return buf;
+}
+
+#else /* _WIN32 & HAVE_GETADDRINFO */
 
 const char *
 gai_strerror(int ecode)
 {
-	if (ecode < 0 || ecode > EAI_MAX)
-		ecode = EAI_MAX;
-	return ai_errlist[ecode];
+	return "gai_strerror stub.\n";
 }
+
+#endif /* _WIN32 & HAVE_GETADDRINFO */
