@@ -82,7 +82,7 @@ int main (int argc, char **argv) {
 				   orphaned ggtick process to keep
 				   running if the parent process died
 				   without having killed this one (for
-				   example when gdb exits whle running
+				   example when gdb exits while running
 				   a libgg program) */
 				goto finish;
 			}
