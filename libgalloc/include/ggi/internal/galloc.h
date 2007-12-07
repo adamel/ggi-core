@@ -410,7 +410,7 @@ typedef int (gallocfunc_anprintf)(struct galloc_context *ga_res,
 		size_t size, const char *format, char **out);
 
 /* This one is private, for use by ggiGAAddMode */
-typedef int (gallocfunc_mode)(struct galloc_context *ga_res,, ggiGA_resource_handle *out);
+typedef int (gallocfunc_mode)(struct galloc_context *ga_res, ggiGA_resource_handle *out);
 
 /* This one is private, for use by  ggiGASearchShareable */
 typedef int (gallocfunc_checkIfShareable)(struct galloc_context *ga_res,
