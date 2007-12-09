@@ -173,6 +173,10 @@ typedef struct ggi_x_priv {
 	*/
 	void			(*shmhack_free_cmaps)(ggi_visual *vis);
 
+	/* These are here to support early setting of window titles
+	 */
+	const char *windowtitle,*icontitle;
+
 } ggi_x_priv;
 
 #define GGIX_PRIV(vis) ((ggi_x_priv *)LIBGGI_PRIVATE(vis))

@@ -202,6 +202,18 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		/* Don't destroy window, when not created */
 		if (priv->win != 0) XDestroyWindow(priv->disp,priv->win);
 	}
+
+	/* free saved titles
+	 */
+	if (priv->windowtitle) {
+		free((void *)priv->windowtitle);
+		priv->windowtitle=NULL;
+	}
+	if (priv->icontitle) {
+		free((void *)priv->icontitle);
+		priv->icontitle=NULL;
+	}
+
 	if (!priv->parentwin) goto skip3;
 
 	/* Do special cleanup for -inwin and root windows */
@@ -307,6 +319,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (priv == NULL) goto out;
 	LIBGGI_PRIVATE(vis) = priv;
 	vis->gamma = &(priv->gamma);
+	
+	/* Init the title defaults */
+	priv->windowtitle=NULL;
+	priv->icontitle  =NULL;
 
 	/* Create a lock to regularly flush */
 	lock = ggLockCreate();
