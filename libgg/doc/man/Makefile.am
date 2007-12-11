@@ -87,6 +87,7 @@ man_MANS = \
            GG_SIMPLEQ_EMPTY.3 \
            GG_SIMPLEQ_FIRST.3 \
            GG_SIMPLEQ_NEXT.3 \
+           GG_SIMPLEQ_CONCAT.3 \
            GG_LIST_HEAD.3 \
            GG_LIST_HEAD_INITIALIZER.3 \
            GG_LIST_ENTRY.3 \
@@ -115,6 +116,7 @@ man_MANS = \
            GG_TAILQ_NEXT.3 \
            GG_TAILQ_LAST.3 \
            GG_TAILQ_PREV.3 \
+           GG_TAILQ_CONCAT.3 \
            GG_CIRCLEQ_HEAD.3 \
            GG_CIRCLEQ_HEAD_INITIALIZER.3 \
            GG_CIRCLEQ_ENTRY.3 \
