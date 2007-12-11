@@ -319,6 +319,13 @@ struct {								\
 #define	GG_SIMPLEQ_FIRST(head)		((head)->sqh_first)
 #define	GG_SIMPLEQ_NEXT(elm, field)	((elm)->field.sqe_next)
 
+#define GG_SIMPLEQ_CONCAT(head1, head2) do {				\
+	if (!GG_SIMPLEQ_EMPTY((head2)) {				\
+		*(head1)->sqh_last = (head2)->sqh_first;		\
+		(head1)->sqh_last = (head2)->sqh_last;			\
+		GG_SIMPLEQ_INIT((head2));				\
+	}								\
+} while (/*CONSTCOND*/0)
 
 /*
  * Tail queue definitions.
@@ -436,6 +443,15 @@ struct {								\
 	for ((var) = (*(((struct headname *)((head)->tqh_last))->tqh_last));\
 		(var);							\
 		(var) = (*(((struct headname *)((var)->field.tqe_prev))->tqh_last)))
+
+#define GG_TAILQ_CONCAT(head1, head2, field) do {			\
+	if (!GG_TAILQ_EMPTY(head2)) {					\
+		*(head1)->tqh_last = (head2)->tqh_first;		\
+		(head2)->tqh_first->field.tqe_prev = (head1)->tqh_last;	\
+		(head1)->tqh_last = (head2)->tqh_last;			\
+		GG_TAILQ_INIT((head2));					\
+	}								\
+} while (/*CONSTCOND*/0)
 
 /*
  * Tail queue access methods.
