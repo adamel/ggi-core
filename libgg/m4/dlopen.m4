@@ -7,7 +7,7 @@ case "${host}" in
 #  *-*-mingw* | *-*-cygwin*)
 #	;;
 
-  *-*-darwin[1-8]* | *-*-rhapsody*)
+  *-*-darwin[[1-8]]* | *-*-rhapsody*)
 	AC_CHECK_HEADERS(mach-o/dyld.h)
 	AC_CHECK_FUNCS(NSCreateObjectFileImageFromFile	\
 		NSDestroyObjectFileImage)
