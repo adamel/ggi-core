@@ -123,14 +123,12 @@ dnl Checks for header files.
 AC_PATH_X
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
-	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	sys/param.h unistd.h fcntl.h signal.h sched.h malloc.h 	\
-	limits.h netinet/in.h arpa/inet.h netdb.h 		\
-	asm/sharp_ts.h						\
-	linux/h3600_ts.h					\
-	termios.h windows.h shlobj.h				\
-	c_asm.h							\
+AC_CHECK_HEADERS(arpa/inet.h asm/sharp_ts.h c_asm.h fcntl.h 	\
+	limits.h linux/h3600_ts.h malloc.h netdb.h netinet/in.h \
+	sched.h shlobj.h signal.h sys/kd.h sys/io.h sys/ioctl.h	\
+	sys/param.h sys/socket.h sys/stat.h sys/time.h		\
+	sys/types.h sys/un.h sys/vt.h termios.h unistd.h	\
+	windows.h						\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
