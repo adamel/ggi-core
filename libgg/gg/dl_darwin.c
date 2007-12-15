@@ -31,6 +31,7 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
+#if !defined(MAC_OS_X_VERSION_10_5)
 
 struct gg_dlhand_darwin_t {
 	NSObjectFileImage objectFileImage;
@@ -270,3 +271,4 @@ const char *ggDarwinDLError(void)
 	return error_str;
 }	/* ggDarwinDLError */
 
+#endif /* MacOSX 10.5 Leopard or newer */

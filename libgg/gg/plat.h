@@ -57,6 +57,11 @@ typedef void * gg_dlhand;
 # include <limits.h>
 #endif
 
+/* MacOSX defines which Version is available */
+#ifdef HAVE_AVAILABILITYMACROS_H
+# include <AvailabilityMacros.h>
+#endif
+
 /* Mutex for protecting LibGG global data */
 extern void	*_gg_global_mutex;
 
@@ -149,6 +154,7 @@ __END_DECLS
 #ifndef HAVE_ARCH
 
 #if defined(macintosh) || defined(__darwin__)
+# if !defined(MAC_OS_X_VERSION_10_5)
 # define HAVE_ARCH
 # ifdef HAVE_MACH_O_DYLD_H
 #  include <mach-o/dyld.h>
@@ -175,6 +181,7 @@ const char *ggDarwinDLError(void);
 
 __END_DECLS
 
+# endif	/* MacOSX 10.5 Leopard or newer */
 #endif	/* MAC OS/DARWIN */
 
 #endif
