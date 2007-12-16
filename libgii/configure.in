@@ -274,8 +274,8 @@ AC_PATH_X
 AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(ApplicationServices/ApplicationServices.h	\
-	arpa/inet.h asm/sharp_ts.h c_asm.h fcntl.h		\
-	ggi/gg.h limits.h malloc.h netdb.h netinet/in.h 	\
+	arpa/inet.h asm/sharp_ts.h Carbon/Carbon.h c_asm.h	\
+	fcntl.h	ggi/gg.h limits.h malloc.h netdb.h netinet/in.h	\
 	linux/input.h linux/joystick.h linux/h3600_ts.h		\
 	linux/kd.h linux/kdev_t.h linux/keyboard.h		\
 	linux/major.h linux/vt.h				\
@@ -685,6 +685,24 @@ if test "x$build_cocoa_input" != "xno" \
   fi
 fi
 
+if test "x$build_quartz_input" != "xno"; then
+  if test "x$ac_cv_header_Carbon_Carbon_h" != "xno"; then
+	save_CFLAGS="$CFLAGS"
+	CFLAGS="$CFLAGS $AM_CFLAGS"
+
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <ApplicationServices/ApplicationServices.h>
+#include <Carbon/Carbon.h>
+	]], [[
+WindowRef win;
+Rect contentRgn;
+GetWindowBounds(win, kWindowContentRgn, &contentRgn);
+	]])],
+	[build_quartz_input=yes],[build_quartz_input=no])
+
+	CFLAGS="${save_CFLAGS}"
+  fi
+fi
 
 if test "x$build_kii_input" != "xno" ; then
   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
