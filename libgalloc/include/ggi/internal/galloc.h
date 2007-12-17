@@ -417,11 +417,20 @@ typedef int (gallocfunc_checkIfShareable)(struct galloc_context *ga_res,
 		 ggiGA_resource_handle reshandle,
 		 ggiGA_resource_handle tocompare);
 
+struct galloc_ops
+{
+	gallocfunc_check		*check;
+	gallocfunc_set			*set;
+	gallocfunc_release		*release;
+	gallocfunc_anprintf		*anprintf;
+	gallocfunc_mode			*mode;
+	gallocfunc_checkIfShareable	*checkIfShareable;
+};
+
 /*
  * A resource is a visual augmented with the galloc API 
  */
 struct galloc_context {
-	
 	struct gg_plugin plugin;
 	
 	uint32_t flags;
@@ -430,7 +439,7 @@ struct galloc_context {
 	struct ggi_visual *vis;
 	
 	/* */
-/*  struct galloc_ops *ops; */
+	struct galloc_ops *ops;
 	
 	/* plugin private data */
 	void *priv;
