@@ -28,7 +28,6 @@
 
 #include "config.h"
 #include <ggi/ggi.h>
-#include <ggi/ggi_ext.h>
 
 #include <stdio.h>
 
