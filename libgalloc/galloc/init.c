@@ -29,15 +29,11 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/errors.h>
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
-#include <ggi/ggi_ext.h>
-
 #include <ggi/gg.h>
 
 /* libgalloc api */
-#define SUBLIB_PREFIX	"GALLOCdl_"
 
 static ggfunc_api_op_init ggiGA_init;
 static ggfunc_api_op_exit ggiGA_exit;
@@ -62,8 +58,8 @@ static struct gg_api ggiGA = GG_API_INIT("GAlloc", 1, 0, &ggiGA_ops);
 struct gg_api * libgalloc = &ggiGA;
 
 #ifdef HAVE_CONFFILE
-static char      _galloc_confstub[512]=GALLOCCONFDIR;
-static char     *_galloc_confdir=_galloc_confstub+GALLOCTAGLEN;
+static char      _galloc_confstub[512]	= GALLOCCONFDIR;
+static char     *_galloc_confdir	= _galloc_confstub + GALLOCTAGLEN;
 #else
 extern const char const *_ggiGAbuiltinconf[];
 #endif /* HAVE_CONFFILE */
@@ -184,7 +180,14 @@ err0:
 static void
 ggiGA_exit(struct gg_api *api)
 {
-	return ggExitAPI(libgalloc);
+	_ggiGAExitBuiltins();
+
+	ggDelObserver(observer);
+	ggiExit();
+	ggFreeConfig(api->config);
+
+	api->config = NULL;
+	return;
 }
 
 /* */
@@ -194,7 +197,7 @@ ggiGA_attach(struct gg_api *api, struct gg_stem *stem)
 }
 
 /* */
-static 
+static void
 ggiGA_detach(struct gg_api *api, struct gg_stem *stem)
 {
 }
@@ -219,6 +222,7 @@ static int
 ggiGA_unplug(struct gg_api *api, struct gg_plugin *plugin)
 {
 }
+
 
 /* ---- OLD ---- */
 
