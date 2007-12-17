@@ -32,7 +32,6 @@
 #include <ggi/internal/ggi_debug.h>
 #include <ggi/gg.h>
 
-#include "ext.h"
 #include <string.h>
 
 
