@@ -48,7 +48,7 @@ static const char *rtmiscstrings[GA_RTMISCNUM] = {GA_RTMISCSTRINGS};
 static const char *rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
 static const char *rtresliststrings[GA_RTRESLISTNUM] = {GA_RTRESLISTSTRINGS};
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32_t *dlret)
 {
 	gallocpriv *priv;
