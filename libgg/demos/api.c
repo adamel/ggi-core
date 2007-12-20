@@ -99,8 +99,8 @@ _apiChange(void *arg, uint32_t msg, void *data)
 }
 
 
-int main(int ac, char **av) {
-	
+int main(int ac, const char *av[])
+{
 	struct gg_stem *o1;
 	struct gg_observer *obs;
 	
