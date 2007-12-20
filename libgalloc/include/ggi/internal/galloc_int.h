@@ -173,7 +173,7 @@ ggiGA_resource_taghandle ggiGATagHeadGetRight(ggiGA_resource_taghandle handle)
 /* taghead.c */
 ggiGA_taghead_t ggiGACreateTagHead(void);
 
-int ggiGADestroyTagHead(ggiGA_taghead_t taghead);
+int ggiGADestroyTagHead(ggiGA_taghead_t *taghead);
 
 int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out);
 
@@ -184,7 +184,7 @@ int ggiGATagHeadCopy(ggiGA_resource_taghandle in, ggiGA_resource_taghandle out);
  */
 
 void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign);
-void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb);
+void ggiGA_visdb2rm (struct ggi_visual *vis, rm_range_t *rm, char *fb);
 
 
 /* stubs.c

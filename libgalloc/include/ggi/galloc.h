@@ -265,15 +265,15 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 /* Converts pixel to dots and vice versa.
  * Make sure, that you don't use subpixels or subdots.
  */
-int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot);
-int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel);
+int ggiGAPixel2Dot(struct gg_stem *stem, ggi_coord pixel, ggi_coord *dot);
+int ggiGADot2Pixel(struct gg_stem *stem, ggi_coord dot, ggi_coord *pixel);
 
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+int ggiGAConv2Pixel(struct gg_stem *stem, enum ggi_ll_coordbase cb,
 		    ggi_coord coord, ggi_coord *pixel);
-int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+int ggiGAConvPixel2(struct gg_stem *stem, enum ggi_ll_coordbase cb,
 		    ggi_coord pixel, ggi_coord *coord);
 
 

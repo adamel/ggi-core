@@ -83,17 +83,19 @@ enum ggiGA_callback_command {
 struct ggiGA_taghead;                           /* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 
-typedef int (ggiGA_reset_checkstate)(ggi_visual_t vis,
+struct galloc_context;
+
+typedef int (ggiGA_reset_checkstate)(struct galloc_context *ctxt,
 				     struct ggiGA_template_state *state,
 				     void *privstate);
 
-typedef int (ggiGA_migrate_checkstate)(ggi_visual_t vis,
+typedef int (ggiGA_migrate_checkstate)(struct galloc_context *ctxt,
 				       struct ggiGA_template_state *state,
 				       void *privstate,
 				       ggiGA_resource_list from,
 				       ggiGA_resource_list to);
 
-typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
+typedef int (ggiGA_reslist_callback)(struct galloc_context *ctxt,
 				     ggiGA_resource_list reslist,
 				     enum ggiGA_callback_command command,
 				     ggiGA_resource_handle res,
@@ -209,67 +211,6 @@ struct ggiGA_taghead {
 #define GA_TAGHEAD_EXCLUSIVE	0x0001
 };
 
-
-typedef int (GACheck)(ggi_visual_t vis, ggiGA_resource_list request,
-		      ggiGA_resource_list *result);
-typedef int (GASet)(ggi_visual_t vis, ggiGA_resource_list request,
-		    ggiGA_resource_list *result);
-typedef int (GARelease)(ggi_visual_t vis, ggiGA_resource_list *list,
-			ggiGA_resource_handle *handle);
-typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request,
-			 size_t size, const char *format, char **out);
-
-/* This one is private, for use by ggiGAAddMode */
-typedef int (GA_Mode)(ggi_visual_t vis, ggiGA_resource_handle *out);
-
-/* This one is private, for use by  ggiGASearchShareable */
-typedef int (GACheckIfShareable)(ggi_visual_t vis,
-				 ggiGA_resource_handle reshandle,
-				 ggiGA_resource_handle tocompare);
-
-typedef struct gallocpriv {
-	GACheck			*check;
-	GASet			*set;
-	GARelease		*release;
-	GAanprintf		*anprintf;
-	GA_Mode			*_mode;
-	GACheckIfShareable	*checkifshareable;
-
-	/* The list of currently allocated resources in this visual */
-	ggiGA_resource_list current_reslist;
-
-	/* This contains a copy of the last successful request list
-	 * to ggiGASet, in case the user loses it.
-	 */
-	ggiGA_resource_list current_reqlist;
-
-	/* This is the master copy of the list representing resources
-	 * available on the visual.
-	 */
-	ggiGA_resource_list haslist;
-
-	/* callback functions used by default on this visual. */
-	ggiGA_reset_checkstate *reset_privstate;
-	ggiGA_migrate_checkstate *migrate_privstate;
-	ggiGA_reslist_callback *default_callbacks[9];
-
-	/* pointer to the dummyfunc() used for selective overloading. */
-	void *dummy;
-
-	/* pointers to strings used by ggiGAanprintf */
-	char **rtstrings;
-	char ***rtsubstrings;
-
-	/* Here a sublib can store visual specific private data. */
-	void *priv;
-} gallocpriv;
-
-/* Used to access the gallocpriv structure for a particular visual. */
-#define LIBGGI_GALLOCEXT(vis)	((gallocpriv *)LIBGGI_EXT((vis),_gallocID))
-#define GA_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
-#define GA_REQLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reqlist
-#define GA_HASLIST(vis)	LIBGGI_GALLOCEXT(vis)->haslist
-#define GA_PRIV(vis)	LIBGGI_GALLOCEXT(vis)->priv
 
 /* Stuff that is potentially useful to get non-LibGAlloc sublibs out
  * of sticky situations is separated into a separate include file.
@@ -391,8 +332,6 @@ struct ggiGA_shareable_types {
 #define GALLOC_CONTEXTFLAG_OPENING  0x00010000
 #define GALLOC_CONTEXTFLAG_CLOSING  0x00020000
 
-struct galloc_context;
-
 typedef int (gallocfunc_check)(struct galloc_context *ga_res,
 		ggiGA_resource_list request,
 		ggiGA_resource_list *result);
@@ -425,12 +364,18 @@ struct galloc_ops
 	gallocfunc_anprintf		*anprintf;
 	gallocfunc_mode			*mode;
 	gallocfunc_checkIfShareable	*checkIfShareable;
+
+	/* callback functions used by default on this visual. */
+	ggiGA_reset_checkstate *reset_privstate;
+	ggiGA_migrate_checkstate *migrate_privstate;
+	ggiGA_reslist_callback *default_callbacks[9];
 };
 
 /*
  * A resource is a visual augmented with the galloc API 
  */
 struct galloc_context {
+
 	struct gg_plugin plugin;
 	
 	uint32_t flags;
@@ -441,6 +386,32 @@ struct galloc_context {
 	/* */
 	struct galloc_ops *ops;
 	
+	/* The list of currently allocated resources in this visual */
+	ggiGA_resource_list current_reslist;
+
+	/* This contains a copy of the last successful request list
+	 * to ggiGASet, in case the user loses it.
+	 */
+	ggiGA_resource_list current_reqlist;
+
+	/* This is the master copy of the list representing resources
+	 * available on the visual.
+	 */
+	ggiGA_resource_list haslist;
+
+#if 0
+	/* callback functions used by default on this visual. */
+	ggiGA_reset_checkstate *reset_privstate;
+	ggiGA_migrate_checkstate *migrate_privstate;
+	ggiGA_reslist_callback *default_callbacks[9];
+#endif
+
+	/* pointer to the dummyfunc() used for selective overloading. */
+	void *dummy;
+
+	/* pointers to strings used by ggiGAanprintf */
+	char **rtstrings;
+	char ***rtsubstrings;
 	/* plugin private data */
 	void *priv;
 };
@@ -448,25 +419,30 @@ struct galloc_context {
 /*
  *  MODULE
  *
- * A galloc_module_resource is a module that defines an initializer for a
+ * A galloc_module_context is a module that defines an initializer for a
  * galloc_context.
  */
-typedef int (gallocfunc_resource_init)(struct galloc_context *,
-									const char *,
-									const char *,
-									void *);
-typedef int (gallocfunc_resource_exit)(struct galloc_context *);
+typedef int (gallocfunc_context_init)(struct galloc_context *,
+					const char *,
+					const char *,
+					void *);
+typedef int (gallocfunc_context_exit)(struct galloc_context *);
 
-#define GALLOC_MODULE_RESOURCE 0
-struct galloc_module_resource {
+#define GALLOC_MODULE_CONTEXT	0
+struct galloc_module_context {
 	
 	struct gg_module module;
-	gallocfunc_resource_init *init; /* alloc priv and set up resource->ops */
-	gallocfunc_resource_exit *exit; /* free priv */
+	gallocfunc_context_init *init; /* alloc priv and set up resource->ops */
+	gallocfunc_context_exit *exit; /* free priv */
 };
 
-#define GALLOC_PRIV(stem) STEM_API_PRIV(stem, libggigalloc)
-#define GALLOC_CONTEXT(stem) STEM_API_DATA(stem, libggigalloc, struct galloc_context*)
+#define GALLOC_PRIV(stem) STEM_API_PRIV(stem, libgalloc)
+#define GALLOC_CONTEXT(stem) STEM_API_DATA(stem, libgalloc, struct galloc_context*)
+
+#define GA_RESLIST(stem)	GALLOC_CONTEXT(stem)->current_reslist
+#define GA_REQLIST(stem)	GALLOC_CONTEXT(stem)->current_reqlist
+#define GA_HASLIST(stem)	GALLOC_CONTEXT(stem)->haslist
+#define GA_PRIV(stem)		GALLOC_CONTEXT(stem)->priv
 
 #if 0
 
