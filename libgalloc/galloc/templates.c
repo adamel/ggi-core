@@ -363,11 +363,12 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 /* The state and target-private state also need to be reset when the
  * list is about to be retraversed.
  */
-static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
+static void reset_state(struct galloc_context *ctxt,
+			struct ggiGA_template_state *state,
 			void *privstate)
 {
-	if (LIBGGI_GALLOCEXT(vis)->reset_privstate &&
-		LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate))
+	if (ctxt->ops->reset_privstate
+	   && ctxt->ops->reset_privstate(ctxt, state, privstate))
 	{
 		return;
 	}	/* if */
@@ -377,13 +378,13 @@ static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
 }	/* reset_state */
 
 
-static void migrate_state(ggi_visual_t vis, struct ggiGA_template_state *state,
+static void migrate_state(struct galloc_context *ctxt,
+			  struct ggiGA_template_state *state,
 			  void *privstate, ggiGA_resource_list from,
 			  ggiGA_resource_list to)
 {
-	if (LIBGGI_GALLOCEXT(vis)->migrate_privstate &&
-	    !(LIBGGI_GALLOCEXT(vis)->migrate_privstate(vis,state,
-						       privstate,from,to)))
+	if (ctxt->ops->migrate_privstate
+	   && !(ctxt->ops->migrate_privstate(ctxt, state, privstate,from,to)))
 	{
 		return;
 	}	/* if */
@@ -525,7 +526,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 
 
 #define CALLBACK_ARGS \
-ggi_visual_t vis,			\
+struct galloc_context *ctxt,		\
 ggiGA_resource_list reslist,		\
 enum ggiGA_callback_command command,	\
 ggiGA_resource_handle res,		\
@@ -536,7 +537,7 @@ struct ggiGA_template_state *state,	\
 void *privstate
 
 #define CALLBACK_PASSARGS \
-vis, reslist, command, res, head, taghead, has, state, privstate
+ctxt, reslist, command, res, head, taghead, has, state, privstate
 
 /* Callback return values: 
  * 0  = OK
@@ -566,7 +567,7 @@ static inline int do_callback(CALLBACK_ARGS)
 			if ((command >> i) & 1) break;
 		} while (++i < 32);
 		if (i >= 32) return GGI_EARGINVAL;
-		cb = LIBGGI_GALLOCEXT(vis)->default_callbacks[i];
+		cb = ctxt->ops->default_callbacks[i];
 	}	/* if */
 
 	if (cb == NULL) return 4;
@@ -639,7 +640,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	ggiGA_basic_parse_list(haslist);
 	reset_haslist(vis, haslist);
-	reset_state(vis, state, privstate);
+	reset_state(GALLOC_CONTEXT(vis), state, privstate);
 
 	state->haslist = haslist;
 
@@ -668,10 +669,10 @@ int ggiGACheck_template (ggi_visual_t vis,
 	} while (0);
 #endif
 
-#define CALLBACK_REQ(_cbflag) do_callback(vis, reqlist, _cbflag, \
+#define CALLBACK_REQ(_cbflag) do_callback(GALLOC_CONTEXT(vis), reqlist, _cbflag, \
 	tmp2, compound, taghead, tmp2->master, state, privstate)
 
-#define CALLBACK_HAS(_cbflag) do_callback(vis, haslist, _cbflag, \
+#define CALLBACK_HAS(_cbflag) do_callback(GALLOC_CONTEXT(vis), haslist, _cbflag, \
 	tmp1, compound, taghead, tmp2, state, privstate)
 
 	tmp1 = RESLIST_FIRST(reqlist);
@@ -685,7 +686,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 		if (need_reset & 2) {
 			reset_reqlist(request, reqlist);
 			reset_haslist(vis, haslist);
-			reset_state(vis, state, privstate);
+			reset_state(GALLOC_CONTEXT(vis), state, privstate);
 			tmp2 = RESLIST_FIRST(reqlist);
 
 			while (tmp2 != tmp1) {
@@ -718,7 +719,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 		}	/* if */
 
 		if (need_reset & 1) {
-			reset_state(vis, state, privstate);
+			reset_state(GALLOC_CONTEXT(vis), state, privstate);
 			tmp2 = RESLIST_FIRST(reqlist);
 
 			while (tmp2 != tmp1) {
@@ -748,7 +749,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 			}	/* if */
 			if (rc & 1) {
 				ggiGA_resource_handle tmp3;
-				reset_state(vis, state, privstate);
+				reset_state(GALLOC_CONTEXT(vis), state, privstate);
 				tmp3 = RESLIST_FIRST(reqlist);
 				while (tmp3 != tmp1) {
 					taghead = find_taghead(reqlist,tmp3);
@@ -801,7 +802,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 			}	/* if */
 
 			if (rc & 1) {
-				reset_state(vis, state, privstate);
+				reset_state(GALLOC_CONTEXT(vis), state, privstate);
 				tmp2 = RESLIST_FIRST(reqlist);
 				while (tmp2 != tmp1) {
 					taghead = find_taghead(reqlist,tmp2);
@@ -844,7 +845,8 @@ int ggiGACheck_template (ggi_visual_t vis,
 				}	/* while */
 
 				LIB_ASSERT(tmp1->master != NULL, "must be a master");
-				need_reset = do_callback(vis, reqlist, 
+				need_reset = do_callback(GALLOC_CONTEXT(vis),
+							 reqlist, 
 							 GA_CB_UNCHECK,
 							 tmp1, compound, 
 							 taghead, 
@@ -869,7 +871,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 	if (tmp2 == NULL) rc = GALLOC_EUNAVAILABLE;
 
 	/* Done with the copy of the request */
-	migrate_state(vis, state, privstate, reqlist, reslist);
+	migrate_state(GALLOC_CONTEXT(vis), state, privstate, reqlist, reslist);
 	ggiGADestroyList(&reqlist);
 
 	/* Now we build the result: reslist contains the list
@@ -951,7 +953,8 @@ int ggiGACheck_template (ggi_visual_t vis,
 	 * to allow any handles in the state to be translated. 
 	 */
 	if (result && result[0]) {
-		migrate_state(vis, state, privstate, reslist, result[0]);
+		migrate_state(GALLOC_CONTEXT(vis),
+				state, privstate, reslist, result[0]);
 	}	/* if */
 
 	ggiGADestroyList(&reslist);
@@ -1077,7 +1080,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		compound = find_compound(resultlist, tmp);
 
 		LIB_ASSERT(tmp->master != NULL, "must be a master");
-		rc = do_callback(vis, resultlist, GA_CB_SET,
+		rc = do_callback(GALLOC_CONTEXT(vis), resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate);
 		DPRINT("%s:%s:%d: do_callback() returned with rc = %i\n",
@@ -1221,7 +1224,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	 * may be released.
 	 */
 	LIB_ASSERT(res->master != NULL, "there or this must be a master");
-	rc = do_callback(vis, GA_RESLIST(vis), GA_CB_RELEASE,
+	rc = do_callback(GALLOC_CONTEXT(vis), GA_RESLIST(vis), GA_CB_RELEASE,
 			 res, ggiGAFindCompoundHead(GA_RESLIST(vis), res),
 			 ggiGAFindTagHeadInList(GA_RESLIST(vis), res),
 			 res->master, state, privstate);

@@ -38,27 +38,31 @@
 int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
                ggiGA_resource_list *result)
 {
-	return LIBGGI_GALLOCEXT(vis)->check(vis, request, result);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->check(ctxt, request, result);
 }	/* ggiGACheck */
 
 
 int ggiGASet(ggi_visual_t vis, ggiGA_resource_list request,
              ggiGA_resource_list *result)
 {
-	return LIBGGI_GALLOCEXT(vis)->set(vis, request, result);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->set(ctxt, request, result);
 }	/* ggiGASet */
 
 
 int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
                  ggiGA_resource_handle *handle)
 {
-	return LIBGGI_GALLOCEXT(vis)->release(vis, list, handle);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->release(ctxt, list, handle);
 }	/* ggiGARelease */
 
 int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list request, 
 		  size_t size, const char *format, char **out)
 {
-	return LIBGGI_GALLOCEXT(vis)->anprintf(vis,request,size,format,out);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->anprintf(ctxt,request,size,format,out);
 }	/* ggiGAanprintf */
 
 
@@ -66,7 +70,8 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list request,
 /* Internal use only */
 int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 {
-	return LIBGGI_GALLOCEXT(vis)->_mode(vis, out);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->mode(ctxt, out);
 }	/* ggiGA_Mode */
 
 
@@ -75,6 +80,7 @@ int ggiGACheckIfShareable(ggi_visual_t vis,
 		    ggiGA_resource_handle reshandle,
 		    ggiGA_resource_handle tocompare)
 {
-	return LIBGGI_GALLOCEXT(vis)->checkifshareable(vis, reshandle, tocompare);
+	struct galloc_context *ctxt = GALLOC_CONTEXT(vis);
+	return ctxt->ops->checkifshareable(ctxt, reshandle, tocompare);
 }	/* ggiGACheckIfShareable */
 #endif

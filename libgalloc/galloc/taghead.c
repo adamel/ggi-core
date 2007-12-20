@@ -49,14 +49,22 @@ ggiGA_taghead_t ggiGACreateTagHead(void)
 
 	ggiGATagHeadGetSize(size);
 
+	DPRINT("create taghead, allocating %lu bytes\n",
+		(unsigned long)size);
+
 	taghead = calloc(1, size);
 	return taghead;
 }
 
 
-int ggiGADestroyTagHead(ggiGA_taghead_t taghead)
+int ggiGADestroyTagHead(ggiGA_taghead_t *taghead)
 {
-	free(taghead);
+	if (taghead == NULL) return GGI_EARGINVAL;
+
+	LIB_ASSERT(taghead[0] != NULL, "invalid pointer");
+
+	free(taghead[0]);
+	taghead[0] = NULL;
 	return 0;
 }
 
@@ -66,6 +74,7 @@ int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out
 	size_t size;
 	ggiGA_taghead_t tmp = NULL;
 
+	DPRINT("entered ggiGATagHeadClone()\n");
 	LIB_ASSERT(ggiGAIsTagHead(in), "in must be a taghead");
 
 	if (out == NULL) return GGI_EARGINVAL;
@@ -95,12 +104,12 @@ int ggiGATagHeadClone(ggiGA_resource_taghandle in, ggiGA_resource_taghandle *out
 int ggiGATagHeadCopy(ggiGA_resource_taghandle in, ggiGA_resource_taghandle out)
 {
 	size_t size;
-	int rc = GALLOC_OK;
 	ggiGA_resource_handle next = NULL;
 	ggiGA_resource_taghandle left = NULL, right = NULL;
 	ggiGA_resource_taghandle left2 = NULL, right2 = NULL;
 	ggiGA_taghead_t th_in, th_out;
 
+	DPRINT("entered ggiGATagHeadCopy()\n");
 	LIB_ASSERT(ggiGAIsTagHead(in), "in must be a taghead");
 
 	if (out == NULL) return GALLOC_EFAILED;

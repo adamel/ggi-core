@@ -77,7 +77,7 @@ void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign)
  * buffers where inter-frame stride is constant and read==write.  
  * Anything more complex and the target will have to do this on its own.
  */
-void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb)
+void ggiGA_visdb2rm (struct ggi_visual *vis, rm_range_t *rm, char *fb)
 {
 	memset(rm, 0, sizeof(rm));
 

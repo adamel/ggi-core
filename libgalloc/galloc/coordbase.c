@@ -80,10 +80,14 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 
 
 
-int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
+int ggiGAPixel2Dot(struct gg_stem *stem, ggi_coord pixel, ggi_coord *dot)
 {
-	LIB_ASSERT(vis != NULL, "vis == NULL");
+	struct ggi_visual *vis;
+
+	LIB_ASSERT(stem != NULL, "stem == NULL");
 	LIB_ASSERT(dot != NULL, "dot == NULL");
+
+	vis = GGI_VISUAL(stem);
 
 	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0, "Division by zero");
 	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0, "Division by zero");
@@ -95,10 +99,14 @@ int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
 }	/* ggiGAPixel2Dot */
 
 
-int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
+int ggiGADot2Pixel(struct gg_stem *stem, ggi_coord dot, ggi_coord *pixel)
 {
-	LIB_ASSERT(vis != NULL, "vis == NULL");
+	struct ggi_visual *vis;
+
+	LIB_ASSERT(stem != NULL, "stem == NULL");
 	LIB_ASSERT(pixel != NULL, "pixel == NULL");
+
+	vis = GGI_VISUAL(stem);
 
 	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0, "Division by zero");
 	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0, "Division by zero");
@@ -112,15 +120,18 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+int ggiGAConv2Pixel(struct gg_stem *stem, enum ggi_ll_coordbase cb,
 		    ggi_coord coord, ggi_coord *pixel)
 {
-	ggi_float mmpp_x;	/* mm per pixel */
-	ggi_float mmpp_y;	/* mm per pixel */
+	struct ggi_visual *vis;
+	float mmpp_x;	/* mm per pixel */
+	float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
 
-	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(stem != NULL, "stem == NULL");
 	LIB_ASSERT(pixel != NULL, "pixel == NULL");
+
+	vis = GGI_VISUAL(stem);
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -133,8 +144,8 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		return GALLOC_EFAILED;
 	}	/* if */
 
-	mmpp_x = (ggi_float)(size.x / LIBGGI_MODE(vis)->visible.x);
-	mmpp_y = (ggi_float)(size.y / LIBGGI_MODE(vis)->visible.y);
+	mmpp_x = (float)(size.x / LIBGGI_MODE(vis)->visible.x);
+	mmpp_y = (float)(size.y / LIBGGI_MODE(vis)->visible.y);
 
 
 	switch (cb) {
@@ -145,11 +156,11 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 
 	case LL_COORDBASE_MICROMETER:
 		{
-		ggi_float tmp_x, tmp_y;
+		float tmp_x, tmp_y;
 
 		/* convert um to mm */
-		tmp_x = (ggi_float)(coord.x / 1000);
-		tmp_y = (ggi_float)(coord.y / 1000);
+		tmp_x = (float)(coord.x / 1000);
+		tmp_y = (float)(coord.y / 1000);
 
 		pixel->x = (int)(mmpp_x * tmp_x);
 		pixel->y = (int)(mmpp_y * tmp_y);
@@ -158,11 +169,11 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 
 	case LL_COORDBASE_1_64_INCH:
 		{
-		ggi_float tmp_x, tmp_y;
+		float tmp_x, tmp_y;
 
 		/* convert 1/64th inch to mm */
-		tmp_x = (ggi_float)(coord.x / 0.396875);
-		tmp_y = (ggi_float)(coord.y / 0.396875);
+		tmp_x = (float)(coord.x / 0.396875);
+		tmp_y = (float)(coord.y / 0.396875);
 
 		pixel->x = (int)(mmpp_x * tmp_x);
 		pixel->y = (int)(mmpp_y * tmp_y);
@@ -171,7 +182,7 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 
 	case LL_COORDBASE_DOT:
 
-		return ggiGADot2Pixel(vis, coord, pixel);
+		return ggiGADot2Pixel(stem, coord, pixel);
 
 	case LL_COORDBASE_PIXEL:
 
@@ -187,15 +198,18 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 }	/* ggiGAConv2Pixel */
 
 
-int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+int ggiGAConvPixel2(struct gg_stem *stem, enum ggi_ll_coordbase cb,
 		    ggi_coord pixel, ggi_coord *coord)
 {
-	ggi_float mmpp_x;	/* mm per pixel */
-	ggi_float mmpp_y;	/* mm per pixel */
+	struct ggi_visual *vis;
+	float mmpp_x;	/* mm per pixel */
+	float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
 
-	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(stem != NULL, "stem == NULL");
 	LIB_ASSERT(coord != NULL, "coord == NULL");
+
+	vis = GGI_VISUAL(stem);
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -208,8 +222,8 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		return GALLOC_EFAILED;
 	}	/* if */
 
-	mmpp_x = (ggi_float)(LIBGGI_MODE(vis)->visible.x / size.x);
-	mmpp_y = (ggi_float)(LIBGGI_MODE(vis)->visible.y / size.y);
+	mmpp_x = (float)(LIBGGI_MODE(vis)->visible.x / size.x);
+	mmpp_y = (float)(LIBGGI_MODE(vis)->visible.y / size.y);
 
 
 	switch (cb) {
@@ -229,11 +243,11 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 
 	case LL_COORDBASE_1_64_INCH:
 		{
-		ggi_float tmp_x, tmp_y;
+		float tmp_x, tmp_y;
 
 		/* convert mm to 1/64th inch */
-		tmp_x = (ggi_float)(pixel.x * 0.396875);
-		tmp_y = (ggi_float)(pixel.y * 0.396875);
+		tmp_x = (float)(pixel.x * 0.396875);
+		tmp_y = (float)(pixel.y * 0.396875);
 
 		coord->x = (int)(mmpp_x * tmp_x);
 		coord->y = (int)(mmpp_y * tmp_y);
@@ -242,7 +256,7 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 
 	case LL_COORDBASE_DOT:
 
-		return ggiGAPixel2Dot(vis, pixel, coord);
+		return ggiGAPixel2Dot(stem, pixel, coord);
 
 	case LL_COORDBASE_PIXEL:
 
