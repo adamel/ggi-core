@@ -133,8 +133,9 @@ typedef struct {
 } gg_siginfo;
 
 #ifdef HAVE_SIGACTION
+#define INITSA	{ { NULL }, 0, 0 }
 #define INITSIG(signam)	\
-	{ signam,  SIG_ERR, }
+	{ signam,  SIG_ERR, INITSA }
 #else
 #define INITSIG(signam) \
 	{ signam,  SIG_ERR }
