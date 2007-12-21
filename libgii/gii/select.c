@@ -743,7 +743,7 @@ static struct gii_reactor select_reactor = {
 };
 
 struct gii_reactor *
-_giiInitReactor()
+_giiInitReactor(void)
 {
 	DPRINT_REACTOR("_giiReactorInit()\n");
 	
