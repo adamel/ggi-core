@@ -547,7 +547,7 @@ via the `GII_CMDCODE_GETDEVINFO` command code.
 See Also
 --------
 
-:man:`gii_event(3)`, :man:`gii_cmddata_getdevinfo(3)`
+:man:`gii_event(3)`, :man:`gii_cmddata_devinfo(3)`
 
 
 
@@ -601,7 +601,7 @@ events.
 
 
 To interpret the numbers, query valuator device info with the
-`GII_CMDCODE_GETVALINFO` command code.
+`GII_CMDCODE_VALUATOR_INFO` command code.
 
 
 
@@ -609,7 +609,7 @@ To interpret the numbers, query valuator device info with the
 See Also
 --------
 
-:man:`gii_event(3)`, :man:`gii_cmddata_getvalinfo(3)`
+:man:`gii_event(3)`, :man:`gii_cmddata_valinfo(3)`
 
 
 
@@ -751,7 +751,7 @@ See Also
 GII device capabilities description
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 gii_cmddata_getdevinfo
+.. manpage:: 3 gii_cmddata_devinfo
 
 
 Synopsis
@@ -761,39 +761,57 @@ Synopsis
 
   #include <ggi/gii-events.h>
 
-  typedef struct {
-      char		longname[75];
-      char		shortname[5];
+  struct gii_cmddata_devinfo {
+  #define GII_MAX_DEVNMAME	  32
+      char		devname[GII_MAX_DEVNAME];
+  #define GII_VENDOR_GGI_PROJECT  0
+  #define GII_PRODUCT_GGI_PROJECT 0
+      uint32_t		vendor_id;
+      uint32_t		product_id;
+
       gii_event_mask	can_generate;
+
+  #define GII_NUM_UNKNOWN	  0xffffffff
+      uint32_t		num_registers;
+      uint32_t		num_valuators;
       uint32_t		num_button;
-      uint32_t		num_axes;
-  } gii_cmddata_getdevinfo;
+  };
 
 
 Description
 -----------
 
-This structure describe an input device.
+This structure describe an input device. It is used for notifying
+new devices or device state changes.
 
 
 Structure Members
 -----------------
 
-`longname`
-    A human-redable NULL terminated string identifying the device.
+`devname`
+    A human-readable NULL terminated string identifying the device.
 
-`shortname`
-    A 4 chars(+null) identifier for the device.
+`vendor_id`
+    Vendor of the input device.
+
+`product_id`
+    Product id of the input device.
 
 `can_generate`
     This mask tells what kind of events this device can generate.
 
+`num_registers`
+    The number of users.  `GII_NUM_UNKNOWN` mean that the number
+    of registers is not known. This is the usual initialization
+    value.
+
+`num_valuators`
+    The number of valuators this device has.  `GII_NUM_UNKNOWN`
+    means that the number of valuators is not known.
+
 `num_buttons`
     The number of button this device has.  `GII_NUM_UNKNOWN`
     means that the number of button is not known.
-    
-`num_axes`
-    The number of axes this device has.
 
 
 See Also
@@ -803,13 +821,10 @@ See Also
 
 
 
-
-
-
 GII valuators description
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 gii_cmddata_getvalinfo gii_phystype gii_valrange
+.. manpage:: 3 gii_cmddata_valinfo gii_phystype gii_valrange
 
 
 Synopsis
@@ -823,14 +838,42 @@ Synopsis
       int32_t		min, center, max;
   } gii_valrange;
 
-  typedef struct {
+  typedef enum {
+        GII_PT_UNKNOWN,                 /* unknown */
+        GII_PT_TIME,                    /* base unit s */
+        GII_PT_FREQUENCY,               /* base unit 1/s (Hz) */
+        GII_PT_LENGTH,                  /* base unit m */
+        GII_PT_VELOCITY,                /* base unit m/s */
+        GII_PT_ACCELERATION,            /* base unit m/s^2 */
+        GII_PT_ANGLE,                   /* base unit radian */
+        GII_PT_ANGVELOCITY,             /* base unit radian/s */
+        GII_PT_ANGACCELERATION,         /* base unit radian/s^2 */
+        GII_PT_AREA,                    /* base unit m^2 */
+        GII_PT_VOLUME,                  /* base unit m^3 */
+        GII_PT_MASS,                    /* base unit kg */
+        GII_PT_FORCE,                   /* base unit N (kg*m/s^2) */
+        GII_PT_PRESSURE,                /* base unit N/m^2 (Pa) */
+        GII_PT_TORQUE,                  /* base unit Nm */
+        GII_PT_ENERGY,                  /* base unit Nm, VAs, J */
+        GII_PT_POWER,                   /* base unit Nm/s, VA, W */
+        GII_PT_TEMPERATURE,             /* base unit K */
+        GII_PT_CURRENT,                 /* base unit A */
+        GII_PT_VOLTAGE,                 /* base unit V (kg*m^2/(As^3)) */
+        GII_PT_RESISTANCE,              /* base unit V/A (Ohm) */
+        GII_PT_CAPACITY,                /* base unit As/V (Farad) */
+        GII_PT_INDUCTIVITY,             /* base unit Vs/A (Henry) */
+        GGI_PT_LAST
+  } gii_phystype;
+
+
+  struct gii_cmddata_valinfo {
       uint32_t		number;
       char		longname[75];
       char		shortname[5];
       gii_valrange	range;
       gii_phystype	phystype;
       int32_t		SI_add,SI_mul,SI_div,SI_shift;
-  } gii_cmddata_getvalinfo;
+  };
 
 
 Description
@@ -849,31 +892,29 @@ Structure Members
     Number of the queried valuator.
 
 `longname`
-    A human-redable NULL terminated string identifying the valuator.
+    A human-readable NULL terminated string identifying the valuator.
 
 `shortname`
     A NULL terminated abbreviated name for this valuator.
 
 `range`
-    Contains the minimum, center and maximum values for this
-    valuator. Note that this range may change on some devices due to
-    calibration, but it is usually not expected that a device
-    recalibrates while in use. You should react gracefully to values
-    received from the valuator that are outside the specified range,
-    though.
+    Contains the minimum, center and maximum values for this valuator. Note
+    that this range may change on some devices due to calibration, but it is
+    usually not expected that a device recalibrates while in use. You should
+    react gracefully to values received from the valuator that are outside the
+    specified range, though.
 
 `phystype`
-    Gives the physical quantity the device measures. The idea is to
-    report the thing the user actually controls. I.e. a Joystick
-    actually measures resistance, but should report `GII_PT_ANGLE` or
-    `GII_PT_FORCE`, as that is what the user does to the stick and
-    what results in the changed resistance.
+    Gives the physical quantity the device measures. The idea is to report the
+    thing the user actually controls. I.e. a Joystick actually measures
+    resistance, but should report `GII_PT_ANGLE` or `GII_PT_FORCE`, as that is
+    what the user does to the stick and what results in the changed resistance.
     
 `SI_add`, `SI_mul`, `SI_div`, `SI_shift`
-     Using these values, it is possible to give calibration data to
-     the application or to compute the actual floating point value (in
-     the unit expressed in `phystype`) reported by the valuator with
-     the following formula::
+     Using these values, it is possible to give calibration data to the
+     application or to compute the actual floating point value (in the unit
+     expressed in `phystype`) reported by the valuator with the following
+     formula::
 
        (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
 
