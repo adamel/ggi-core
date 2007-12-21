@@ -129,7 +129,7 @@ static struct ggiGA_resource drawops_motor_res = {
 static struct ggiGA_resource_listhead stubs_haslist;
 
 
-int stubs_galloc_InitHaslist(gallocpriv *priv)
+int stubs_galloc_InitHaslist(struct galloc_context *ctxt)
 {
 	ggiGA_resource_list list = &stubs_haslist;
 
@@ -142,8 +142,8 @@ int stubs_galloc_InitHaslist(gallocpriv *priv)
 	RESLIST_INSERT_TAIL(list, &drawcarb_res);
 
 	/* Apply initial values */
-	if (priv->haslist == priv->dummy) {
-		priv->haslist = list;
+	if (ctxt->haslist == ctxt->dummy) {
+		ctxt->haslist = list;
 	}
 
 	return 0;
@@ -152,7 +152,7 @@ int stubs_galloc_InitHaslist(gallocpriv *priv)
 
 /******************************** callbacks *********************************/
 
-int stubs_galloc_check_mode (ggi_visual_t vis,
+int stubs_galloc_check_mode (struct galloc_context *ctxt,
 			     ggiGA_resource_list reslist,
 			     enum ggiGA_callback_command command,
 			     ggiGA_resource_handle res,

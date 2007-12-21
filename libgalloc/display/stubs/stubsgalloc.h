@@ -48,15 +48,15 @@
 
 /*-* Function prototypes */
 
-GASet			GALLOC_Stubs_Set;
-GARelease		GALLOC_Stubs_Release;
-GACheckIfShareable	GALLOC_Stubs_CheckIfShareable;
-GAanprintf		GALLOC_Stubs_anprintf;
-GACheck			GALLOC_Stubs_Check;
-GA_Mode			GALLOC_Stubs__Mode;
+gallocfunc_set		GALLOC_Stubs_Set;
+gallocfunc_release	GALLOC_Stubs_Release;
+gallocfunc_checkIfShareable	GALLOC_Stubs_CheckIfShareable;
+gallocfunc_anprintf	GALLOC_Stubs_anprintf;
+gallocfunc_check	GALLOC_Stubs_Check;
+gallocfunc_mode		GALLOC_Stubs__Mode;
 
 
-int stubs_galloc_InitHaslist(gallocpriv *priv);
+int stubs_galloc_InitHaslist(struct galloc_context *ctxt);
 
 
 ggiGA_reslist_callback stubs_galloc_check_mode;

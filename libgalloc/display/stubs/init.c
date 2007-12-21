@@ -51,7 +51,7 @@ static const char *rtresliststrings[GA_RTRESLISTNUM] = {GA_RTRESLISTSTRINGS};
 static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32_t *dlret)
 {
-	gallocpriv *priv;
+	struct gallocpriv *priv;
 	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
 			  " called for Stubs_GAlloc sublib\n",
 			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
