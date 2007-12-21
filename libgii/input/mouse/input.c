@@ -44,8 +44,9 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
-	4,		/* num_buttons	(no supported device have more) */
-	0		/* num_axes 	(only for valuators) */
+	GII_NUM_UNKNOWN,	/* num_registers */
+	0,		/* num_valuators (only for valuators) */
+	4,		/* num_buttons   (no supported device have more) */
 };
 
 static inline parser_type *match_mtype(char *mtype) {

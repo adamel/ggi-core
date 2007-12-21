@@ -341,11 +341,13 @@ static struct gii_cmddata_devinfo devinfo = {
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 #if ( NCURSES_MOUSE_VERSION == 1 )
-	emKey | emPtrButton | emPtrAbsolute,
+	emKey | emPtrButton | emPtrAbsolute,	/* can_generate */
+	GII_NUM_UNKNOWN,			/* num_registers */
+	2,  /* axes */
 	4, /* max 4 buttons */
-	2  /* axes */
 #else
 	emKey, /* without mouse support */
+	GII_NUM_UNKNOWN,			/* num_registers */
 	0,
 	0
 #endif
