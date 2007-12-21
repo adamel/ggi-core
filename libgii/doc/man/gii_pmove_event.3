@@ -43,11 +43,11 @@ Input handling for applications expecting absolute pointer position:
 {
     static int mousex,mousey;
 
-    ggiEventPoll(vis, emKey|emPointer, NULL);
-    events = ggiEventsQueued(vis, emKey|emPointer);
+    giiEventPoll(stem, emKey|emPointer, NULL);
+    events = giiEventsQueued(stem, emKey|emPointer);
 
     while (events--) {
-        ggiEventRead(vis, &event, emKey|emPointer);
+        giiEventRead(stem, &event, emKey|emPointer);
 
         switch(event.any.type) {
         case evPtrButtonPress:

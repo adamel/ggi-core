@@ -11,6 +11,7 @@ typedef struct {
     GII_EV_COMMON_DATA;
 
     uint32_t  code;
+    uint32_t  seqnum;
 
 } gii_cmd_nodata_event;
 
@@ -21,6 +22,7 @@ typedef struct {
     GII_EV_COMMON_DATA;
 
     uint32_t  code;
+    uint32_t  seqnum;
     uint8_t   data[GII_CMD_DATA_MAX];
 
 } gii_cmd_event;
@@ -39,6 +41,10 @@ structure (depending on \fBcode\fR) to access the data.
 The command or request code.
 
 .TP
+\fBseqnum\fR
+The sequence number of the packet.
+
+.TP
 \fBdata\fR
 Provides raw access to the device and/or command specific
 data. The recipient must not store references to the data. If the
@@ -46,7 +52,66 @@ data information is needed afterwards, copy it!
 
 .PP
 .SH DEVICE INFORMATION
-One use of \fBevCommand\fR is to convey some capabilities of a GII device,
-via the \fBGII_CMDCODE_GETDEVINFO\fR command code.
+The use of \fBevCommand\fR is to convey information on a GII device.
+The command codes are:
+
+.nb
+.nf
+`GII_CMDCODE_EVENTLOST`
+.fi
+
+.RS
+Input: None.
+Output: Inform that an event was lost due to queue overflow. No data.
+.RE
+\fBGII_CMDCODE_PREFER_ABSPTR\fR
+\fBGII_CMDCODE_PREFER_RELPTR\fR
+.RS
+Input: Tell sources that they should try to generate the prefered ABS/REL
+pointer events.
+Output: None.
+.RE
+.TP
+\fBGII_CMDCODE_DEVICE_INFO\fR
+Input: Request device information/capabilities.
+Output: Responds to information request, notify new device or device state
+change. Data is \f(CWgii_cmddata_devinfo(3)\fR
+
+.TP
+\fBGII_CMDCODE_DEVICE_CLOSE\fR
+Input: Tell a device to stop operating (forever). No data.
+Output: Report a device is not available anymore. No data.
+
+.PP
+\fBGII_CMDCODE_DEVICE_ENABLE\fR
+\fBGII_CMDCODE_DEVICE_DISABLE\fR
+.RS
+Input: Enable/disable a device. No data. A disabled device is still
+there but does not generate events.
+Output: Confirm device enabling/disabling. No data.
+.RE
+\fBGII_CMDCODE_SET_REGISTER\fR
+\fBGII_CMDCODE_GET_REGISTER\fR
+.RS
+Input: Initiate an io operation on a device register.
+Data is \f(CWgii_cmddata_ioreq(3)\fR
+Output: Notify that the io operation is completed or that an error
+occured if ev.any.error is set. Data is \f(CWgii_cmddata_ioreq(3)\fR
+.RE
+.TP
+\fBGII_CMDCODE_REGISTER_INFO\fR
+Input: Request register information. Data is \f(CWgii_cmddata_reginfo(3)\fR
+with only number set.
+Output: Notify that the io operation is completed or that an error
+occured if ev.any.error is set. Data is \f(CWgii_cmddata_reginfo(3)\fR.
+
+.TP
+\fBGII_CMDCODE_VALUATOR_INFO\fR
+Input: Request valuator information. Data is \f(CWgii_cmddata_valinfo(3)\fR
+with only number set.
+Output: Respond to valuator information request.
+Data is \f(CWgii_cmddata_valinfo(3)\fR.
+
+.PP
 .SH SEE ALSO
-\f(CWgii_event(3)\fR, \f(CWgii_cmddata_devinfo(3)\fR
+\f(CWgii_event(3)\fR, \f(CWgii_cmddata_devinfo(3)\fR, \f(CWgii_cmddata_ioreq(3)\fR, \f(CWgii_cmddata_reginfo(3)\fR, \f(CWgii_cmddata_valinfo(3)\fR
