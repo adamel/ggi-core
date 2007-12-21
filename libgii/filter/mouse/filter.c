@@ -142,8 +142,8 @@ static void setaxis(gii_pmove_event *move,enum axis axis,int32_t value) {
 }
 
 static int32_t gettrans(struct transform *tf,double invalue) {
-	return invalue * tf->factor +
-		((fabs(invalue)>tf->treshold) ? (invalue > 0.0 ? invalue-tf->treshold : invalue+tf->treshold)*tf->higher : 0) ;
+	return (int32_t)(invalue * tf->factor +
+		((fabs(invalue)>tf->treshold) ? (invalue > 0.0 ? invalue-tf->treshold : invalue+tf->treshold)*tf->higher : 0) ) ;
 }
 
 #define HASREL 1
