@@ -25,6 +25,7 @@ Synopsis
       gii_key_event           key;
       gii_pmove_event         pmove;
       gii_pbutton_event       pbutton;
+      gii_fromapi_event       fromapi;
   } gii_event;
 
   #define COMMON_DATA  \
@@ -363,11 +364,11 @@ Input handling for applications expecting absolute pointer position::
   {
       static int mousex,mousey;
 
-      ggiEventPoll(vis, emKey|emPointer, NULL);
-      events = ggiEventsQueued(vis, emKey|emPointer);
+      giiEventPoll(stem, emKey|emPointer, NULL);
+      events = giiEventsQueued(stem, emKey|emPointer);
 
       while (events--) {
-          ggiEventRead(vis, &event, emKey|emPointer);
+          giiEventRead(stem, &event, emKey|emPointer);
 
 	  switch(event.any.type) {
 	  case evPtrButtonPress:
@@ -493,6 +494,7 @@ Synopsis
       GII_EV_COMMON_DATA;
 
       uint32_t	code;
+      uint32_t  seqnum;
 
   } gii_cmd_nodata_event;
 
@@ -503,6 +505,7 @@ Synopsis
       GII_EV_COMMON_DATA;
 
       uint32_t  code;
+      uint32_t  seqnum;
       uint8_t   data[GII_CMD_DATA_MAX];
 
   } gii_cmd_event;
@@ -529,6 +532,9 @@ Structure Members
 `code`
     The command or request code.
 
+`seqnum`
+    The sequence number of the packet.
+
 `data`
     Provides raw access to the device and/or command specific
     data. The recipient must not store references to the data. If the
@@ -538,18 +544,58 @@ Structure Members
 Device information
 ------------------
 
+The use of `evCommand` is to convey information on a GII device.
+The command codes are::
 
-One use of `evCommand` is to convey some capabilities of a GII device,
-via the `GII_CMDCODE_GETDEVINFO` command code.
+`GII_CMDCODE_EVENTLOST`
+     Input: None.
+     Output: Inform that an event was lost due to queue overflow. No data.
 
+`GII_CMDCODE_PREFER_ABSPTR`
+`GII_CMDCODE_PREFER_RELPTR`
+     Input: Tell sources that they should try to generate the prefered ABS/REL
+     pointer events.
+     Output: None.
+
+`GII_CMDCODE_DEVICE_INFO`
+     Input: Request device information/capabilities.
+     Output: Responds to information request, notify new device or device state
+     change. Data is :man:`gii_cmddata_devinfo(3)`
+
+`GII_CMDCODE_DEVICE_CLOSE`
+     Input: Tell a device to stop operating (forever). No data.
+     Output: Report a device is not available anymore. No data.
+
+`GII_CMDCODE_DEVICE_ENABLE`
+`GII_CMDCODE_DEVICE_DISABLE`
+     Input: Enable/disable a device. No data. A disabled device is still
+     there but does not generate events.
+     Output: Confirm device enabling/disabling. No data.
+
+`GII_CMDCODE_SET_REGISTER`
+`GII_CMDCODE_GET_REGISTER`
+     Input: Initiate an io operation on a device register.
+     Data is :man:`gii_cmddata_ioreq(3)`
+     Output: Notify that the io operation is completed or that an error
+     occured if ev.any.error is set. Data is :man:`gii_cmddata_ioreq(3)`
+
+`GII_CMDCODE_REGISTER_INFO`
+     Input: Request register information. Data is :man:`gii_cmddata_reginfo(3)`
+     with only number set.
+     Output: Notify that the io operation is completed or that an error
+     occured if ev.any.error is set. Data is :man:`gii_cmddata_reginfo(3)`.
+
+`GII_CMDCODE_VALUATOR_INFO`
+     Input: Request valuator information. Data is :man:`gii_cmddata_valinfo(3)`
+     with only number set.
+     Output: Respond to valuator information request.
+     Data is :man:`gii_cmddata_valinfo(3)`.
 
 
 See Also
 --------
 
-:man:`gii_event(3)`, :man:`gii_cmddata_devinfo(3)`
-
-
+:man:`gii_event(3)`, :man:`gii_cmddata_devinfo(3)`, :man:`gii_cmddata_ioreq(3)`, :man:`gii_cmddata_reginfo(3)`, :man:`gii_cmddata_valinfo(3)`
 
 
 
