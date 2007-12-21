@@ -1,4 +1,4 @@
-.TH "giiQueryDeviceInfo" 3 "2007-06-24" "libgii-current" GGI
+.TH "giiQueryDeviceInfo" 3 "2007-12-21" "libgii-current" GGI
 .SH NAME
 \fBgiiQueryDeviceInfo\fR : Get information about input sources
 .SH SYNOPSIS
@@ -6,7 +6,7 @@
 .nf
 #include <ggi/gii.h>`
 
-int giiQueryDeviceInfo (gii_input inp, uint32_t origin,
+int giiQueryDeviceInfo (gii_input stem, uint32_t origin,
                         struct gii_cmddata_devinfo *info);
 .fi
 
@@ -16,13 +16,14 @@ transparent to the program, information about the device that is
 actually attached to a given gii input and origin id can be queried,
 e.g. for configuration interfaces.
 
-For \fBgiiQueryDeviceInfo\fR the parameters \fIinp\fR and \fIorigin\fR
+For \fBgiiQueryDeviceInfo\fR the parameters \fIstem\fR and \fIorigin\fR
 select the input to query. This version is usually used, if you want
 to identify a device after getting an event from it.
 
 The queried data is put into \fIinfo\fR.  See
-\f(CWgii_cmddata_getdevinfo(3)\fR for the description of the structure.
+\f(CWgii_cmddata_devinfo(3)\fR for the description of the structure.
 .SH RETURN VALUE
-Returns \fB0\fR on success (info is valid, then) or \fB-1\fR otherwise.
+Returns \fB0\fR on success (info is valid, then), otherwise a \f(CWgg-error(3)\fR
+code.
 .SH SEE ALSO
-\f(CWgiiQueryValInfo(3)\fR
+\f(CWgiiQueryValInfo(3)\fR, \f(CWgii_cmddata_devinfo(3)\fR

@@ -40,8 +40,8 @@ man_MANS = \
            gii_val_event.3 \
            gii_expose_event.3 \
            gii_fromapi_event.3 \
-           gii_cmddata_getdevinfo.3 \
-           gii_cmddata_getvalinfo.3 \
+           gii_cmddata_devinfo.3 \
+           gii_cmddata_valinfo.3 \
            gii_phystype.3 \
            gii_valrange.3 \
            gii_input.3 \
