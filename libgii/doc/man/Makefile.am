@@ -41,6 +41,8 @@ man_MANS = \
            gii_expose_event.3 \
            gii_fromapi_event.3 \
            gii_cmddata_devinfo.3 \
+           gii_cmddata_ioreg.3 \
+           gii_cmddata_reginfo.3 \
            gii_cmddata_valinfo.3 \
            gii_phystype.3 \
            gii_valrange.3 \
