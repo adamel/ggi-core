@@ -545,57 +545,54 @@ Device information
 ------------------
 
 The use of `evCommand` is to convey information on a GII device.
-The command codes are::
+The command codes are:
 
 `GII_CMDCODE_EVENTLOST`
-     Input: None.
-     Output: Inform that an event was lost due to queue overflow. No data.
+  * Input: None.
+  * Output: Inform that an event was lost due to queue overflow. No data.
 
-`GII_CMDCODE_PREFER_ABSPTR`
-`GII_CMDCODE_PREFER_RELPTR`
-     Input: Tell sources that they should try to generate the prefered ABS/REL
-     pointer events.
-     Output: None.
+`GII_CMDCODE_PREFER_ABSPTR` / `GII_CMDCODE_PREFER_RELPTR`
+  * Input: Tell sources that they should try to generate the prefered ABS/REL
+    pointer events.
+  * Output: None.
 
 `GII_CMDCODE_DEVICE_INFO`
-     Input: Request device information/capabilities.
-     Output: Responds to information request, notify new device or device state
-     change. Data is :man:`gii_cmddata_devinfo(3)`
+  * Input: Request device information/capabilities.
+  * Output: Responds to information request, notify new device or device state
+    change. Data is :man:`gii_cmddata_devinfo(3)`
 
 `GII_CMDCODE_DEVICE_CLOSE`
-     Input: Tell a device to stop operating (forever). No data.
-     Output: Report a device is not available anymore. No data.
+  * Input: Tell a device to stop operating (forever). No data.
+  * Output: Report a device is not available anymore. No data.
 
-`GII_CMDCODE_DEVICE_ENABLE`
-`GII_CMDCODE_DEVICE_DISABLE`
-     Input: Enable/disable a device. No data. A disabled device is still
-     there but does not generate events.
-     Output: Confirm device enabling/disabling. No data.
+`GII_CMDCODE_DEVICE_ENABLE` / `GII_CMDCODE_DEVICE_DISABLE`
+  * Input: Enable/disable a device. No data. A disabled device is still
+    there but does not generate events.
+  * Output: Confirm device enabling/disabling. No data.
 
-`GII_CMDCODE_SET_REGISTER`
-`GII_CMDCODE_GET_REGISTER`
-     Input: Initiate an io operation on a device register.
-     Data is :man:`gii_cmddata_ioreq(3)`
-     Output: Notify that the io operation is completed or that an error
-     occured if ev.any.error is set. Data is :man:`gii_cmddata_ioreq(3)`
+`GII_CMDCODE_SET_REGISTER` / `GII_CMDCODE_GET_REGISTER`
+  * Input: Initiate an io operation on a device register.
+    Data is :man:`gii_cmddata_ioreg(3)`
+  * Output: Notify that the io operation is completed or that an error
+    occured if ev.any.error is set. Data is :man:`gii_cmddata_ioreg(3)`
 
 `GII_CMDCODE_REGISTER_INFO`
-     Input: Request register information. Data is :man:`gii_cmddata_reginfo(3)`
-     with only number set.
-     Output: Notify that the io operation is completed or that an error
-     occured if ev.any.error is set. Data is :man:`gii_cmddata_reginfo(3)`.
+  * Input: Request register information. Data is :man:`gii_cmddata_reginfo(3)`
+    with only number set.
+  * Output: Notify that the io operation is completed or that an error
+    occured if ev.any.error is set. Data is :man:`gii_cmddata_reginfo(3)`.
 
 `GII_CMDCODE_VALUATOR_INFO`
-     Input: Request valuator information. Data is :man:`gii_cmddata_valinfo(3)`
-     with only number set.
-     Output: Respond to valuator information request.
-     Data is :man:`gii_cmddata_valinfo(3)`.
+  * Input: Request valuator information. Data is :man:`gii_cmddata_valinfo(3)`
+    with only number set.
+  * Output: Respond to valuator information request.
+    Data is :man:`gii_cmddata_valinfo(3)`.
 
 
 See Also
 --------
 
-:man:`gii_event(3)`, :man:`gii_cmddata_devinfo(3)`, :man:`gii_cmddata_ioreq(3)`, :man:`gii_cmddata_reginfo(3)`, :man:`gii_cmddata_valinfo(3)`
+:man:`gii_event(3)`, :man:`gii_cmddata_devinfo(3)`, :man:`gii_cmddata_ioreg(3)`, :man:`gii_cmddata_reginfo(3)`, :man:`gii_cmddata_valinfo(3)`
 
 
 
@@ -781,7 +778,14 @@ The `gii_fromapi_event` is used for the `evFromAPI` event.
 Structure Members
 -----------------
 
-TODO
+`api_id`
+     TODO
+
+`code`
+     TODO
+
+`data`
+     TODO
 
 Example
 -------
@@ -864,6 +868,102 @@ See Also
 --------
 
 :man:`giiQueryDeviceInfo(3)`
+
+
+GII io operation description
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gii_cmddata_ioreg
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-events.h>
+
+  struct gii_cmddata_ioreg {
+
+  #define GIIREG_VENDOR_SPECIFIC	(1<<31U)
+  #define GIIREG_PRODUCT_SPECIFIC	((1<<31U)|(1<<30U))
+	uint32_t register_id;
+	uint32_t vendor_id;	/* ignored if the register_id is */
+	uint32_t product_id;	/* not vendor/product specific */
+
+	/* for SET_REGISTER, size and address of the buffer
+	 * containing the new data for this register;
+	 * for GET_REGISTER, size and address of the buffer
+	 * where libgii must write the result.
+	 */
+	uint32_t size;
+	char *data;
+  };
+
+  #define GIIREG_DEVICE_LONGNAME	1
+
+Description
+-----------
+
+TODO
+
+Structure Members
+-----------------
+
+TODO
+
+See Also
+--------
+
+:man:`gii_cmd_event(3)`
+
+
+GII register description
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gii_cmddata_reginfo
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gii-events.h>
+
+  struct gii_cmddata_reginfo {
+        
+        uint32_t  number;    /* Number of the register */
+  #define GII_REG_QUERY_ALL 0xffffffff
+        
+        uint32_t   vendor_id;
+        uint32_t   product_id;
+        uint32_t   register_id;
+        
+        /* name of this register */
+  #define GII_MAX_REGNAME   32
+        char       regname[GII_MAX_REGNAME];
+        /*  size in bytes of this register */
+        uint32_t   size;
+        
+        char      *data;
+  };
+
+
+Description
+-----------
+
+TODO
+
+Structure Members
+-----------------
+
+TODO
+
+See Also
+--------
+
+:man:`gii_cmd_event(3)`
 
 
 
