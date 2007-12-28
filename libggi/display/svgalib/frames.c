@@ -58,5 +58,5 @@ GGI_svga_setdisplayframe(struct ggi_visual *vis, int num)
 	}
 	vis->d_frame_num = num;
 	
-	return(ggiSetOrigin(vis, vis->origin_x, vis->origin_y));
+	return (_ggiSetOrigin(vis, vis->origin_x, vis->origin_y));
 }
