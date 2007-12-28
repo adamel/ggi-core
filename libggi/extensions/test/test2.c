@@ -223,9 +223,9 @@ void ggiTest2PrintLocaldata(struct gg_stem *stem)
 
 void ggiTest2SetLocaldata(struct gg_stem *stem, const char *content)
 {
-	const char *str;
+	char *str;
 
-	str = (const char *)STEM_API_PRIV(stem, ggitest2);
+	str = (char *)STEM_API_PRIV(stem, ggitest2);
 	if (str != NULL) free(str);
 
 	str = strdup(content);
