@@ -46,7 +46,7 @@
 #define TC_BLUE(tc)	(((tc)      ) & 0xff)
 #define TC_ALPHA(tc)	(0)
 
-#define T2GGI(tc)  { TC_RED(tc) << 8, TC_GREEN(tc) << 8, TC_BLUE(tc) << 8, TC_ALPHA(tcc) >> 8 }
+#define T2GGI(tc)  { TC_RED(tc) << 8, TC_GREEN(tc) << 8, TC_BLUE(tc) << 8, TC_ALPHA(tc) >> 8 }
 
 
 #define BLITFUNC(def)	void def(struct ggi_trueemu_priv *priv,  \
