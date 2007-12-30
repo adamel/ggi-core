@@ -664,57 +664,37 @@ if test "x$build_linux_joy_input" != "xno"; then
     build_linux_joy_input="no")
 fi
 
-
-if test "x$build_cocoa_input" != "xno" \
-	-o "x$build_quartz_input" != "xno"; then
-  if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
-    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
-	#include <ApplicationServices/ApplicationServices.h>
-]], [[
-	CGDirectDisplayID id;
-]])],
-	[foo=bar],[
-		dnl Compile failed, do not build inputs
-		build_cocoa_input="no"
-		build_quartz_input="no"
-	])
-  else
-  	dnl No header, do not build inputs.
-	build_cocoa_input="no"
-	build_quartz_input="no"
-  fi
-fi
-
-if test "x$build_quartz_input" != "xno"; then
-  if test "x$ac_cv_header_Carbon_Carbon_h" != "xno"; then
-	save_CFLAGS="$CFLAGS"
-	CFLAGS="$CFLAGS $AM_CFLAGS"
-
-	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+GGI_TEST_TARGET([cocoa], [build_cocoa_input],
+[
+#ifdef HAVE_APPLICATIONSERVICES_APPLICATIONSERVICES_H
 #include <ApplicationServices/ApplicationServices.h>
+#endif
+], [
+	CGDirectDisplayID id;
+])
+
+GGI_TEST_TARGET([quartz], [build_quartz_input],
+[
+#ifdef HAVE_APPLICATIONSERVICES_APPLICATIONSERVICES_H
+#include <ApplicationServices/ApplicationServices.h>
+#endif
+#ifdef HAVE_CARBON_CARBON_H
 #include <Carbon/Carbon.h>
-	]], [[
+#endif
+], [
 WindowRef win;
 Rect contentRgn;
 GetWindowBounds(win, kWindowContentRgn, &contentRgn);
-	]])],
-	[build_quartz_input=yes],[build_quartz_input=no])
+])
 
-	CFLAGS="${save_CFLAGS}"
-  fi
-fi
-
-if test "x$build_kii_input" != "xno" ; then
-  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+GGI_TEST_TARGET([kii], [build_kii_input],
+[
 #include "kgi/config.h"
 #include <kgi/system.h>
 #include <kii/kii.h>
-  ]], [[
+], [
 __kgi_u64_t i;
-  ]])],[build_kii_input=yes],[build_kii_input=no
-  ])
-fi
-
+])
 
 
 dnl ========================================================================
