@@ -32,6 +32,8 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _gallocDebug   (libgalloc->debug)
+
 #define DEBUG_ISSYNC   (_gallocDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE		(1<<1)	/*   2 */
@@ -43,8 +45,6 @@
 #define DEBUG_EVENTS		(1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GGIGAAPIVAR uint32_t   _gallocDebug;
 
 static inline void DPRINT(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_ALL); }
 static inline void DPRINT_CORE(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_CORE); }

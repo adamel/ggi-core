@@ -1,5 +1,3 @@
-_gallocDebug
-_gallocID
 _ga_cmp_factors
 _ga_cmp_qty
 ggiGAAdd
@@ -68,3 +66,4 @@ ggiGA_default_set
 ggiGA_default_uncheck
 ggiGA_default_unset
 ggiGAanprintf
+libgalloc
