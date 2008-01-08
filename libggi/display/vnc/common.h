@@ -45,6 +45,10 @@
 #define DESKSIZE_OK_INIT        (DESKSIZE_OK | DESKSIZE_INIT)
 #define DESKSIZE_PIXFMT_SEND    (DESKSIZE_PIXFMT | DESKSIZE_SEND)
 
+#define DESKNAME_OK             (1<<0)
+#define DESKNAME_PENDING        (1<<1)
+#define DESKNAME_SEND           (DESKNAME_PENDING | DESKNAME_OK)
+
 static inline int
 palette_match_8(uint8_t *palette, int colors, uint8_t color)
 {
