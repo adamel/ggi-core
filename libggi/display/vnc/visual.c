@@ -377,7 +377,7 @@ vnc_controller(void *arg, uint32_t ctl, void *data)
 		GG_LIST_FOREACH(client, &priv->clients, siblings) {
 			client->desktop_name |= DESKNAME_PENDING;
 			GGI_vnc_client_invalidate_nc_xyxy(client,
-				0, 0, 0, 0);*/
+				0, 0, 0, 0);
 		}
 		break;
 	}
