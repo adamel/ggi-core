@@ -1397,7 +1397,6 @@ vnc_client_init(ggi_vnc_client *client)
 	struct ggi_visual *vis = client->owner;
 	ggi_vnc_priv *priv = VNC_PRIV(vis);
 	unsigned char *server_init;
-	uint16_t tmp16;
 	uint32_t tmp32;
 	ggi_pixelformat *pixfmt;
 	int size;
