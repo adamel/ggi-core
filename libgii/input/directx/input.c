@@ -607,7 +607,7 @@ di_poll(struct gii_source *src)
 			priv->modifiers |= GII_MOD_SHIFT;
 		else
 			priv->modifiers &= ~GII_MOD_SHIFT;
-		if(priv->di_modifiers & GII_DI_CTRL)
+		if(priv->di_modifiers & (GII_DI_CTRL | GII_DI_RALT))
 			priv->modifiers |= GII_MOD_CTRL;
 		else
 			priv->modifiers &= ~GII_MOD_CTRL;
