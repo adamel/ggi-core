@@ -174,7 +174,7 @@ map_key(struct gii_source *src, uint32_t scan, uint32_t *sym, uint32_t *label)
 
 	set_key_state(keystate, priv->modifiers);
 
-	vk = MapVirtualKey(scan, 1);
+	vk = MapVirtualKey(scan, /* MAPVK_VSC_TO_VK */ 1);
 	res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
 	res = utf16_to_utf32(utf16, res, utf32);
 	switch(res) {
