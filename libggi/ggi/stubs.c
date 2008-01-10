@@ -57,19 +57,6 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t v)
 
 /*************** Lib management ***********************/
 
-ggi_lib_id ggiExtensionLoadDL(ggi_visual_t v,
-			      struct gg_config *conffilehandle,
-			      const char *api,
-			      const char *args, void *argptr,
-			      const char *symprefix)
-{
-	struct ggi_visual *vis = GGI_VISUAL(v);
-	LIB_ASSERT(vis != NULL, "broken/invalid visual\n");
-	return (ggi_lib_id)_ggiAddExtDL(vis, conffilehandle,
-					api, args, argptr,
-					symprefix);
-}
-
 int ggiGetAPI(ggi_visual_t v, int num, char *apiname, char *arguments)
 {
 	struct ggi_visual *vis = GGI_VISUAL(v);
