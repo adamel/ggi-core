@@ -29,7 +29,6 @@
 
 #include <ggi/internal/ggi.h>
 #include <ggi/internal/ggi_debug.h>
-#include <ggi/ggi_ext.h>
 
 #undef putc
 
