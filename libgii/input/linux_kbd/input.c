@@ -59,8 +59,7 @@
 
 #include "linkey.h"
 
-typedef struct keyboard_hook
-{
+struct keyboard_hook {
 	uint32_t origin;
 	uint32_t nerve;
 
@@ -71,24 +70,24 @@ typedef struct keyboard_hook
 	struct termios old_termios;
 	char old_kbled;
 
-	uint8_t  keydown_buf[128];
+	uint8_t keydown_buf[128];
 	uint32_t keydown_sym[128];
 	uint32_t keydown_label[128];
 
-	uint32_t  modifiers;
-	uint32_t  normalmod;
-	uint32_t  lockedmod;
-	uint32_t  lockedmod2;
+	uint32_t modifiers;
+	uint32_t normalmod;
+	uint32_t lockedmod;
+	uint32_t lockedmod2;
 
-	unsigned char	accent;
-	struct kbdiacrs	accent_table;
+	unsigned char accent;
+	struct kbdiacrs accent_table;
 
-	int	call_vtswitch;
-	int	needctrl2switch;
-	int	ctrlstate;
-} linkbd_priv;
+	int call_vtswitch;
+	int needctrl2switch;
+	int ctrlstate;
+};
 
-#define LINKBD_PRIV(inp)	((linkbd_priv *) inp->priv)
+#define LINKBD_PRIV(inp)	((struct keyboard_hook *) inp->priv)
 
 #define LED2MASK(x)	(((x) & LED_CAP ? GII_MOD_CAPS   : 0) | \
 			 ((x) & LED_NUM ? GII_MOD_NUM    : 0) | \
@@ -116,9 +115,9 @@ GII_keyboard_init(struct gii_source *src, const char *filename)
 {
 	int fd;
 	struct termios tio;
-	linkbd_priv *priv;
-	void (*oldinhandler)(int);
-	void (*oldouthandler)(int);
+	struct keyboard_hook *priv;
+	void (*oldinhandler) (int);
+	void (*oldouthandler) (int);
 
 	DPRINT_MISC("Linux-kbd: opening tty\n");
 
@@ -131,7 +130,8 @@ GII_keyboard_init(struct gii_source *src, const char *filename)
 	}
 
 	/* allocate keyboard hook */
-	if ((priv = malloc(sizeof(linkbd_priv))) == NULL) {
+	priv = calloc(1, sizeof(struct keyboard_hook));
+	if (priv == NULL) {
 		close(fd);
 		return GGI_ENOMEM;
 	}
@@ -146,16 +146,16 @@ GII_keyboard_init(struct gii_source *src, const char *filename)
 
 	tio = priv->old_termios;
 
-	tio.c_lflag &= ~(ICANON | ECHO  | ISIG);
+	tio.c_lflag &= ~(ICANON | ECHO | ISIG);
 	tio.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
 	tio.c_iflag |= IGNBRK;
-	tio.c_cc[VMIN]  = 0;
+	tio.c_cc[VMIN] = 0;
 	tio.c_cc[VTIME] = 0;
 
 	DPRINT_MISC("Linux-kbd: calling tcsetattr()\n");
 
 	got_stopped = 0;
-	oldinhandler  = signal(SIGTTIN, sighandler);
+	oldinhandler = signal(SIGTTIN, sighandler);
 	oldouthandler = signal(SIGTTOU, sighandler);
 	if (tcsetattr(fd, TCSANOW, &tio) < 0) {
 		perror("Linux-kbd: tcsetattr failed");
@@ -216,11 +216,11 @@ GII_keyboard_init(struct gii_source *src, const char *filename)
 			switch (priv->accent_table.kbdiacr[i].diacr) {
 			case '"':
 				priv->accent_table.kbdiacr[i].diacr =
-					GIIUC_Diaeresis;
+				    GIIUC_Diaeresis;
 				break;
 			case '\'':
 				priv->accent_table.kbdiacr[i].diacr =
-					GIIUC_Acute;
+				    GIIUC_Acute;
 				break;
 			}
 		}
@@ -245,34 +245,36 @@ GII_keyboard_init(struct gii_source *src, const char *filename)
 static inline gii_event_mask
 GII_keyboard_flush_keys(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(src);
+	struct keyboard_hook *priv = LINKBD_PRIV(src);
 	gii_event_mask rc = 0;
 	gii_event ev;
 	int code;
 
-	for (code=0; code < 128; code++) {
+	for (code = 0; code < 128; code++) {
 
-		if (! priv->keydown_buf[code]) continue;
+		if (!priv->keydown_buf[code])
+			continue;
 		priv->keydown_buf[code] = 0;
 
-		if (! (src->reqmask & emKeyRelease)) continue;
+		if (!(src->reqmask & emKeyRelease))
+			continue;
 
 		/* Send a key-release event */
 		giiEventBlank(&ev, sizeof(gii_key_event));
 
-		ev.any.type   = evKeyRelease;
-		ev.any.size   = sizeof(gii_key_event);
+		ev.any.type = evKeyRelease;
+		ev.any.size = sizeof(gii_key_event);
 		ev.any.origin = src->origin;
 
 		ev.key.button = code;
-		ev.key.sym    = priv->keydown_sym[code];
-		ev.key.label  = priv->keydown_label[code];
+		ev.key.sym = priv->keydown_sym[code];
+		ev.key.label = priv->keydown_label[code];
 		ev.key.modifiers = priv->modifiers;
 
 		DPRINT_EVENTS("Linux-kbd: flushing key: button=0x%02x "
-			"modifiers=0x%02x sym=0x%04x label=0x%04x.\n",
-			ev.key.button, ev.key.modifiers, ev.key.sym,
-			ev.key.label);
+			      "modifiers=0x%02x sym=0x%04x label=0x%04x.\n",
+			      ev.key.button, ev.key.modifiers, ev.key.sym,
+			      ev.key.label);
 
 		giiPostEvent(src, &ev);
 
@@ -291,27 +293,26 @@ GII_keyboard_flush_keys(struct gii_source *src)
 
 
 static inline void
-handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
+handle_accent(struct keyboard_hook *priv, int symval, gii_event * ev)
 {
 	unsigned char diacr = priv->accent;
 	unsigned int i;
 
 	for (i = 0; i < priv->accent_table.kb_cnt; i++) {
 		if (priv->accent_table.kbdiacr[i].diacr == diacr &&
-		    priv->accent_table.kbdiacr[i].base
-		    == ev->key.sym) {
-			ev->key.sym
-				= priv->accent_table.kbdiacr[i].result;
-				break;
+		    priv->accent_table.kbdiacr[i].base == ev->key.sym) {
+			ev->key.sym = priv->accent_table.kbdiacr[i].result;
+			break;
 		}
 	}
-	if (ev->key.sym == GIIUC_Space) ev->key.sym = priv->accent;
+	if (ev->key.sym == GIIUC_Space)
+		ev->key.sym = priv->accent;
 
 	priv->accent = 0;
 }
 
 static inline void
-handle_modifier(linkbd_priv *priv, gii_event *ev)
+handle_modifier(struct keyboard_hook *priv, gii_event * ev)
 {
 	uint32_t mask, old_label;
 
@@ -325,8 +326,8 @@ handle_modifier(linkbd_priv *priv, gii_event *ev)
 		mask = 1 << (ev->key.label & GII_KM_MASK);
 	}
 	/* Handle CapsShift properly: shift keys undo CapsLock */
-	if ((ev->key.label == GIIK_ShiftL || ev->key.label == GIIK_ShiftR) &&
-	    ev->key.sym == GIIK_CapsLock) {
+	if ((ev->key.label == GIIK_ShiftL || ev->key.label == GIIK_ShiftR)
+	    && ev->key.sym == GIIK_CapsLock) {
 		if (priv->lockedmod & GII_MOD_CAPS) {
 			old_label = ev->key.label;
 			ev->key.label = GIIK_CapsLock;
@@ -372,7 +373,7 @@ handle_modifier(linkbd_priv *priv, gii_event *ev)
 static inline gii_event_mask
 GII_keyboard_handle_data(struct gii_source *src, int code)
 {
-	linkbd_priv *priv = LINKBD_PRIV(src);
+	struct keyboard_hook *priv = LINKBD_PRIV(src);
 	gii_event ev;
 	struct kbentry entry;
 	int symval, labelval;
@@ -399,14 +400,15 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 	    GII_KTYP(priv->keydown_sym[code]) != GII_KT_MOD &&
 	    priv->keydown_sym[code] != GIIK_VOID) {
 		/* We can use the cached values */
-		ev.key.sym   = priv->keydown_sym[code];
+		ev.key.sym = priv->keydown_sym[code];
 		ev.key.label = priv->keydown_label[code];
 	} else {
 		/* Temporarily switch back to the old mode because
 		   unicodes aren't available through table lookup in MEDIUMRAW
-		*/
+		 */
 		if (ioctl(priv->fd, KDSKBMODE, priv->old_mode) < 0) {
-			DPRINT_MISC("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
+			DPRINT_MISC
+			    ("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
 			return 0;
 		}
 		/* Look up the keysym without modifiers, which will give us
@@ -415,32 +417,42 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 		entry.kb_table = 0;
 		entry.kb_index = code;
 		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-			DPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			DPRINT_MISC
+			    ("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 			return 0;
 		}
 		labelval = entry.kb_value;
-		if (priv->old_mode == K_UNICODE) labelval &= 0x0fff;
+		if (priv->old_mode == K_UNICODE)
+			labelval &= 0x0fff;
 
 		/* Now look up the full keysym in the kernel's table */
 
 		/* calculate kernel-like shift value */
 		entry.kb_table =
-		  ((priv->modifiers & GII_MOD_SHIFT) ? (1<<KG_SHIFT)     : 0) |
-		  ((priv->modifiers & GII_MOD_CTRL)  ? (1<<KG_CTRL)      : 0) |
-		  ((priv->modifiers & GII_MOD_ALT)   ? (1<<KG_ALT)       : 0) |
-		  ((priv->modifiers & GII_MOD_ALTGR) ? (1<<KG_ALTGR)     : 0) |
-		  ((priv->modifiers & GII_MOD_META)  ? (1<<KG_ALT)       : 0) |
-		  ((priv->modifiers & GII_MOD_CAPS)  ? (1<<KG_CAPSSHIFT) : 0);
+		    ((priv->
+		      modifiers & GII_MOD_SHIFT) ? (1 << KG_SHIFT) : 0) |
+		    ((priv->
+		      modifiers & GII_MOD_CTRL) ? (1 << KG_CTRL) : 0) |
+		    ((priv->
+		      modifiers & GII_MOD_ALT) ? (1 << KG_ALT) : 0) |
+		    ((priv->
+		      modifiers & GII_MOD_ALTGR) ? (1 << KG_ALTGR) : 0) |
+		    ((priv->
+		      modifiers & GII_MOD_META) ? (1 << KG_ALT) : 0) |
+		    ((priv->
+		      modifiers & GII_MOD_CAPS) ? (1 << KG_CAPSSHIFT) : 0);
 
 		entry.kb_index = code;
 		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-			DPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			DPRINT_MISC
+			    ("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 			return 0;
 		}
 
 		/* Switch back to MEDIUMRAW */
 		if (ioctl(priv->fd, KDSKBMODE, K_MEDIUMRAW) < 0) {
-			DPRINT_MISC("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
+			DPRINT_MISC
+			    ("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
 			return 0;
 		}
 
@@ -456,7 +468,8 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 			break;
 		}
 		symval = entry.kb_value;
-		if (priv->old_mode == K_UNICODE) symval &= 0x0fff;
+		if (priv->old_mode == K_UNICODE)
+			symval &= 0x0fff;
 
 		_gii_linkey_trans(code, labelval, symval, &ev.key);
 
@@ -477,7 +490,8 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 	/* Keep track of modifier state */
 	if (GII_KTYP(ev.key.label) == GII_KT_MOD) {
 		/* Modifers don't repeat */
-		if (ev.key.type == evKeyRepeat) return 0;
+		if (ev.key.type == evKeyRepeat)
+			return 0;
 
 		handle_modifier(priv, &ev);
 	}
@@ -486,16 +500,16 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 	ev.key.modifiers = priv->modifiers;
 
 	if (ev.any.type == evKeyPress) {
-		priv->keydown_sym[code]    = ev.key.sym;
-		priv->keydown_label[code]  = ev.key.label;
+		priv->keydown_sym[code] = ev.key.sym;
+		priv->keydown_label[code] = ev.key.label;
 	}
 
 	DPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
-		"sym=0x%04x label=0x%04x\n",
-		(ev.key.type == evKeyRelease) ? "UP" :
-		((ev.key.type == evKeyPress) ? "DN" : "RP"),
-		ev.key.button, ev.key.modifiers,
-		ev.key.sym,  ev.key.label);
+		      "sym=0x%04x label=0x%04x\n",
+		      (ev.key.type == evKeyRelease) ? "UP" :
+		      ((ev.key.type == evKeyPress) ? "DN" : "RP"),
+		      ev.key.button, ev.key.modifiers,
+		      ev.key.sym, ev.key.label);
 
 	if (priv->call_vtswitch) {
 		if (ev.key.label == GIIK_CtrlL && priv->needctrl2switch) {
@@ -510,10 +524,9 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 		 * mode, so _we_ have to.  Sigh.
 		 */
 		if ((ev.key.type == evKeyPress) &&
-		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate)
-		{
+		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate) {
 			int rc;
-			int new_cons = 1+KVAL(entry.kb_value);
+			int new_cons = 1 + KVAL(entry.kb_value);
 
 			/* Clear the keydown buffer, since we'll never know
 			   what keys the user pressed (or released) while they
@@ -522,7 +535,8 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 			DPRINT_MISC("Flushing all keys.\n");
 			rc = GII_keyboard_flush_keys(src);
 
-			DPRINT_MISC("Switching to console %d.\n", new_cons);
+			DPRINT_MISC("Switching to console %d.\n",
+				    new_cons);
 
 			if (ioctl(priv->fd, VT_ACTIVATE, new_cons) < 0) {
 				perror("ioctl(VT_ACTIVATE)");
@@ -534,10 +548,11 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 
 	mask = (1 << ev.any.type);
 
-	if (! (src->reqmask & mask)) return 0;
+	if (!(src->reqmask & mask))
+		return 0;
 
 	/* finally queue the key event */
-	ev.any.size   = sizeof(gii_key_event);
+	ev.any.size = sizeof(gii_key_event);
 	ev.any.origin = src->origin;
 
 	giiPostEvent(src, &ev);
@@ -548,7 +563,7 @@ GII_keyboard_handle_data(struct gii_source *src, int code)
 
 static int GII_keyboard_poll(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(src);
+	struct keyboard_hook *priv = LINKBD_PRIV(src);
 	unsigned char buf[256];
 	gii_event_mask result = 0;
 	int readlen, i;
@@ -565,7 +580,8 @@ static int GII_keyboard_poll(struct gii_source *src)
 		for (i = 0; i < readlen; i++) {
 			result |= GII_keyboard_handle_data(src, buf[i]);
 		}
-		if (readlen != 256) break;
+		if (readlen != 256)
+			break;
 	}
 
 	if (readlen < 0) {
@@ -579,15 +595,14 @@ static int GII_keyboard_poll(struct gii_source *src)
 
 /* ---------------------------------------------------------------------- */
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"Linux Keyboard",		/* long device name */
+static struct gii_cmddata_devinfo devinfo = {
+	"Linux Keyboard",	/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKey,				/* can_generate */
-	1,				/* num registers */
-	0,				/* num_axes */
-	128				/* num_buttons */
+	emKey,			/* can_generate */
+	1,			/* num registers */
+	0,			/* num_axes */
+	128			/* num_buttons */
 };
 
 /* ---------------------------------------------------------------------- */
@@ -595,7 +610,7 @@ static struct gii_cmddata_devinfo devinfo =
 
 static void GII_lin_kbd_close(struct gii_source *src)
 {
-	linkbd_priv *priv = LINKBD_PRIV(src);
+	struct keyboard_hook *priv = LINKBD_PRIV(src);
 
 	DPRINT_MISC("Linux-kbd cleanup\n");
 
@@ -621,7 +636,7 @@ static void GII_lin_kbd_close(struct gii_source *src)
 	free(priv);
 	src->priv = NULL;
 
-	ggUnregisterCleanup((ggcleanup_func *)GII_lin_kbd_close, src);
+	ggUnregisterCleanup((ggcleanup_func *) GII_lin_kbd_close, src);
 
 	fputc('\n', stderr);
 	fflush(stderr);
@@ -633,12 +648,10 @@ static void GII_lin_kbd_close(struct gii_source *src)
 
 static int
 GII_linux_kbd_init(struct gii_source *src,
-		   const char *target,
-		   const char *args,
-		   void *argptr)
+		   const char *target, const char *args, void *argptr)
 {
 	const char *filename = "/dev/tty";
-	linkbd_priv *priv;
+	struct keyboard_hook *priv;
 
 	DPRINT_LIBS("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
@@ -649,7 +662,7 @@ GII_linux_kbd_init(struct gii_source *src,
 	}
 
 	/* allocate private stuff */
-	priv = malloc(sizeof(linkbd_priv));
+	priv = calloc(1, sizeof(struct keyboard_hook));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
@@ -689,13 +702,13 @@ static struct gii_module_source *_GIIdl_linux_kbd[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_linux_kbd(int item, void **itemptr);
-int GIIdl_linux_kbd(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_linux_kbd(int item, void **itemptr);
+int GIIdl_linux_kbd(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_linux_kbd;
 		return GGI_OK;
 	default:
