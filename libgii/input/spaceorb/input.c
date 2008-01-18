@@ -67,8 +67,7 @@
 #define MAX_GREETING	100
 
 
-struct spaceorb_hook
-{
+struct spaceorb_hook {
 	int fd;
 
 	struct termios old_termios;
@@ -77,7 +76,7 @@ struct spaceorb_hook
 	int buttons;
 
 	/* packet buffer */
-	
+
 	int packet_len;
 	unsigned char packet_buf[MAX_PACKET_BUF];
 
@@ -97,27 +96,28 @@ struct spaceorb_hook
  **/
 
 static inline void
-orb_send_axes(struct gii_source *src, int axes[6], int last_axes[6], int wobble)
+orb_send_axes(struct gii_source *src, int axes[6], int last_axes[6],
+	      int wobble)
 {
 	struct spaceorb_hook *orb = SPACEORB_HOOK(src);
 
 	gii_event ev;
 
-	int i, num_changed=0;
-	
+	int i, num_changed = 0;
+
 
 	giiEventBlank(&ev, sizeof(gii_val_event));
 
-	ev.any.size   = sizeof(gii_val_event);
-	ev.any.type   = evValAbsolute;
+	ev.any.size = sizeof(gii_val_event);
+	ev.any.type = evValAbsolute;
 	ev.any.origin = orb->origin;
 
-	ev.val.first  = 0;
-	ev.val.count  = 6;
+	ev.val.first = 0;
+	ev.val.count = 6;
 
 	/* check if wobble threshold exceeded */
 
-	for (i=0; i < 6; i++) {
+	for (i = 0; i < 6; i++) {
 
 		if (ABS(axes[i] - last_axes[i]) >= wobble) {
 			last_axes[i] = axes[i];
@@ -126,7 +126,7 @@ orb_send_axes(struct gii_source *src, int axes[6], int last_axes[6], int wobble)
 
 		ev.val.value[i] = axes[i];
 	}
-	
+
 	if (num_changed == 0) {
 		return;		/* no change */
 	}
@@ -144,23 +144,23 @@ orb_send_buttons(struct gii_source *src, int buttons, int last_buttons)
 	int i, changed_buttons = buttons ^ last_buttons;
 
 	/* change in button state ? */
-	for (i=0; i < 6; i++) {
+	for (i = 0; i < 6; i++) {
 		if (changed_buttons & (1 << i)) {
 			int state = (buttons & (1 << i));
-			
+
 			giiEventBlank(&ev, sizeof(gii_key_event));
-			
-			ev.any.size   = sizeof(gii_key_event);
-			ev.any.type   = state ? evKeyPress : evKeyRelease;
+
+			ev.any.size = sizeof(gii_key_event);
+			ev.any.type = state ? evKeyPress : evKeyRelease;
 			ev.any.origin = orb->origin;
-			
+
 			ev.key.modifiers = 0;
-			ev.key.sym    = GIIK_VOID;
-			ev.key.label  = GIIK_VOID;
+			ev.key.sym = GIIK_VOID;
+			ev.key.label = GIIK_VOID;
 			ev.key.button = 1 + i;
-			
+
 			giiPostEvent(src, &ev);
-			
+
 			orb->sent |= (1 << ev.any.type);
 		}
 	}
@@ -183,61 +183,61 @@ orb_parse_greeting(struct gii_source *src, unsigned char *buf, int len)
 
 	/* check for trailing CR */
 
-	for (actual=0; actual < len; actual++) {
+	for (actual = 0; actual < len; actual++) {
 		if (buf[actual] == '\r')
 			break;
 	}
-	
-	if (actual >= (MAX_GREETING-2)) {
+
+	if (actual >= (MAX_GREETING - 2)) {
 
 		/* Something is wrong, this greeting packet is way too
 		 * long.  Maybe the serial port was setup incorrectly,
 		 * and the 'R' header byte was just random.  We might
 		 * as well ditch the whole packet.
 		 */
-		 
+
 		return actual;
 	}
-		 
+
 	if (actual == len) {
 		DPRINT_EVENTS("spaceorb: short packet\n");
-		return 0;  /* none */
+		return 0;	/* none */
 	}
-	
+
 
 	/* show the greeting message */
 
 	buf++;
 
-	for (i=0; i < (actual-1); i++) {
-		name[i] = isprint((uint8_t)(buf[i])) ? buf[i] : '.';
+	for (i = 0; i < (actual - 1); i++) {
+		name[i] = isprint((uint8_t) (buf[i])) ? buf[i] : '.';
 	}
 
 	name[i] = 0;
 
 	DPRINT_MISC("SpaceOrb: Device greeting is `%s'.\n", name);
 
-	return actual+1;
+	return actual + 1;
 }
 
 static inline int
 orb_parse_buttons(struct gii_source *src, unsigned char *buf, int len)
 {
 	struct spaceorb_hook *orb = SPACEORB_HOOK(src);
-	
+
 	int time_ms;
 	int buts;
 	int checksum;
-	
+
 	DPRINT_EVENTS("spaceorb button packet (len=%d).\n", len);
 
 	if (len < 5) {
 		DPRINT_EVENTS("spaceorb: short packet\n");
 		return 0;
 	}
-	
-	time_ms  = buf[1];
-	buts     = buf[2];
+
+	time_ms = buf[1];
+	buts = buf[2];
 	checksum = buf[4];
 
 	orb_send_buttons(src, buts, orb->buttons);
@@ -259,7 +259,7 @@ orb_parse_motion(struct gii_source *src, unsigned char *buf, int len)
 	int buts;
 	int axes[6];
 	int checksum;
-	
+
 	int i;
 
 
@@ -269,32 +269,32 @@ orb_parse_motion(struct gii_source *src, unsigned char *buf, int len)
 		DPRINT_EVENTS("spaceorb: short packet\n");
 		return 0;
 	}
-	
-	buts     = buf[1];
+
+	buts = buf[1];
 	checksum = buf[11];
 
 	buf += 2;
 
 	/* convert data */
 
-	for (i=0; i < 9; i++) {
-		buf[i] ^= SpaceWare[i];   /* What's this doing in there ? */
+	for (i = 0; i < 9; i++) {
+		buf[i] ^= SpaceWare[i];	/* What's this doing in there ? */
 	}
-	
+
 	/* mask out the axis values */
 
 	axes[0] = ((buf[0] & 0x7f) << 3) | ((buf[1] & 0x70) >> 4);
 	axes[1] = ((buf[1] & 0x0f) << 6) | ((buf[2] & 0x7e) >> 1);
 	axes[2] = ((buf[2] & 0x01) << 9) | ((buf[3] & 0x7f) << 2) |
-			((buf[4] & 0x60) >> 5);
+	    ((buf[4] & 0x60) >> 5);
 	axes[3] = ((buf[4] & 0x1f) << 5) | ((buf[5] & 0x7c) >> 2);
 	axes[4] = ((buf[5] & 0x03) << 8) | ((buf[6] & 0x7f) << 1) |
-			((buf[7] & 0x40) >> 6);
+	    ((buf[7] & 0x40) >> 6);
 	axes[5] = ((buf[7] & 0x3f) << 4) | ((buf[8] & 0x78) >> 3);
 
 	/* get the sign right */
 
-	for (i=0; i < 6; i++) {
+	for (i = 0; i < 6; i++) {
 		if (axes[i] > 512) {
 			axes[i] -= 1024;
 		} else if (axes[i] == 512) {
@@ -314,18 +314,21 @@ static int M_spaceorb(struct gii_source *src, unsigned char *buf, int len)
 {
 	/* what kind of packet do we have ? */
 
-	switch (buf[0])
-	{
-		case 'R': return orb_parse_greeting(src, buf, len);
-		case 'K': return orb_parse_buttons(src,  buf, len);
-		case 'D': return orb_parse_motion(src,   buf, len);
+	switch (buf[0]) {
+	case 'R':
+		return orb_parse_greeting(src, buf, len);
+	case 'K':
+		return orb_parse_buttons(src, buf, len);
+	case 'D':
+		return orb_parse_motion(src, buf, len);
 
 		/* skip any intervening CRs */
 
-		case '\r': return 1;
+	case '\r':
+		return 1;
 
-		default:
-			break;
+	default:
+		break;
 	}
 
 	DPRINT_EVENTS("Invalid spaceorb packet (0x%02x).\n", buf[0]);
@@ -365,12 +368,12 @@ static int do_spaceorb_open(struct gii_source *src, char *filename,
 	if (baud < 0) {
 		baud = B9600;
 	}
-	
+
 	tio.c_cflag = CREAD | CLOCAL | HUPCL | CS7 | baud;
 	tio.c_iflag = IGNBRK;
 	tio.c_oflag = 0;
 	tio.c_lflag = 0;
-	tio.c_cc[VMIN]  = 1;
+	tio.c_cc[VMIN] = 1;
 	tio.c_cc[VTIME] = 0;
 
 	if (tcsetattr(orb->fd, TCSANOW, &tio) < 0) {
@@ -386,20 +389,24 @@ static int do_spaceorb_open(struct gii_source *src, char *filename,
 
 		if (ioctl(orb->fd, TIOCMGET, &modem_lines) == 0) {
 
-			if (dtr == 0) modem_lines &= ~TIOCM_DTR;
-			if (rts == 0) modem_lines &= ~TIOCM_RTS;
+			if (dtr == 0)
+				modem_lines &= ~TIOCM_DTR;
+			if (rts == 0)
+				modem_lines &= ~TIOCM_RTS;
 
-			if (dtr > 0) modem_lines |= TIOCM_DTR;
-			if (rts > 0) modem_lines |= TIOCM_RTS;
-			
+			if (dtr > 0)
+				modem_lines |= TIOCM_DTR;
+			if (rts > 0)
+				modem_lines |= TIOCM_RTS;
+
 			ioctl(orb->fd, TIOCMSET, &modem_lines);
 		}
-#else /* HAVE_TIOCMSET */
+#else				/* HAVE_TIOCMSET */
 		fprintf(stderr,
 			"input-spaceorb: warning, this system does not"
 			" support TIOCMSET\n"
 			"        device may not work as expected\n");
-#endif /* HAVE_TIOCMSET */
+#endif				/* HAVE_TIOCMSET */
 	}
 
 	return 0;
@@ -409,10 +416,10 @@ static int do_spaceorb_open(struct gii_source *src, char *filename,
  * ggParseOption() code, with things like "-file=/dev/spaceorb",
  * "-baud=9600", and that sort of thing...
  */
- 
+
 static const char *parse_field(char *dst, int max, const char *src)
 {
-	int len=1;   /* includes trailing NUL */
+	int len = 1;		/* includes trailing NUL */
 
 	for (; *src && (*src != ','); src++) {
 
@@ -439,7 +446,7 @@ parse_spaceorb_specifier(const char *spec, char *_devname, char *options)
 		parse_field(options, MAX_OPTLEN,
 			    parse_field(_devname, MAX_OPTLEN, spec));
 	}
-	
+
 	/* supply defaults for missing bits */
 	if (*_devname == 0) {
 		ggstrlcpy(_devname, "/dev/spaceorb", MAX_OPTLEN);
@@ -450,7 +457,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt && isdigit((uint8_t)*opt); opt++) {
+	for (; *opt && isdigit((uint8_t) * opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 
@@ -461,15 +468,18 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 {
 	while (*opt) {
 		switch (*opt++) {
-		case 'b': case 'B':    /* baud */
+		case 'b':
+		case 'B':	/* baud */
 			opt = parse_opt_int(opt, baud);
 			break;
 
-		case 'd': case 'D':    /* dtr */
+		case 'd':
+		case 'D':	/* dtr */
 			opt = parse_opt_int(opt, dtr);
 			break;
 
-		case 'r': case 'R':    /* rts */
+		case 'r':
+		case 'R':	/* rts */
 			opt = parse_opt_int(opt, rts);
 			break;
 
@@ -489,9 +499,9 @@ static inline int
 _GII_spaceorb_init(struct gii_source *src, const char *typname)
 {
 	struct spaceorb_hook *orb;
-	char _devname[MAX_OPTLEN+1];
-	char options[MAX_OPTLEN+1];
-	int dtr=-1, rts=-1, baud=-1;
+	char _devname[MAX_OPTLEN + 1];
+	char options[MAX_OPTLEN + 1];
+	int dtr = -1, rts = -1, baud = -1;
 	int ret;
 
 	/* allocate spaceorb private structure */
@@ -502,7 +512,7 @@ _GII_spaceorb_init(struct gii_source *src, const char *typname)
 	}
 
 	/* parse the spaceorb specifier */
-	
+
 	parse_spaceorb_specifier(typname, _devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
@@ -510,8 +520,8 @@ _GII_spaceorb_init(struct gii_source *src, const char *typname)
 		return GGI_ENODEVICE;
 	}
 
- 	/* open spaceorb */
-	
+	/* open spaceorb */
+
 	ret = do_spaceorb_open(src, _devname, dtr, rts, baud);
 	if (ret < 0) {
 		free(orb);
@@ -548,7 +558,7 @@ GII_spaceorb_handle_data(struct gii_source *src)
 	buflen = MAX_PACKET_BUF - orb->packet_len - 1;
 
 	/* ASSERT(read_len >= 1) */
-	read_len = read(orb->fd, orb->packet_buf + orb->packet_len, 
+	read_len = read(orb->fd, orb->packet_buf + orb->packet_len,
 			buflen);
 
 	if (read_len < 1) {
@@ -564,20 +574,20 @@ GII_spaceorb_handle_data(struct gii_source *src)
 		used = M_spaceorb(src, orb->packet_buf, orb->packet_len);
 
 		if (used <= 0) {
-			break;	 /* not enough data yet */
+			break;	/* not enough data yet */
 		}
 
 		orb->packet_len -= used;
 
 		if (orb->packet_len > 0) {
 			memmove(orb->packet_buf, orb->packet_buf + used,
-				(unsigned)orb->packet_len);
+				(unsigned) orb->packet_len);
 		} else {
 			orb->packet_len = 0;
 		}
 	}
-	
-	if (buflen == (size_t)read_len) {
+
+	if (buflen == (size_t) read_len) {
 		/* Filled the buffer - see if there's more data */
 		return 1;
 	} else {
@@ -593,14 +603,14 @@ GII_spaceorb_handle_data(struct gii_source *src)
 static int GII_spaceorb_poll(struct gii_source *src)
 {
 	/*SpaceOrbHook *priv = SPACEORB_HOOK(src);
-	  int doselect = 1; */
+	   int doselect = 1; */
 
 	DPRINT_EVENTS("GII_spaceorb_poll(%p) called\n", src);
-	
-	/* XXX the logic is probably broken here.*/
+
+	/* XXX the logic is probably broken here. */
 	while (GII_spaceorb_handle_data(src));
-	
-	return GGI_OK /* priv->sent */;
+
+	return GGI_OK /* priv->sent */ ;
 }
 
 
@@ -608,60 +618,58 @@ static int GII_spaceorb_poll(struct gii_source *src)
 
 
 
-static struct gii_cmddata_devinfo spaceorb_devinfo =
-{
-	"SpaceOrb 360",   /* device name */
+static struct gii_cmddata_devinfo spaceorb_devinfo = {
+	"SpaceOrb 360",		/* device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKey |	emValuator,
+	emKey | emValuator,
 	1,
-	6,8
+	6, 8
 };
 
-static struct gii_cmddata_valinfo spaceorb_valinfo[6] =
-{
-    {	0,				/* valuator number */
-    	"Side to side",			/* long valuator name */
-	"tx",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_FORCE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    },
-    {	1,				/* valuator number */
-    	"Up and down",			/* long valuator name */
-	"ty",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_FORCE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    },
-    {	2,				/* valuator number */
-    	"Forward and back",		/* long valuator name */
-	"tz",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_FORCE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    },
-    {	3,				/* valuator number */
-    	"Rotate about z",		/* long valuator name */
-	"rz",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_TORQUE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    },
-    {	4,				/* valuator number */
-    	"Rotate about x",		/* long valuator name */
-	"rx",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_TORQUE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    },
-    {	5,				/* valuator number */
-    	"Rotate about y",		/* long valuator name */
-	"ry",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_TORQUE,			/* phystype */
-	0, 256, 328, -8			/* SI constants (bogus!) */
-    }
+static struct gii_cmddata_valinfo spaceorb_valinfo[6] = {
+	{0,			/* valuator number */
+	 "Side to side",	/* long valuator name */
+	 "tx",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_FORCE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 },
+	{1,			/* valuator number */
+	 "Up and down",		/* long valuator name */
+	 "ty",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_FORCE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 },
+	{2,			/* valuator number */
+	 "Forward and back",	/* long valuator name */
+	 "tz",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_FORCE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 },
+	{3,			/* valuator number */
+	 "Rotate about z",	/* long valuator name */
+	 "rz",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_TORQUE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 },
+	{4,			/* valuator number */
+	 "Rotate about x",	/* long valuator name */
+	 "rx",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_TORQUE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 },
+	{5,			/* valuator number */
+	 "Rotate about y",	/* long valuator name */
+	 "ry",			/* shorthand */
+	 {-32767, 0, +32767},	/* range */
+	 GII_PT_TORQUE,		/* phystype */
+	 0, 256, 328, -8	/* SI constants (bogus!) */
+	 }
 };
 
 /* ---------------------------------------------------------------------- */
@@ -680,26 +688,22 @@ static void GII_spaceorb_close(struct gii_source *src)
 
 static int
 GII_spaceorb_init(struct gii_source *src,
-		  const char * target,
-		  const char *args,
-		  void *argptr)
+		  const char *target, const char *args, void *argptr)
 {
 	int ret;
 	const char *spec = "";
 	struct spaceorb_hook *orb;
-	
+
 	DPRINT_LIBS("GIIdl_spaceorb(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
+		    target, args ? args : "", argptr);
+
 	/* Initialize */
 
 	if (args && *args) {
 		spec = args;
 	}
-	
-	
+
+
 	ret = _GII_spaceorb_init(src, spec);
 	if (ret < 0) {
 		return ret;
@@ -707,17 +711,17 @@ GII_spaceorb_init(struct gii_source *src,
 
 	orb = SPACEORB_HOOK(src);
 	orb->origin = giiAddDevice(src, &spaceorb_devinfo,
-					spaceorb_valinfo);
+				   spaceorb_valinfo);
 
 	if (orb->origin == 0) {
 		return GGI_ENOMEM;
 	}
-	
+
 	src->ops.poll = GII_spaceorb_poll;
 	src->ops.close = GII_spaceorb_close;
-	
+
 	giiSetNerveReadFD(src, &(orb->nerve), orb->fd);
-	
+
 	DPRINT_MISC("SpaceOrb fully up\n");
 
 	return 0;
@@ -735,16 +739,15 @@ static struct gii_module_source *_GIIdl_spaceorb[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_spaceorb(int item, void **itemptr);
+EXPORTFUNC int GIIdl_spaceorb(int item, void **itemptr);
 
 int GIIdl_spaceorb(int item, void **itemptr)
 {
 	struct gii_module_source ***modulesptr;
 
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_spaceorb;
 		return GGI_OK;
 	default:
