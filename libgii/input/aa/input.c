@@ -65,7 +65,7 @@ static int _gii_aa_controller(void *arg, uint32_t flag, void *data)
 
 	switch (flag) {
 	case GII_CMDCODE_AASETPARAM:
-		setparam = (struct gii_aa_cmddata_setparam *)data;
+		setparam = (struct gii_aa_cmddata_setparam *) data;
 		priv->context = setparam->context;
 		break;
 	default:
@@ -77,13 +77,14 @@ static int _gii_aa_controller(void *arg, uint32_t flag, void *data)
 
 
 static void add_key_event(struct gii_source *src, unsigned int key,
-			gii_event_mask type)
+			  gii_event_mask type)
 {
 	gii_event giiev;
 
 	giiEventBlank(&giiev, sizeof(gii_key_event));
 
-	if (type == evKeyRelease) key &= ~AA_RELEASE;
+	if (type == evKeyRelease)
+		key &= ~AA_RELEASE;
 
 	switch (key) {
 	case AA_UP:
@@ -159,7 +160,8 @@ do_mouse(struct gii_source *src, struct gii_aa_priv *priv)
 		for (i = 0; i < 3; i++) {
 			int diff = change & (1 << i);
 
-			if (!diff) continue;
+			if (!diff)
+				continue;
 
 			giiEventBlank(&giiev, sizeof(gii_pbutton_event));
 			giiev.any.size = sizeof(gii_pbutton_event);
@@ -180,12 +182,11 @@ do_mouse(struct gii_source *src, struct gii_aa_priv *priv)
 		priv->lb = buttons;
 	}
 
-	return ret;	
+	return ret;
 }
 
 
-static int
-GII_aa_poll(struct gii_source *src)
+static int GII_aa_poll(struct gii_source *src)
 {
 	struct gii_aa_priv *priv = AA_PRIV(src);
 	gii_event_mask evmask = 0;
@@ -219,7 +220,7 @@ GII_aa_poll(struct gii_source *src)
 					 */
 					evmask |= emKeyRelease;
 					add_key_event(src, priv->lastkey,
-							evKeyRelease);
+						      evKeyRelease);
 				}
 				evmask |= emKeyPress;
 				add_key_event(src, aatype, evKeyPress);
@@ -234,7 +235,7 @@ GII_aa_poll(struct gii_source *src)
 			priv->lastkey = 0;
 			priv->haverelease = 1;
 		} else if (aatype == AA_RESIZE) {
-	
+
 			DPRINT("handle resize event\n");
 
 		} else if (aatype == AA_UNKNOWN) {
@@ -254,8 +255,7 @@ GII_aa_poll(struct gii_source *src)
 }
 
 
-static void
-GII_aa_close(struct gii_source *src)
+static void GII_aa_close(struct gii_source *src)
 {
 	struct gii_aa_priv *priv = AA_PRIV(src);
 
@@ -265,30 +265,25 @@ GII_aa_close(struct gii_source *src)
 }
 
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"AA Input",				/* long device name */
+static struct gii_cmddata_devinfo devinfo = {
+	"AA Input",		/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 	emKey | emPtrAbsolute | emPtrButton,
 	1,
-	0,		/* all valuators */
-	256,		/* buttons */
+	0,			/* all valuators */
+	256,			/* buttons */
 };
 
 
 static int
 GII_aa_init(struct gii_source *src,
-	    const char *target,
-	    const char *args,
-	    void *argptr)
+	    const char *target, const char *args, void *argptr)
 {
 	struct gii_aa_priv *priv;
 
 	DPRINT_LIBS("GIIdl_aa(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
+		    target, args ? args : "", argptr);
 
 	/* allocate private stuff */
 	priv = calloc(1, sizeof(struct gii_aa_priv));
@@ -303,7 +298,7 @@ GII_aa_init(struct gii_source *src,
 
 	src->priv = priv;
 
-	src->ops.poll  = GII_aa_poll;
+	src->ops.poll = GII_aa_poll;
 	src->ops.close = GII_aa_close;
 
 
@@ -328,13 +323,13 @@ static struct gii_module_source *_GIIdl_aa[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_aa(int item, void **itemptr);
-int GIIdl_aa(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_aa(int item, void **itemptr);
+int GIIdl_aa(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_aa;
 		return GGI_OK;
 	default:
