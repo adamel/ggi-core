@@ -80,7 +80,9 @@ static struct gii_cmddata_devinfo linux_joy_devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 	emKey |	emValuator,		/* can_generate */
-	0, 0				/* filled in later */
+	1,				/* num registers */
+	0,				/* num_axes (only for valuators) */
+	0				/* num_buttons (filled in runtime) */
 };
 
 static struct gii_cmddata_valinfo linux_joy_valinfo[MAX_NR_JAXES] =
