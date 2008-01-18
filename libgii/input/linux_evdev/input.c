@@ -153,6 +153,8 @@ static void init_devinfo(struct gii_source *src)
 	ioctl(priv->fd, EVIOCGNAME(sizeof(priv->devinfo.devname)),
 	      priv->devinfo.devname);
 
+	priv->devinfo.num_registers = 1;
+
 	memset(priv->bit, 0, sizeof(priv->bit));
 	ioctl(priv->fd, EVIOCGBIT(0, EV_MAX), priv->bit[0]);
 	/* key events */
