@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Input-vnc: initialization
+   Input-aa: initialization
 
    Copyright (C) 2006 Peter Rosin      [peda@lysator.liu.se]
 
@@ -40,8 +40,8 @@
 
 
 
-typedef struct gii_aa_priv {
-	aa_context *context;
+struct gii_aa_priv {
+	struct aa_context *context;
 
 	int lx, ly, lb;
 	unsigned int lastkey, lastkeyticks;
@@ -49,9 +49,9 @@ typedef struct gii_aa_priv {
 
 	uint32_t origin;
 	uint32_t nerve;
-} gii_aa_priv;
+};
 
-#define AA_PRIV(inp) ((gii_aa_priv *)inp->priv)
+#define AA_PRIV(inp) ((struct gii_aa_priv *)inp->priv)
 
 /* Multiply screen coordinates by this to get image coordinates */
 #define AA_SCRMULT_X	2
@@ -61,7 +61,7 @@ static int _gii_aa_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
 	struct gii_aa_cmddata_setparam *setparam;
-	gii_aa_priv *priv = AA_PRIV(src);
+	struct gii_aa_priv *priv = AA_PRIV(src);
 
 	switch (flag) {
 	case GII_CMDCODE_AASETPARAM:
@@ -122,7 +122,7 @@ static void add_key_event(struct gii_source *src, unsigned int key,
 
 
 static inline gii_event_mask
-do_mouse(struct gii_source *src, gii_aa_priv *priv)
+do_mouse(struct gii_source *src, struct gii_aa_priv *priv)
 {
 	gii_event_mask ret = 0;
 	gii_event giiev;
@@ -187,7 +187,7 @@ do_mouse(struct gii_source *src, gii_aa_priv *priv)
 static int
 GII_aa_poll(struct gii_source *src)
 {
-	gii_aa_priv *priv = AA_PRIV(src);
+	struct gii_aa_priv *priv = AA_PRIV(src);
 	gii_event_mask evmask = 0;
 	unsigned int aatype;
 
@@ -257,7 +257,7 @@ GII_aa_poll(struct gii_source *src)
 static void
 GII_aa_close(struct gii_source *src)
 {
-	gii_aa_priv *priv = AA_PRIV(src);
+	struct gii_aa_priv *priv = AA_PRIV(src);
 
 	free(priv);
 
@@ -283,7 +283,7 @@ GII_aa_init(struct gii_source *src,
 	    const char *args,
 	    void *argptr)
 {
-	gii_aa_priv *priv;
+	struct gii_aa_priv *priv;
 
 	DPRINT_LIBS("GIIdl_aa(%p, \"%s\", \"%s\", %p) called\n", src,
 		    target,
@@ -291,10 +291,12 @@ GII_aa_init(struct gii_source *src,
 		    argptr);
 
 	/* allocate private stuff */
-	if ((priv = calloc(1, sizeof(gii_aa_priv))) == NULL)
+	priv = calloc(1, sizeof(struct gii_aa_priv));
+	if (priv == NULL)
 		return GGI_ENOMEM;
 
-	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
+	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
