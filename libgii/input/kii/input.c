@@ -129,8 +129,8 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emAll,				/* can_generate */
 	1,
+	0, /* GII_NUM_UNKNOWN */	/* num_axes */
 	0, /* GII_NUM_UNKNOWN */	/* num_buttons */
-	0  /* GII_NUM_UNKNOWN */	/* num_axes */
 };
 
 static void GII_kii_handle_key(struct gii_source *src, gii_event *ge,

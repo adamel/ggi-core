@@ -45,8 +45,8 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	emKey | emPtrButton | emPtrRelative,	/* can_generate  */
 	1,                                      /* num registers */
+	0,					/* num axes */
 	256,					/* 256 pseudo-buttons */
-	0					/* num axes */
 };
 
 
