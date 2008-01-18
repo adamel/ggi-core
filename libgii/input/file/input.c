@@ -40,23 +40,23 @@
 
 enum outtype { STDIN, FIL, PIPE };
 
-typedef struct {
-	uint32_t         nerve;
-	uint32_t         origin;
-	enum outtype	 type;
-	FILE		*fil;
-	struct timeval   start_here;
-	struct timeval   start_file;
-	gii_event	 event;
-	uint8_t		*datastart;
-} file_priv;
+struct file_priv {
+	uint32_t nerve;
+	uint32_t origin;
+	enum outtype type;
+	FILE *fil;
+	struct timeval start_here;
+	struct timeval start_file;
+	gii_event event;
+	uint8_t *datastart;
+};
 
-#define FILE_PRIV(inp)  ((file_priv *) inp->priv)
+#define FILE_PRIV(inp)  ((struct file_priv *) inp->priv)
 
-static inline int
-read_event(file_priv *priv)
+static inline int read_event(struct file_priv *priv)
 {
-	if (fread(&priv->event, 1, 1, priv->fil) != 1) return 0;
+	if (fread(&priv->event, 1, 1, priv->fil) != 1)
+		return 0;
 	DPRINT_EVENTS("input-file: got event of size: %d\n",
 		      priv->event.size);
 	if (fread(priv->datastart, (priv->event.size - 1U), 1, priv->fil)
@@ -69,19 +69,19 @@ read_event(file_priv *priv)
 
 static inline int is_event_ready(struct gii_source *src)
 {
-	file_priv *priv = src->priv;
+	struct file_priv *priv = src->priv;
 	struct timeval tv;
 	long milli_here, milli_file;
 
 	ggCurTime(&tv);
 
-	milli_here = (tv.tv_sec  - priv->start_here.tv_sec)  * 1000 +
-	             (tv.tv_usec - priv->start_here.tv_usec) / 1000;
+	milli_here = (tv.tv_sec - priv->start_here.tv_sec) * 1000 +
+	    (tv.tv_usec - priv->start_here.tv_usec) / 1000;
 
-	milli_file = (priv->event.any.time.tv_sec  - 
-			priv->start_file.tv_sec)  * 1000 +
-	             (priv->event.any.time.tv_usec - 
-			priv->start_file.tv_usec) / 1000;
+	milli_file = (priv->event.any.time.tv_sec -
+		      priv->start_file.tv_sec) * 1000 +
+	    (priv->event.any.time.tv_usec -
+	     priv->start_file.tv_usec) / 1000;
 
 	if (milli_here >= milli_file) {
 		priv->event.any.time = tv;
@@ -93,27 +93,27 @@ static inline int is_event_ready(struct gii_source *src)
 
 static int GII_file_poll(struct gii_source *src)
 {
-	file_priv *priv = src->priv;
-	
+	struct file_priv *priv = src->priv;
+
 	DPRINT_EVENTS("GII_file_poll(%p) called\n", src);
-	
+
 	while (is_event_ready(src)) {
 		giiPostEvent(src, &priv->event);
 		if (!read_event(priv))
 			giiCutNerve(src, &priv->nerve);
 	}
-	
+
 	return GGI_OK;
 }
 
 static void GII_file_close(struct gii_source *src)
 {
-	file_priv *priv = src->priv;
-	
+	struct file_priv *priv = src->priv;
+
 	DPRINT_LIBS("GII_file_close(%p) called\n", src);
-	
+
 	fflush(priv->fil);
-	
+
 	switch (priv->type) {
 	case FIL:
 		fclose(priv->fil);
@@ -121,7 +121,7 @@ static void GII_file_close(struct gii_source *src)
 	case PIPE:
 		pclose(priv->fil);
 		break;
-	default: 
+	default:
 		break;
 	}
 	free(priv);
@@ -130,46 +130,42 @@ static void GII_file_close(struct gii_source *src)
 }
 
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"File",				/* device name */
-	
+static struct gii_cmddata_devinfo devinfo = {
+	"File",			/* device name */
+
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	
-	emAll,				/* all event types */
-	
+
+	emAll,			/* all event types */
+
 	1,
-	
-	~(0U),				/* all valuators */	
-	~(0U),				/* all buttons */
+
+	~(0U),			/* all valuators */
+	~(0U),			/* all buttons */
 
 };
 
 static int
 GII_file_init(struct gii_source *src,
-	      const char * target,
-	      const char *args,
-	      void *argptr)
+	      const char *target, const char *args, void *argptr)
 {
 	struct timeval tv;
-	file_priv *priv;
+	struct file_priv *priv;
 
 	DPRINT_LIBS("GIIdl_file(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
+		    target, args ? args : "", argptr);
 
-	priv = malloc(sizeof(file_priv));
+	priv = malloc(sizeof(struct file_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
+	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-	
+
 	if (args == NULL || *args == '\0') {
 		priv->type = STDIN;
 		priv->fil = stdin;
@@ -177,7 +173,7 @@ GII_file_init(struct gii_source *src,
 		if (*args == '|') {
 			DPRINT_LIBS("input-file: pipe\n");
 			fflush(stdin);
-			priv->fil = popen(args+1, "rb");
+			priv->fil = popen(args + 1, "rb");
 			priv->type = PIPE;
 		} else {
 			DPRINT_LIBS("input-file: file\n");
@@ -186,40 +182,40 @@ GII_file_init(struct gii_source *src,
 		}
 		if (priv->fil == NULL) {
 			free(priv);
-			
+
 			return GGI_ENODEVICE;
 		}
 	}
-	
-	priv->datastart = ((uint8_t*)(&priv->event)) + 1;
-	
+
+	priv->datastart = ((uint8_t *) (&priv->event)) + 1;
+
 	src->priv = priv;
-	
+
 	DPRINT_EVENTS("input-file: reading first event\n");
 
 	if (!read_event(priv)) {
 		GII_file_close(src);
 		return GGI_ENODEVICE;
 	}
-	
+
 	ggCurTime(&tv);
 
 	priv->start_here = tv;
 	priv->start_file = priv->event.any.time;
 
-	DPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)", 
+	DPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)",
 		      priv->start_here.tv_sec, priv->start_here.tv_usec,
 		      priv->start_file.tv_sec, priv->start_file.tv_usec);
 
 	src->ops.close = GII_file_close;
 	src->ops.poll = GII_file_poll;
-	
-	if(giiSetNerveTick(src, &priv->nerve, 0) < 0) {
+
+	if (giiSetNerveTick(src, &priv->nerve, 0) < 0) {
 		DPRINT_EVENTS("could not register my nerve\n");
 		GII_file_close(src);
 		return GGI_ENODEVICE;
 	}
-	
+
 	DPRINT_LIBS("input-file fully up\n");
 
 	return 0;
@@ -237,13 +233,13 @@ static struct gii_module_source *_GIIdl_file[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_file(int item, void **itemptr);
-int GIIdl_file(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_file(int item, void **itemptr);
+int GIIdl_file(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_file;
 		return GGI_OK;
 	default:

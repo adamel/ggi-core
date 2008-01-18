@@ -60,49 +60,48 @@ enum {
 };
 #undef FD_OPTION
 
-typedef struct fd_entry_t {
-	GG_LIST_ENTRY(fd_entry_t) others;
+struct fd_entry {
+	GG_LIST_ENTRY(fd_entry) others;
 	int fd;
 	int current;
 	int cache;
 	uint32_t rnerve;
 	uint32_t wnerve;
 	uint32_t enerve;
-} fd_entry;
+};
 
 #define NOTIFY_SET 0
 #define NOTIFY_FD  1
 
-typedef struct fd_hook
-{
-	GG_LIST_HEAD(fds, fd_entry_t) fds;
+struct fd_priv {
+	GG_LIST_HEAD(fds, fd_entry) fds;
 	uint32_t origin;
-	int      auto_reload;
-	int      notify;
-} fd_priv;
+	int auto_reload;
+	int notify;
+};
 
-#define FD_PRIV(src)  ((fd_priv *) src->priv)
+#define FD_PRIV(src)  ((struct fd_priv *) src->priv)
 
 /* ---------------------------------------------------------------------- */
 
-static void
-load_fd(struct gii_source *src, fd_entry *fd, int mode)
+static void load_fd(struct gii_source *src, struct fd_entry *fd, int mode)
 {
 	fd->current |= mode;
 
 	if (mode & GII_FDSELECT_READ)
 		giiSetNerveFD(src, &fd->rnerve, fd->fd, GII_NERVE_FD_READ);
 	if (mode & GII_FDSELECT_WRITE)
-		giiSetNerveFD(src, &fd->wnerve, fd->fd, GII_NERVE_FD_WRITE);
+		giiSetNerveFD(src, &fd->wnerve, fd->fd,
+			      GII_NERVE_FD_WRITE);
 	if (mode & GII_FDSELECT_EXCEPT)
-		giiSetNerveFD(src, &fd->enerve, fd->fd, GII_NERVE_FD_EXCEPT);
+		giiSetNerveFD(src, &fd->enerve, fd->fd,
+			      GII_NERVE_FD_EXCEPT);
 }
 
-static void
-add_fd(struct gii_source *src, int new_fd, int mode)
+static void add_fd(struct gii_source *src, int new_fd, int mode)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 
 	GG_LIST_FOREACH(fd, &priv->fds, others) {
 		if (fd->fd == new_fd)
@@ -120,7 +119,8 @@ add_fd(struct gii_source *src, int new_fd, int mode)
 		GG_LIST_INSERT_HEAD(&priv->fds, fd, others);
 	}
 
-	mode &= GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
+	mode &=
+	    GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
 
 	mode &= ~fd->current;
 	fd->cache |= mode;
@@ -129,22 +129,20 @@ add_fd(struct gii_source *src, int new_fd, int mode)
 }
 
 
-static void
-reload_cache(struct gii_source *src)
+static void reload_cache(struct gii_source *src)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 
 	GG_LIST_FOREACH(fd, &priv->fds, others)
-		load_fd(src, fd, fd->cache & ~fd->current);
+	    load_fd(src, fd, fd->cache & ~fd->current);
 }
 
 
-static void
-delete_fd(struct gii_source *src, int old_fd, int mode)
+static void delete_fd(struct gii_source *src, int old_fd, int mode)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 	int current;
 
 	GG_LIST_FOREACH(fd, &priv->fds, others) {
@@ -155,7 +153,8 @@ delete_fd(struct gii_source *src, int old_fd, int mode)
 	if (!fd)
 		return;
 
-	mode &= GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
+	mode &=
+	    GII_FDSELECT_READ | GII_FDSELECT_WRITE | GII_FDSELECT_EXCEPT;
 	current = mode & fd->current;
 	if (current & GII_FDSELECT_READ) {
 		giiCutNerve(src, &fd->rnerve);
@@ -174,11 +173,10 @@ delete_fd(struct gii_source *src, int old_fd, int mode)
 	fd->cache &= ~mode;
 }
 
-static void
-delete_all(struct gii_source *src)
+static void delete_all(struct gii_source *src)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 
 	GG_LIST_FOREACH(fd, &priv->fds, others) {
 		if (fd->current & GII_FDSELECT_READ)
@@ -220,8 +218,8 @@ set_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 static void
 get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 	int mode;
 
 	fdset->maxfd = 0;
@@ -253,8 +251,7 @@ get_fdset(struct gii_source *src, struct gii_fdselect_fdset *fdset)
 	}
 }
 
-static int
-GII_fd_controller(void *arg, uint32_t flag, void *data)
+static int GII_fd_controller(void *arg, uint32_t flag, void *data)
 {
 	struct gii_source *src = arg;
 	struct gii_fdselect_fd *fd;
@@ -294,20 +291,19 @@ GII_fd_controller(void *arg, uint32_t flag, void *data)
 }
 
 
-static int
-post_event(struct gii_source *src, uint32_t flag, int fd)
+static int post_event(struct gii_source *src, uint32_t flag, int fd)
 {
-	fd_priv	*priv = FD_PRIV(src);
+	struct fd_priv *priv = FD_PRIV(src);
 	gii_event ev;
 
 	/* at least one of the fds is readable -> send information event */
 
 	giiEventBlank(&ev, sizeof(gii_cmd_nodata_event));
 
-	ev.any.size=sizeof(gii_cmd_nodata_event);
-	ev.any.type=evInformation;
-	ev.any.origin=priv->origin;
-	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
+	ev.any.size = sizeof(gii_cmd_nodata_event);
+	ev.any.type = evInformation;
+	ev.any.origin = priv->origin;
+	ev.cmd.code = GII_CMDFLAG_PRIVATE;
 	/* fixme - be more precise ! */
 	giiPostEvent(src, &ev);
 
@@ -315,11 +311,10 @@ post_event(struct gii_source *src, uint32_t flag, int fd)
 }
 
 
-static int
-GII_fd_poll(struct gii_source *src)
+static int GII_fd_poll(struct gii_source *src)
 {
-	fd_priv	*priv = FD_PRIV(src);
-	fd_entry *fd, *next;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd, *next;
 	struct gii_fdselect_fd fd_ready;
 	int post = 0;
 	struct gii_fdselect_fdset fdset;
@@ -327,7 +322,7 @@ GII_fd_poll(struct gii_source *src)
 	fd_set wfd;
 	fd_set efd;
 
-	DPRINT_EVENTS("poll(%p);\n",src);
+	DPRINT_EVENTS("poll(%p);\n", src);
 
 	if (priv->notify == NOTIFY_SET) {
 		memset(&fdset, 0, sizeof(fdset));
@@ -381,17 +376,16 @@ GII_fd_poll(struct gii_source *src)
 			if (priv->notify == NOTIFY_SET) {
 				if (fd->fd >= fdset.maxfd)
 					fdset.maxfd = fd->fd + 1;
-			}
-			else if (priv->notify == NOTIFY_FD)
+			} else if (priv->notify == NOTIFY_FD)
 				ggBroadcast(src->instance.channel,
-					GII_FDSELECT_READY, &fd_ready);
+					    GII_FDSELECT_READY, &fd_ready);
 			post = 1;
 		}
 	}
 	if (post) {
 		if (priv->notify == NOTIFY_SET)
 			ggBroadcast(src->instance.channel,
-				GII_FDSELECT_READY_FDSET, &fdset);
+				    GII_FDSELECT_READY_FDSET, &fdset);
 		post_event(src, 0, fd_ready.fd);
 	}
 
@@ -399,13 +393,12 @@ GII_fd_poll(struct gii_source *src)
 }
 
 
-static void
-GII_fd_close(struct gii_source *src)
+static void GII_fd_close(struct gii_source *src)
 {
-	fd_priv *priv = FD_PRIV(src);
-	fd_entry *fd;
+	struct fd_priv *priv = FD_PRIV(src);
+	struct fd_entry *fd;
 
-	while(!GG_LIST_EMPTY(&priv->fds)) {
+	while (!GG_LIST_EMPTY(&priv->fds)) {
 		fd = GG_LIST_FIRST(&priv->fds);
 		GG_LIST_REMOVE(fd, others);
 		free(fd);
@@ -419,28 +412,26 @@ GII_fd_close(struct gii_source *src)
 }
 
 
-static struct gii_cmddata_devinfo devinfo =
-{
+static struct gii_cmddata_devinfo devinfo = {
 	"File descriptor input",	/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emInformation,	                /* can_generate */
-	0,				/* no registers */
-	0,				/* no buttons */
-	0				/* no valuators */
+	emInformation,		/* can_generate */
+	0,			/* no registers */
+	0,			/* no buttons */
+	0			/* no valuators */
 };
 
 
 #define SKIPNONNUM(str)	while(!isdigit((uint8_t)(*str)) && (*str) != '\0'){str++;}
-static int
-dosetup(struct gii_source *src, int mode, const char *result)
+static int dosetup(struct gii_source *src, int mode, const char *result)
 {
 	SKIPNONNUM(result);
 
 	while (*result != '\0') {
 		int curfd;
 		char *remain;
-		
+
 		curfd = strtol(result, &remain, 0);
 		if (remain == result) {
 			/* Parse error */
@@ -459,16 +450,13 @@ dosetup(struct gii_source *src, int mode, const char *result)
 
 static int
 GII_fdselect_init(struct gii_source *src,
-		  const char *target,
-		  const char *args,
-		  void *argptr)
+		  const char *target, const char *args, void *argptr)
 {
-	fd_priv *priv;
+	struct fd_priv *priv;
 	gg_option options[NUM_OPTS];
 
-	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n",
-		    args, argptr);
-	
+	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n", args, argptr);
+
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 	args = ggParseOptions(args, options, NUM_OPTS);
@@ -478,28 +466,27 @@ GII_fdselect_init(struct gii_source *src,
 	}
 
 	/* allocate private stuff */
-	if ((priv = malloc(sizeof(fd_priv))) == NULL) {
+	priv = calloc(1, sizeof(struct fd_priv));
+	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
 	src->priv = priv;
 	GG_LIST_INIT(&priv->fds);
 
-	if ((priv->origin = giiAddDevice(src, &devinfo, NULL)) == 0) {
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
+	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
-	if (dosetup(src, GII_FDSELECT_READ, options[OPT_read].result))
-	{
+	if (dosetup(src, GII_FDSELECT_READ, options[OPT_read].result)) {
 		DPRINT_MISC("error parsing -read arguments\n");
 	}
-	if (dosetup(src, GII_FDSELECT_WRITE, options[OPT_write].result))
-	{
+	if (dosetup(src, GII_FDSELECT_WRITE, options[OPT_write].result)) {
 		DPRINT_MISC("error parsing -write arguments\n");
 	}
-	if (dosetup(src, GII_FDSELECT_EXCEPT, options[OPT_except].result))
-	{
+	if (dosetup(src, GII_FDSELECT_EXCEPT, options[OPT_except].result)) {
 		DPRINT_MISC("error parsing -except arguments\n");
 	}
 
@@ -513,7 +500,7 @@ GII_fdselect_init(struct gii_source *src,
 	else
 		priv->notify = NOTIFY_FD;
 
-	src->ops.poll  = GII_fd_poll;
+	src->ops.poll = GII_fd_poll;
 	src->ops.close = GII_fd_close;
 
 	ggSetController(src->instance.channel, GII_fd_controller);
@@ -535,13 +522,13 @@ static struct gii_module_source *_GIIdl_fdselect[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_fdselect(int item, void **itemptr);
-int GIIdl_fdselect(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_fdselect(int item, void **itemptr);
+int GIIdl_fdselect(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_fdselect;
 		return GGI_OK;
 	default:
