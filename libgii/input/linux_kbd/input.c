@@ -585,8 +585,9 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 	emKey,				/* can_generate */
-	128,				/* num_buttons */
-	0				/* num_axes */
+	1,				/* num registers */
+	0,				/* num_axes */
+	128				/* num_buttons */
 };
 
 /* ---------------------------------------------------------------------- */
