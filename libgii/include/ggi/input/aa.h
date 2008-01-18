@@ -32,7 +32,7 @@
 
 #define GII_CMDCODE_AASETPARAM	(0x04 | GII_CMDFLAG_PRIVATE)
 struct gii_aa_cmddata_setparam {
-	aa_context *context;
+	struct aa_context *context;
 };
 
 #endif	/* _GGI_INPUT_AA_H */
