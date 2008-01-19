@@ -86,7 +86,7 @@ struct mousetype {
 
 #define C_NORM	(CREAD | CLOCAL | HUPCL)
 
-typedef struct {
+struct l_mouse_priv {
 	int fd;
 	int have_old_termios;
 	struct termios old_termios;
@@ -94,9 +94,9 @@ typedef struct {
 	int readonly;
 	uint32_t origin;
 	uint32_t nerve;
-} l_mouse_priv;
+};
 
-#define L_MOUSE_PRIV(inp)  ((l_mouse_priv *) inp->priv)
+#define L_MOUSE_PRIV(inp)  ((struct l_mouse_priv *) inp->priv)
 
 
 /* ---------------------------------------------------------------------- */
@@ -176,7 +176,7 @@ static const char *serialfailstr =
 static int do_mouse_open(struct gii_source *src, const char *filename,
 			 int dtr, int rts, int baud)
 {
-	l_mouse_priv *mhook = L_MOUSE_PRIV(src);
+	struct l_mouse_priv *mhook = L_MOUSE_PRIV(src);
 	int ispipe = 0;
 
 	mhook->readonly = 0;
@@ -670,7 +670,7 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 static void GII_mouse_close(struct gii_source *src)
 {
-	l_mouse_priv *mhook = L_MOUSE_PRIV(src);
+	struct l_mouse_priv *mhook = L_MOUSE_PRIV(src);
 
 	DPRINT_MISC("linux_mouse cleanup\n");
 
@@ -690,7 +690,7 @@ static int
 GII_mouse_init(struct gii_source *src,
 	       const char *target, const char *args, void *argptr)
 {
-	l_mouse_priv *mhook;
+	struct l_mouse_priv *mhook;
 	char protname[MAX_OPTLEN + 1];
 	char _devname[MAX_OPTLEN + 1];
 	char options[MAX_OPTLEN + 1];
@@ -719,7 +719,7 @@ GII_mouse_init(struct gii_source *src,
 	}
 
 	/* allocate mouse private structure */
-	mhook = src->priv = calloc(1, sizeof(l_mouse_priv));
+	mhook = src->priv = calloc(1, sizeof(struct l_mouse_priv));
 	if (mhook == NULL) {
 		return GGI_ENOMEM;
 	}
