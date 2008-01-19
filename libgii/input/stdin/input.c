@@ -45,10 +45,9 @@
 #endif
 
 
-static const gg_option optlist[] =
-{
-	{ "noraw",   "no" },
-	{ "ansikey", "no" },
+static const gg_option optlist[] = {
+	{"noraw", "no"},
+	{"ansikey", "no"},
 };
 
 #define OPT_NORAW	0
@@ -57,8 +56,7 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-typedef struct stdin_hook
-{
+struct stdin_priv {
 	uint32_t origin;
 	uint32_t nerve;
 	int rawmode, ansikey;
@@ -66,9 +64,9 @@ typedef struct stdin_hook
 #ifdef USE_TERMIOS
 	struct termios old_termios;
 #endif
-} stdin_priv;
+};
 
-#define STDIN_PRIV(inp)  ((stdin_priv *) inp->priv)
+#define STDIN_PRIV(inp)  ((struct stdin_priv *) inp->priv)
 
 #define STDIN_FD	0
 
@@ -79,19 +77,19 @@ typedef struct stdin_hook
 static gii_event_mask GII_send_key(struct gii_source *src, uint32_t sym)
 {
 	gii_event ev;
-	
+
 	giiEventBlank(&ev, sizeof(gii_key_event));
 
-	ev.any.size=sizeof(gii_key_event);
-	ev.any.type=evKeyPress;
+	ev.any.size = sizeof(gii_key_event);
+	ev.any.type = evKeyPress;
 	ev.any.origin = STDIN_PRIV(src)->origin;
-	ev.key.modifiers=0;
-	ev.key.sym   =sym;
-	ev.key.label =sym;
-	ev.key.button=sym;
+	ev.key.modifiers = 0;
+	ev.key.sym = sym;
+	ev.key.label = sym;
+	ev.key.button = sym;
 	giiPostEvent(src, &ev);
 
-	ev.key.type=evKeyRelease;
+	ev.key.type = evKeyRelease;
 	giiPostEvent(src, &ev);
 
 	return emKeyPress | emKeyRelease;
@@ -99,16 +97,17 @@ static gii_event_mask GII_send_key(struct gii_source *src, uint32_t sym)
 
 static int GII_stdin_poll(struct gii_source *src)
 {
-	unsigned char	buf[6];
-	ssize_t         nread;
-	
-	DPRINT("input-stdin: poll(%p);\n",src);
-	
-	while((nread = read(STDIN_FD, buf, 1))) {
+	unsigned char buf[6];
+	ssize_t nread;
+
+	DPRINT("input-stdin: poll(%p);\n", src);
+
+	while ((nread = read(STDIN_FD, buf, 1))) {
 		/* XXX To handle ansi escape, define a return code that ask
 		 * libgii to poll again in a very short time.
 		 */
-		DPRINT("**input-stdin read (%i) : %i\n", nread, (int)(buf[0]));
+		DPRINT("**input-stdin read (%i) : %i\n", nread,
+		       (int) (buf[0]));
 		GII_send_key(src, (uint32_t) buf[0]);
 	}
 	return GGI_OK;
@@ -117,19 +116,19 @@ static int GII_stdin_poll(struct gii_source *src)
 
 static void GII_stdin_close(struct gii_source *src)
 {
-	stdin_priv *priv = STDIN_PRIV(src);
+	struct stdin_priv *priv = STDIN_PRIV(src);
 
 #ifdef USE_TERMIOS
 	if (priv->rawmode) {
 		if (tcsetattr(STDIN_FD, TCSANOW, &priv->old_termios) < 0) {
 			perror("input-stdin: tcsetattr failed");
 		}
-		ggUnregisterCleanup((ggcleanup_func *)GII_stdin_close,
-				    (void *)src);
+		ggUnregisterCleanup((ggcleanup_func *) GII_stdin_close,
+				    (void *) src);
 	}
 #endif
 	free(priv);
-	
+
 	DPRINT_MISC("input-stdin: closed\n");
 }
 
@@ -137,7 +136,7 @@ static void GII_stdin_close(struct gii_source *src)
 #ifdef USE_TERMIOS
 static void GII_stdin_setraw(struct gii_source *src)
 {
-	stdin_priv *priv = STDIN_PRIV(src);
+	struct stdin_priv *priv = STDIN_PRIV(src);
 
 	struct termios newt;
 
@@ -148,48 +147,43 @@ static void GII_stdin_setraw(struct gii_source *src)
 
 	newt = priv->old_termios;
 
-	newt.c_lflag &= ~(ICANON | ECHO  | ISIG);
+	newt.c_lflag &= ~(ICANON | ECHO | ISIG);
 	newt.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
-	newt.c_cc[VMIN]  = 0;
+	newt.c_cc[VMIN] = 0;
 	newt.c_cc[VTIME] = 0;
 
 	if (tcsetattr(STDIN_FD, TCSANOW, &newt) < 0) {
 		priv->rawmode = 0;
 		perror("input-stdin: tcsetattr failed");
 	} else {
-		ggRegisterCleanup((ggcleanup_func *)GII_stdin_close,
-				  (void *)src);
+		ggRegisterCleanup((ggcleanup_func *) GII_stdin_close,
+				  (void *) src);
 	}
 }
 #endif
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"Standard Input",				/* long device name */
+static struct gii_cmddata_devinfo devinfo = {
+	"Standard Input",	/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKeyPress | emKeyRelease,			/* kdb event */
+	emKeyPress | emKeyRelease,	/* kdb event */
 	1,
-	0,		/* all valuators */
-	256,		/* buttons */
+	0,			/* all valuators */
+	256,			/* buttons */
 };
 
 
 static int
 GII_stdin_init(struct gii_source *src,
-	       const char * target,
-	       const char *args,
-	       void *argptr)
+	       const char *target, const char *args, void *argptr)
 {
 	const char *str;
-	stdin_priv *priv;
+	struct stdin_priv *priv;
 	gg_option options[NUM_OPTS];
 
 	DPRINT_LIBS("GIIdl_stdin(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
+		    target, args ? args : "", argptr);
+
 	memcpy(options, optlist, sizeof(options));
 
 	/* handle args */
@@ -202,7 +196,7 @@ GII_stdin_init(struct gii_source *src,
 			return GGI_EARGINVAL;
 		}
 	}
-	
+
 	if (args) {
 		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
@@ -213,26 +207,28 @@ GII_stdin_init(struct gii_source *src,
 	}
 
 	/* allocate private stuff */
-	if ((priv = malloc(sizeof(stdin_priv))) == NULL) {
+	priv = calloc(1, sizeof(struct stdin_priv));
+	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if((priv->origin = giiAddDevice(src,&devinfo,NULL)) == 0) {
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
+	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-	
+
 	src->priv = priv;
-        
-	if (tolower((uint8_t)options[OPT_ANSIKEY].result[0]) != 'n') {
-		priv->ansikey=1;
+
+	if (tolower((uint8_t) options[OPT_ANSIKEY].result[0]) != 'n') {
+		priv->ansikey = 1;
 	} else {
 		priv->ansikey = 0;
 	}
 
 	priv->rawmode = 0;
 #ifdef USE_TERMIOS
-	if (tolower((uint8_t)options[OPT_NORAW].result[0]) == 'n') {
+	if (tolower((uint8_t) options[OPT_NORAW].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
 		GII_stdin_setraw(src);
@@ -243,10 +239,10 @@ GII_stdin_init(struct gii_source *src,
 		GII_stdin_close(src);
 		return GGI_ENODEVICE;
 	}
-	
-	src->ops.poll  = GII_stdin_poll;
+
+	src->ops.poll = GII_stdin_poll;
 	src->ops.close = GII_stdin_close;
-	
+
 	DPRINT_MISC("input-stdin fully up\n");
 
 	return 0;
@@ -264,13 +260,13 @@ static struct gii_module_source *_GIIdl_stdin[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_stdin(int item, void **itemptr);
-int GIIdl_stdin(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_stdin(int item, void **itemptr);
+int GIIdl_stdin(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_stdin;
 		return GGI_OK;
 	default:
