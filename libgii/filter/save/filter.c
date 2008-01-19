@@ -37,36 +37,34 @@
 #include <string.h>
 
 
-enum outtype { STDOUT,FIL,PIPE };
+enum outtype { STDOUT, FIL, PIPE };
 
-typedef struct save_state {
-	enum outtype	 type;
-	FILE		*output;
-} save_priv;
+struct save_priv {
+	enum outtype type;
+	FILE *output;
+};
 
 
-static int
-GII_save_handler(struct gii_source *src, gii_event *event)
+static int GII_save_handler(struct gii_source *src, gii_event * event)
 {
-	save_priv *priv = src->priv;
+	struct save_priv *priv = src->priv;
 	DPRINT_LIBS("filter-save handler,priv=%p file=%p\n",
-		    priv,priv->output);
-	
+		    priv, priv->output);
+
 	fwrite(event, event->any.size, 1, priv->output);
-	
+
 	return 0;
 }
 
 
-static void
-GII_save_close(struct gii_source *src)
+static void GII_save_close(struct gii_source *src)
 {
-	save_priv *priv = src->priv;
+	struct save_priv *priv = src->priv;
 
 	DPRINT_LIBS("GII_save_close(%p) called\n", src);
 
 	fflush(priv->output);
-	
+
 	switch (priv->type) {
 	case FIL:
 		fclose(priv->output);
@@ -74,7 +72,7 @@ GII_save_close(struct gii_source *src)
 	case PIPE:
 		pclose(priv->output);
 		break;
-	default: 
+	default:
 		break;
 	}
 	free(priv);
@@ -87,18 +85,17 @@ GII_save_close(struct gii_source *src)
 
 static int
 GII_filter_save_init(struct gii_source *src,
-		     const char * target,
-		     const char *args,
-		     void *argptr)
+		     const char *target, const char *args, void *argptr)
 {
-	save_priv   *priv;
-	char * filename;
-	
+	struct save_priv *priv;
+	char *filename;
+
 	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", src,
 		    args ? args : "");
-	
-	priv = malloc(sizeof(save_priv));
-	if (priv == NULL) return GGI_ENOMEM;
+
+	priv = calloc(1, sizeof(struct save_priv));
+	if (priv == NULL)
+		return GGI_ENOMEM;
 
 	priv->output = stdout;
 	priv->type = STDOUT;
@@ -110,12 +107,12 @@ GII_filter_save_init(struct gii_source *src,
 		 *  parameters in a consistent way.
 		 */
 		filename = strdup(args);
-		if (filename[strlen(filename)-1] == ':')
-			filename[strlen(filename)-1] = 0;
-		if (*filename=='|') {
+		if (filename[strlen(filename) - 1] == ':')
+			filename[strlen(filename) - 1] = 0;
+		if (*filename == '|') {
 			fflush(stdout);
 			fflush(stderr);
-			priv->output = popen(filename+1, "wb");
+			priv->output = popen(filename + 1, "wb");
 			priv->type = PIPE;
 		} else {
 			priv->output = fopen(filename, "wb");
@@ -130,13 +127,13 @@ GII_filter_save_init(struct gii_source *src,
 		}
 	}
 
-	src->priv       = priv;
+	src->priv = priv;
 	src->ops.filter = GII_save_handler;
-	src->ops.close  = GII_save_close;
-	
+	src->ops.close = GII_save_close;
+
 	DPRINT_LIBS("filter-save fully up, priv=%p file=%p\n",
-		    priv,priv->output);
-	
+		    priv, priv->output);
+
 	return 0;
 }
 
@@ -151,13 +148,13 @@ static struct gii_module_source *_GIIdl_filter_save[] = {
 	NULL
 };
 
-EXPORTFUNC
-int GIIdl_filter_save(int item, void **itemptr);
-int GIIdl_filter_save(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_filter_save(int item, void **itemptr);
+int GIIdl_filter_save(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_filter_save;
 		return GGI_OK;
 	default:

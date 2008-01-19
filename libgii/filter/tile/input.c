@@ -35,17 +35,16 @@
 #include <ggi/filter/tile.h>
 
 
-typedef struct rule_entry {
+struct rule_entry {
 	GG_SLIST_ENTRY(rule_entry) others;
 	uint32_t origin;
 	int shift_x;
 	int shift_y;
-} rule_entry;
+};
 
-typedef struct tile_hook
-{
+struct tile_priv {
 	GG_SLIST_HEAD(rulez, rule_entry) rules;
-} tile_priv;
+};
 
 #define FOREACH_RULE(priv, rule) \
 	GG_SLIST_FOREACH(rule, &(priv->rules), others)
@@ -54,7 +53,7 @@ typedef struct tile_hook
 #define REMOVE_RULE(priv, rule) \
 	GG_SLIST_REMOVE(&(priv->rules), rule, rule_entry, others)
 
-#define TILE_PRIV(src)  ((tile_priv *) src->priv)
+#define TILE_PRIV(src)  ((struct tile_priv *) src->priv)
 
 
 /* XXX copied from gii/gii-internal.h */
@@ -66,12 +65,12 @@ typedef struct tile_hook
 static int
 add_rule(struct gii_source *src, struct gii_tile_rule *tile_rule)
 {
-	tile_priv *priv = TILE_PRIV(src);
-	rule_entry *rule;
+	struct tile_priv *priv = TILE_PRIV(src);
+	struct rule_entry *rule;
 
 	DPRINT_MISC("adding rule origin %u shift (%d,%d)\n",
-		tile_rule->origin,
-		tile_rule->shift_x, tile_rule->shift_y);
+		    tile_rule->origin,
+		    tile_rule->shift_x, tile_rule->shift_y);
 	rule = malloc(sizeof(*rule));
 	if (!rule)
 		return GGI_ENOMEM;
@@ -86,8 +85,7 @@ add_rule(struct gii_source *src, struct gii_tile_rule *tile_rule)
 }
 
 
-static int
-tile_controller(void *arg, uint32_t ctl, void *data)
+static int tile_controller(void *arg, uint32_t ctl, void *data)
 {
 	struct gii_source *src = arg;
 
@@ -104,11 +102,10 @@ tile_controller(void *arg, uint32_t ctl, void *data)
 }
 
 
-static int
-tile_filter(struct gii_source *src, gii_event *event)
+static int tile_filter(struct gii_source *src, gii_event * event)
 {
-	tile_priv *priv = TILE_PRIV(src);
-	rule_entry *rule;
+	struct tile_priv *priv = TILE_PRIV(src);
+	struct rule_entry *rule;
 
 	if (event->any.type != evPtrAbsolute)
 		return GGI_OK;
@@ -128,11 +125,10 @@ tile_filter(struct gii_source *src, gii_event *event)
 }
 
 
-static void
-tile_close(struct gii_source *src)
+static void tile_close(struct gii_source *src)
 {
-	tile_priv *priv = TILE_PRIV(src);
-	rule_entry *rule;
+	struct tile_priv *priv = TILE_PRIV(src);
+	struct rule_entry *rule;
 
 	while (!GG_SLIST_EMPTY(&priv->rules)) {
 		rule = GG_SLIST_FIRST(&priv->rules);
@@ -150,15 +146,12 @@ tile_close(struct gii_source *src)
 
 static int
 tile_init(struct gii_source *src,
-	const char *target,
-	const char *args,
-	void *argptr)
+	  const char *target, const char *args, void *argptr)
 {
-	tile_priv *priv;
+	struct tile_priv *priv;
 
-	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n",
-		    args, argptr);
-	
+	DPRINT_MISC("starting. (args=\"%s\",argptr=%p)\n", args, argptr);
+
 	/* allocate private stuff */
 	priv = malloc(sizeof(*priv));
 	if (!priv)
@@ -168,7 +161,7 @@ tile_init(struct gii_source *src,
 	GG_SLIST_INIT(&priv->rules);
 
 	src->ops.filter = tile_filter;
-	src->ops.close  = tile_close;
+	src->ops.close = tile_close;
 
 	ggSetController(src->instance.channel, tile_controller);
 
@@ -189,13 +182,13 @@ static struct gii_module_source *_GIIdl_filter_tile[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_filter_tile(int item, void **itemptr);
-int GIIdl_filter_tile(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_filter_tile(int item, void **itemptr);
+int GIIdl_filter_tile(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_filter_tile;
 		return GGI_OK;
 	default:
