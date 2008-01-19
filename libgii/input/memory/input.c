@@ -42,11 +42,10 @@
 #include <limits.h>
 
 
-static const gg_option optlist[] =
-{
-	{ "input", "" },
-	{ "pointer", "" },
-	{ "size", "8192" },
+static const gg_option optlist[] = {
+	{"input", ""},
+	{"pointer", ""},
+	{"size", "8192"},
 };
 
 #define OPT_INPUT	0
@@ -85,26 +84,26 @@ static const gg_option optlist[] =
 #define shmctl(shmid, cmd, buf)		\
 	CloseHandle((HANDLE)shmid)
 
-#endif	/* HAVE_SYS_SHM_H */
+#endif				/* HAVE_SYS_SHM_H */
 
 
 
 enum memtype {
 	MT_NOTHING,
-	MT_EXTERN,	/* only a pointer: use this as input buffer */
-	MT_SHMID,	/* "shmid:%i     : map shared memory at shmid */
-	MT_SHMKEYFILE,	/* "keyfile:%c%s": create and map shared mem
-			   corresponding to keyfile see ftok */
+	MT_EXTERN,		/* only a pointer: use this as input buffer */
+	MT_SHMID,		/* "shmid:%i     : map shared memory at shmid */
+	MT_SHMKEYFILE,		/* "keyfile:%c%s": create and map shared mem
+				   corresponding to keyfile see ftok */
 };
 
 struct inpbuffer {
-	unsigned int writeoffset; /* We should lock access to that one... */
-	unsigned char buffer[1];  /* This index will be used "overflowing" */
+	unsigned int writeoffset;	/* We should lock access to that one... */
+	unsigned char buffer[1];	/* This index will be used "overflowing" */
 };
 
-typedef struct memory_priv {
-	uint32_t         nerve;
-	uint32_t         origin;
+struct memory_priv {
+	uint32_t nerve;
+	uint32_t origin;
 
 	size_t bufsize;
 	enum memtype memtype;
@@ -115,13 +114,13 @@ typedef struct memory_priv {
 #ifdef HAVE_SHM
 	int shmid;
 #endif
-} memory_priv;
+};
 
-#define MEMORY_PRIV(src)  ((memory_priv *) src->priv)
+#define MEMORY_PRIV(src)  ((struct memory_priv *) src->priv)
 
 #define MEMINPMAGIC	'M'
 #define INPBUFSIZE	8192
-#define MINIMUM_BUFSIZE	300 /* Actually this is 262, but for safety... */
+#define MINIMUM_BUFSIZE	300	/* Actually this is 262, but for safety... */
 
 #if defined(HAVE_SHM) && !defined(HAVE_SYS_SHM_H) && defined(HAVE_WINDOWS_H)
 
@@ -131,7 +130,7 @@ static const char *ftok(const char *pathname, int id)
 	char *ptr;
 
 	snprintf(object, sizeof(object), "ggi-input-memory-shm:%s:5d",
-		pathname, id);
+		 pathname, id);
 	ptr = object;
 	while (ptr = strchr(ptr, '\\'))
 		*ptr++ = '/';
@@ -142,81 +141,83 @@ static const char *ftok(const char *pathname, int id)
 
 static int GII_memory_poll(struct gii_source *src)
 {
-	memory_priv *priv = MEMORY_PRIV(src);
+	struct memory_priv *priv = MEMORY_PRIV(src);
 	gii_event ev;
-	
+
 	DPRINT_EVENTS("GII_memory_poll(%p) called\n", src);
-	
+
 	DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
-		priv->inputbuffer->buffer, priv->inputoffset,
-		priv->inputbuffer->writeoffset);
+		      priv->inputbuffer->buffer, priv->inputoffset,
+		      priv->inputbuffer->writeoffset);
 	while (priv->inputoffset != priv->inputbuffer->writeoffset) {
-		if (priv->inputbuffer->buffer[priv->inputoffset++] != MEMINPMAGIC) {
+		if (priv->inputbuffer->buffer[priv->inputoffset++] !=
+		    MEMINPMAGIC)
+		{
 			DPRINT_EVENTS("poll: OUT OF SYNC in shm input !\n");
 			priv->inputoffset = 0;
 			return GII_OP_POLLAGAIN;
 		}
 
 		DPRINT_EVENTS("poll: copy event from %p size 0x%x\n",
-			&(priv->inputbuffer->buffer[priv->inputoffset]),
-			(size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
+			      &(priv->inputbuffer->buffer[priv->inputoffset]),
+			      (size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
 		memcpy(&ev, &(priv->inputbuffer->buffer[priv->inputoffset]),
-			(size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
+		       (size_t)(priv->inputbuffer->buffer[priv->inputoffset]));
 
 		giiPostEvent(src, &ev);
 		priv->inputoffset += ev.any.size;
 
 		if (priv->inputoffset >= (priv->bufsize - sizeof(gii_event)
-		    - sizeof(priv->inputbuffer->writeoffset) - 10))
+			  - sizeof(priv->inputbuffer->writeoffset) - 10))
 		{
 			DPRINT_EVENTS("poll: reset inputoffset\n");
 			priv->inputoffset = 0;
 		}
 
 		DPRINT_EVENTS("buffer %p inputoffset %x, writeoffset %x\n",
-			priv->inputbuffer->buffer, priv->inputoffset,
-			priv->inputbuffer->writeoffset);
+			      priv->inputbuffer->buffer, priv->inputoffset,
+			      priv->inputbuffer->writeoffset);
 	}
 
 	DPRINT_EVENTS("poll: done\n");
 	return GII_OP_DONE;
 }
 
-static int GII_sendevent(struct gii_source *src, gii_event *ev)
+static int GII_sendevent(struct gii_source *src, gii_event * ev)
 {
-	memory_priv *priv = MEMORY_PRIV(src);
+	struct memory_priv *priv = MEMORY_PRIV(src);
 	size_t size = ev->any.size;
 
 	DPRINT_EVENTS("GII_sendevent(%p,%p) called\n", src, ev);
 
-	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset++] = MEMINPMAGIC;
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset++] =
+	    MEMINPMAGIC;
 	DPRINT_EVENTS("sendevent: priv->buffer %p, writeoffset 0x%x\n",
-			priv->inputbuffer->buffer,
-			priv->inputbuffer->writeoffset);
+		      priv->inputbuffer->buffer,
+		      priv->inputbuffer->writeoffset);
 
 	DPRINT_EVENTS("sendevent: copy event to %p size 0x%lx\n",
-		&(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]),
-		size);
+		      &(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]), size);
 	memcpy(&(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]),
-		ev, size);
+	       ev, size);
 	priv->inputbuffer->writeoffset += size;
 
 	if (priv->inputbuffer->writeoffset >= (priv->bufsize
-		- sizeof(gii_event)
-		- sizeof(priv->inputbuffer->writeoffset) - 10))
+	       - sizeof(gii_event) - sizeof(priv->inputbuffer->writeoffset) - 10))
 	{
 		DPRINT_EVENTS("reset priv->writeoffset\n");
 		priv->inputbuffer->writeoffset = 0;
 	}
 	/* "break"-symbol */
-	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset] = MEMINPMAGIC - 1;
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset] =
+	    MEMINPMAGIC - 1;
 
 	return 0;
 }
 
 static void GII_memory_close(struct gii_source *src)
 {
-	memory_priv *priv = MEMORY_PRIV(src);
+	struct memory_priv *priv = MEMORY_PRIV(src);
 
 	DPRINT("GII_memory_close(%p) called\n", src);
 
@@ -241,38 +242,30 @@ static void GII_memory_close(struct gii_source *src)
 }
 
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"memory",			/* device name */
-	
+static struct gii_cmddata_devinfo devinfo = {
+	"memory",		/* device name */
+
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	
-	emAll,				/* all event types */
-	
-	1,
-	
-	~(0U),				/* all valuators */	
-	~(0U),				/* all buttons */
 
+	emAll,			/* all event types */
+	1,
+	~(0U),			/* all valuators */
+	~(0U),			/* all buttons */
 };
 
 
 static int
 GII_memory_init(struct gii_source *src,
-		const char * target,
-		const char *args,
-		void *argptr)
+		const char *target, const char *args, void *argptr)
 {
-	memory_priv *priv;
+	struct memory_priv *priv;
 	gg_option options[NUM_OPTS];
 	int err = GGI_OK;
 
 	DPRINT_LIBS("GIIdl_memory(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
+		    target, args ? args : "", argptr);
+
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 
@@ -288,19 +281,19 @@ GII_memory_init(struct gii_source *src,
 		return GGI_EARGREQ;
 	}
 
-	priv = calloc(1, sizeof(memory_priv));
+	priv = calloc(1, sizeof(struct memory_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
 	priv->memtype = MT_NOTHING;
 
-	priv->origin = giiAddDevice(src,&devinfo,NULL);
+	priv->origin = giiAddDevice(src, &devinfo, NULL);
 	if (priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-	
+
 
 	if (options[OPT_INPUT].result[0]) {
 		DPRINT("parse -input args: \"%s\"\n", args);
@@ -308,10 +301,10 @@ GII_memory_init(struct gii_source *src,
 		if (strncmp(args, "shmid:", 6) == 0) {
 			sscanf(args + 6, "%i", &(priv->shmid));
 			DPRINT("input-memory has shmid-arg: %d\n",
-				priv->shmid);
+			       priv->shmid);
 			priv->memptr = shmat(priv->shmid, NULL, 0);
 			DPRINT("shmat at %p.\n", priv->memptr);
-			if (priv->memptr != (void *)-1) {
+			if (priv->memptr != (void *) -1) {
 				priv->memtype = MT_SHMID;
 			}
 		} else if (strncmp(args, "keyfile:", 8) == 0) {
@@ -321,25 +314,26 @@ GII_memory_init(struct gii_source *src,
 
 			sscanf(args + 8, "%u:%c:%s", &size, &id, filename);
 			DPRINT("has keyfile-arg: %d:%c:%s.\n",
-				size, id, filename);
+			       size, id, filename);
 
 			priv->shmid = shmget(ftok(filename, id), size,
-						IPC_CREAT|0666);
-			DPRINT("input-memory has shmid: %d.\n", priv->shmid);
+					     IPC_CREAT | 0666);
+			DPRINT("input-memory has shmid: %d.\n",
+			       priv->shmid);
 
 			priv->memptr = shmat(priv->shmid, NULL, 0);
 			DPRINT("shmat at %p.\n", priv->memptr);
-			if (priv->memptr != (void *)-1) {
+			if (priv->memptr != (void *) -1) {
 				priv->memtype = MT_SHMID;
 			}
 		}
-#endif	/* HAVE_SHM */
+#endif				/* HAVE_SHM */
 	}
 
 	if (options[OPT_POINTER].result[0]) {
 		priv->memptr = argptr;
 		DPRINT("input-memory has extern memory %p\n",
-			priv->memptr);
+		       priv->memptr);
 		if (priv->memptr)
 			priv->memtype = MT_EXTERN;
 	}
@@ -352,7 +346,7 @@ GII_memory_init(struct gii_source *src,
 	}
 	if (priv->bufsize < MINIMUM_BUFSIZE) {
 		DPRINT("size too small. see input-memory(7) manpage "
-			"for more information.\n");
+		       "for more information.\n");
 		err = GGI_EARGINVAL;
 		goto out;
 	}
@@ -365,22 +359,22 @@ GII_memory_init(struct gii_source *src,
 
 	priv->inputbuffer = priv->memptr;
 	src->priv = priv;
-	
+
 	src->ops.poll = GII_memory_poll;
 	src->ops.event = GII_sendevent;
 	src->ops.close = GII_memory_close;
-	
+
 	if (giiSetNerveTick(src, &priv->nerve, 0) < 0) {
 		DPRINT_EVENTS("could not register my nerve\n");
 		err = GGI_ENODEVICE;
 		goto out;
 	}
-	
+
 	DPRINT_LIBS("input-memory fully up\n");
 
 	return GGI_OK;
 
-out:
+      out:
 	GII_memory_close(src);
 	return err;
 }
@@ -397,13 +391,13 @@ static struct gii_module_source *_GIIdl_memory[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_memory(int item, void **itemptr);
-int GIIdl_memory(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_memory(int item, void **itemptr);
+int GIIdl_memory(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_memory;
 		return GGI_OK;
 	default:
