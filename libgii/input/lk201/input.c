@@ -53,8 +53,8 @@
 #ifdef HAVE_LINUX_KDEV_T_H
 #ifdef HAVE_LINUX_MAJOR_H
 #define HAVE_LINUX_DEVICE_CHECK
-#include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
-#include <linux/major.h>    /* only needed for MISC_MAJOR */
+#include <linux/kdev_t.h>	/* only needed for MAJOR() macro */
+#include <linux/major.h>	/* only needed for MISC_MAJOR */
 #endif
 #endif
 
@@ -110,97 +110,94 @@
 #define MAX_KEYS (256)
 
 /* sorry for you non-gcc folks... will rewrite this sometime... */
-static uint32_t keylabel[]={
+static uint32_t keylabel[] = {
 #include "keytable.dat"
-[0]=GIIK_VOID };
+	[0] = GIIK_VOID
+};
 
-static uint32_t keysymShift[]={
+static uint32_t keysymShift[] = {
 #include "keysymShift.dat"
-[0]=GIIK_VOID };
+	[0] = GIIK_VOID
+};
 
-typedef enum
-{
+enum RDSTATE {
 	RDST_IDLE,
 	RDST_KEYBOARDID,
 	RDST_ERRORCODE,
 	RDST_KEYCODE
-	
-} RDSTATE;
+};
 
-typedef struct {
+struct l_lk201_priv {
 	int fd;
 	struct termios old_termios;
 	int readonly;
 	int have_old_termios;
 	int eof;
-	char keydown[MAX_KEYS+1];
-	RDSTATE rd_state;
+	char keydown[MAX_KEYS + 1];
+	enum RDSTATE rd_state;
 	int nextdiv;
 	uint32_t modifiers;
-	uint32_t repeatkey; /* last key pressed, used for repeat */
+	uint32_t repeatkey;	/* last key pressed, used for repeat */
 	unsigned int leds;
 
 	uint32_t origin;
 	uint32_t nerve;
-} l_lk201_priv;
+};
 
-#define PRIVP(inp)	((l_lk201_priv*)(inp->priv))
+#define PRIVP(inp)	((struct l_lk201_priv*)(inp->priv))
 
 static const char *tcgetattrfailstr =
-	"Warning: failed to get serial parameters for lk201 device.\n"
-	"         (Is it really a character device?)\n"
-	"         Your keyboard may not work as expected.\n";
+    "Warning: failed to get serial parameters for lk201 device.\n"
+    "         (Is it really a character device?)\n"
+    "         Your keyboard may not work as expected.\n";
 
 static const char *tcsetattrfailstr =
-	"Warning: failed to set serial parameters for lk201 device.\n"
-	"         (Proper access permisions?)\n"
-	"         Your keyboard may not work as expected.\n";
+    "Warning: failed to set serial parameters for lk201 device.\n"
+    "         (Proper access permisions?)\n"
+    "         Your keyboard may not work as expected.\n";
 
 
-static struct gii_cmddata_devinfo devinfo =
-{
-	"DEC LK201 Keyboard",		/* long device name */
+static struct gii_cmddata_devinfo devinfo = {
+	"DEC LK201 Keyboard",	/* long device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emKey,				/* can_generate */
+	emKey,			/* can_generate */
 	1,
-	0,				/* num_axes */
-	MAX_KEYS			/* num_buttons */
+	0,			/* num_axes */
+	MAX_KEYS		/* num_buttons */
 };
 
 
-static int 
-do_lk201_open(struct gii_source *src, const char *filename)
+static int do_lk201_open(struct gii_source *src, const char *filename)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
+	struct l_lk201_priv *priv = PRIVP(src);
 	uint8_t tmp[256];
-	
+
 	priv->readonly = 0;
 	priv->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
-	
-	if (priv->fd < 0) 
-	{
+
+	if (priv->fd < 0) {
 		priv->readonly = 1;
-		priv->fd = open(filename, O_RDONLY | O_NOCTTY | O_NONBLOCK);
+		priv->fd =
+		    open(filename, O_RDONLY | O_NOCTTY | O_NONBLOCK);
 	}
-	
-	if (priv->fd < 0) 
-	{
-		DPRINT_MISC("lk201: Failed to open '%s'.\n",
-			    filename);
+
+	if (priv->fd < 0) {
+		DPRINT_MISC("lk201: Failed to open '%s'.\n", filename);
 		return GGI_ENODEVICE;
 	}
 
 	giiSetNerveReadFD(src, &priv->nerve, priv->fd);
-	
+
 	DPRINT_MISC("lk201: Opened serial port '%s' %s (fd=%d).\n",
-		    filename, priv->readonly ? "ReadOnly" : "Read/Write", priv->fd);
-	
+		    filename, priv->readonly ? "ReadOnly" : "Read/Write",
+		    priv->fd);
+
 	/* Set up the termios state and baud rate */
 	tcflush(priv->fd, TCIOFLUSH);
 	if (tcgetattr(priv->fd, &priv->old_termios) == 0) {
 		struct termios tio = priv->old_termios;
-		
+
 		tio.c_cflag = C_NORM;
 		tio.c_iflag = IGNBRK;
 		tio.c_oflag = 0;
@@ -210,245 +207,227 @@ do_lk201_open(struct gii_source *src, const char *filename)
 		   Because I don't know what they are, I'm commenting them out.
 		   So there. */
 #if 0
-		tio.c_cc[VMIN]  = 1;
+		tio.c_cc[VMIN] = 1;
 		tio.c_cc[VTIME] = 0;
 #endif
 
-		if (tcsetattr(priv->fd, TCSANOW, &tio) == 0) 
-		{
+		if (tcsetattr(priv->fd, TCSANOW, &tio) == 0) {
 			priv->have_old_termios = 1;
-		}
-		else 
-		{
+		} else {
 			fprintf(stderr, tcsetattrfailstr);
 		}
-	} 
-	else 
-	{
+	} else {
 		fprintf(stderr, tcgetattrfailstr);
 	}
-	
+
 	/* dump and characters currently in the buffer */
-	while (read(priv->fd, tmp, sizeof(tmp))>0);
-	
+	while (read(priv->fd, tmp, sizeof(tmp)) > 0);
+
 	/* send the power-up reset command */
-	tmp[0]=LK_CMD_POWER_UP;
+	tmp[0] = LK_CMD_POWER_UP;
 	write(priv->fd, tmp, 1);
-	
+
 	return 0;
 }
 
 static void GII_lk201_close(struct gii_source *src)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
-	
+	struct l_lk201_priv *priv = PRIVP(src);
+
 	DPRINT_MISC("lk201 cleanup\n");
-	
+
 	if (priv->have_old_termios) {
 		if (tcsetattr(priv->fd, TCSANOW, &priv->old_termios) < 0) {
 			perror("Error restoring serial parameters");
 		}
 	}
-	
+
 	close(priv->fd);
 	free(priv);
-	
+
 	DPRINT_MISC("lk201: exit OK.\n");
 }
 
 static void lk201_sendbyte(struct gii_source *src, unsigned char byte)
 {
-	l_lk201_priv *priv=PRIVP(src);
-	int fdflags=fcntl(priv->fd, F_GETFL);
-	
-	DPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte, priv->fd);
-	
+	struct l_lk201_priv *priv = PRIVP(src);
+	int fdflags = fcntl(priv->fd, F_GETFL);
+
+	DPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte,
+		    priv->fd);
+
 	fcntl(priv->fd, F_SETFL, fdflags & ~O_NONBLOCK);
-	write(priv->fd, (char*)&byte, sizeof(byte));
+	write(priv->fd, (char *) &byte, sizeof(byte));
 	fcntl(priv->fd, F_SETFL, fdflags);
 }
 
 static void lk201_modechange(struct gii_source *src, int mode)
 {
-	DPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n", mode, PRIVP(src)->nextdiv, PRIVP(src)->fd);
-	
+	DPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n",
+		    mode, PRIVP(src)->nextdiv, PRIVP(src)->fd);
+
 	lk201_sendbyte(src, LK_CMD_MODE(mode, PRIVP(src)->nextdiv--));
 }
 
 /* this function combines the ev.key.modifiers field with the label to create the symbol */
-static inline void lookup_symbol(struct gii_source *src, gii_event *ev, uint32_t button)
+static inline void lookup_symbol(struct gii_source *src, gii_event * ev,
+				 uint32_t button)
 {
-	if (ev->key.modifiers & GII_MOD_SHIFT)
-	{
-		ev->key.sym=keysymShift[button];
-		
-	}
-	else if (ev->key.modifiers & GII_MOD_CAPS)
-	{
-		ev->key.sym=ev->key.label;
-	}
-	else if ((ev->key.modifiers & GII_MOD_CTRL) && GII_KVAL(ev->key.label)>='A' && GII_KVAL(ev->key.label)<='Z')
-	{
-		ev->key.sym=ev->key.label-'A'+1;
-		
-	}
-	else if ((ev->key.modifiers && GII_MOD_CTRL) && ev->key.label==GIIUC_Grave)
-	{
+	if (ev->key.modifiers & GII_MOD_SHIFT) {
+		ev->key.sym = keysymShift[button];
+
+	} else if (ev->key.modifiers & GII_MOD_CAPS) {
+		ev->key.sym = ev->key.label;
+	} else if ((ev->key.modifiers & GII_MOD_CTRL)
+		   && GII_KVAL(ev->key.label) >= 'A'
+		   && GII_KVAL(ev->key.label) <= 'Z') {
+		ev->key.sym = ev->key.label - 'A' + 1;
+
+	} else if ((ev->key.modifiers && GII_MOD_CTRL)
+		   && ev->key.label == GIIUC_Grave) {
 		/* Escape?  I think this is how it is accessed */
-		
-		ev->key.sym=GIIUC_Escape;
-	}
-	else if ((ev->key.modifiers && GII_MOD_CTRL) && ev->key.label==GIIUC_3)
-	{
+
+		ev->key.sym = GIIUC_Escape;
+	} else if ((ev->key.modifiers && GII_MOD_CTRL)
+		   && ev->key.label == GIIUC_3) {
 		/* Escape?  I think this is how it is accessed */
-		
-		ev->key.sym=GIIUC_Pound;
-	}
-	else if ((ev->key.modifiers && GII_MOD_CTRL) && ev->key.label==GIIUC_BackSpace)
-	{
-		ev->key.sym=GIIUC_Delete;
+
+		ev->key.sym = GIIUC_Pound;
+	} else if ((ev->key.modifiers && GII_MOD_CTRL)
+		   && ev->key.label == GIIUC_BackSpace) {
+		ev->key.sym = GIIUC_Delete;
 	}
 	/* FIXME: add checks for Ctrl-\, etc here */
-	else if (GII_KVAL(ev->key.label)>='A' && GII_KVAL(ev->key.label)<='Z')
-	{
+	else if (GII_KVAL(ev->key.label) >= 'A'
+		 && GII_KVAL(ev->key.label) <= 'Z') {
 		/* if this is the unshifted character, then use label+32 */
-		ev->key.sym=ev->key.label+32;
-	}
-	else if (!ev->key.modifiers)
-	{
-		ev->key.sym=ev->key.label;
-		
-	}
-	else
-	{
-		ev->key.sym=GIIK_VOID;
+		ev->key.sym = ev->key.label + 32;
+	} else if (!ev->key.modifiers) {
+		ev->key.sym = ev->key.label;
+
+	} else {
+		ev->key.sym = GIIK_VOID;
 	}
 }
 
 static void lk201_updateleds(struct gii_source *src)
 {
-	lk201_sendbyte(src, PRIVP(src)->leds & LED_LOCK ? LK_LED_ENABLE : LK_LED_DISABLE);
+	lk201_sendbyte(src,
+		 PRIVP(src)->leds & LED_LOCK ? LK_LED_ENABLE : LK_LED_DISABLE);
 	lk201_sendbyte(src, LK_LED(LED_LOCK));
 }
 
-static inline void handle_modifier(struct gii_source *src, gii_event *ev)
+static inline void handle_modifier(struct gii_source *src, gii_event * ev)
 {
-	l_lk201_priv *priv=PRIVP(src);
-	uint32_t modifier=ev->key.label & GII_KM_MASK;
-	
+	struct l_lk201_priv *priv = PRIVP(src);
+	uint32_t modifier = ev->key.label & GII_KM_MASK;
+
 	/* update the sym field */
-	ev->key.sym=GII_KEY(GII_KT_MOD, modifier);
-	
+	ev->key.sym = GII_KEY(GII_KT_MOD, modifier);
+
 	/* if this is not a locking modifier, then clear the bit.  This way, if we are suppost to
-	set the bit, then the toggle will always set it to true */
-	if (!(ev->key.label & GII_KM_LOCK))
-	{
-		priv->modifiers&=~(1 << modifier);
-		
+	   set the bit, then the toggle will always set it to true */
+	if (!(ev->key.label & GII_KM_LOCK)) {
+		priv->modifiers &= ~(1 << modifier);
+
 	}
-	
+
 	/* if this is a keypress event, then toggle the bit */
-	if (ev->any.type==evKeyPress)
-	{
-		priv->modifiers^=1 << modifier;
-		
+	if (ev->any.type == evKeyPress) {
+		priv->modifiers ^= 1 << modifier;
+
 	}
-	
+
 	/* check if we need to update the keyboard leds */
-	if (modifier==GII_KM_CAPS)
-	{
-		priv->leds&=~LED_LOCK;
-		
-		if (priv->modifiers & GII_MOD_CAPS)
-		{
-			priv->leds|=LED_LOCK;
+	if (modifier == GII_KM_CAPS) {
+		priv->leds &= ~LED_LOCK;
+
+		if (priv->modifiers & GII_MOD_CAPS) {
+			priv->leds |= LED_LOCK;
 		}
-		
+
 		lk201_updateleds(src);
 	}
 }
 
 static inline gii_event_mask
-GII_create_key_event(struct gii_source *src, uint8_t evtype, uint32_t button)
+GII_create_key_event(struct gii_source *src, uint8_t evtype,
+		     uint32_t button)
 {
 	gii_event ev;
-	gii_event_mask retval=0;
-	l_lk201_priv *priv=PRIVP(src);
-	
+	gii_event_mask retval = 0;
+	struct l_lk201_priv *priv = PRIVP(src);
+
 	/* setup fields in event structure */
 	giiEventBlank(&ev, sizeof(gii_key_event));
-	ev.any.type   = evtype;
-	ev.any.size   = sizeof(gii_key_event);
+	ev.any.type = evtype;
+	ev.any.size = sizeof(gii_key_event);
 	ev.any.origin = priv->origin;
-	ev.key.button=button;
-	ev.key.modifiers=priv->modifiers;
-	ev.key.label=keylabel[button];
-	
+	ev.key.button = button;
+	ev.key.modifiers = priv->modifiers;
+	ev.key.label = keylabel[button];
+
 	/* check if this key is a modifier; we need to handle it specially */
-	if (GII_KTYP(ev.key.label)==GII_KT_MOD)
-	{
+	if (GII_KTYP(ev.key.label) == GII_KT_MOD) {
 		/* this is a modifier then update the modifier field */
 		handle_modifier(src, &ev);
-	}
-	else /* this is a normal key, so update the sym field */
-	{
+	} else {		/* this is a normal key, so update the sym field */
+
 		lookup_symbol(src, &ev, button);
-		
-		if (ev.any.type==evKeyPress)
-		{
-			priv->repeatkey=ev.key.button;
-			
+
+		if (ev.any.type == evKeyPress) {
+			priv->repeatkey = ev.key.button;
+
 			/* FIXME: somehow process the time at this point to
 			   allow initial delay before key repeat. ie,
 			   set/reset an alarm */
-		}
-		else if (ev.any.type==evKeyRelease)
-		{
-			priv->repeatkey=0;
-			
+		} else if (ev.any.type == evKeyRelease) {
+			priv->repeatkey = 0;
+
 			/* FIXME: if there is an alarm set for delay before
 			   key repeat, clear it now */
 		}
 	}
-	
+
 	DPRINT_EVENTS("KEY-%s(0x%02x) button=0x%02x modifiers=0x%02x "
-		"sym=0x%04x label=0x%04x\n",
-		(ev.key.type == evKeyRelease) ? "UP" : 
-		((ev.key.type == evKeyPress) ? "DN" : "RP"), ev.key.type,
-		ev.key.button, ev.key.modifiers, 
-		ev.key.sym,  ev.key.label);
-	
+		      "sym=0x%04x label=0x%04x\n",
+		      (ev.key.type == evKeyRelease) ? "UP" :
+		      ((ev.key.type == evKeyPress) ? "DN" : "RP"),
+		      ev.key.type, ev.key.button, ev.key.modifiers,
+		      ev.key.sym, ev.key.label);
+
 	/* check if the application actually requested this evcent */
-	if ((src->reqmask & (1<<evtype)))
-	{
+	if ((src->reqmask & (1 << evtype))) {
 		/* we are suppost to send this event
 		   finally queue the key event */
 		giiPostEvent(src, &ev);
-		
-		retval|=1<<evtype;
+
+		retval |= 1 << evtype;
 	}
-	
+
 	return retval;
 }
 
 static inline gii_event_mask
 GII_keyboard_handle_data(struct gii_source *src, unsigned char key)
 {
-	l_lk201_priv *priv=(l_lk201_priv*)src->priv;
-	gii_event_mask mask=0;
+	struct l_lk201_priv *priv = PRIVP(src);
+	gii_event_mask mask = 0;
 	int loop;
-	
-	DPRINT_MISC("GII_keyboard_handle_data: Byte 0x%2x (%3d) received, state=%d\n", key, key, priv->rd_state);
-	
-	switch (priv->rd_state)	{
+
+	DPRINT_MISC
+	    ("GII_keyboard_handle_data: Byte 0x%2x (%3d) received, state=%d\n",
+	     key, key, priv->rd_state);
+
+	switch (priv->rd_state) {
 	case RDST_IDLE:
 
 		switch (key) {
 		case LK_MODECHG_ACK:
-			if (priv->nextdiv>0) {
+			if (priv->nextdiv > 0) {
 				/* there are still modes to change */
 				lk201_modechange(src, LK_UPDOWN);
-			} else if (priv->nextdiv==0) {
+			} else if (priv->nextdiv == 0) {
 				/* there are still modes to change */
 				/* send the enable 401 command. if we get
 				   another successful mode change message,
@@ -460,195 +439,213 @@ GII_keyboard_handle_data(struct gii_source *src, unsigned char key)
 
 				priv->nextdiv--;
 
-				DPRINT_MISC("GII_keyboard_handle_data: Keyboard reset successfully\n");
+				DPRINT_MISC
+				    ("GII_keyboard_handle_data: Keyboard reset successfully\n");
 				/* ring the bell */
 				/* lk201_sendbyte(inp, LK_RING_BELL); */
 			} else {
 				/* all of the keyboard modes have been set */
-				DPRINT_MISC("GII_keyboard_handle_data: lk401 keyboard detected\n");
+				DPRINT_MISC
+				    ("GII_keyboard_handle_data: lk401 keyboard detected\n");
 			}
 			break;
-					
-		case LK_POWER_UP: /* keyboard has been restarted? */
-			priv->rd_state=RDST_KEYBOARDID;
-					
+
+		case LK_POWER_UP:	/* keyboard has been restarted? */
+			priv->rd_state = RDST_KEYBOARDID;
+
 			/* fall through */
-					
+
 		case LK_ALLUP:
-			for (loop=0; loop<=MAX_KEYS; loop++) {
+			for (loop = 0; loop <= MAX_KEYS; loop++) {
 				if (priv->keydown[loop]) {
-					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", loop);
+					DPRINT_MISC
+					    ("GII_keyboard_handle_data: Key 0x%02x released\n",
+					     loop);
 
-					priv->keydown[loop]=0;
+					priv->keydown[loop] = 0;
 
-					mask |= GII_create_key_event(src, evKeyRelease, loop);
+					mask |=
+					    GII_create_key_event(src,
+								 evKeyRelease,
+								 loop);
 				}
 			}
 			break;
-			
+
 		case LK_INPUT_ERROR:
-			DPRINT_MISC("GII_keyboard_handle_data: Keyboard has indicated an input error. (lk201 keyboard detected?)\n");
-			
+			DPRINT_MISC
+			    ("GII_keyboard_handle_data: Keyboard has indicated an input error. (lk201 keyboard detected?)\n");
+
 			break;
-			
+
 		default:
 			if (keylabel[key]) {
 				if (priv->keydown[key]) {
-					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", key);
-							
-					priv->keydown[key]=0;
-					
-					mask|=GII_create_key_event(src, evKeyRelease, key);
-							
-				} else {
-					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x pressed\n", key);
+					DPRINT_MISC
+					    ("GII_keyboard_handle_data: Key 0x%02x released\n",
+					     key);
 
-					priv->keydown[key]=1;
-					mask|=GII_create_key_event(src, evKeyPress, key);
-							
+					priv->keydown[key] = 0;
+
+					mask |=
+					    GII_create_key_event(src,
+								 evKeyRelease,
+								 key);
+
+				} else {
+					DPRINT_MISC
+					    ("GII_keyboard_handle_data: Key 0x%02x pressed\n",
+					     key);
+
+					priv->keydown[key] = 1;
+					mask |=
+					    GII_create_key_event(src,
+								 evKeyPress,
+								 key);
+
 				}
-						
-						
+
+
 			} else {
-				DPRINT_MISC("GII_keyboard_handle_data: Unknown value %d (0x%x) received from keyboard\n", key, key);
+				DPRINT_MISC
+				    ("GII_keyboard_handle_data: Unknown value %d (0x%x) received from keyboard\n",
+				     key, key);
 			}
 			break;
 		}
-			
+
 		break;
-			
+
 	case RDST_KEYBOARDID:
-		priv->rd_state=RDST_ERRORCODE;
+		priv->rd_state = RDST_ERRORCODE;
 		break;
-			
+
 	case RDST_ERRORCODE:
-		priv->rd_state=RDST_KEYCODE;
+		priv->rd_state = RDST_KEYCODE;
 		break;
-			
+
 	case RDST_KEYCODE:
-		priv->rd_state=RDST_IDLE;
-			
-		priv->nextdiv=14;
-			
+		priv->rd_state = RDST_IDLE;
+
+		priv->nextdiv = 14;
+
 		/* reset the keyboard and put the mode change events in
 		   motion */
 		lk201_sendbyte(src, LK_CMD_SET_DEFAULTS);
 		break;
 
-		default:
-			DPRINT_MISC("GII_keyboard_handle_data: Unknown state\n");
+	default:
+		DPRINT_MISC("GII_keyboard_handle_data: Unknown state\n");
 
-			priv->rd_state=RDST_IDLE;
-			break;
+		priv->rd_state = RDST_IDLE;
+		break;
 	}
-	
+
 	return mask;
 }
 
 static int GII_keyboard_poll(struct gii_source *src)
 {
-	l_lk201_priv *priv = (l_lk201_priv*)src->priv;
+	struct l_lk201_priv *priv = PRIVP(src);
 	unsigned char buf[256];
 	gii_event_mask result = 0;
 	int readlen, i;
-	
+
 	DPRINT_EVENTS("GII_keyboard_poll(%p) called\n", src);
-	
+
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return GGI_OK;
 	}
-	
+
 	/* Read keyboard data */
-	while ((readlen = read(priv->fd, buf, 256)) > 0) {
+	while ((readlen = read(priv->fd, buf, sizeof(buf))) > 0) {
 		for (i = 0; i < readlen; i++) {
 			result |= GII_keyboard_handle_data(src, buf[i]);
 		}
 		/* XXX This is now very broken...
-		if (readlen != 256) break;
-		else {
-			fd_set fds = inp->fdset;
-			struct timeval tv = { 0, 0 };
-			if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-				return 0;
-			}
-		}
-		*/
+		   if (readlen != 256) break;
+		   else {
+		   fd_set fds = inp->fdset;
+		   struct timeval tv = { 0, 0 };
+		   if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+		   return 0;
+		   }
+		   }
+		 */
 	}
-	
+
 	if (readlen == 0) {
 		/* End-of-file occured */
 		if (errno != EINTR) {
 			priv->eof = 1;
 		}
 		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
-			priv->fd);
+			      priv->fd);
 	} else if (readlen < 0) {
 		/* Error, we try again next time */
 		perror("Linux-kbd: Error reading keyboard");
 	}
-	
+
 	return GGI_OK;
 }
 
 
 static int
 GII_lk201_init(struct gii_source *src,
-	       const char * target,
-	       const char *args,
-	       void *argptr)
+	       const char *target, const char *args, void *argptr)
 {
-	l_lk201_priv *priv;
+	struct l_lk201_priv *priv;
 	const char *_devname = getenv("GII_LK201_OPTIONS");
 	int i;
-	
-	
+
+
 	DPRINT_LIBS("GIIdl_lk201(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
+		    target, args ? args : "", argptr);
+
 	/* Initialize */
 	if (args && *args) {
 		_devname = args;
 	}
-	
+
 	/* parse the device options here */
-	
+
 	DPRINT_MISC("lk201: dev=`%s'\n", _devname);
-	
+
 	if (!_devname || *_devname == '\0') {
 		return GGI_EARGINVAL;
 	}
-	
+
 	/* allocate lk201 private structure */
-	if ((priv = src->priv = malloc(sizeof(l_lk201_priv))) == NULL) {
+	priv = src->priv = calloc(1, sizeof(struct l_lk201_priv));
+	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	if(giiAddDevice(src,&devinfo,NULL)==0) {
+	if (giiAddDevice(src, &devinfo, NULL) == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
-	
+
 	priv->have_old_termios = 0;
-	priv->eof=0;
-	priv->rd_state=RDST_IDLE;
-	priv->modifiers=0;
-	priv->leds=0;
-	
+	priv->eof = 0;
+	priv->rd_state = RDST_IDLE;
+	priv->modifiers = 0;
+	priv->leds = 0;
+
 	memset(priv->keydown, 0, sizeof(priv->keydown));
-	
-	if ((i = do_lk201_open(src, _devname)) < 0) {
+
+	i = do_lk201_open(src, _devname);
+	if (i < 0) {
 		free(priv);
 		return i;
 	}
-	
+
 	src->ops.close = GII_lk201_close;
 	src->ops.poll = GII_keyboard_poll;
-	
+
 	DPRINT_MISC("lk201 fully up\n");
-	
+
 	return 0;
 }
 
@@ -664,13 +661,13 @@ static struct gii_module_source *_GIIdl_lk201[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_lk201(int item, void **itemptr);
-int GIIdl_lk201(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_lk201(int item, void **itemptr);
+int GIIdl_lk201(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_lk201;
 		return GGI_OK;
 	default:
