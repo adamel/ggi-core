@@ -298,8 +298,8 @@ static struct gii_cmddata_devinfo devinfo =
 	GII_PRODUCT_GGI_PROJECT,
 	emPointer,	/* can_generate */
 	1,
+	0,		/* num_axes 	(only for valuators) */
 	4,		/* num_buttons	(no supported device have more) */
-	0		/* num_axes 	(only for valuators) */
 };
 
 static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) {
