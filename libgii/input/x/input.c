@@ -40,9 +40,8 @@
 #include <X11/Xlib.h>
 #include <ctype.h>
 
-static const gg_option optlist[] =
-{
-	{ "nokeyfocus",   "no" }
+static const gg_option optlist[] = {
+	{"nokeyfocus", "no"}
 };
 
 #define OPT_NOKEYFOCUS	0
@@ -50,41 +49,42 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-typedef struct {
-	Display	       *disp;
-	Window		win;
-	XComposeStatus	compose_status;
-	XIM		xim;
-	XIC		xic;
-	unsigned int    oldcode;
-	uint32_t       	symstat[0x60];
-	int      width, height;
-	int      oldx, oldy;
+struct x_priv {
+	Display *disp;
+	Window win;
+	XComposeStatus compose_status;
+	XIM xim;
+	XIC xic;
+	unsigned int oldcode;
+	uint32_t symstat[0x60];
+	int width, height;
+	int oldx, oldy;
 
 	uint32_t origin[X_DEV_MAX];
 	uint32_t nerve;
 
-	int	keyfocus;
-} x_priv;
+	int keyfocus;
+};
 
-#define X_PRIV(inp)	((x_priv*)((inp)->priv))
+#define X_PRIV(inp)	((struct x_priv*)((inp)->priv))
 
 
-static int do_ungrab(Display *disp, Window win)
+static int do_ungrab(Display * disp, Window win)
 {
 	XUngrabKeyboard(disp, win);
 	XUngrabPointer(disp, win);
 	return 0;
 }
 
-static int do_grab(Display *disp, Window win, Cursor crsr)
+static int do_grab(Display * disp, Window win, Cursor crsr)
 {
 	if (XGrabKeyboard(disp, win, True, GrabModeAsync, GrabModeAsync,
 			  CurrentTime)
 	    != GrabSuccess ||
 	    XGrabPointer(disp, win, True,
-			 PointerMotionMask|ButtonPressMask|ButtonReleaseMask,
-			 GrabModeAsync, GrabModeAsync, win, crsr, CurrentTime)
+			 PointerMotionMask | ButtonPressMask |
+			 ButtonReleaseMask, GrabModeAsync, GrabModeAsync,
+			 win, crsr, CurrentTime)
 	    != GrabSuccess) {
 		DPRINT_LIBS("input-X: Unable to grab input\n");
 		return GGI_ENODEVICE;
@@ -93,34 +93,35 @@ static int do_grab(Display *disp, Window win, Cursor crsr)
 	return 0;
 }
 
-static inline void center_pointer(x_priv *priv)
+static inline void center_pointer(struct x_priv *priv)
 {
 	XEvent event;
 	event.type = MotionNotify;
 	event.xmotion.display = priv->disp;
 	event.xmotion.window = priv->win;
-	event.xmotion.x = priv->width/2;
-	event.xmotion.y = priv->height/2;
-	XSendEvent(priv->disp, priv->win, False, PointerMotionMask, &event);
+	event.xmotion.x = priv->width / 2;
+	event.xmotion.y = priv->height / 2;
+	XSendEvent(priv->disp, priv->win, False, PointerMotionMask,
+		   &event);
 	XWarpPointer(priv->disp, None, priv->win, 0, 0, 0, 0,
-		     priv->width/2, priv->height/2);
+		     priv->width / 2, priv->height / 2);
 }
 
 static int GII_x_eventpoll(struct gii_source *src)
 {
-	x_priv  *priv = X_PRIV(src);
+	struct x_priv *priv = X_PRIV(src);
 	int n;
 	/* int rc = 0; */
 	gii_event releasecache;
-	Time      releasetime = 0;
-	int       havecached = 0;
+	Time releasetime = 0;
+	int havecached = 0;
 
 	n = 0;
 	while (n || (n = XPending(priv->disp))) {
 		XEvent xev;
 		gii_event giiev;
 		unsigned int keycode;
-		
+
 		n--;
 
 		XNextEvent(priv->disp, &xev);
@@ -128,7 +129,8 @@ static int GII_x_eventpoll(struct gii_source *src)
 
 		if (XFilterEvent(&xev, None)) {
 			priv->oldcode = keycode;
-			if (xev.xkey.keycode == 0) continue;
+			if (xev.xkey.keycode == 0)
+				continue;
 		}
 
 		giiEventBlank(&giiev, sizeof(gii_event));
@@ -143,7 +145,7 @@ static int GII_x_eventpoll(struct gii_source *src)
 		 *    (xdpyinfo seems to do so)
 		 */
 
-		switch(xev.type) { 
+		switch (xev.type) {
 		case KeyPress:
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
@@ -164,27 +166,29 @@ static int GII_x_eventpoll(struct gii_source *src)
 					}
 				}
 				havecached = 0;
-			} /* else {
-				 rc |= emKeyPress;
-			} */
+			}	/* else {
+				   rc |= emKeyPress;
+				   } */
 			_gii_xev_trans(&xev.xkey, &giiev.key,
 				       &priv->compose_status, priv->xic,
 				       &priv->oldcode);
 			if (giiev.any.type == evKeyPress &&
-			    giiev.key.label < 0x60) {
+			    giiev.key.label < 0x60)
+			{
 				priv->symstat[giiev.key.label] = giiev.key.sym;
 			}
 
 			DPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
 			break;
 
-		case KeyRelease: 
+		case KeyRelease:
 			if (havecached) {
 				giiPostEvent(src, &releasecache);
 				/* rc |= emKeyRelease; */
 			}
 
-			giiEventBlank(&releasecache, sizeof(gii_key_event));
+			giiEventBlank(&releasecache,
+				      sizeof(gii_key_event));
 			releasecache.any.size = sizeof(gii_key_event);
 			releasecache.any.type = evKeyRelease;
 			releasecache.any.origin = priv->origin[X_DEV_KEY];
@@ -193,9 +197,10 @@ static int GII_x_eventpoll(struct gii_source *src)
 			_gii_xev_trans(&xev.xkey, &releasecache.key,
 				       &priv->compose_status, NULL, NULL);
 			if (releasecache.key.label < 0x60 &&
-			    priv->symstat[releasecache.key.label] != 0) {
+			    priv->symstat[releasecache.key.label] != 0)
+			{
 				releasecache.key.sym
-				      = priv->symstat[releasecache.key.label];
+				    = priv->symstat[releasecache.key.label];
 			}
 			havecached = 1;
 			releasetime = xev.xkey.time;
@@ -208,22 +213,24 @@ static int GII_x_eventpoll(struct gii_source *src)
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			/* rc |= emPtrButtonPress; */
 			DPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
-				      xev.xbutton.state); 
+				      xev.xbutton.state);
 			break;
 
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			/* rc |= emPtrButtonRelease; */
-			DPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
-					xev.xbutton.state);
+			DPRINT_EVENTS
+			    ("GII_x_eventpoll: ButtonRelease %x\n",
+			     xev.xbutton.state);
 			break;
 
 		case EnterNotify:
 			if (priv->keyfocus) {
 				/* active window get the key input focus */
 				XSetInputFocus(priv->disp, priv->win,
-						RevertToParent, CurrentTime);
+					       RevertToParent,
+					       CurrentTime);
 			}	/* if */
 		case LeaveNotify:
 			break;
@@ -233,55 +240,60 @@ static int GII_x_eventpoll(struct gii_source *src)
 			break;
 
 		case MotionNotify:
-		{
-			int realmove = 0;
+			{
+				int realmove = 0;
 
-			if (!xev.xmotion.send_event) {
-				giiev.pmove.x =
-					xev.xmotion.x - priv->oldx;
-				giiev.pmove.y =
-					xev.xmotion.y - priv->oldy;
-				realmove = 1;
+				if (!xev.xmotion.send_event) {
+					giiev.pmove.x =
+					    xev.xmotion.x - priv->oldx;
+					giiev.pmove.y =
+					    xev.xmotion.y - priv->oldy;
+					realmove = 1;
 #undef ABS
 #define ABS(a) (((int)(a)<0) ? -(a) : (a) )
-				if (ABS(priv->width/2 - xev.xmotion.x)
-				    > priv->width / 4
-				    || ABS(priv->height/2 - xev.xmotion.y)
-				    > priv->height / 4) {
-#undef ABS	
-					center_pointer(priv);
+					if (ABS(priv->width / 2 - xev.xmotion.x)
+					    > priv->width / 4
+					    || ABS(priv->height / 2 - xev.xmotion.y)
+					    > priv->height / 4)
+					{
+#undef ABS
+						center_pointer(priv);
+					}
 				}
+				priv->oldx = xev.xmotion.x;
+				priv->oldy = xev.xmotion.y;
+				if (!realmove
+				    || (giiev.pmove.x == 0
+					&& giiev.pmove.y == 0))
+				{
+					goto dont_queue_this_event;
+				}
+				giiev.any.size = sizeof(gii_pmove_event);
+				giiev.any.type = evPtrRelative;
+				giiev.any.origin =
+				    priv->origin[X_DEV_MOUSE];
+				/* rc |= emPtrRelative; */
+				DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
+				     giiev.pmove.x, giiev.pmove.y);
+				break;
 			}
-			priv->oldx = xev.xmotion.x;
-			priv->oldy = xev.xmotion.y;
-			if (!realmove
-			    || (giiev.pmove.x == 0 && giiev.pmove.y == 0)) {
-				goto dont_queue_this_event;
-			}
-			giiev.any.size = sizeof(gii_pmove_event);
-			giiev.any.type = evPtrRelative;
-			giiev.any.origin = priv->origin[X_DEV_MOUSE];
-			/* rc |= emPtrRelative; */
-			DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
-				      giiev.pmove.x, giiev.pmove.y);
-			break;
-		}
-		}	/* switch */
-		switch(giiev.any.type) {
+		}		/* switch */
+		switch (giiev.any.type) {
 		case evPtrButtonPress:
 		case evPtrButtonRelease:
 			giiev.any.size = sizeof(gii_pbutton_event);
 			giiev.pbutton.button =
-				_gii_xev_buttontrans(xev.xbutton.button);
+			    _gii_xev_buttontrans(xev.xbutton.button);
 			break;
 		}
 		if (giiev.any.type) {
 			giiPostEvent(src, &giiev);
 		}
-		dont_queue_this_event:
+	      dont_queue_this_event:
 		/* "ANSI C forbids label at end of compound statement"
 		   Well, this makes GCC happy at least... */
-		while(0){};
+		while (0) {
+		};
 	}
 	if (havecached) {
 		giiPostEvent(src, &releasecache);
@@ -296,7 +308,7 @@ static int GII_x_eventpoll(struct gii_source *src)
 
 static void GII_x_close(struct gii_source *src)
 {
-	x_priv  *priv = X_PRIV(src);
+	struct x_priv *priv = X_PRIV(src);
 
 	if (priv->xim) {
 		XDestroyIC(priv->xic);
@@ -311,50 +323,44 @@ static void GII_x_close(struct gii_source *src)
 }
 
 
-static struct gii_cmddata_devinfo mouse_devinfo =
-{
-	"X Mouse",	/* device name */
+static struct gii_cmddata_devinfo mouse_devinfo = {
+	"X Mouse",		/* device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-	emPointer,	/* can_generate */
+	emPointer,		/* can_generate */
 	1,
-	0,0
+	0, 0
 };
 
-static struct gii_cmddata_devinfo key_devinfo =
-{
-	"X Keyboard",   /* device name */
+static struct gii_cmddata_devinfo key_devinfo = {
+	"X Keyboard",		/* device name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
 	emKey,
 	1,
-	0,0
+	0, 0
 };
 
 
 static int
 GII_x_init(struct gii_source *src,
-	   const char * target,
-	   const char *args,
-	   void *argptr)
+	   const char *target, const char *args, void *argptr)
 {
 	Display *disp;
-	Window   win;
-	Screen  *sc;
+	Window win;
+	Screen *sc;
 	XSetWindowAttributes attr;
 	XComposeStatus dummyxcs = { NULL, 0 };
-	int      scr;
-	Cursor   crsr;
-	XEvent   xev;
-	x_priv  *priv;
+	int scr;
+	Cursor crsr;
+	XEvent xev;
+	struct x_priv *priv;
 	int minkey, maxkey;
 	gg_option options[NUM_OPTS];
-	
+
 	DPRINT_LIBS("GIIdl_x(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
+		    target, args ? args : "", argptr);
+
 	/* handle args */
 	memcpy(options, optlist, sizeof(options));
 
@@ -372,17 +378,17 @@ GII_x_init(struct gii_source *src,
 		DPRINT_LIBS("input-X: Unable to open display\n");
 		return GGI_ENODEVICE;
 	}
- 
-	scr = XScreenNumberOfScreen(sc=DefaultScreenOfDisplay(disp));
+
+	scr = XScreenNumberOfScreen(sc = DefaultScreenOfDisplay(disp));
 
 	attr.event_mask =
-		KeyPressMask | KeyReleaseMask |
-		ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
-		FocusChangeMask;
+	    KeyPressMask | KeyReleaseMask |
+	    ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
+	    FocusChangeMask;
 	win = XCreateWindow(disp, RootWindow(disp, scr), 0, 0,
-			    WidthOfScreen(sc)/2U,  HeightOfScreen(sc)/2U,
-			    0, 0, InputOnly, CopyFromParent,
-			    CWEventMask, &attr);
+			    WidthOfScreen(sc) / 2U,
+			    HeightOfScreen(sc) / 2U, 0, 0, InputOnly,
+			    CopyFromParent, CWEventMask, &attr);
 
 	XMapRaised(disp, win);
 	XSync(disp, 0);
@@ -400,15 +406,16 @@ GII_x_init(struct gii_source *src,
 		XCloseDisplay(disp);
 		return GGI_ENODEVICE;
 	}
-	
-	if ((priv = malloc(sizeof(x_priv))) == NULL) {
+
+	priv = calloc(1, sizeof(struct x_priv));
+	if (priv == NULL) {
 		XDestroyWindow(disp, win);
 		XCloseDisplay(disp);
 		return GGI_ENOMEM;
 	}
 
 	priv->disp = disp;
-	priv->win  = win;
+	priv->win = win;
 	priv->xim = NULL;
 	priv->xic = NULL;
 	priv->oldcode = 0;
@@ -419,12 +426,12 @@ GII_x_init(struct gii_source *src,
 		Window dummywin;
 		unsigned int w, h, dummy;
 
-		XGetGeometry(disp, win, &dummywin, (int *)&dummy, (int *)&dummy,
-			     &w, &h, &dummy, &dummy);
+		XGetGeometry(disp, win, &dummywin, (int *) &dummy,
+			     (int *) &dummy, &w, &h, &dummy, &dummy);
 		priv->width = w;
 		priv->height = h;
-		priv->oldx = w/2;
-		priv->oldy = h/2;
+		priv->oldx = w / 2;
+		priv->oldy = h / 2;
 		center_pointer(priv);
 	}
 
@@ -433,8 +440,7 @@ GII_x_init(struct gii_source *src,
 		priv->xic = XCreateIC(priv->xim, XNInputStyle,
 				      XIMPreeditNothing | XIMStatusNothing,
 				      XNClientWindow, priv->win,
-				      XNFocusWindow, priv->win,
-				      NULL);
+				      XNFocusWindow, priv->win, NULL);
 		if (!priv->xic) {
 			XCloseIM(priv->xim);
 			priv->xim = NULL;
@@ -445,10 +451,10 @@ GII_x_init(struct gii_source *src,
 
 	src->priv = priv;
 
-	src->ops.poll  = GII_x_eventpoll;
+	src->ops.poll = GII_x_eventpoll;
 	src->ops.close = GII_x_close;
-	
-	if (tolower((uint8_t)options[OPT_NOKEYFOCUS].result[0]) == 'n') {
+
+	if (tolower((uint8_t) options[OPT_NOKEYFOCUS].result[0]) == 'n') {
 		priv->keyfocus = 1;
 	} else {
 		priv->keyfocus = 0;
@@ -456,26 +462,25 @@ GII_x_init(struct gii_source *src,
 
 
 	if (0 == (priv->origin[X_DEV_KEY] =
-		  giiAddDevice(src,&key_devinfo,NULL)))
-	{
+		  giiAddDevice(src, &key_devinfo, NULL))) {
 		GII_x_close(src);
 		return GGI_ENOMEM;
-		
+
 	}
-	
+
 	if (0 == (priv->origin[X_DEV_MOUSE] =
-		  giiAddDevice(src,&mouse_devinfo,NULL)))
-	{
+		  giiAddDevice(src, &mouse_devinfo, NULL))) {
 		GII_x_close(src);
 		return GGI_ENOMEM;
 	}
-	
+
 	giiSetNerveReadFD(src, &priv->nerve, ConnectionNumber(disp));
-	
-	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
+
+	mouse_devinfo.num_buttons =
+	    XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
-	
+
 	return 0;
 }
 
@@ -491,13 +496,13 @@ static struct gii_module_source *_GIIdl_x[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_x(int item, void **itemptr);
-int GIIdl_x(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_x(int item, void **itemptr);
+int GIIdl_x(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_x;
 		return GGI_OK;
 	default:
