@@ -56,6 +56,8 @@ typedef struct {
 	unsigned int  fbmem;
 	GrHwConfiguration hwconf;
 	int setmodesuccess;
+
+	struct gg_instance *module_vtswitch;
 	int		dohalt;
 	int		autoswitch;
 } glide_priv;
