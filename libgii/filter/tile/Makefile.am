@@ -7,5 +7,4 @@ libtile_la_SOURCES = filter.c
 
 EXTRA_DIST = EXPSYMS
 
-DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in
