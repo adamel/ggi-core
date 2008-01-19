@@ -127,7 +127,8 @@ static struct gii_cmddata_devinfo devinfo = {
 	GII_PRODUCT_GGI_PROJECT,
 	emKey | emValuator,
 	1,
-	4, 0
+	0,			/* num_axes */
+	4,			/* num_buttons */
 };
 
 static int fkey_doload(const char *filename, struct fkey_priv *priv)
