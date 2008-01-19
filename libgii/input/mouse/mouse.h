@@ -37,34 +37,34 @@
 #define GII_MIT_MUST		1	/* Fail if init fails. */
 #define GII_MIT_FALLBACK	2	/* Fall back to fbparser. */
 
-typedef struct parser_type {
-	const char *names[8];			  /* Case insensitive names */
-	int (*parser)(struct gii_source*, uint8_t *, int); /* Parser function */
-	int	 min_packet_len;
-	uint8_t	*init_data;
-	int	 init_len;
-	int	 init_type;	/* Kind of init (see GII_MIT_*) */
-	struct parser_type *fbparser; /* Fallback parser type */
-} parser_type;
+struct parser_type {
+	const char *names[8];	/* Case insensitive names */
+	int (*parser) (struct gii_source *, uint8_t *, int);	/* Parser function */
+	int min_packet_len;
+	uint8_t *init_data;
+	int init_len;
+	int init_type;		/* Kind of init (see GII_MIT_*) */
+	struct parser_type *fbparser;	/* Fallback parser type */
+};
 
-typedef struct {
-	int	(*parser)(struct gii_source*, uint8_t *, int); /* Parser function */
-	int	min_packet_len;
-	int	fd;
-	int	eof;	/* Non-zero when end-of-file has occured */
+struct mouse_priv {
+	int (*parser) (struct gii_source *, uint8_t *, int);	/* Parser function */
+	int min_packet_len;
+	int fd;
+	int eof;		/* Non-zero when end-of-file has occured */
 
 	uint32_t button_state;
 	uint32_t parse_state;
 
-	int		packet_len;
-	uint8_t        	packet_buf[MAX_PACKET_BUF];
-	gii_event_mask	sent;
-	uint32_t        origin;
-	uint32_t        nerve;
-} mouse_priv;
+	int packet_len;
+	uint8_t packet_buf[MAX_PACKET_BUF];
+	gii_event_mask sent;
+	uint32_t origin;
+	uint32_t nerve;
+};
 
-#define MOUSE_PRIV(inp)  ((mouse_priv *) inp->priv)
+#define MOUSE_PRIV(inp)  ((struct mouse_priv *) inp->priv)
 
-extern parser_type *_gii_mouse_parsers[];
+extern struct parser_type *_gii_mouse_parsers[];
 
-extern giifunc_src_poll	GII_mouse_poll;
+extern giifunc_src_poll GII_mouse_poll;
