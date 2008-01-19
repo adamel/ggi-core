@@ -111,7 +111,7 @@ getsymbol:
 
 /* Probe a DL
  */
-int _ggiProbeDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
+static int _ggiProbeDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 		const char *api, const char *args, void *argptr,
 		int type, ggi_dlhandle **dlh, uint32_t *dlret)
 {

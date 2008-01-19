@@ -99,10 +99,6 @@ GGIAPIFUNC int _ggiAddDL(struct ggi_visual *vis,
 			 struct gg_config *conffilehandle,
 			const char *api, const char *args, void *argptr,
 			int type);
-GGIAPIFUNC int _ggiProbeDL(struct ggi_visual *vis,
-			   struct gg_config *conffilehandle,
-			   const char * api, const char * args, void * argptr,
-			   int type, ggi_dlhandle ** dlh, uint32_t * dlret);
 
 /* init.c */
 GGIAPIFUNC struct gg_config * _ggiGetConfigHandle(void);
