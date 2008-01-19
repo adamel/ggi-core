@@ -43,10 +43,9 @@
 #include <unistd.h>
 #endif
 
-static int
-GII_tcp_handler(struct gii_source *src, gii_event *event)
+static int GII_tcp_handler(struct gii_source *src, gii_event * event)
 {
-	gii_tcp_priv *priv = src->priv;
+	struct gii_tcp_priv *priv = GII_TCP_PRIV(src);
 	struct timeval tv = { 0, 0 };
 	gii_event ev;
 	fd_set fds;
@@ -55,23 +54,26 @@ GII_tcp_handler(struct gii_source *src, gii_event *event)
 	DPRINT_EVENTS("GII_tcp_handler(%p) called (fd: %d)\n",
 		      src, priv->fd);
 
-	if (!priv->state) return 0;
+	if (!priv->state)
+		return 0;
 
 	FD_ZERO(&fds);
 	if (priv->state == GIITCP_LISTEN) {
-		FD_SET((unsigned)(priv->listenfd), &fds);
+		FD_SET((unsigned) (priv->listenfd), &fds);
 		if (select(priv->listenfd + 1, &fds, NULL, NULL, &tv) <= 0) {
 			return 0;
 		}
 		if (_gii_tcp_accept(priv) == 0) {
-			fprintf(stderr, "filter-tcp: accepted connection\n");
+			fprintf(stderr,
+				"filter-tcp: accepted connection\n");
 		} else {
-			DPRINT_MISC("GII_tcp_handler: failed to accept connection\n");
+			DPRINT_MISC
+			    ("GII_tcp_handler: failed to accept connection\n");
 		}
 		return 0;
 	}
 
-	FD_SET((unsigned)(priv->fd), &fds);
+	FD_SET((unsigned) (priv->fd), &fds);
 	if (select(priv->fd + 1, NULL, &fds, NULL, &tv) <= 0) {
 		DPRINT_EVENTS("filter-tcp: unable to write event\n");
 		return 0;
@@ -89,7 +91,7 @@ GII_tcp_handler(struct gii_source *src, gii_event *event)
 	/* Note, casting cnt to unsigned is wrong here, since
 	 * write() can return negative value.
 	 */
-	if (cnt != (signed)(ev.any.size)) {
+	if (cnt != (signed) (ev.any.size)) {
 		if (cnt >= 0) {
 			fprintf(stderr,
 				"filter-tcp: only wrote %d of %u bytes\n",
@@ -112,16 +114,18 @@ GII_tcp_handler(struct gii_source *src, gii_event *event)
 }
 
 
-static void
-GII_tcp_close(struct gii_source *src)
+static void GII_tcp_close(struct gii_source *src)
 {
-	gii_tcp_priv *priv = src->priv;
+	struct gii_tcp_priv *priv = GII_TCP_PRIV(src);
 
 	DPRINT_LIBS("GII_tcp_close(%p) called\n", src);
 
-	if (priv->fd != -1) _gii_tcp_close(priv->fd);
-	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
-	if (priv->lock) ggLockDestroy(priv->lock);
+	if (priv->fd != -1)
+		_gii_tcp_close(priv->fd);
+	if (priv->listenfd != -1)
+		_gii_tcp_close(priv->listenfd);
+	if (priv->lock)
+		ggLockDestroy(priv->lock);
 	free(priv);
 
 	DPRINT_LIBS("GII_tcp_close done\n");
@@ -133,35 +137,35 @@ GII_tcp_close(struct gii_source *src)
 
 static int
 GII_filter_tcp_init(struct gii_source *src,
-		    const char * target,
-		    const char *args,
-		    void *argptr)
+		    const char *target, const char *args, void *argptr)
 {
 #define MAX_HLEN  256
 	char host[MAX_HLEN];
 	const char *portstr;
 	size_t hlen;
 	int port, err;
-	gii_tcp_priv *priv;
-	
-	DPRINT_LIBS("GIIdl_filter_tcp(%p, \"%s\", \"%s\", %p) called\n", src,
-		    target,
-		    args ? args : "",
-		    argptr);
-	
-	if (!args || *args == '\0') return GGI_EARGREQ;
+	struct gii_tcp_priv *priv;
+
+	DPRINT_LIBS("GIIdl_filter_tcp(%p, \"%s\", \"%s\", %p) called\n",
+		    src, target, args ? args : "", argptr);
+
+	if (!args || *args == '\0')
+		return GGI_EARGREQ;
 
 	portstr = strchr(args, ':');
-	if (!portstr) return GGI_EARGREQ;
+	if (!portstr)
+		return GGI_EARGREQ;
 
 	hlen = portstr - args;
-	if (hlen >= MAX_HLEN) return GGI_EARGINVAL;
+	if (hlen >= MAX_HLEN)
+		return GGI_EARGINVAL;
 	memcpy(host, args, hlen);
 	host[hlen] = '\0';
 
 	portstr++;
 	port = strtoul(portstr, NULL, 0);
-	if (!port) return GGI_EARGINVAL;
+	if (!port)
+		return GGI_EARGINVAL;
 
 	priv = malloc(sizeof(*priv));
 	if (priv == NULL) {
@@ -181,15 +185,16 @@ GII_filter_tcp_init(struct gii_source *src,
 	} else {
 		err = _gii_tcp_connect(priv, host, port);
 	}
-	if (err) return err;
+	if (err)
+		return err;
 
 	src->priv = priv;
 
-	src->ops.filter   = GII_tcp_handler;
-	src->ops.close    = GII_tcp_close;
-	
+	src->ops.filter = GII_tcp_handler;
+	src->ops.close = GII_tcp_close;
+
 	DPRINT_LIBS("filter-tcp fully up\n");
-	
+
 	return 0;
 }
 
@@ -204,13 +209,13 @@ static struct gii_module_source *_GIIdl_filter_tcp[] = {
 	NULL
 };
 
-EXPORTFUNC
-int GIIdl_filter_tcp(int item, void **itemptr);
-int GIIdl_filter_tcp(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_filter_tcp(int item, void **itemptr);
+int GIIdl_filter_tcp(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_filter_tcp;
 		return GGI_OK;
 	default:

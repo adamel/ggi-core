@@ -72,8 +72,7 @@
 #endif
 
 
-int
-_gii_tcp_htonev(gii_event *ev)
+int _gii_tcp_htonev(gii_event * ev)
 {
 	int i, cnt;
 
@@ -82,8 +81,8 @@ _gii_tcp_htonev(gii_event *ev)
 	ev->any.origin = htonl(ev->any.origin);
 	ev->any.target = htonl(ev->any.target);
 	/* 64-bit time values will be truncated, fix before 2038... */
-	ev->any.time.tv_sec = htonl(((uint32_t)ev->any.time.tv_sec));
-	ev->any.time.tv_usec = htonl(((uint32_t)ev->any.time.tv_usec));
+	ev->any.time.tv_sec = htonl(((uint32_t) ev->any.time.tv_sec));
+	ev->any.time.tv_usec = htonl(((uint32_t) ev->any.time.tv_usec));
 
 	switch (ev->any.type) {
 	case evKeyPress:
@@ -123,8 +122,7 @@ _gii_tcp_htonev(gii_event *ev)
 }
 
 
-int
-_gii_tcp_ntohev(gii_event *ev)
+int _gii_tcp_ntohev(gii_event * ev)
 {
 	int i, cnt;
 
@@ -133,8 +131,8 @@ _gii_tcp_ntohev(gii_event *ev)
 	ev->any.origin = ntohl(ev->any.origin);
 	ev->any.target = ntohl(ev->any.target);
 	/* 64-bit time values will be truncated, fix before 2038... */
-	ev->any.time.tv_sec = ntohl(((uint32_t)ev->any.time.tv_sec));
-	ev->any.time.tv_usec = ntohl(((uint32_t)ev->any.time.tv_usec));
+	ev->any.time.tv_sec = ntohl(((uint32_t) ev->any.time.tv_sec));
+	ev->any.time.tv_usec = ntohl(((uint32_t) ev->any.time.tv_usec));
 
 	switch (ev->any.type) {
 	case evKeyPress:
@@ -174,8 +172,7 @@ _gii_tcp_ntohev(gii_event *ev)
 }
 
 
-int
-_gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
+int _gii_tcp_connect(struct gii_tcp_priv *priv, const char *host, int port)
 {
 	struct hostent *hent;
 	struct sockaddr_in addr;
@@ -194,7 +191,8 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 			ggUnlock(priv->lock);
 #ifdef AF_INET6
 			if (type == AF_INET6) {
-				fprintf(stderr, "giitcp: IPV6 addresses not supported yet\n");
+				fprintf(stderr,
+					"giitcp: IPV6 addresses not supported yet\n");
 			} else
 #endif
 				fprintf(stderr,
@@ -209,7 +207,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 #ifdef HAVE_INET_ATON
 		if (!inet_aton(host, &in)) {
 #else
-		if ((signed)(in.s_addr = inet_addr(host)) == -1) {
+		if ((signed) (in.s_addr = inet_addr(host)) == -1) {
 #endif
 			fprintf(stderr,
 				"giitcp: Unknown or invalid address: %s\n",
@@ -228,7 +226,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 	addr.sin_family = AF_INET;
 	addr.sin_addr = in;
 	addr.sin_port = htons(port);
-	if (connect(sockfd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
+	if (connect(sockfd, (struct sockaddr *) &addr, sizeof(addr)) != 0) {
 		perror("giitcp: connection failed");
 		return GGI_ENODEVICE;
 	}
@@ -239,8 +237,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 }
 
 
-int
-_gii_tcp_listen(gii_tcp_priv *priv, int port)
+int _gii_tcp_listen(struct gii_tcp_priv *priv, int port)
 {
 	struct sockaddr_in addr;
 	int sockfd;
@@ -254,8 +251,8 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 	memset(&addr, 0, sizeof(addr));
 	addr.sin_family = AF_INET;
 	addr.sin_addr.s_addr = htonl(INADDR_ANY);
-	addr.sin_port=htons(port);
-	if (bind(sockfd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
+	addr.sin_port = htons(port);
+	if (bind(sockfd, (struct sockaddr *) &addr, sizeof(addr)) != 0) {
 		perror("giitcp: unable to bind socket");
 		_gii_tcp_close(sockfd);
 		return GGI_ENODEVICE;
@@ -274,8 +271,7 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 }
 
 
-int
-_gii_tcp_accept(gii_tcp_priv *priv)
+int _gii_tcp_accept(struct gii_tcp_priv *priv)
 {
 #ifdef __WIN32__
 	struct sockaddr addr;
@@ -290,7 +286,7 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 
 	int fd;
 
-	fd = accept(priv->listenfd, (struct sockaddr *)&addr, &size);
+	fd = accept(priv->listenfd, (struct sockaddr *) &addr, &size);
 	if (fd < 0) {
 		perror("giitcp: unable to accept connection");
 		return GGI_ENODEVICE;
@@ -303,8 +299,7 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 }
 
 
-int
-_gii_tcp_close(int fd)
+int _gii_tcp_close(int fd)
 {
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 	return closesocket(fd);

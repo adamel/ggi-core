@@ -33,7 +33,7 @@
 #define GIITCP_CONNECTED	2
 
 #define GIITCP_BUFSIZE	512
-typedef struct {
+struct gii_tcp_priv {
 	uint32_t nerve;
 	uint32_t origin;
 	int state;
@@ -42,19 +42,20 @@ typedef struct {
 	void *lock;
 	uint8_t buf[GIITCP_BUFSIZE];
 	size_t count;
-} gii_tcp_priv;
+};
 
-#define GII_TCP_PRIV(inp)  ((gii_tcp_priv *) (inp)->priv)
+#define GII_TCP_PRIV(inp)  ((struct gii_tcp_priv *) (inp)->priv)
 
 
-int _gii_tcp_htonev(gii_event *ev);
+int _gii_tcp_htonev(gii_event * ev);
 
-int _gii_tcp_ntohev(gii_event *ev);
+int _gii_tcp_ntohev(gii_event * ev);
 
-int _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port);
+int _gii_tcp_connect(struct gii_tcp_priv *priv, const char *host,
+		     int port);
 
-int _gii_tcp_listen(gii_tcp_priv *priv, int port);
+int _gii_tcp_listen(struct gii_tcp_priv *priv, int port);
 
-int _gii_tcp_accept(gii_tcp_priv *priv);
+int _gii_tcp_accept(struct gii_tcp_priv *priv);
 
 int _gii_tcp_close(int fd);
