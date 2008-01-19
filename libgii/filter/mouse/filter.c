@@ -81,8 +81,7 @@ struct transform {
 };
 
 struct mapping_entry {
-
-	struct mapping_entry *next;
+	GG_SIMPLEQ_ENTRY(mapping_entry) others;
 
 	enum maptype from;
 	uint32_t modifier_mask;	/* all modifiers in mask */
@@ -102,9 +101,18 @@ struct mapping_entry {
 };
 
 struct fmouse_priv {
-	struct mapping_entry *entry;
+	GG_SIMPLEQ_HEAD(, mapping_entry) fmouse;
 	uint32_t modifiers;
 };
+
+#define FOREACH_MAPPING(priv, mapping) \
+	GG_SIMPLEQ_FOREACH(mapping, &(priv->fmouse), others)
+#define APPEND_MAPPING(priv, mapping) \
+	GG_SIMPLEQ_INSERT_TAIL(&(priv->fmouse), mapping, others)
+#define REMOVE_MAPPING(priv, mapping) \
+	GG_SIMPLEQ_REMOVE(&(priv->fmouse), mapping, mapping_entry, others)
+
+#define FMOUSE_PRIV(src)  ((struct fmouse_priv *)src->priv)
 
 static void fmouse_send_pbutton(struct gii_source *src,
 				uint8_t type, uint32_t nr)
@@ -170,7 +178,7 @@ static int32_t gettrans(struct transform *tf, double invalue)
 
 static int GII_fmouse_handler(struct gii_source *src, gii_event * event)
 {
-	struct fmouse_priv *priv = src->priv;
+	struct fmouse_priv *priv = FMOUSE_PRIV(src);
 	struct mapping_entry *entry;
 	int ret = 0;
 	int has = 0;
@@ -210,9 +218,7 @@ static int GII_fmouse_handler(struct gii_source *src, gii_event * event)
 
 	/* Now go through the entries and convert as appropriate.
 	 */
-	for (entry = priv->entry; entry; entry = entry->next) {
-
-
+	FOREACH_MAPPING(priv, entry) {
 		DPRINT_MISC("filter-mouse: Checking entry %p.\n", entry);
 		if ((priv->modifiers & entry->modifier_mask) !=
 		    entry->modifier_value)
@@ -316,16 +322,15 @@ static int GII_fmouse_handler(struct gii_source *src, gii_event * event)
 
 static void GII_fmouse_close(struct gii_source *src)
 {
-	struct fmouse_priv *priv = src->priv;
-	struct mapping_entry *entry, *next;
+	struct fmouse_priv *priv = FMOUSE_PRIV(src);
+	struct mapping_entry *entry;
 
 	DPRINT_MISC("GII_fmouse_close(%p) called\n", src);
 
-	entry = priv->entry;
-	while (entry) {
-		next = entry->next;
+	while (!GG_SIMPLEQ_EMPTY(&priv->fmouse)) {
+		entry = GG_SIMPLEQ_FIRST(&priv->fmouse);
+		REMOVE_MAPPING(priv, entry);
 		free(entry);
-		entry = next;
 	}
 
 	free(priv);
@@ -369,13 +374,7 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 	char *parsepoint, *pp2;
 	const char *expect = "nothing";
 	int line = 0;
-	struct mapping_entry entry;
-	struct mapping_entry **ptr;
-
-	ptr = &priv->entry;
-
-	while (*ptr)
-		ptr = &((*ptr)->next);
+	struct mapping_entry *entry;
 
 	DPRINT_MISC("filter-keymap opening config \"%s\" called\n",
 		    filename ? filename : "(nil)");
@@ -383,39 +382,46 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 	if (infile == NULL) {
 		return GGI_ENOFILE;
 	}
+
 	while (fgets(buffer, sizeof(buffer), infile)) {
 		line++;
 		/* DPRINT_MISC("filter-mouse should parse %s\n",buffer); - Shouldn't be needed anymore. */
-		entry.next = NULL;
+
+		entry = calloc(1, sizeof(struct mapping_entry));
+		if (entry == NULL) {
+			fclose(infile);
+			return GGI_ENOMEM;
+		}
+
 		parsepoint = pp2 = buffer;
-		entry.from = checkkeyword(parsepoint = pp2, &pp2, maptypelist, MAP_TO);
-		switch (entry.from) {
+		entry->from = checkkeyword(parsepoint = pp2, &pp2, maptypelist, MAP_TO);
+		switch (entry->from) {
 		case MAP_KEY:
-			entry.modifier_mask = strtol(parsepoint =
+			entry->modifier_mask = strtol(parsepoint =
 						     pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modmask";
 				goto error;
 			}
-			entry.modifier_value = strtol(parsepoint =
+			entry->modifier_value = strtol(parsepoint =
 						      pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modval";
 				goto error;
 			}
-			entry.fromdata.key.button = strtol(parsepoint =
+			entry->fromdata.key.button = strtol(parsepoint =
 							   pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "key-button";
 				goto error;
 			}
-			entry.fromdata.key.label = strtol(parsepoint =
+			entry->fromdata.key.label = strtol(parsepoint =
 							  pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "key-label";
 				goto error;
 			}
-			entry.fromdata.key.symbol = strtol(parsepoint =
+			entry->fromdata.key.symbol = strtol(parsepoint =
 							   pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "key-symbol";
@@ -425,19 +431,19 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 
 		case MAP_REL:
 		case MAP_ABS:
-			entry.modifier_mask = strtol(parsepoint =
+			entry->modifier_mask = strtol(parsepoint =
 						     pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modmask";
 				goto error;
 			}
-			entry.modifier_value = strtol(parsepoint =
+			entry->modifier_value = strtol(parsepoint =
 						      pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modval";
 				goto error;
 			}
-			entry.fromdata.axis = checkkeyword(parsepoint =
+			entry->fromdata.axis = checkkeyword(parsepoint =
 							   pp2, &pp2,
 							   axislist,
 							   AX_END);
@@ -447,19 +453,19 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 			}
 			break;
 		case MAP_BUTTON:
-			entry.modifier_mask = strtol(parsepoint =
+			entry->modifier_mask = strtol(parsepoint =
 						     pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modmask";
 				goto error;
 			}
-			entry.modifier_value = strtol(parsepoint =
+			entry->modifier_value = strtol(parsepoint =
 						      pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "modval";
 				goto error;
 			}
-			entry.fromdata.button = strtol(parsepoint =
+			entry->fromdata.button = strtol(parsepoint =
 						       pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "butnum";
@@ -469,25 +475,24 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 		default:
 			continue;	/* silently ignore all unparseables */
 		}
-		if (MAP_TO !=
-		    checkkeyword(parsepoint =
-				 pp2, &pp2, maptypelist, MAP_END)) {
+
+		if (MAP_TO != checkkeyword(parsepoint = pp2, &pp2, maptypelist, MAP_END))
+		{
 			expect = "TO";
 		      error:
-			DPRINT_MISC
-			    ("filter-mouse Parse error at %d:%s (expecting %s)\n",
+			DPRINT_MISC("filter-mouse Parse error at %d:%s (expecting %s)\n",
 			     line, parsepoint, expect);
 			continue;
 		}
-		switch (entry.to =
-			checkkeyword(parsepoint =
-				     pp2, &pp2, maptypelist, MAP_TO)) {
+
+		entry->to = checkkeyword(parsepoint = pp2, &pp2, maptypelist, MAP_TO);
+		switch (entry->to) {
 		case MAP_KEY:
 			expect = "no KEY output allowed";
 			goto error;	/* Maybe we should add that for mouse->key ? */
 		case MAP_REL:
 		case MAP_ABS:
-			entry.todata.trans.axis = checkkeyword(parsepoint =
+			entry->todata.trans.axis = checkkeyword(parsepoint =
 							       pp2, &pp2,
 							       axislist,
 							       AX_END);
@@ -495,22 +500,22 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 				expect = "axis";
 				goto error;
 			}
-			entry.todata.trans.factor = strtod(parsepoint =
+			entry->todata.trans.factor = strtod(parsepoint =
 							   pp2, &pp2);
 			if (pp2 == parsepoint)
-				entry.todata.trans.factor = 1.0;	/* O.k. - the rest will fail as well. So all defaults. */
-			entry.todata.trans.treshold = strtod(parsepoint =
+				entry->todata.trans.factor = 1.0;	/* O.k. - the rest will fail as well. So all defaults. */
+			entry->todata.trans.treshold = strtod(parsepoint =
 							     pp2, &pp2);
 			if (pp2 == parsepoint)
-				entry.todata.trans.treshold = 9999.0;
-			entry.todata.trans.higher = strtod(parsepoint =
+				entry->todata.trans.treshold = 9999.0;
+			entry->todata.trans.higher = strtod(parsepoint =
 							   pp2, &pp2);
 			if (pp2 == parsepoint)
-				entry.todata.trans.higher =
-				    entry.todata.trans.factor;
+				entry->todata.trans.higher =
+				    entry->todata.trans.factor;
 			break;
 		case MAP_BUTTON:
-			entry.todata.button = strtol(parsepoint =
+			entry->todata.button = strtol(parsepoint =
 						     pp2, &pp2, 0);
 			if (pp2 == parsepoint) {
 				expect = "button";
@@ -520,15 +525,10 @@ static int fmouse_doload(const char *filename, struct fmouse_priv *priv)
 		default:
 			goto error;
 		}
-		*ptr = malloc(sizeof(struct mapping_entry));
-		if (*ptr) {
-			memcpy(*ptr, &entry, sizeof(struct mapping_entry));
-			ptr = &((*ptr)->next);
-		} else {
-			fclose(infile);
-			return GGI_ENOMEM;
-		}
+
+		APPEND_MAPPING(priv, entry);
 	}
+
 	fclose(infile);
 	return 0;
 }
@@ -581,7 +581,7 @@ GII_filter_mouse_init(struct gii_source *src,
 		return GGI_ENOMEM;
 	}
 
-	priv->entry = NULL;
+	GG_SIMPLEQ_INIT(&priv->fmouse);
 	priv->modifiers = 0;
 	fmouse_loadmap(args, priv);
 
