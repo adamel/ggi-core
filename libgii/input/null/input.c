@@ -36,27 +36,26 @@
 
 static uint32_t nerve;
 
-static int
-GII_null_poll(struct gii_source *src) {
+static int GII_null_poll(struct gii_source *src)
+{
 
-	DPRINT_MISC("input-null %p polled\n", (void*)src);
-	
+	DPRINT_MISC("input-null %p polled\n", (void *) src);
+
 	return GII_OP_DONE;
 }
 
 static int
 GII_null_init(struct gii_source *src,
-	      const char *target,
-	      const char *args,
-	      void *argptr)
+	      const char *target, const char *args, void *argptr)
 {
-	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
+	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n", args,
+		    argptr);
 
-	if(!strcmp(args, "-tick")) {
+	if (!strcmp(args, "-tick")) {
 		src->ops.poll = GII_null_poll;
 		giiSetNerveTick(src, &nerve, 100);
 	}
-	
+
 	DPRINT_MISC("input-null fully up\n");
 
 	return GGI_OK;
@@ -74,13 +73,13 @@ static struct gii_module_source *_GIIdl_null[] = {
 };
 
 
-EXPORTFUNC
-int GIIdl_null(int item, void **itemptr);
-int GIIdl_null(int item, void **itemptr) {
+EXPORTFUNC int GIIdl_null(int item, void **itemptr);
+int GIIdl_null(int item, void **itemptr)
+{
 	struct gii_module_source ***modulesptr;
-	switch(item) {
+	switch (item) {
 	case GG_DLENTRY_MODULES:
-		modulesptr = (struct gii_module_source ***)itemptr;
+		modulesptr = (struct gii_module_source ***) itemptr;
 		*modulesptr = _GIIdl_null;
 		return GGI_OK;
 	default:
