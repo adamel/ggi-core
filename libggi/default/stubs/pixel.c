@@ -33,19 +33,19 @@
 
 int GGI_stubs_drawpixel_nc(struct ggi_visual *vis, int x, int y)
 {
-	return LIBGGIPutPixelNC(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+	return _ggiPutPixelNC(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
 int GGI_stubs_drawpixel(struct ggi_visual *vis, int x, int y)
 {
-	return LIBGGIPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+	return _ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
 int GGI_stubs_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis, x, y);
 
-	return LIBGGIPutPixelNC(vis, x, y, col);
+	return _ggiPutPixelNC(vis, x, y, col);
 }
 
 int

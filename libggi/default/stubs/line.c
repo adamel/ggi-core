@@ -87,7 +87,7 @@ int GGI_stubs_drawline(struct ggi_visual *vis, int orig_x1, int orig_y1,
 
 	if (orig_dx == orig_dy) {
 		for (i=dx; i >= 0; i--) {
-			LIBGGIDrawPixelNC(vis, x1, y1);
+			_ggiDrawPixelNC(vis, x1, y1);
 			x1 += sx;
 			y1 += sy;
 		}
