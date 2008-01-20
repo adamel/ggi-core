@@ -6,6 +6,7 @@ LibGII Libraries and utilities
 .. include:: ../filter/mouse/man.txt
 .. include:: ../filter/save/man.txt
 .. include:: ../filter/tcp/man.txt
+.. include:: ../filter/tile/man.txt
 
 .. include:: ../input/directx/man.txt
 .. include:: ../input/fdselect/man.txt

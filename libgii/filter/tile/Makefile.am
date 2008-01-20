@@ -5,6 +5,6 @@ noinst_LTLIBRARIES = libtile.la
 
 libtile_la_SOURCES = filter.c
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS man.txt
 
 MAINTAINERCLEANFILES = Makefile.in
