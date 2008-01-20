@@ -158,7 +158,8 @@ static int _ggiProbeDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 
 
 /****** Open and Close a DL *********/
-int _ggiAddDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
+static int
+_ggiAddDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 	      const char *api, const char *args, void *argptr,
 	      int type)
 {
