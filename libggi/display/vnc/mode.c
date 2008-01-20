@@ -285,6 +285,7 @@ _ggi_domode(struct ggi_visual *vis)
 	vis->opdraw->drawpixel_nc	= GGI_vnc_drawpixel_nc;
 	vis->opdraw->putpixel		= GGI_vnc_putpixel;
 	vis->opdraw->putpixel_nc	= GGI_vnc_putpixel_nc;
+	vis->opdraw->getpixel_c		= GGI_vnc_getpixel_c;
 	vis->opdraw->getpixel		= GGI_vnc_getpixel;
 
 	vis->opdraw->drawline		= GGI_vnc_drawline;

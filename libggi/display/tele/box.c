@@ -74,15 +74,6 @@ int GGI_tele_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
 
 	int err;
 
-	if ((x < 0) || (y < 0)
-	  || (x >= LIBGGI_VIRTX(vis))
-	  || (y >= LIBGGI_VIRTY(vis)))
-	{
-	    	/* illegal coordinates */
-		return GGI_ENOSPACE;
-	}	/* if */
-
-
 	p = tclient_new_event(priv->client, &ev, TELE_CMD_GETBOX,
 				sizeof(TeleCmdGetPutData)-4, 1);
 	p->x = x;

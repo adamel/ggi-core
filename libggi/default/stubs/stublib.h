@@ -58,6 +58,7 @@ ggifunc_puts		GGI_stubs_puts;
 ggifunc_getcharsize	GGI_stubs_getcharsize;
 
 ggifunc_putpixel	GGI_stubs_putpixel;
+ggifunc_getpixel_c	GGI_stubs_getpixel_c;
 ggifunc_drawpixel	GGI_stubs_drawpixel;
 ggifunc_drawpixel	GGI_stubs_drawpixel_nc;
 ggifunc_drawhline	GGI_stubs_drawhline;

@@ -111,6 +111,7 @@ typedef int (ggifunc_drawpixel)(struct ggi_visual *vis,int x,int y);
 typedef int (ggifunc_putpixel_nc)(struct ggi_visual *vis,int x,int y,ggi_pixel pixel);
 typedef int (ggifunc_putpixel)(struct ggi_visual *vis,int x,int y,ggi_pixel pixel);
 typedef int (ggifunc_getpixel)(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel);
+typedef int (ggifunc_getpixel_c)(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel);
 
 typedef int (ggifunc_drawline)(struct ggi_visual *vis,int x,int y,int xe,int ye);
 
