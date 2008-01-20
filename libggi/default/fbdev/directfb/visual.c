@@ -147,7 +147,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	DPRINT("GGIopen for DirectFB started!\n");
 
-	priv = calloc(sizeof(struct directfb_priv), 1);
+	priv = calloc(1, sizeof(struct directfb_priv));
 	if (priv == NULL) return GGI_ENOMEM;
 
 	/* Get the global symbols that DirectFB drivers need
