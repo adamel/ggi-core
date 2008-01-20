@@ -65,7 +65,8 @@ int GGI_t32_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_t32_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_t32_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
 	*pixel = *PIXEL_RADDR(vis, x, y);
 

@@ -297,8 +297,8 @@ ggifunc_putpixel	GGI_X_putpixel_draw;
 
 ggifunc_putpixel	GGI_X_putpixel_nc_slave;
 
-ggifunc_getpixel	GGI_X_getpixel_slave;
-ggifunc_getpixel	GGI_X_getpixel_draw;
+ggifunc_getpixel	GGI_X_getpixel_nc_slave;
+ggifunc_getpixel	GGI_X_getpixel_nc_draw;
 
 ggifunc_drawhline	GGI_X_drawhline_slave;
 ggifunc_drawhline	GGI_X_drawhline_slave_draw;

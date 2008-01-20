@@ -183,7 +183,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdraw->drawpixel		= GGIdrawpixel;
 	vis->opdraw->putpixel_nc	= GGIputpixel_nc;
 	vis->opdraw->putpixel		= GGIputpixel;
-	vis->opdraw->getpixel		= GGIgetpixel;
+	vis->opdraw->getpixel_nc	= GGIgetpixel_nc;
 	
 	vis->opdraw->drawhline_nc = GGIdrawhline_nc;
 	vis->opdraw->drawhline	= GGIdrawhline;

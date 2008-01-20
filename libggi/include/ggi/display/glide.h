@@ -78,6 +78,7 @@ ggifunc_fillscreen	GGI_glide_fillscreen;
 ggifunc_drawpixel	GGI_glide_drawpixel;
 ggifunc_putpixel	GGI_glide_putpixel;
 ggifunc_getpixel	GGI_glide_getpixel;
+ggifunc_getpixel_nc	GGI_glide_getpixel_nc;
 
 ggifunc_drawline	GGI_glide_drawline;
 ggifunc_drawhline	GGI_glide_drawhline;

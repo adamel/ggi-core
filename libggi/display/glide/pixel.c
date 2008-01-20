@@ -67,7 +67,7 @@ GGI_glide_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel pix)
 }
 
 int
-GGI_glide_getpixel(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+GGI_glide_getpixel_nc(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 {
 	/* This is needed to handle big/little endianess */
 	switch (GLIDE_PRIV(vis)->bytes_per_pixel) {

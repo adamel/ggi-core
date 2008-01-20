@@ -45,7 +45,8 @@ int GGI_lin2_putpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin2_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_lin2_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	int shift = (3 - (x & 3)) << 1;
 

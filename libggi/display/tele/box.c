@@ -66,7 +66,7 @@ int GGI_tele_putpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 
 
 
-int GGI_tele_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
+int GGI_tele_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
 	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;

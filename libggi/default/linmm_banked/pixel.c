@@ -81,7 +81,8 @@ int GGIputpixel(struct ggi_visual *vis,int x, int y, ggi_pixel color)
 	return 0;
 }
 
-int GGIgetpixel(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int
+GGIgetpixel_nc(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */

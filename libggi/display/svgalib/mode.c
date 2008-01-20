@@ -288,7 +288,7 @@ int GGI_svga_setmode(struct ggi_visual *vis, ggi_mode *tm)
 	if (priv->ismodex) {
 		vis->opdraw->putpixel_nc	= GGI_svga_putpixel_nc;
 		vis->opdraw->putpixel		= GGI_svga_putpixel;
-		vis->opdraw->getpixel		= GGI_svga_getpixel;
+		vis->opdraw->getpixel_nc	= GGI_svga_getpixel_nc;
 		vis->opdraw->drawpixel_nc	= GGI_svga_drawpixel_nc;
 		vis->opdraw->drawpixel		= GGI_svga_drawpixel;
 		vis->opdraw->drawhline_nc	= GGI_svga_drawhline_nc;

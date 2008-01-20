@@ -239,8 +239,8 @@ __END_DECLS
 #define LIBGGIDrawPixelNC(vis,x,y)	(vis->opdraw->drawpixel_nc(vis,x,y))
 #define LIBGGIPutPixel(vis,x,y,col)	(vis->opdraw->putpixel(vis,x,y,col))
 #define LIBGGIPutPixelNC(vis,x,y,col)	(vis->opdraw->putpixel_nc(vis,x,y,col))
-#define LIBGGIGetPixel(vis,x,y,col)	(vis->opdraw->getpixel_c(vis,x,y,col))
-#define LIBGGIGetPixelNC(vis,x,y,col)	(vis->opdraw->getpixel(vis,x,y,col))
+#define LIBGGIGetPixel(vis,x,y,col)	(vis->opdraw->getpixel(vis,x,y,col))
+#define LIBGGIGetPixelNC(vis,x,y,col)	(vis->opdraw->getpixel_nc(vis,x,y,col))
 
 #define LIBGGIIdleAccel(vis)		(vis->opdisplay->idleaccel(vis))
 
@@ -341,9 +341,9 @@ __END_DECLS
 #define _ggiPutPixel(vis, x,y, col)			\
 		(vis)->opdraw->putpixel((vis),(x),(y),(col))
 #define _ggiGetPixelNC(vis, x,y, col)			\
-		(vis)->opdraw->getpixel((vis),(x),(y),(col))
+		(vis)->opdraw->getpixel_nc((vis),(x),(y),(col))
 #define _ggiGetPixel(vis, x,y, col)			\
-		(vis)->opdraw->getpixel_c((vis),(x),(y),(col))
+		(vis)->opdraw->getpixel((vis),(x),(y),(col))
 
 #define _ggiDrawLine(vis, x,y, xe,ye)			\
 		(vis)->opdraw->drawline((vis),(x),(y),(xe),(ye))

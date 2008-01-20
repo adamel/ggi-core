@@ -37,12 +37,14 @@ ggifunc_drawpixel_nc	GGI_lin4_drawpixel_nc;
 ggifunc_drawpixel	GGI_lin4_drawpixel;
 ggifunc_putpixel_nc	GGI_lin4_putpixel_nc;
 ggifunc_putpixel	GGI_lin4_putpixel;
+ggifunc_getpixel_nc	GGI_lin4_getpixel_nc;
 ggifunc_getpixel	GGI_lin4_getpixel;
 
 ggifunc_drawpixel_nc	GGI_lin4_drawpixel_nca;
 ggifunc_drawpixel	GGI_lin4_drawpixela;
 ggifunc_putpixel_nc	GGI_lin4_putpixel_nca;
 ggifunc_putpixel	GGI_lin4_putpixela;
+ggifunc_getpixel_nc	GGI_lin4_getpixel_nca;
 ggifunc_getpixel	GGI_lin4_getpixela;
 
 ggifunc_drawhline_nc	GGI_lin4_drawhline_nc;

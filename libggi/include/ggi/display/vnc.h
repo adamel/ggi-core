@@ -181,8 +181,8 @@ ggifunc_drawpixel	GGI_vnc_drawpixel;
 ggifunc_drawpixel	GGI_vnc_drawpixel_nc;
 ggifunc_putpixel	GGI_vnc_putpixel;
 ggifunc_putpixel	GGI_vnc_putpixel_nc;
-ggifunc_getpixel_c	GGI_vnc_getpixel_c;
 ggifunc_getpixel	GGI_vnc_getpixel;
+ggifunc_getpixel_nc	GGI_vnc_getpixel_nc;
 
 /* line */
 ggifunc_drawline	GGI_vnc_drawline;

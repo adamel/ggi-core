@@ -66,7 +66,8 @@ int GGI_svga_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_svga_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_svga_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
 	*pixel = 
 		vga_getpixel(x, y+vis->r_frame_num * LIBGGI_VIRTY(vis));

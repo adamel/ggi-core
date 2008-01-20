@@ -90,7 +90,8 @@ int GGI_lin1r_putpixela(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin1r_getpixela(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_lin1r_getpixel_nca(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	PREPARE_FB(vis);
 

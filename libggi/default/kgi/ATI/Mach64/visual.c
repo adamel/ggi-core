@@ -65,6 +65,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/*vis->opdraw->drawpixel	  = _ggi_default_drawpixel;*/
 	/*vis->opdraw->putpixel_nc  = _ggi_default_putpixel_nc;*/
 	/*vis->opdraw->putpixel	  = _ggi_default_putpixel;*/
+	/*vis->opdraw->getpixel_nc  = _ggi_default_getpixel_nc;*/
 	/*vis->opdraw->getpixel	  = _ggi_default_getpixel;*/
 
 	vis->opdraw->drawhline_nc = GGI_kgi_mach64_drawhline;

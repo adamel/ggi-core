@@ -66,7 +66,8 @@ int GGI_lin16_putpixel(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin16_getpixel(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int
+GGI_lin16_getpixel_nc(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	*pixel=*(((uint16_t *)LIBGGI_CURREAD(vis))+y*LIBGGI_FB_R_STRIDE(vis)/2+x);
 

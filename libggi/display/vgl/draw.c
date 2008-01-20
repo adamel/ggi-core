@@ -156,7 +156,7 @@ GGI_vgl_setpalvec(struct ggi_visual *vis, int start, int len, const ggi_color *c
 	return 0;
 }
 
-int GGI_vgl_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
+int GGI_vgl_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
 
 	*col = (ggi_pixel)VGLGetXY(VGLDisplay, x, y);

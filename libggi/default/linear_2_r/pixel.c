@@ -102,7 +102,8 @@ int GGI_lin2r_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin2r_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_lin2r_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	int xs;
 

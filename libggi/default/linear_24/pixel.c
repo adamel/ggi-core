@@ -90,7 +90,8 @@ int GGI_lin24_putpixel(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin24_getpixel(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int
+GGI_lin24_getpixel_nc(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	uint8_t *adr;
 

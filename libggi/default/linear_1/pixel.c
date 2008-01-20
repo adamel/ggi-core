@@ -85,7 +85,8 @@ int GGI_lin1_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin1_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int
+GGI_lin1_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	*pixel = !! (*PIXEL_RADDR(vis,x,y) & (0x80 >> (x & 7)));
 

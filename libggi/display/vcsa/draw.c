@@ -182,7 +182,7 @@ int GGI_vcsa_gethline(struct ggi_visual *vis, int x, int y, int w, void *buf)
 /* ---------------------------------------------------------------------- */
 
 
-int GGI_vcsa_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *p)
+int GGI_vcsa_getpixel_nc(struct ggi_visual *vis, int x, int y, ggi_pixel *p)
 {
 	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 

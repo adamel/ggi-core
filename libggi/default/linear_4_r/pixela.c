@@ -122,7 +122,8 @@ int GGI_lin4r_putpixela(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin4r_getpixela(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int
+GGI_lin4r_getpixel_nca(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	uint8_t pel;
 	

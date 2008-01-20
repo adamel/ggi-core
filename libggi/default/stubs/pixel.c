@@ -48,7 +48,8 @@ int GGI_stubs_putpixel(struct ggi_visual *vis, int x, int y, ggi_pixel col)
 	return LIBGGIPutPixelNC(vis, x, y, col);
 }
 
-int GGI_stubs_getpixel_c(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
+int
+GGI_stubs_getpixel(struct ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
 	if (y < 0 || y >= LIBGGI_VIRTY(vis))
 		return 0;

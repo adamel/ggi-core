@@ -73,7 +73,8 @@ int GGI_lin32_putpixel(struct ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGI_lin32_getpixel(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int
+GGI_lin32_getpixel_nc(struct ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	*pixel = *((uint32_t *) ((uint8_t *)LIBGGI_CURREAD(vis)
 	   + y*LIBGGI_FB_R_STRIDE(vis)+x*sizeof(uint32_t)));

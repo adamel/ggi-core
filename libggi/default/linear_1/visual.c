@@ -55,13 +55,13 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 		vis->opdraw->putpixel		= GGI_lin1_putpixela;
 		vis->opdraw->drawpixel_nc	= GGI_lin1_drawpixel_nca;
 		vis->opdraw->drawpixel		= GGI_lin1_drawpixela;
-		vis->opdraw->getpixel		= GGI_lin1_getpixela;
+		vis->opdraw->getpixel_nc	= GGI_lin1_getpixel_nca;
 	} else {
 		vis->opdraw->putpixel_nc	= GGI_lin1_putpixel_nc;
 		vis->opdraw->putpixel		= GGI_lin1_putpixel;
 		vis->opdraw->drawpixel_nc	= GGI_lin1_drawpixel_nc;
 		vis->opdraw->drawpixel		= GGI_lin1_drawpixel;
-		vis->opdraw->getpixel		= GGI_lin1_getpixel;
+		vis->opdraw->getpixel_nc	= GGI_lin1_getpixel_nc;
 	}
 
 	vis->opdraw->drawhline		= GGI_lin1_drawhline;
