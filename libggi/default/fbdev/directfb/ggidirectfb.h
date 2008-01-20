@@ -160,6 +160,7 @@ struct fbdev_directfb_global {
 };
 
 struct directfb_priv {
+  struct gg_instance *module_directfb;
   struct fbdev_directfb_global	globals;
 
   DFBConfig			dfbconfig;
@@ -178,7 +179,6 @@ struct directfb_priv {
   ggi_pixel	oldfg;
   ggi_pixel	oldbg;
   CoreSurface	*oldsource;
-
 };
 
 /* Update GC components if needed */
