@@ -108,6 +108,7 @@ typedef struct {
 	struct fb_fix_screeninfo orig_fix;
 
 	/* VT switching and inputs */
+	struct gg_instance *module_vtswitch;
 	int dohalt;
 	int autoswitch;
 	int switchpending;
