@@ -137,7 +137,7 @@ static int do_setmode(struct ggi_visual *vis)
 
 	_ggiZapMode(vis, 0);
 	for (id=1; GGI_lcd823_getapi(vis, id, libname, libargs) == 0; id++) {
-		if (_ggiOpenDL(vis, _ggiGetConfigHandle(), libname, libargs, NULL) != 0) {
+		if (_ggiOpenDL(vis, libggi->config, libname, libargs, NULL) != 0) {
 			fprintf(stderr,"display-lcd823: Error opening the "
 				"%s (%s) library.\n", libname, libargs);
 			return GGI_EFATAL;

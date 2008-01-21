@@ -96,9 +96,6 @@ GGIAPIFUNC int _ggiOpenDL(struct ggi_visual *vis,
 void _ggiExitDL(struct ggi_visual *vis, ggi_dlhandle_l * lib);
 void _ggiZapDL(struct ggi_visual *vis, ggi_dlhandle_l ** lib);
 
-/* init.c */
-GGIAPIFUNC struct gg_config * _ggiGetConfigHandle(void);
-
 /* internal.c */
 GGIAPIFUNC int _ggi_countbits(uint32_t val);
 GGIAPIFUNC int _ggi_mask2shift(uint32_t mask);

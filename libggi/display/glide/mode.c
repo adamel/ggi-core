@@ -480,7 +480,7 @@ int GGI_glide_setmode(struct ggi_visual *vis, ggi_mode *mode)
 	for (id = 1; GGI_glide_getapi(vis, id, libname, libargs) == 0; id++) {
 		int err;
 
-		err = _ggiOpenDL(vis, _ggiGetConfigHandle(), libname, libargs, NULL);
+		err = _ggiOpenDL(vis, libggi->config, libname, libargs, NULL);
 		if (err) {
 			fprintf(stderr, "display-glide: Error opening the "
 				"%s (%s) library\n", libname, libargs);

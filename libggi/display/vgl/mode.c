@@ -232,7 +232,7 @@ int GGI_vgl_setmode(struct ggi_visual *vis, ggi_mode *tm)
 	_ggiZapMode(vis, 0);
 
 	for(id = 1; 0 == GGI_vgl_getapi(vis, id, sugname, args); id++) {
-		if (_ggiOpenDL(vis, _ggiGetConfigHandle(), sugname, args, NULL)) {
+		if (_ggiOpenDL(vis, libggi->config, sugname, args, NULL)) {
 			fprintf(stderr,"display-vgl: Can't open the %s (%s) library.\n",
 				sugname, args);
 			return GGI_EFATAL;

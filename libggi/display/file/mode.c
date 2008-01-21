@@ -306,8 +306,7 @@ static int _ggi_domode(struct ggi_visual *vis)
 	DPRINT("_ggi_domode: got mmap\n");
 
 	for(i=1; GGI_file_getapi(vis, i, name, args) == 0; i++) {
-		err = _ggiOpenDL(vis, _ggiGetConfigHandle(),
-				name, args, NULL);
+		err = _ggiOpenDL(vis, libggi->config, name, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-file: Can't open the "
 				"%s (%s) library.\n", name, args);

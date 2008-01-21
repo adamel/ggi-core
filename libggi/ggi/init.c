@@ -102,18 +102,6 @@ void _ggiExitBuiltins(void);
 
 
 /* 
- * Returns the handle of the config file
- */
-
-
-struct gg_config*
-_ggiGetConfigHandle(void)
-{
-	return ggi.config;
-}
-
-
-/* 
  * Returns the directory where global config files are kept
  */
 
