@@ -611,7 +611,7 @@ int GALLOC_Fbdev_Set(ggi_visual *vis, ggiGA_resource_list request,
     switch(current->res_type) {
     case GA_RT_SPRITE_CURSOR:
       newfeat.tcursor_count--;
-      LIB_ASSERT(GT_SCHEME(vis->mode->graphtype) == GT_TEXT);
+      LIB_ASSERT(GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT);
       LIB_ASSERT(newfeat.tcursor_count >= 0);
       break;
     case GA_RT_MISC_RAYPOS:
