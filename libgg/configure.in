@@ -323,7 +323,11 @@ AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	popen pclose	\
 	)
 
-AC_REPLACE_FUNCS(strtoul getopt gai_strerror)
+AC_REPLACE_FUNCS(strtoul getopt)
+
+save_LIBS=$LIBS
+AC_SEARCH_LIBS(gai_strerror, socket, [], [AC_LIBOBJ(gai_strerror)])
+LIBS=$save_LIBS
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -560,7 +564,7 @@ else
 	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
 fi
 
-if test "x$ac_cv_func_gai_strerror" != "xyes"; then
+if test "x$ac_cv_search_gai_strerror" = "xno"; then
 	AC_SUBST(REPLACE_GAI_STRERROR, ["#define _GG_REPLACE_GAI_STRERROR"])
 	echo _gg_gai_strerror >> gg/EXPSYMS
 	gg_link_with_replace=yes
