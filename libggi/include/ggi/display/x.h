@@ -63,8 +63,8 @@
 #define GGI_X_USE_VIDMODE	(1 << GGI_X_VIDMODE)
 
 /* See visual.c for values */
-const char *ggi_x_extensions_name[GGI_X_HELPER_COUNT];
-const char *ggi_x_helper_name[GGI_X_HELPER_COUNT];
+extern const char *ggi_x_extensions_name[GGI_X_HELPER_COUNT];
+extern const char *ggi_x_helper_name[GGI_X_HELPER_COUNT];
 
 /* These may later be moved into an improved modelist.inc to allow
  * targets that have more then one option for getting modelists
