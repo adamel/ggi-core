@@ -650,6 +650,29 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			exit(0);
 		return 0;
 
+	case WM_RENDERFORMAT:
+	case WM_RENDERALLFORMATS:
+		{
+			struct ggi_directx_cmddata_render_cb format;
+			format.format = wParam;
+
+			ggBroadcast(vis->instance.channel,
+				GGI_DIRECTX_RENDERCLIPBOARD, &format);
+			return 0;
+		}
+
+	case WM_DESTROYCLIPBOARD:
+		ggBroadcast(vis->instance.channel,
+			GGI_DIRECTX_DESTROYCLIPBOARD, NULL);
+		return 0;
+
+#if 0 /* WM_CLIPBOARDUPDATE is >= Vista :-( */
+	case WM_CLIPBOARDUPDATE:
+		ggBroadcast(vis->instance.channel,
+			GGI_DIRECTX_CLIPBOARDUPDATE, NULL);
+		return 0;
+#endif
+
 	case WM_SETTINGCHANGE:
 		GGI_directx_Lock(priv->cs);
 		if (priv->settings_changed) {
