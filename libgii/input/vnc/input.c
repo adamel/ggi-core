@@ -694,6 +694,24 @@ GII_vnc_inject(void *arg, void *ctx,
 }
 
 static int
+GII_vnc_controller(void *arg, uint32_t ctl, void *data)
+{
+	struct gii_source *src = arg;
+
+	switch (ctl) {
+	case GII_VNC_INJECT_EVENT:
+		{
+			gii_event *ev = data;
+			ev->any.origin = src->origin;
+			giiPostEvent(src, ev);
+		}
+		break;
+	}
+
+	return GGI_OK;
+}
+
+static int
 GII_vnc_poll(struct gii_source *src)
 {
 	vnc_priv *priv = VNC_PRIV(src);
@@ -809,6 +827,8 @@ GII_vnc_init(struct gii_source *src,
 
 	src->ops.poll  = GII_vnc_poll;
 	src->ops.close = GII_vnc_close;
+
+	ggSetController(src->instance.channel, GII_vnc_controller);
 
 	if (priv->sfd != -1)
 		giiSetNerveReadFD(src, &priv->server_nerve, priv->sfd);

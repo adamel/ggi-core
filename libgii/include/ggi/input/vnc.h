@@ -63,4 +63,6 @@ typedef struct {
 	void *gii_ctx;
 } gii_vnc_arg;
 
+#define GII_VNC_INJECT_EVENT         (0x01 | GII_CMDFLAG_PRIVATE)
+
 #endif /* _GGI_INPUT_VNC_H */
