@@ -45,6 +45,9 @@
 #ifdef HAVE_WS2TCPIP_H
 # include <ws2tcpip.h>
 #endif
+#ifdef HAVE_WSPIAPI_H
+# include <wspiapi.h>
+#endif
 #endif
 
 #include <sys/types.h>
