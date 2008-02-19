@@ -301,15 +301,26 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 
 				DPRINT_EVENTS("Received kEventClassWindow::kEventWindowBoundsChanging\n");
 
-				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
-					NULL, sizeof(WindowRef), NULL, &resize.window);
+				GetEventParameter(event,
+					kEventParamDirectObject, typeWindowRef,
+					NULL, sizeof(WindowRef), NULL,
+					&resize.window);
 
-				GetEventParameter(event, kEventParamOriginalBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &resize.origRect);
-				GetEventParameter(event, kEventParamPreviousBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &resize.prevRect);
-				GetEventParameter(event, kEventParamCurrentBounds, typeQDRectangle,
-					NULL, sizeof(Rect), NULL, &resize.curRect);
+				GetEventParameter(event,
+					kEventParamOriginalBounds,
+					typeQDRectangle,
+					NULL, sizeof(Rect), NULL,
+					&resize.origRect);
+				GetEventParameter(event,
+					kEventParamPreviousBounds,
+					typeQDRectangle,
+					NULL, sizeof(Rect), NULL,
+					&resize.prevRect);
+				GetEventParameter(event,
+					kEventParamCurrentBounds,
+					typeQDRectangle,
+					NULL, sizeof(Rect), NULL,
+					&resize.curRect);
 
 				ggBroadcast(src->instance.channel,
 				    GII_CMDCODE_RESIZE, &resize);
