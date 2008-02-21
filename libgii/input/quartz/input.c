@@ -90,7 +90,16 @@ static int _gii_quartz_controller(void *arg, uint32_t ctl, void *data)
 	}
 
 	if (ctl == GII_CMDCODE_RESIZE) {
+		gii_event *ev_ = data;
+		gii_event ev;
+
 		DPRINT_MISC("received resize event\n");
+		giiEventBlank(&ev, sizeof(gii_cmd_event));
+		memcpy(ev.cmd.data, ev_->cmd.data, sizeof(ev.cmd.data));
+		ev.any.size = ev_->any.size;
+		ev.any.type = ev_->any.type;
+		ev.cmd.code = ev_->cmd.code;
+		giiPostEvent(src, &ev);
 	}
 
 	if (ctl == GII_CMDCODE_INJECT_EVENT) {
