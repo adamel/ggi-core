@@ -294,10 +294,13 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 			} while (0);
 			break;
 
-		case kEventWindowBoundsChanging:
 		case kEventWindowBoundsChanged:
+			DPRINT_EVENTS("Reveived kEventClassWindow: kEventWindowBoundsChanged\n");
+		case kEventWindowBoundsChanging:
 			do {
 				struct gii_cmddata_resize resize;
+				int old_xsize, old_ysize;
+				int new_xsize, new_ysize;
 
 				DPRINT_EVENTS("Received kEventClassWindow::kEventWindowBoundsChanging\n");
 
@@ -322,6 +325,20 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 					NULL, sizeof(Rect), NULL,
 					&resize.curRect);
 
+				old_xsize = resize.prevRect.right - resize.prevRect.left;
+				old_ysize = resize.prevRect.bottom - resize.prevRect.top;
+				new_xsize = resize.curRect.right - resize.curRect.left;
+				new_ysize = resize.curRect.bottom - resize.curRect.top;
+
+				if ((old_xsize == new_xsize)
+				  && (old_ysize == new_ysize))
+				{
+					/* Window is moving, not resizing. */
+					DPRINT_EVENTS("window is moving\n");
+					break;
+				}
+
+				/* Window actually resized. */
 				ggBroadcast(src->instance.channel,
 				    GII_CMDCODE_RESIZE, &resize);
 			} while (0);
