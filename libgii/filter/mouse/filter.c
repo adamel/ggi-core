@@ -101,7 +101,7 @@ struct mapping_entry {
 };
 
 struct fmouse_priv {
-	GG_SIMPLEQ_HEAD(, mapping_entry) fmouse;
+	GG_SIMPLEQ_HEAD(_fmouse_dummy, mapping_entry) fmouse;
 	uint32_t modifiers;
 };
 
