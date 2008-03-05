@@ -18,6 +18,7 @@
 
 #include "config.h"
 #include <ggi/ggi.h>
+#include <ggi/internal/gg_replace.h>
 #include <ggi/errors.h>
 #include <time.h>
 
