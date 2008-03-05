@@ -11,7 +11,7 @@ MAINTAINERCLEANFILES = Makefile.in
 
 LIBGII = ${top_builddir}/gii/libgii.la
 
-LDADD = ${LIBGII} ${GGDLLIBS}
+LDADD = ${LIBGII} -lgg
 
 init_static_LDFLAGS = -static
 init_static_SOURCES = init.c
