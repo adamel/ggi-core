@@ -196,7 +196,7 @@ struct ggi_visual {
 	unsigned int       version;
 	void		  *mutex;	/* Lock when changing.. */
 	GG_SLIST_ENTRY(ggi_visual) vislist;	/* Single visual list */
-	GG_LIST_HEAD(, ggi_helper) helpers;
+	GG_LIST_HEAD(_ggi_visual_dummy, ggi_helper) helpers;
 
 	uint32_t	flags;		/* Flags */
 	
