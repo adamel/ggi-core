@@ -47,6 +47,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/gg-queue.h>
+#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gg_debug.h>
 
 #define GG_ENTRY_MODULE  0
