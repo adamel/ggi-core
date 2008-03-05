@@ -32,6 +32,10 @@
 #define WANT_CHECKAUTOBPP
 #endif
 
+#ifndef INT16_MAX
+#define INT16_MAX 0x7fff /* wild guess */
+#endif
+
 #ifdef WANT_CHECKONEBPP
 static int _GGIcheckonebpp(struct ggi_visual * vis, ggi_mode * tm,
 			   ggi_modelistmode * gm)
