@@ -39,7 +39,7 @@
 struct gg_api_state {
 	int initcount;
 	int stemcount;
-	GG_LIST_HEAD(, gg_module) modules;
+	GG_LIST_HEAD(_gg_module_dummy, gg_module) modules;
 	GG_LIST_ENTRY(gg_api) _others;
 };
 
