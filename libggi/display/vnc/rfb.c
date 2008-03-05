@@ -66,6 +66,7 @@
 #include <errno.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include <ggi/display/vnc.h>
 #include <ggi/input/vnc.h>
 #include <ggi/internal/ggi_debug.h>
