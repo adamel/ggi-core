@@ -17,6 +17,7 @@
 
 #include "config.h"
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include <ggi/gg-api.h>
 #include <ggi/gii.h>
 #include <ggi/gii-keyboard.h>
