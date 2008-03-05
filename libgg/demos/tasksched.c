@@ -20,6 +20,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <ggi/internal/gg_replace.h>
+
 #define HAVE_NON_GG_SLEEP
 
 /* #define HAVE_NON_GG_SLEEP to let the program run a bit after exiting

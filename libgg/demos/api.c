@@ -1,3 +1,4 @@
+#include "config.h"
 #include <ggi/gg.h>
 #include <ggi/gg-api.h>
 
