@@ -310,22 +310,6 @@ int GGI_memory_checkmode(struct ggi_visual *vis, ggi_mode *mode)
 
 	mode->graphtype = _GGIhandle_gtauto(mode->graphtype);
 
-	/* do some checks */
-	if (GT_SIZE(mode->graphtype) < 8) {
-	
-		int align = 8 / GT_SIZE(mode->graphtype);
-
-		if (mode->visible.x % align != 0) {
-			mode->visible.x += align-(mode->visible.x % align);
-			err = -1;
-		}
-		
-		if (mode->virt.x % align != 0) {
-			mode->virt.x += align-(mode->virt.x % align);
-			err = -1;
-		}
-	}
-
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
 		err = -1;
