@@ -181,18 +181,6 @@ int GGI_ipc_setmode(struct ggi_visual *vis, ggi_mode *mode)
 	if (err)
 		return err;
 
-#if 0
-	if (priv->inputbuffer) {
-		priv->inputbuffer->visx = mode->visible.x;
-		priv->inputbuffer->visy = mode->visible.y;
-		priv->inputbuffer->virtx = mode->virt.x;
-		priv->inputbuffer->virty = mode->virt.y;
-		priv->inputbuffer->frames = mode->frames;
-		priv->inputbuffer->type = mode->graphtype;
-		priv->inputbuffer->visframe = 0;
-	}
-#endif
-
 	ggiIndicateChange(vis->instance.stem, GGI_CHG_APILIST);
 	DPRINT("GGIsetmode: change indicated\n",err);
 
