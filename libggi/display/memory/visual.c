@@ -102,7 +102,6 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->inp = NULL;
 	priv->memtype = MT_MALLOC;	/* Default to mallocing. */
 	priv->inputbuffer = NULL;	/* Default to no input */
-	priv->inputoffset = 0;		/* Setup offset. */
 
 	if (args) {
 		args = ggParseOptions(args, options, NUM_OPTS);

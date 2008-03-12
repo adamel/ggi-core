@@ -95,7 +95,6 @@ typedef struct {
 	enum memtype   	memtype;
 	void	       *memptr;
 	inpbuffer      *inputbuffer;
-	int		inputoffset;
 	ggi_pixel	r_mask, g_mask, b_mask, a_mask;
 	uint32_t	pixfmt_flags;
 	int		fstride;
