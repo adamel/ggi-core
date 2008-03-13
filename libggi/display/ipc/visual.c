@@ -55,7 +55,7 @@ static const gg_option optlist[] =
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
-static int GGI_ipc_flush(struct ggi_visual *vis,
+int GGI_ipc_flush(struct ggi_visual *vis,
 			int x, int y, int w, int h, int tryflag)
 {
 	char buffer[32];
