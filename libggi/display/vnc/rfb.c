@@ -1777,7 +1777,7 @@ vnc_client_version(ggi_vnc_client *client)
 		DPRINT("Invalid protocol version requested\n");
 		return -1;
 	}
-	sprintf(str, "RFB %03u.%03u\n", major, minor);
+	snprintf(str, sizeof(str), "RFB %03u.%03u\n", major, minor);
 	if (strcmp(str, (char *)client->buf)) {
 		DPRINT("Invalid protocol version requested\n");
 		return -1;

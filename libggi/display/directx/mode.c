@@ -117,7 +117,8 @@ GGI_directx_getapi(struct ggi_visual * vis, int num, char *apiname, char *argume
 		strcpy(apiname, "generic-color");
 		return 0;
 	case 3:
-		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_GT(vis)));
+		snprintf(apiname, GGI_MAX_APILEN,
+			"generic-linear-%d", GT_SIZE(LIBGGI_GT(vis)));
 		return 0;
 	}
 

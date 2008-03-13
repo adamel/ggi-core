@@ -74,11 +74,13 @@ int GGI_lcd823_getapi(struct ggi_visual *vis, int num, char *apiname, char *argu
 
 	case 3:
 		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
-			sprintf(apiname, "generic-text-%d", size);
+			snprintf(apiname, GGI_MAX_APILEN,
+				"generic-text-%d", size);
 			return 0;
 		}
 
-		sprintf(apiname, "generic-linear-%d", size);
+		snprintf(apiname, GGI_MAX_APILEN,
+			"generic-linear-%d", size);
 		return 0;
 	}
 

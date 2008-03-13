@@ -199,7 +199,7 @@ int GGI_memory_getapi(struct ggi_visual *vis,int num,
 			return 0;
 		}
 		if (MEMORY_PRIV(vis)->layout == blPixelPlanarBuffer) {
-			sprintf(apiname, "generic-planar");
+			snprintf(apiname, GGI_MAX_APILEN, "generic-planar");
 			return 0;
 		}
 		snprintf(apiname, GGI_MAX_APILEN, "generic-linear-%u%s", 

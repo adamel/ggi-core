@@ -51,7 +51,7 @@ int GGI_aa_getapi(struct ggi_visual *vis,int num, char *apiname ,char *arguments
 			if (LIBGGI_GT(vis) != GT_8BIT)
 				return GGI_ENOMATCH;
 
-			sprintf(apiname, "generic-linear-8");
+			snprintf(apiname, GGI_MAX_APILEN, "generic-linear-8");
 			return 0;
 	}
 	return GGI_ENOMATCH;

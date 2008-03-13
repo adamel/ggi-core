@@ -98,7 +98,7 @@ kgi_error_t kgiInit(kgi_context_t *ctx, const char *client,
 	close(ctx->mapper.fd);
 
 	ctx->mapper.graphic = get_unit.result.unit - 1;
-	sprintf(fname, "/dev/graphic%i", get_unit.result.unit);
+	snprintf(fname, sizeof(fopt), "/dev/graphic%i", get_unit.result.unit);
 	ctx->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
 	if (ctx->mapper.fd < 0) {
 		perror("failed to open /dev/graphicX");
