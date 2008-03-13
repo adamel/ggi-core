@@ -144,7 +144,7 @@ static int GGI_svga_make_modeline(ggi_mode *tm)
 
 	/* Form a SVGAlib mode number */
 
-	snprintf(modestr, 64, "G%dx%dx%s",
+	snprintf(modestr, sizeof(modestr), "G%dx%dx%s",
 		tm->visible.x, tm->visible.y, colors);
 	DPRINT("SVGAlib trying modeline=%s.\n", modestr);
 
