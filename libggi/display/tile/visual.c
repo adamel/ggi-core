@@ -510,6 +510,7 @@ static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 	while (!tile_EMPTY(priv)) {
 		elm = tile_FIRST(priv);
 		tile_REMOVE(priv, elm);
+		ggiClose(elm->vis);
 		ggDelStem(elm->vis);
 		free(elm);		
 	}
