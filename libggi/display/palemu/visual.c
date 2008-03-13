@@ -83,6 +83,7 @@ static int GGIclose_palemu(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 			ggDetach(api, priv->parent);
 		}
 		ggDelStem(priv->parent);
+		priv->parent = NULL;
 	}
 
 	ggLockDestroy(priv->flush_lock);
