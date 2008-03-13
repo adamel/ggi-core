@@ -198,8 +198,12 @@ void parse_file(char *name)
 	}
 }
 
-#define ggiPrintf(vis,x,y,args...) \
-	do { char buffer[1024]; sprintf(buffer,args); ggiPuts(vis,x,y,buffer); } while(0)
+#define ggiPrintf(vis, x, y, ...)				\
+	do {							\
+		char buffer[1024];				\
+		snprintf(buffer, sizeof(buffer), __VA_ARGS__);	\
+		ggiPuts(vis, x, y, buffer);			\
+	} while(0)
 
 enum movemode { MM_MOVE = 0x000000,
 	MM_RESIZE = 0x010000,
