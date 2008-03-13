@@ -830,7 +830,7 @@ int tserver_exit(TeleServer *s)
 	if (! s->inet) {
 		char filename[200];
 
-		snprintf(filename, 200, "%s%d",
+		snprintf(filename, sizeof(filename), "%s%d",
 			TELE_FIFO_BASE, s->display);
 
 		unlink(filename);
