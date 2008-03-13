@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Display-file: ppm writer
+   Display-file: yuv writer
 
    Copyright (C) 2007 Andreas Beck [becka-ggi@bedatec.de]
 
