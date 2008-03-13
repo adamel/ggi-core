@@ -624,7 +624,8 @@ static const char *ftok(const char *pathname, int id)
 {
 	static char object[MAX_PATH+50];
 	char *ptr;
-	sprintf(object, "ggi-display-memory-shm:%s:%d", pathname, id);
+	snprintf(object, sizeof(object),
+		"ggi-display-memory-shm:%s:%d", pathname, id);
 	ptr = object;
 	while((ptr = strchr(ptr, '\\')) != NULL)
 		*ptr++ = '/';

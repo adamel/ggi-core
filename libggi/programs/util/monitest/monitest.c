@@ -503,7 +503,8 @@ static int changeresmenu(void)
 			if (ggiSetMode(vis, &suggmode) != 0) {
 				fprintf(stderr, "Set may not fail!!\n");
 			} else {
-				sprintf(bottom, "mode set succeeded");
+				snprintf(bottom, sizeof(bottom),
+					"mode set succeeded");
 			}
 			/*sleep(1); */
 			/*ggiFlush(vis); */
