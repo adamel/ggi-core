@@ -387,11 +387,8 @@ GGI_vnc_setmode(struct ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (desktop_size) {
-		ggi_rect visible;
 		ggi_rect virt;
 
-		visible.tl.x = visible.tl.y = 0;
-		visible.br = mode->visible;
 		virt.tl.x = virt.tl.y = 0;
 		virt.br = mode->virt;
 
