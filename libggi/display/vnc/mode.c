@@ -373,12 +373,6 @@ GGI_vnc_setmode(struct ggi_visual *vis, ggi_mode *mode)
 				continue;
 			}
 
-			if (client->desktop_size & DESKSIZE_PENDING) {
-				/* fix it later */
-				client->desktop_size |= DESKSIZE_PIXFMT_SEND;
-				continue;
-			}
-
 			/* inform client of size change, later */
 			/* but update any client visual right away */
 			client->desktop_size |= DESKSIZE_SEND;
