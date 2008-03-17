@@ -67,7 +67,6 @@ typedef struct ggi_vnc_client_t {
 	ggi_vnc_buf wbuf;
 	int write_pending;
 	ggi_vnc_client_action *action;
-	uint16_t encoding_count;
 	ggi_vnc_encode *encode;
 
 	int copy_rect;
