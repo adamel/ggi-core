@@ -131,6 +131,7 @@ typedef struct {
 	int desktop_size;
 	int gii;
 	int desktop_name;
+	int wmvi;
 
 	char title[80];
 
