@@ -64,8 +64,10 @@ do_drawhline(struct ggi_visual *vis, int x, int y, int w)
 		*adr++ = color;
     
 	/* Draw `back` pixels if necessary */
-	mask = ~(0xff << (j & 7));
-	*adr = (*adr & ~mask) | (color & mask);
+	if (j + 8) {
+		mask = ~(0xff << (j & 7));
+		*adr = (*adr & ~mask) | (color & mask);
+	}
 }
 
 int
