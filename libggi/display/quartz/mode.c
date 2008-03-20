@@ -495,6 +495,7 @@ int GGI_quartz_checkmode(struct ggi_visual *vis, ggi_mode *mode)
 
 	priv = QUARTZ_PRIV(vis);
 
+	LIB_ASSERT(mode != NULL, "invalid mode\n");
 	if (priv->fullscreen) {
 		err = GGI_quartz_checkmode_fullscreen(vis, mode);
 	} else {
