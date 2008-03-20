@@ -60,11 +60,11 @@ do_drawhline(struct ggi_visual *vis, int x, int y, int w)
 		++adr;
 	}
 	
-	while ((j -= 8) > 0)
+	while ((j -= 8) >= 0)
 		*adr++ = color;
     
 	/* Draw `back` pixels if necessary */
-	if (j) {
+	if (j + 8) {
 		mask = ~(0xff << (j & 7));
 		*adr = (*adr & ~mask) | (color & mask);
 	}
