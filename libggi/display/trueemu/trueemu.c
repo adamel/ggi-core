@@ -965,7 +965,7 @@ int _ggi_trueemu_NewMode(struct ggi_visual *vis)
 
 	UPDATE_MOD(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
-	return ggiFlush(vis);
+	return _ggiFlush(vis);
 }
 
 static void cycle_dither(struct ggi_visual *vis)
