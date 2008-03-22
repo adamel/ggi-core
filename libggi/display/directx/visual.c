@@ -64,7 +64,7 @@ GGI_directx_setflags(struct ggi_visual *vis, uint32_t flags)
 	directx_priv *priv = GGIDIRECTX_PRIV(vis);
 
 	if ((LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC) && !(flags & GGIFLAG_ASYNC))
-		ggiFlush(vis->instance.stem);
+		_ggiFlush(vis);
 	/* Clear out unknown flags */
 	LIBGGI_FLAGS(vis) = flags & GGIFLAG_ASYNC;
 
