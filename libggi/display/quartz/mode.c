@@ -602,7 +602,6 @@ static int GGI_quartz_setmode_windowed(struct ggi_visual *vis, ggi_mode *mode)
 	if (priv->theWindow != NULL) {
 		/* Happens when we re-set the mode */
 		DPRINT_MODE("Re-Set the window\n");
-		//HideWindow(priv->theWindow);
 		ChangeWindowAttributes(priv->theWindow,
 			~priv->windowAttrs, priv->windowAttrs);
 		SizeWindow(priv->theWindow, mode->visible.x, mode->visible.y, 1);
