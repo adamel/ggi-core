@@ -132,7 +132,9 @@ static void _ggi_xshm_free_ximage(struct ggi_visual *vis)
 	if (myshminfo == NULL) return;
 
 	if (priv->slave) {
+		struct gg_stem *stem = priv->slave->instance.stem;
 		ggiClose(priv->slave->instance.stem);
+		ggDelStem(stem);
 	}
 	priv->slave = NULL;
 
