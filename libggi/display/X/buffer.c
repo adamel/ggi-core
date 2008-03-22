@@ -57,7 +57,7 @@ int GGI_X_db_release(struct ggi_resource *res) {
 		if (LIBGGI_FLAGS(vis) & GGIFLAG_TIDYBUF) {
 			if (GGIX_PRIV(vis)->opmansync) MANSYNC_start(vis);
 		} else {
-			ggiFlush(vis->instance.stem);
+			_ggiFlush(vis);
 		}
 	}
 	res->curactype = 0;
@@ -142,7 +142,7 @@ int GGI_X_setwriteframe_slave(struct ggi_visual *vis, int num) {
 			vis->w_frame = db;
 		}
 	} else {
-	  	ggiFlush(vis->instance.stem);
+	  	_ggiFlush(vis);
 		vis->w_frame_num = num;
 		vis->w_frame = db;
 	}
