@@ -499,7 +499,7 @@ int GGI_X_setmode(struct ggi_visual * vis, ggi_mode * tm)
 
 	GGI_X_LOCK_XLIB(vis);
 
-	vi = (priv->vilist + viidx)->vi;
+	vi = priv->vilist[viidx].vi;
 
 	_ggi_x_build_pixfmt(vis, tm, vi);	/* Fill in ggi_pixelformat */
 
