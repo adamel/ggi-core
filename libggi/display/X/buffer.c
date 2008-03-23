@@ -196,9 +196,9 @@ void _ggi_x_freefb(struct ggi_visual *vis)
 		priv->fb = NULL;
 	}
 
-	LIB_ASSERT(priv->slave != NULL, "priv->slave: wild pointer\n");
-	LIB_ASSERT(priv->ximage != NULL, "priv->ximage: wild pointer\n");
-	LIB_ASSERT(priv->fb != NULL, "priv->fb: wild pointer\n");
+	LIB_ASSERT(priv->slave == NULL, "priv->slave: wild pointer\n");
+	LIB_ASSERT(priv->ximage == NULL, "priv->ximage: wild pointer\n");
+	LIB_ASSERT(priv->fb == NULL, "priv->fb: wild pointer\n");
 
 	free_dbs(vis);
 }
