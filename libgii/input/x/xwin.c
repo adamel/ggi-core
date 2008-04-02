@@ -114,6 +114,20 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 
 	switch (flag) {
 
+	case GII_CMDCODE_RESIZE:
+		{
+			gii_event *ev_ = data;
+			gii_event ev;
+			giiEventBlank(&ev, sizeof(gii_cmd_event));
+			memcpy(ev.cmd.data, ev_->cmd.data,
+				sizeof(ev.cmd.data));
+			ev.any.size = ev_->any.size;
+			ev.any.type = ev_->any.type;
+			ev.cmd.code = ev_->cmd.code;
+			giiPostEvent(src, &ev);
+			break;
+		}
+
 	case GII_CMDCODE_XWINPOINTER:
 		xwinpointer = (struct gii_xwin_cmddata_pointer *) data;
 		priv->alwaysrel = xwinpointer->ptralwaysrel;
@@ -681,7 +695,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 				DPRINT_EVENTS
 				    ("GII_xwin_eventpoll: Resize\n");
 				resize.width = xev.xresizerequest.width;
-				resize.height = xev.xresizerequest.height;
+				resize.height = xev.xresizerequest.height / priv->frames;
 				resize.arg = priv->resizearg;
 
 				ggBroadcast(src->instance.channel,
@@ -689,6 +703,25 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 
 				giiev.any.origin = src->origin;	/* XXX fix this? */
 			} while (0);
+			break;
+
+		case ConfigureNotify:
+			if (priv->parentwin != None &&
+				priv->parentwin == xev.xconfigure.window)
+			{
+				struct gii_cmddata_resize resize;
+
+				DPRINT_EVENTS
+				    ("GII_xwin_eventpoll: Configure\n");
+				resize.width = xev.xconfigure.width;
+				resize.height = xev.xconfigure.height;
+				resize.arg = priv->resizearg;
+
+				ggBroadcast(src->instance.channel,
+				    GII_CMDCODE_RESIZE, &resize);
+
+				giiev.any.origin = src->origin;	/* XXX fix this? */
+			}
 			break;
 
 		default:
