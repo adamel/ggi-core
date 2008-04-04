@@ -28,6 +28,7 @@
 #include "config.h"
 #include <ggi/display/palemu.h>
 #include <ggi/internal/ggi_debug.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 #include <stdio.h>
 #include <stdlib.h>
