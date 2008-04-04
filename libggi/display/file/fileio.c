@@ -25,16 +25,18 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #include <fcntl.h>
 
 #include <sys/types.h>
 #include <sys/stat.h>
 
-#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 

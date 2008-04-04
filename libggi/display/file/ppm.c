@@ -25,13 +25,15 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #include <fcntl.h>
 
-#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
