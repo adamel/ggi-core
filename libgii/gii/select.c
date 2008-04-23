@@ -482,7 +482,7 @@ select_fds:
 	ret = select(maxfd, &rfds, &wfds, NULL, ptv);
 	
 	if(ret < 0) {
-		if (ret == EINTR) {
+		if (errno == EINTR) {
 			DPRINT_REACTOR("! system call interrupted.\n");
 			/*
 			  
@@ -494,7 +494,7 @@ select_fds:
 			*/
 			
 		} else {
-			DPRINT_REACTOR("! error %i in select.\n", ret);
+			DPRINT_REACTOR("! error %i in select.\n", errno);
 		}
 	} else if(ret > 0) {
 		DPRINT_REACTOR("- seen %i fd(s).\n", ret);
