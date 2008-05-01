@@ -1274,6 +1274,7 @@ giiCloseSource(struct gii_source *src)
 	while((dev = source_FIRST_DEVICE(src))) {
 		if(!(src->flags & GII_SRCFLAG_OPENING)) {
 			giiEventBlank((gii_event*)&ev, sizeof(ev));
+			ev.size   = sizeof(ev);
 			ev.origin = dev->origin;
 			ev.type   = evCommand;
 			ev.code   = GII_CMDCODE_DEVICE_CLOSE;
