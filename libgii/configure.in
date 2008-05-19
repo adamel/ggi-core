@@ -45,6 +45,7 @@ DEMOS=""
 
 dnl Common usable Targets
 build_aa_input="auto"
+build_cwiid_input="auto"
 build_fdselect_input="auto"
 build_file_input="auto"
 build_kii_input="auto"
@@ -149,6 +150,9 @@ build_aa_input=$enableval)
 AC_ARG_ENABLE(cocoa,
 [  --disable-cocoa         don't build the cocoa inputlib],
 build_cocoa_input=$enableval)
+AC_ARG_ENABLE(cwiid,
+[  --disable-cwiid         don't build the cwiid inputlib],
+build_cwiid_input=$enableval)
 AC_ARG_ENABLE(directx,
 [  --disable-directx       don't build the directx inputlib],
 build_directx_input=$enableval)
@@ -275,6 +279,7 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(ApplicationServices/ApplicationServices.h	\
 	arpa/inet.h asm/sharp_ts.h Carbon/Carbon.h c_asm.h	\
+	cwiid.h							\
 	fcntl.h	ggi/gg.h limits.h malloc.h netdb.h netinet/in.h	\
 	linux/input.h linux/joystick.h linux/h3600_ts.h		\
 	linux/kd.h linux/kdev_t.h linux/keyboard.h		\
@@ -600,6 +605,10 @@ if test "x$non_network_fd" != "xyes"; then
 	build_linux_mouse_input="no"
 fi
 
+if test "x$ac_cv_header_cwiid_h" != "xyes"; then
+	build_cwiid_input="no"
+fi
+
 if test "x$ac_cv_func_select" != "xyes"; then
 	build_fdselect_input="no"
 fi
@@ -727,6 +736,11 @@ GGI_CHECK_TARGET(input-aa, build_aa_input,
 GGI_CHECK_TARGET(input-cocoa, build_cocoa_input,
 		INPUTSUBDIRS, INPUTMODULES, cocoa, cocoa.la,
 		BUILTIN_INPUT_COCOA)
+
+
+GGI_CHECK_TARGET(input-cwiid, build_cwiid_input,
+		INPUTSUBDIRS, INPUTMODULES, cwiid, cwiid.la,
+		BUILTIN_INPUT_CWIID)
 
 
 GGI_CHECK_TARGET(input-directx, build_directx_input,
@@ -1033,6 +1047,7 @@ gii/Makefile
 input/Makefile
 input/aa/Makefile
 input/cocoa/Makefile
+input/cwiid/Makefile
 input/directx/Makefile
 input/fdselect/Makefile
 input/file/Makefile

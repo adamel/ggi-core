@@ -4,6 +4,7 @@ inputlibdir = ${libdir}/${ggi_subdir}/input
 EXTRA_LTLIBRARIES = \
 	aa.la \
 	cocoa.la \
+	cwiid.la \
 	dxinput.la \
 	fdselect.la \
 	file.la \
@@ -44,6 +45,12 @@ cocoa_la_SOURCES =
 cocoa_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/input/cocoa/EXPSYMS
+
+cwiid_la_LIBADD = ${top_builddir}/input/cwiid/libcwiid.la ${libgii}
+cwiid_la_SOURCES =
+cwiid_la_LDFLAGS = -rpath $(inputlibdir) ${extra_libraries} \
+	-shared -module -no-undefined -avoid-version \
+	-export-symbols ${top_srcdir}/input/cwiid/EXPSYMS
 
 dxinput_la_LIBADD = ${top_builddir}/input/directx/libdxinput.la ${libgii}
 dxinput_la_SOURCES =
