@@ -69,6 +69,7 @@ typedef struct ggi_vnc_client_t {
 	ggi_vnc_client_action *action;
 	ggi_vnc_encode *encode;
 
+	int tight_extension;
 	int copy_rect;
 	void *rre_ctx;
 	void *hextile_ctx;
