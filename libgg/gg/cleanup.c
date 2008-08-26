@@ -206,10 +206,10 @@ static gg_siginfo siglist[] = {
 	INITSIG(SIGLOST),
 #endif
 #ifdef SIGUNUSED
-	INITSIG(SIGUNUSED)
+	INITSIG(SIGUNUSED),
 #endif
 #ifdef SIGBREAK
-	INITSIG(SIGBREAK)
+	INITSIG(SIGBREAK),
 #endif
 };
 
