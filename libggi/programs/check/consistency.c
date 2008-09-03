@@ -647,6 +647,8 @@ static int setup_mode(void)
 		return 1;
 	}
 
+	ggiSetColorfulPalette(mode.vis);
+
 	map[0].r = 0x0000;
 	map[0].g = 0x0000;
 	map[0].b = 0x0000;
