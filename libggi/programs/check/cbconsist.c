@@ -185,7 +185,7 @@ static void cbtime(cbcstate * s)
 
 	num = box.x * box.y;
 	while (num--) {
-		curr = (rand() % 0x10000) | ((rand() & 0x10000) << 16);
+		curr = (rand() % 0x10000) | ((rand() & 0xffff) << 16);
 		ggiPutPixel(s->svis, num % box.x, num / box.x, curr);
 		if (s->flags & CBC_FLUSHALOT)
 			ggiFlush(s->svis);
