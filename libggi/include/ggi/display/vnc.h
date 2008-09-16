@@ -124,7 +124,7 @@ typedef struct {
 	int           viewpw;
 	void         *passwd_ks;
 	void         *viewpw_ks;
-	void         *random_ks;
+	char          random17[9];
 
 	int kill_on_last_disconnect;
 
