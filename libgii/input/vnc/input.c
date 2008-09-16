@@ -3,7 +3,7 @@
 
    Input-vnc: initialization
 
-   Copyright (C) 2006 Peter Rosin      [peda@lysator.liu.se]
+   Copyright (C) 2008 Peter Rosin      [peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -126,20 +126,29 @@ GII_vnc_add_cfd(void *arg, void *ctx, int fd)
 	giiSetNerveReadFD(src, &client->nerve, fd);
 }
 
-static void
-GII_vnc_del_cfd(void *arg, void *ctx, int fd)
+static inline vnc_client *
+find_client(struct gii_source *src, void *ctx)
 {
-	struct gii_source *src = arg;
 	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
-	vnc_origin *origin;
-
-	DPRINT("del_cfd(%d)\n", fd);
 
 	client_FOREACH(client, priv) {
 		if (client->ctx == ctx)
 			break;
 	}
+	return client;
+}
+
+static void
+GII_vnc_del_cfd(void *arg, void *ctx, int fd)
+{
+	struct gii_source *src = arg;
+	vnc_client *client;
+	vnc_origin *origin;
+
+	DPRINT("del_cfd(%d)\n", fd);
+
+	client = find_client(src, ctx);
 	if (!client)
 		return;
 
@@ -162,15 +171,11 @@ static void
 GII_vnc_add_cwfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
-	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
 
 	DPRINT("add_cwfd(%d)\n", fd);
 
-	client_FOREACH(client, priv) {
-		if (client->ctx == ctx)
-			break;
-	}
+	client = find_client(src, ctx);
 	if (!client)
 		return;
 
@@ -182,20 +187,47 @@ static void
 GII_vnc_del_cwfd(void *arg, void *ctx, int fd)
 {
 	struct gii_source *src = arg;
-	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
 
 	DPRINT("del_cwfd(%d)\n", fd);
 
-	client_FOREACH(client, priv) {
-		if (client->ctx == ctx)
-			break;
-	}
+	client = find_client(src, ctx);
 	if (!client)
 		return;
 
 	giiCutNerve(src, &client->wnerve);
 	client->wnerve = 0;
+}
+
+static void
+GII_vnc_add_crfd(void *arg, void *ctx)
+{
+	struct gii_source *src = arg;
+	vnc_client *client;
+
+	DPRINT("add_crfd()\n");
+
+	client = find_client(src, ctx);
+	if (!client)
+		return;
+
+	giiSetNerveReadFD(src, &client->nerve, client->fd);
+}
+
+static void
+GII_vnc_del_crfd(void *arg, void *ctx)
+{
+	struct gii_source *src = arg;
+	vnc_client *client;
+
+	DPRINT("del_crfd()\n");
+
+	client = find_client(src, ctx);
+	if (!client)
+		return;
+
+	giiCutNerve(src, &client->nerve);
+	client->nerve = 0;
 }
 
 static uint32_t map_key(uint32_t key)
@@ -629,7 +661,6 @@ GII_vnc_inject(void *arg, void *ctx,
 	uint8_t msg, uint16_t count, const uint8_t *buffer, int size)
 {
 	struct gii_source *src = arg;
-	vnc_priv *priv = VNC_PRIV(src);
 	vnc_client *client;
 	uint8_t ev[255];
 	gii_event gii_ev;
@@ -641,10 +672,7 @@ GII_vnc_inject(void *arg, void *ctx,
 	int32_t c = count;
 	msg &= 0x7f;
 
-	client_FOREACH(client, priv) {
-		if (client->ctx == ctx)
-			break;
-	}
+	client = find_client(src, ctx);
 	if (!client)
 		return -1;
 
@@ -818,6 +846,8 @@ GII_vnc_init(struct gii_source *src,
 	vncarg->del_cfd  = GII_vnc_del_cfd;
 	vncarg->add_cwfd = GII_vnc_add_cwfd;
 	vncarg->del_cwfd = GII_vnc_del_cwfd;
+	vncarg->add_crfd = GII_vnc_add_crfd;
+	vncarg->del_crfd = GII_vnc_del_crfd;
 	vncarg->key      = GII_vnc_key;
 	vncarg->pointer  = GII_vnc_pointer;
 	vncarg->inject   = GII_vnc_inject;

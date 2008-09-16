@@ -3,7 +3,7 @@
 
    VNC inputlib - use a VNC connection as a LibGII input source
 
-   Copyright (C) 2004 Peter Rosin	[peda@lysator.liu.se]
+   Copyright (C) 2008 Peter Rosin	[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -38,6 +38,8 @@ typedef void (gii_vnc_add_cfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_del_cfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_add_cwfd)(void *arg, void *ctx, int fd);
 typedef void (gii_vnc_del_cwfd)(void *arg, void *ctx, int fd);
+typedef void (gii_vnc_add_crfd)(void *arg, void *ctx);
+typedef void (gii_vnc_del_crfd)(void *arg, void *ctx);
 typedef void (gii_vnc_key)(void *arg, int down, uint32_t key);
 typedef void (gii_vnc_pointer)(void *arg, uint8_t mask,
 	uint16_t x, uint16_t y);
@@ -57,6 +59,8 @@ typedef struct {
 	gii_vnc_del_cfd  *del_cfd;
 	gii_vnc_add_cwfd *add_cwfd;
 	gii_vnc_del_cwfd *del_cwfd;
+	gii_vnc_add_crfd *add_crfd;
+	gii_vnc_del_crfd *del_crfd;
 	gii_vnc_key      *key;
 	gii_vnc_pointer  *pointer;
 	gii_vnc_inject   *inject;
