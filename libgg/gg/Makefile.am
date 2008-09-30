@@ -70,8 +70,8 @@ libgg_la_SOURCES = $(cleanup_src) $(cpuid_src) api.c channel.c conf.c \
 		debug.c dl.c init.c misc.c parse.c string.c time.c \
 		$(extra_src) $(dl_src) $(memdebug_src) $(mutex_src)
 
-libgg_la_LDFLAGS = $(extra_libraries) -version-info 2:0:0 -no-undefined \
-	-export-symbols $(top_builddir)/gg/EXPSYMS
+libgg_la_LDFLAGS = $(AM_LDFLAGS) $(extra_libraries) -version-info 2:0:0 \
+	-no-undefined -export-symbols $(top_builddir)/gg/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
