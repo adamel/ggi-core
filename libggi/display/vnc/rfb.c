@@ -298,7 +298,7 @@ vnc_remove(ggi_vnc_client *client, int count)
 static int
 vnc_reserve(ggi_vnc_client *client, int count)
 {
-	if (client->buf_limit < count) {
+	if (client->buf_limit < count + 100) {
 		/* need more space */
 		uint8_t *buf = malloc(count + 100);
 		if (!buf)
