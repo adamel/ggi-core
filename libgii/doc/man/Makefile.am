@@ -16,7 +16,6 @@ man_MANS = \
            giiAddEventMask.3 \
            giiRemoveEventMask.3 \
            giiEventPoll.3 \
-           giiEventSelect.3 \
            giiEventsQueued.3 \
            giiEventRead.3 \
            giiGetc.3 \

@@ -1,6 +1,6 @@
-.TH "giiEventPoll" 3 "2007-12-21" "libgii-current" GGI
+.TH "giiEventPoll" 3 "2008-10-23" "libgii-current" GGI
 .SH NAME
-\fBgiiEventPoll\fR, \fBgiiEventSelect\fR, \fBgiiEventsQueued\fR, \fBgiiEventRead\fR : Wait for and receive events
+\fBgiiEventPoll\fR, \fBgiiEventsQueued\fR, \fBgiiEventRead\fR : Wait for and receive events
 .SH SYNOPSIS
 .nb
 .nf
@@ -8,10 +8,6 @@
 
 gii_event_mask giiEventPoll(gii_input inp, gii_event_mask mask,
                             struct timeval *t);
-
-int giiEventSelect(gii_input inp, gii_event_mask *mask, int n,
-                   fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-                   struct timeval *timeout);
 
 int giiEventsQueued(gii_input inp, gii_event_mask mask);
 
@@ -33,12 +29,6 @@ The timeout value on return is updated to the time that would have
 been remaining. So make sure to re-setup this value when calling
 \fBgiiEventPoll\fR in a loop.
 
-\fBgiiEventSelect\fR is the combination of \fBgiiEventPoll\fR and
-\f(CWselect(2)\fR allowing to wait for both LibGII events and arbitrary
-file descriptors in any of the three states.  However, this function
-is \fBnot\fR available if the operating system does not support the
-\f(CWselect(2)\fR call, not even as a stub.
-
 \fBgiiEventsQueued\fR returns the number of events matching the specified
 event mask that are currently queued in the input.
 
@@ -50,10 +40,6 @@ timestamp that matches the given mask is returned to the application.
 given mask).  It is \fB0\fR if no events are available. If no timeout
 is given, \fB0\fR means that the input has no sources that have a chance
 of producing an event, so it returns instead of looping forever.
-
-\fBgiiEventSelect\fR returns the same values as \f(CWselect(2)\fR.  Unlike
-other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update
-the timeout regardless of whether or not the system call does so.
 
 \fBgiiEventsQueued\fR returns the number of events.
 
@@ -67,13 +53,13 @@ for(;;) {
     tv.tv_sec = 0;
     tv.tv_usec = 100; /* change to 0 for non-blocking behaviour */
 
-    ggiEventPoll(vis, emAll, &tv);
-    n = ggiEventsQueued(vis, emAll);
+    giiEventPoll(inp, emAll, &tv);
+    n = giiEventsQueued(inp, emAll);
 
     /* Process events in one gulp, when available */
     while(n--) {
-        ggiEventRead(vis, &ggievent, emAll);
-        switch(ggievent.any.type) {
+        giiEventRead(inp, &ggievent, emAll);
+        switch(giievent.any.type) {
             /* ... */
         }
     }
@@ -82,8 +68,3 @@ for(;;) {
 }
 .fi
 
-.RS
-\fBNote:\fR
-This code uses the LibGGI functions and types instead of the
-LibGII ones, since the former is the more common case.
-.RE
