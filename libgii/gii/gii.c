@@ -908,9 +908,11 @@ giiEventRead(gii_input stem, gii_event *ev, gii_event_mask mask)
 	
 	inp = GII_INPUT(stem);
 	
-	if (! (mask & inp->queue.seen))
+	if (!(mask & inp->queue.seen)) {
 		/*  block until an event comes in.  */
-		giiEventPoll(stem, mask, NULL);
+		if (!giiEventPoll(stem, mask, NULL))
+			return 0;
+	}
 	
 	return _giiEvQueueRelease(inp, ev, mask);
 }
