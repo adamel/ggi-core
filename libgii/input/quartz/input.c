@@ -104,6 +104,7 @@ static int _gii_quartz_controller(void *arg, uint32_t ctl, void *data)
 
 	if (ctl == GII_CMDCODE_INJECT_EVENT) {
 		gii_event *ev = data;
+		giiEventBlank(ev, 0); /* only set timestamp */
 		ev->any.origin = src->origin;
 		giiPostEvent(src, ev);
 	}

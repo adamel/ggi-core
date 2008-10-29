@@ -994,6 +994,7 @@ di_controller(void *arg, uint32_t ctl, void *data)
 
 	case GII_CMDCODE_INJECT_EVENT: 
 		{
+			giiEventBlank(ev_, 0); /* only set timestamp */
 			ev_->any.origin = src->origin;
 			giiPostEvent(src, ev_);
 		}

@@ -152,6 +152,7 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 	case GII_CMDCODE_INJECT_EVENT:
 		{
 			gii_event *evptr = data;
+			giiEventBlank(evptr, 0); /* only set timestamp */
 			evptr->any.origin = src->origin;
 			giiPostEvent(src, evptr);
 		}
