@@ -82,6 +82,8 @@ typedef unsigned @GGI_64@  uint64_t;
 # endif
 #define PRId32 @GGI_PRId32@
 #define PRIu32 @GGI_PRIu32@
+#define SCNd32 @GGI_SCNd32@
+#define SCNu32 @GGI_SCNu32@
 #endif /* GG_NEED_INTTYPES */
 
 
