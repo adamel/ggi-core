@@ -62,14 +62,26 @@ fi
 
 if test "$ac_cv_sizeof_int" = "4"; then
   GGI_32="int"
+  GGI_PRId32=\"d\"
+  GGI_PRIu32=\"u\"
 elif test "$ac_cv_sizeof_long" = "4"; then
   GGI_32="long"
+  GGI_PRId32="\ld\"
+  GGI_PRIu32="\lu\"
 elif test "$ac_cv_sizeof_char" = "4"; then
   GGI_32="char"
+  GGI_PRId32=\"d\"
+  GGI_PRIu32=\"u\"
 elif test "$ac_cv_sizeof_short" = "4"; then
   GGI_32="short"
+  GGI_PRId32=\"d\"
+  GGI_PRIu32=\"u\"
 elif test "$ac_cv_sizeof_long_long" = "4"; then
   GGI_32="long long"
+  dnl %lld/%llu might not be portable, but long long should never be
+  dnl as small as 32 bits anyway...
+  GGI_PRId32=\"lld\"
+  GGI_PRIu32=\"llu\"
 else
   AC_MSG_ERROR([No 32-bit datatype on this system???])
 fi

@@ -92,7 +92,7 @@ _apiChange(void *arg, uint32_t msg, void *data)
 	
 	change = (struct gg_message_api_stem*)data;
 	
-	printf("API CHANGE: api \"%s\" on stem %p code %i\n",
+	printf("API CHANGE: api \"%s\" on stem %p code %"PRIu32"\n",
 	       change->api->name,
 	       (void *)change->stem,
 	       msg);
