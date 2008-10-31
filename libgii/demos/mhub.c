@@ -547,7 +547,8 @@ main(int argc, char *argv[])
 		switch (gev.any.type) {
 		case evPtrRelative:
 			if (debug) fprintf(stderr,
-				"Move\tX: %3d, Y: %3d, Z: %3d, Wheel: %3d\n",
+				"Move\tX: %3"PRId32", Y: %3"PRId32
+				", Z: %3"PRId32", Wheel: %3"PRId32"\n",
 			       gev.pmove.x, gev.pmove.y,
 			       gev.pmove.z, gev.pmove.wheel);
 			process_event(0, buttonstate, 0,
@@ -555,7 +556,7 @@ main(int argc, char *argv[])
 				      gev.pmove.z, gev.pmove.wheel);
 			break;
 		case evPtrButtonPress:
-			if (debug) fprintf(stderr, "\tPress: %u\n",
+			if (debug) fprintf(stderr, "\tPress: %"PRIu32"\n",
 					   gev.pbutton.button);
 			button = do_remap(gev.pbutton.button);
 			buttonstate |= 1 << (button - 1);
@@ -563,7 +564,7 @@ main(int argc, char *argv[])
 				      0, 0, 0, 0);
 			break;
 		case evPtrButtonRelease:
-			if (debug) fprintf(stderr, "\t\tRelease: %u\n",
+			if (debug) fprintf(stderr, "\t\tRelease: %"PRIu32"\n",
 					   gev.pbutton.button);
 			button = do_remap(gev.pbutton.button);
 			buttonstate &= ~(1 << (button - 1));

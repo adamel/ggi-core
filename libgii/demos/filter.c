@@ -43,7 +43,7 @@ static void test_showevent(gii_event *ev)
 {
 	unsigned int y;
 
-	printf("o:%8x ", ev->any.origin);
+	printf("o:%8"PRIx32" ", ev->any.origin);
 	switch (ev->any.type) {
 		case evKeyPress:
 			printf("KeyPress    ");goto showkey;
@@ -52,7 +52,7 @@ static void test_showevent(gii_event *ev)
 		case evKeyRelease:
 			printf("KeyRelease  ");
 			showkey:
-			printf("sym=%4x label=%4x button=%4x\n",
+			printf("sym=%4"PRIx32" label=%4"PRIx32" button=%4"PRIx32"\n",
 				ev->key.sym,ev->key.label,ev->key.button);
 			break;
 		case evValAbsolute:
@@ -61,7 +61,7 @@ static void test_showevent(gii_event *ev)
 			printf("ValRelative ");
 			showval:
 			for(y=0;y<ev->val.count;y++)
-				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
+				printf("[%2"PRId32"]=%"PRId32,ev->val.first+y,ev->val.value[y]);
 			printf("\n");
 			break;
 		case evPtrAbsolute:
@@ -69,7 +69,7 @@ static void test_showevent(gii_event *ev)
 		case evPtrRelative:
 			printf("PtrRelative ");
 			showptr:
-			printf("x=%4x y=%4x z=%4x w=%4x\n",
+			printf("x=%4"PRIx32" y=%4"PRIx32" z=%4"PRIx32" w=%4"PRIx32"\n",
 				ev->pmove.x,ev->pmove.y,ev->pmove.z,ev->pmove.wheel);
 			break;
 		default:

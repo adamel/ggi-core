@@ -1178,10 +1178,12 @@ _giiShowDevice(struct gii_device *dev) {
 	
 	DI = dev->devinfo;
 	
-	printf("        [device] origin=0x%08x\n"
+	printf("        [device] origin=0x%08"PRIx32"\n"
 	       "                 name=\"%s\"\n"
-	       "                 vendor=0x%08x product=0x%08x generate=0x%08x\n"
-	       "                 registers=%d buttons=%d valuators=%d\n", 
+	       "                 vendor=0x%08"PRIx32" product=0x%08"PRIx32
+					" generate=0x%08x\n"
+	       "                 registers=%"PRId32" buttons=%"PRId32
+					" valuators=%"PRId32"\n",
 	       dev->origin,
 	       DI->devname,
 	       DI->vendor_id, DI->product_id, DI->can_generate,
@@ -1192,8 +1194,8 @@ static void
 _giiShowSource(struct gii_source *src) {
 	struct gii_device *dev;
 	
-	printf("    [source] origin=0x%08x\n"
-	       "             module=%s v%i.%i\n"
+	printf("    [source] origin=0x%08"PRIx32"\n"
+	       "             module=%s v%"PRId32".%"PRId32"\n"
 	       "             reqmask=0x%08x devmask=0x%08x flags=0x%08x\n"
 	       "             priv=%p",
 	       src->origin,

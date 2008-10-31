@@ -146,7 +146,9 @@ static int fkey_doload(const char *filename, struct fkey_priv *priv)
 		return GGI_ENOFILE;
 	}
 	while (fgets(buffer, sizeof(buffer), infile)) {
-		if (10 != sscanf(buffer, "%u %u %u %u %u %u %u %u %u %u",
+		if (10 != sscanf(buffer, "%"SCNu32" %"SCNu32" %"SCNu32
+				 " %"SCNu32" %"SCNu32" %"SCNu32" %"SCNu32
+				 " %"SCNu32" %"SCNu32" %"SCNu32,
 				 &mapbuf.modifier_mask,
 				 &mapbuf.modifier_value,
 				 &mapbuf.buttonin,

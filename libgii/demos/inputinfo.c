@@ -450,7 +450,7 @@ static const char *giik2str(uint32_t giik, int issym)
 		}
 
 		/* Return hex integer string */
-		snprintf(retbuffer, sizeof(retbuffer), "0x%04x", giik);
+		snprintf(retbuffer, sizeof(retbuffer), "0x%04"PRIx32, giik);
 		return retbuffer;
 	}
 }
@@ -477,39 +477,39 @@ static void show_common(gii_event *ev)
 		sec--;
 	}
 
-	printf("                 size=0x%02x origin=0x%08x "
+	printf("                 size=0x%02x origin=0x%08"PRIx32" "
 	       "time=%d.%06d err=%d\n", ev->any.size, ev->any.origin,
 	       sec, usec, ev->any.error);
 }
 
 static void show_key(gii_key_event *ev)
 {
-	printf("button=0x%02x label=%s sym=%s "
-	       "modifiers=0x%02x\n", ev->button,
+	printf("button=0x%02"PRIx32" label=%s sym=%s "
+	       "modifiers=0x%02"PRIx32"\n", ev->button,
 	       giik2str(ev->label, 0),	giik2str(ev->sym, 1),
 	       ev->modifiers);
 }
 
 static void show_pmove(gii_pmove_event *ev)
 {
-	printf("x=%-3d y=%-3d z=%-3d wheel=%-3d\n",
+	printf("x=%-3"PRId32" y=%-3"PRId32" z=%-3"PRId32" wheel=%-3"PRId32"\n",
 	       ev->x, ev->y, ev->z, ev->wheel);
 }
 
 static void show_pbutton(gii_pbutton_event *ev)
 {
-	printf("button=0x%02x\n", ev->button);
+	printf("button=0x%02"PRIx32"\n", ev->button);
 }
 
 static void show_valuator(gii_val_event *ev)
 {
 	uint32_t i;
 	
-	printf("0x%02x..0x%02x =", ev->first,
+	printf("0x%02"PRIx32"..0x%02"PRIx32" =", ev->first,
 	       ev->first+ev->count-1);
 	
 	for(i=0; i < ev->count; i++) {
-		printf(" %-6d", ev->value[i]);
+		printf(" %-6"PRId32, ev->value[i]);
 	}
 	
 	printf("\n");
@@ -517,7 +517,8 @@ static void show_valuator(gii_val_event *ev)
 
 static void show_expose(gii_expose_event *ev)
 {
-	printf("x=%i y=%i w=%i h=%i\n", ev->x, ev->y, ev->w, ev->h);
+	printf("x=%"PRId32" y=%"PRId32" w=%"PRId32" h=%"PRId32"\n",
+		ev->x, ev->y, ev->w, ev->h);
 }
 
 static void show_devinfo(gii_cmd_event *ev)
@@ -531,8 +532,8 @@ static void show_devinfo(gii_cmd_event *ev)
 		return;
 	}
 
-	printf("             deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
-	       "                 buttons=%d valuators=%d generate=0x%06x\n", 
+	printf("             deviceName=\"%s\" vendorId=%"PRIx32" productId=%"PRIx32" numRegisters=%"PRId32"\n"
+	       "                 buttons=%"PRId32" valuators=%"PRId32" generate=0x%06x\n", 
 	       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
 	       DI->num_buttons, DI->num_valuators,
 	       DI->can_generate);
@@ -575,8 +576,8 @@ static void show_reginfo(gii_cmd_event *ev)
 		return;
 	}
 	
-	printf("num=0x%02x name=\"%s\" size=%i map=%p\n"
-	       "    registerId=%x vendorId=%x productId=%x\n",
+	printf("num=0x%02"PRIx32" name=\"%s\" size=%"PRId32" map=%p\n"
+	       "    registerId=%"PRIx32" vendorId=%"PRIx32" productId=%"PRIx32"\n",
 	       RI->number, RI->regname, RI->size, RI->data,
 	       RI->register_id, RI->vendor_id, RI->product_id);
 }
@@ -591,8 +592,8 @@ static void show_valinfo(gii_cmd_event *ev)
 		return;
 	}
 
-	printf("num=0x%02x short=\"%s\" long=\"%s\"\n"
-		"    raw_range=%d..%d..%d unit=",
+	printf("num=0x%02"PRIx32" short=\"%s\" long=\"%s\"\n"
+		"    raw_range=%"PRId32"..%"PRId32"..%"PRId32" unit=",
 		VI->number, VI->shortname, VI->longname,
 		VI->range.min, VI->range.center, VI->range.max);
 
@@ -643,7 +644,7 @@ static void show_command(gii_cmd_event *ev)
 		return;
 	}
 	
-	printf("code=%0x08x\n", ev->code);
+	printf("code=0x%08"PRIx32"\n", ev->code);
 }
 
 static const char * names[] = {
@@ -717,15 +718,15 @@ static void iter_devices(void)
 
 		giiIterFillDevices(&dev_iter, inp, src_iter.src, src_iter.origin);
 
-		printf("source  origin %u  ptr %p\n", src_origin, src_iter.src);
+		printf("source  origin %"PRIu32"  ptr %p\n", src_origin, src_iter.src);
 		giiIterDevices(&dev_iter);
 		GG_ITER_FOREACH(&dev_iter) {
 			dev_origin = dev_iter.origin;
 			DI = &dev_iter.devinfo;
 
-			printf("  device origin %u\n", dev_origin);
-			printf("    devinfo  deviceName=\"%s\" vendorId=%x productId=%x numRegisters=%d\n"
-			       "             buttons=%d valuators=%d generate=0x%06x\n",
+			printf("  device origin %"PRIu32"\n", dev_origin);
+			printf("    devinfo  deviceName=\"%s\" vendorId=%"PRIx32" productId=%"PRIx32" numRegisters=%"PRId32"\n"
+			       "             buttons=%"PRId32" valuators=%"PRId32" generate=0x%06x\n",
 			       DI->devname, DI->vendor_id, DI->product_id, DI->num_registers,
 			       DI->num_buttons, DI->num_valuators,
 			       DI->can_generate);
