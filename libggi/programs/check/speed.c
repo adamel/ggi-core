@@ -585,7 +585,7 @@ static int setup_mode(void)
 	map[0].g=0xFFFF;
 	map[0].b=0xFFFF;
 	white_pixel=ggiMapColor(mode.vis, &map[0]);
-	printf("white=%u\n",white_pixel);
+	printf("white=%"PRIu32"\n",white_pixel);
 
 	return 0;
 }

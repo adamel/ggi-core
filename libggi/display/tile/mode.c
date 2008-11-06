@@ -143,13 +143,13 @@ int GGI_tile_getapi(struct ggi_visual *vis, int num, char *apiname, char *argume
 
 		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
 			snprintf(apiname, GGI_MAX_APILEN,
-				"generic-text-%u",
+				"generic-text-%"PRIu32,
 				GT_SIZE(LIBGGI_GT(vis))); 
 			return 0;
 		}
 
 		snprintf(apiname, GGI_MAX_APILEN,
-			"generic-linear-%u%s", 
+			"generic-linear-%"PRIu32"%s", 
 			GT_SIZE(LIBGGI_GT(vis)),
 			(LIBGGI_GT(vis) & GT_SUB_HIGHBIT_RIGHT) 
 			? "-r" : "");

@@ -491,7 +491,7 @@ int _ggi_build_pixfmtstr (struct ggi_visual *vis, char *pixfmtstr,
 	} else {
 		size_t tmp;
 
-		tmp = snprintf(pixfmtstr, pixfmtstr_len, "%u",
+		tmp = snprintf(pixfmtstr, pixfmtstr_len, "%"PRIu32,
 				GT_SIZE(LIBGGI_GT(vis)));
 		LIB_ASSERT(tmp < pixfmtstr_len, "pixfmtstr has been truncated");
 	}

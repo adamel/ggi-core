@@ -118,7 +118,7 @@ GGI_directx_getapi(struct ggi_visual * vis, int num, char *apiname, char *argume
 		return 0;
 	case 3:
 		snprintf(apiname, GGI_MAX_APILEN,
-			"generic-linear-%d", GT_SIZE(LIBGGI_GT(vis)));
+			"generic-linear-%"PRId32, GT_SIZE(LIBGGI_GT(vis)));
 		return 0;
 	}
 

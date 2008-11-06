@@ -1229,7 +1229,8 @@ int main(int argc, const char *argv[])
 						break;
 					default:
 						printf
-						    ("Unknown command key %d\n",
+						    ("Unknown command key "
+						     "%"PRId32"\n",
 						     event.key.sym);
 					case GIIK_Enter:
 						is_escape = 0;

@@ -251,7 +251,7 @@ int main(int argc, const char *argv[])
 				step++;
 			else {
 				fprintf(stderr,
-					"Error switching to %ux%u %u bpp mode.\n"
+					"Error switching to %"PRIu32"x%"PRIu32" %"PRIu32" bpp mode.\n"
 					"Under X, try using -d depth_of_your_screen.\n",
 					swidth, sheight, udepth);
 				done = -1;

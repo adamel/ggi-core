@@ -217,7 +217,7 @@ _ggiAddDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 
 	if (dlh->usecnt == 0) {
 		fprintf(stderr,
-			"LibGGI: %s (%s) -> 0x%.8x - no operations in this library\n",
+			"LibGGI: %s (%s) -> 0x%.8"PRIx32" - no operations in this library\n",
 			api, args ? args : "(null)", dlret);
 		ggDelScope(dlh->handle);
 		free(dlh);

@@ -457,7 +457,7 @@ const char *giik2str(uint32_t giik, int issym)
 		}
 
 		/* Return hex integer string */
-		snprintf(retbuffer, sizeof(retbuffer), "0x%04x", giik);
+		snprintf(retbuffer, sizeof(retbuffer), "0x%04"PRIx32, giik);
 		return retbuffer;
 	}
 }
