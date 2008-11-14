@@ -1,26 +1,28 @@
-.TH "ggNewChannel" 3 "2007-06-24" "libgg-current" GGI
+.TH "ggNewChannel" 3 "2008-11-14" "libgg-current" GGI
 .SH NAME
 \fBggNewChannel\fR, \fBggDelChannel\fR, \fBggSetController\fR, \fBggObserve\fR, \fBggDelObserver\fR, \fBggBroadcast\fR, \fBggControl\fR : generic message framework
 .SH SYNOPSIS
 .nb
 .nf
+#include <ggi/gg.h>
+
 struct gg_channel;
 
 typedef int (ggfunc_channel_control_cb)(void *arg, uint32_t ctl, void *data);
 
 typedef int (ggfunc_channel_observe_cb)(void *arg, uint32_t msg, void *data);
 
-struct gg_channel * ggNewChannel(void *arg, ggfunc_channel_control_cb* cb);
+struct gg_channel * ggNewChannel(void *arg, ggfunc_channel_control_cb *cb);
 
-void ggDelChannel(struct gg_channel *);
+void ggDelChannel(struct gg_channel *channel);
 
-int ggSetController(struct gg_channel *, ggfunc_channel_control_cb*);
+int ggSetController(struct gg_channel *channel, ggfunc_channel_control_cb *cb);
 
 struct gg_observer * ggObserve(struct gg_channel *channel,
                                ggfunc_channel_observe_cb *cb,
                                void *arg);
 
-void ggDelObserver(struct gg_observer *);
+void ggDelObserver(struct gg_observer *observer);
 
 void ggBroadcast(struct gg_channel *channel, uint32_t msg, void *data);
 
@@ -28,7 +30,7 @@ int ggControl(struct gg_channel *channel, uint32_t ctl, void *data);
 .fi
 
 .SH DESCRIPTION
-This set of functions provides a simple meesage-passing
+This set of functions provide a simple message-passing
 infrastructure, consisting of a general observer pattern and command
 dispatching implementation.  It is primary intended to support the
 light-weight cooperation model between libraries implemented as part
@@ -38,7 +40,7 @@ application writer.
 \fBstruct gg_channel\fR defines a channel on which observers can be
 registered. An observer is simply an opaque value and a callback
 receiving that value as first argument, a flag, and an opaque
-event-specific message.  The idea is that if you known the channel
+event-specific message.  The idea is that if you know the channel
 you're listening on, you know the semantics behind the flag and the
 message.  When the channel is triggered, all observers' callbacks will
 be fired.  Specific control commands can also be sent to a channel,
@@ -99,7 +101,8 @@ not recognized.
 #include <ggi/gg.h>
 #include <stdio.h>
 
-int update(void* o, uint32_t msg, void *d) {
+int update(void *o, uint32_t msg, void *d)
+{
     printf("update called for observer %p, msg=%i, data=%p\en", o, f ,d);
     if (msg == 1) {
        return 1; /* unregister */
@@ -107,21 +110,21 @@ int update(void* o, uint32_t msg, void *d) {
     return 0;
 }
 
-int control(void *a, uint32_t ctl, void *s) {
-
+int control(void *a, uint32_t ctl, void *s)
+{
   switch(ctl) {
-    case 0:
+  case 0:
       printf("You say \e"%s\e", I say \e"Hello\e"!\en", );
       break;
-    default:
+  default:
       return GGI_NOFUNC;
   }
   
   return 0;
-
 }
 
-int main() {
+int main(void)
+{
     struct gg_channel *chn;
     struct gg_observer *o1, *o2;
 
