@@ -125,8 +125,9 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(AvailabilityMacros.h c_asm.h fcntl.h limits.h	\
 	malloc.h sched.h shlobj.h signal.h sys/param.h		\
-	sys/socket.h sys/stat.h sys/time.h sys/types.h sys/un.h	\
-	unistd.h windows.h 					\
+	sys/shm.h sys/socket.h sys/stat.h sys/time.h		\
+	sys/types.h sys/un.h unistd.h windows.h			\
+	sys/shm.h						\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
@@ -626,6 +627,23 @@ if test "x$ac_cv_func_pclose" != "xyes"; then
 	fi
 else
 	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
+fi
+
+if test "x$ac_cv_header_sys_shm_h" != "xyes"; then
+	if test "x$ac_cv_header_windows_h" = "xyes"; then
+		AC_LIBOBJ([shm_win32])
+		AC_SUBST(REPLACE_SHM, ["#define _GG_REPLACE_SHM"])
+		echo _gg_shmget >> gg/EXPSYMS
+		echo _gg_shmat  >> gg/EXPSYMS
+		echo _gg_shmdt  >> gg/EXPSYMS
+		echo _gg_shmctl >> gg/EXPSYMS
+		echo _gg_ftok   >> gg/EXPSYMS
+		gg_link_with_replace=yes
+	else
+		AC_SUBST(REPLACE_SHM, ["/* replace shmget, shmat, shmdt, shmctl and ftok to get shared memory */"])
+	fi
+else
+	AC_SUBST(REPLACE_SHM, ["#define _GG_HAVE_SHM /* using system shmget, shmat, shmdt, shmctl and ftok */"])
 fi
 
 dnl Check if we need to build the "replace" convenience library

@@ -3,7 +3,7 @@
 
    LibGG replacements for missing or broken library functions.
  
-   Copyright (C) 2004 Peter Ekberg	[peda@lysator.liu.se]
+   Copyright (C) 2004, 2005 Peter Rosin		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -112,5 +112,23 @@ gai_strerror(int error);
 @REPLACE_POPEN@
 @REPLACE_PCLOSE@
 
+@REPLACE_SHM@
+
+#ifdef _GG_REPLACE_SHM
+#define _GG_HAVE_SHM
+#define IPC_CREAT (1<<0)
+#define IPC_RMID  (1<<1)
+typedef const char *key_t;
+#define shmget _gg_shmget
+#define shmat  _gg_shmat
+#define shmdt  _gg_shmdt
+#define shmctl _gg_shmctl
+#define ftok   _gg_ftok
+GGAPIFUNC int   shmget(key_t key, int size, int shmflg);
+GGAPIFUNC void *shmat(int shmid, const void *shmaddr, int shmflg);
+GGAPIFUNC int   shmdt(const void *shmaddr);
+GGAPIFUNC int   shmctl(int shmid, int cmd, void *buf);
+GGAPIFUNC key_t ftok(const char *pathname, int proj_id);
+#endif /* _GG_REPLACE_SHM */
 
 #endif /* _GGI_INTERNAL_GG_REPLACE_H */
