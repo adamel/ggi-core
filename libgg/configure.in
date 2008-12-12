@@ -127,7 +127,6 @@ AC_CHECK_HEADERS(AvailabilityMacros.h c_asm.h fcntl.h limits.h	\
 	malloc.h sched.h shlobj.h signal.h sys/param.h		\
 	sys/shm.h sys/socket.h sys/stat.h sys/time.h		\
 	sys/types.h sys/un.h unistd.h windows.h			\
-	sys/shm.h						\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
