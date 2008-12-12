@@ -56,34 +56,7 @@ static const gg_option optlist[] = {
 
 
 #ifdef HAVE_SYS_SHM_H
-
-#define HAVE_SHM
 #include <sys/shm.h>
-
-#elif defined(HAVE_WINDOWS_H)
-
-#define HAVE_SHM
-
-/* Very rudimentary mapping from unix shm api to win32 file mapping api */
-
-#include <windows.h>
-
-#define shmget(key, size, shmflg)	\
-	(int)CreateFileMapping(		\
-		INVALID_HANDLE_VALUE,	\
-		NULL,			\
-		PAGE_READWRITE | SEC_COMMIT,	\
-		0, /* size not larger than 2^32, I hope. */ \
-		size,			\
-		key)
-
-#define shmat(shmid, shmaddr, shmflg)	\
-	MapViewOfFile((HANDLE)shmid, FILE_MAP_WRITE, 0, 0, 0)
-#define shmdt(shmaddr)			\
-	UnmapViewOfFile(shmaddr)
-#define shmctl(shmid, cmd, buf)		\
-	CloseHandle((HANDLE)shmid)
-
 #endif				/* HAVE_SYS_SHM_H */
 
 
@@ -111,7 +84,7 @@ struct memory_priv {
 	unsigned int inputoffset;
 	struct inpbuffer *inputbuffer;
 
-#ifdef HAVE_SHM
+#ifdef _GG_HAVE_SHM
 	int shmid;
 #endif
 };
@@ -121,23 +94,6 @@ struct memory_priv {
 #define MEMINPMAGIC	'M'
 #define INPBUFSIZE	8192
 #define MINIMUM_BUFSIZE	300	/* Actually this is 262, but for safety... */
-
-#if defined(HAVE_SHM) && !defined(HAVE_SYS_SHM_H) && defined(HAVE_WINDOWS_H)
-
-static const char *ftok(const char *pathname, int id)
-{
-	static char object[MAX_PATH];
-	char *ptr;
-
-	snprintf(object, sizeof(object), "ggi-input-memory-shm:%s:5d",
-		 pathname, id);
-	ptr = object;
-	while (ptr = strchr(ptr, '\\'))
-		*ptr++ = '/';
-	return object;
-}
-
-#endif	/* HAVE_SHM && !HAVE_SYS_SHM_H && HAVE_WINDOWS_H */
 
 static int GII_memory_poll(struct gii_source *src)
 {
@@ -224,7 +180,7 @@ static void GII_memory_close(struct gii_source *src)
 	switch (priv->memtype) {
 	case MT_EXTERN:
 		break;
-#ifdef HAVE_SHM
+#ifdef _GG_HAVE_SHM
 	case MT_SHMID:
 		shmdt(priv->memptr);
 		break;
@@ -297,7 +253,7 @@ GII_memory_init(struct gii_source *src,
 
 	if (options[OPT_INPUT].result[0]) {
 		DPRINT("parse -input args: \"%s\"\n", args);
-#ifdef HAVE_SHM
+#ifdef _GG_HAVE_SHM
 		if (strncmp(args, "shmid:", 6) == 0) {
 			sscanf(args + 6, "%i", &(priv->shmid));
 			DPRINT("input-memory has shmid-arg: %d\n",
@@ -327,7 +283,7 @@ GII_memory_init(struct gii_source *src,
 				priv->memtype = MT_SHMID;
 			}
 		}
-#endif				/* HAVE_SHM */
+#endif				/* _GG_HAVE_SHM */
 	}
 
 	if (options[OPT_POINTER].result[0]) {
