@@ -2145,17 +2145,8 @@ vnc_client_version(ggi_vnc_client *client)
 	/* supported security types */
 	GGI_vnc_buf_reserve(&client->wbuf, 3);
 	idx = 0;
-#if 1
-	/* XXX For now, don't allow Tight if VeNCrypt is required.
-	 * The VeNCrypt security type needs to be registered with
-	 * the TightVNC project first.
-	 */
-	if (!priv->vencrypt && priv->tight & 1)
-		client->wbuf.buf[++idx] = 16;
-#else
 	if (priv->tight & 1)
 		client->wbuf.buf[++idx] = 16;
-#endif
 	if (priv->vencrypt)
 		client->wbuf.buf[++idx] = 19;
 	else if (priv->passwd || priv->viewpw)
