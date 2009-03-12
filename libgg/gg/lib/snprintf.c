@@ -67,6 +67,7 @@
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
 
+#include <stdarg.h>	/* for va_list */
 #include <ctype.h>
 
 #if HAVE_LONG_DOUBLE
