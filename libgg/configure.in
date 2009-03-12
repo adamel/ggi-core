@@ -534,7 +534,7 @@ else
 fi
 
 if test "x$ac_cv_func_snprintf" != "xyes"; then
-	AC_CHECK_FUNC(_snprintf)
+	AC_CHECK_FUNCS(_snprintf)
 	if test "x$ac_cv_func__snprintf" = "xyes"; then
 		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
 	else
@@ -548,7 +548,7 @@ else
 fi
 
 if test "x$ac_cv_func_vsnprintf" != "xyes"; then
-	AC_CHECK_FUNC(_vsnprintf)
+	AC_CHECK_FUNCS(_vsnprintf)
 	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
 	else

@@ -58,6 +58,13 @@
 #include "config.h"
 #include <ggi/internal/gg_replace.h>
 
+#if !defined HAVE_SNPRINTF && defined HAVE__SNPRINTF
+#define HAVE_SNPRINTF 1
+#endif
+#if !defined HAVE_VSNPRINTF && defined HAVE__VSNPRINTF
+#define HAVE_VSNPRINTF 1
+#endif
+
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
 
 #include <ctype.h>
