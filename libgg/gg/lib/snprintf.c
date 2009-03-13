@@ -56,7 +56,6 @@
  **************************************************************/
 
 #include "config.h"
-#include <ggi/internal/gg_replace.h>
 
 #if !defined HAVE_SNPRINTF && defined HAVE__SNPRINTF
 #define HAVE_SNPRINTF 1
@@ -67,8 +66,10 @@
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
 
+#include <stdio.h>
 #include <stdarg.h>	/* for va_list */
 #include <ctype.h>
+#include <ggi/internal/gg_replace.h>
 
 #if HAVE_LONG_DOUBLE
 #define LDOUBLE long double
