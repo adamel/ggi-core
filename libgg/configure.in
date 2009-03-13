@@ -647,10 +647,9 @@ fi
 
 dnl Check if we need to build the "replace" convenience library
 
+AM_CONDITIONAL(REPLACELIB, test "$gg_link_with_replace" = yes)
 if test -n "$gg_link_with_replace"; then
 	GGSUBDIRS="lib $GGSUBDIRS"
-	REPLACELIB="\${top_builddir}/gg/lib/libreplace.la"
-	AC_SUBST(REPLACELIB)
 fi
 
 dnl ========================================================================
