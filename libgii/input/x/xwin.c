@@ -551,7 +551,7 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 					/* rc |= emPtrRelative; */
 				} else {
 					xev.xmotion.y -= priv->yoffset;
-#if DEBUG_FRAME_SYNC_WITH_GII
+#ifdef DEBUG_FRAME_SYNC_WITH_GII
 					/* Fixme, in some rare cases, events are queued between changing yoffset
 					 * and reading them. Any ideas?
 					 */
