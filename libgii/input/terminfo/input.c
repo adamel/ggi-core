@@ -247,7 +247,7 @@ static int GII_terminfo_eventpoll(struct gii_source *src)
 	switch (key) {
 	case ERR:
 		break;
-#if ( NCURSES_MOUSE_VERSION == 1 )
+#if defined(NCURSES_MOUSE_VERSION) && (NCURSES_MOUSE_VERSION == 1)
 	case KEY_MOUSE:{
 			MEVENT mev;
 
@@ -377,7 +377,7 @@ static struct gii_cmddata_devinfo devinfo = {
 	"Terminfo",		/* long name */
 	GII_VENDOR_GGI_PROJECT,
 	GII_PRODUCT_GGI_PROJECT,
-#if ( NCURSES_MOUSE_VERSION == 1 )
+#if defined(NCURSES_MOUSE_VERSION) && (NCURSES_MOUSE_VERSION == 1)
 	emKey | emPtrButton | emPtrAbsolute,	/* can_generate */
 	GII_NUM_UNKNOWN,	/* num_registers */
 	2,			/* axes */
