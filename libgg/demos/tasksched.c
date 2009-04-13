@@ -42,7 +42,9 @@
 #define sleep(x) Sleep(1000*(x))
 #endif /* GG_USLEEP_USE_W32SLEEP */
 
+#ifndef __UNCONST
 #define __UNCONST(a)	((void *)(uintptr_t)(const void *)(a))
+#endif
 
 static struct gg_task Hlo, el, space, World, foobar, normal;
 static const char *tstr[4] = { "Hlo", "el", " ", "World\n"};
