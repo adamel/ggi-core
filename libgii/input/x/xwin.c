@@ -733,12 +733,30 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 
 		}
 		switch (giiev.any.type) {
-		case evPtrButtonPress:
 		case evPtrButtonRelease:
-			giiev.any.size = sizeof(gii_pbutton_event);
-			giiev.pbutton.button =
-			    _gii_xev_buttontrans(xev.xbutton.button);
-			break;
+			switch (xev.xbutton.button) {
+			case Button4:
+			case Button5:
+				goto dont_queue_this_event;
+			}
+			/* fall through */
+		case evPtrButtonPress:
+			switch (xev.xbutton.button) {
+			case Button4:
+				giiev.any.size = sizeof(gii_pmove_event);
+				giiev.any.type = evPtrRelative;
+				giiev.pmove.wheel = 120;
+				break;
+			case Button5:
+				giiev.any.size = sizeof(gii_pmove_event);
+				giiev.any.type = evPtrRelative;
+				giiev.pmove.wheel = -120;
+				break;
+			default:
+				giiev.any.size = sizeof(gii_pbutton_event);
+				giiev.pbutton.button =
+				    _gii_xev_buttontrans(xev.xbutton.button);
+			}
 		}
 		if (giiev.any.type)
 			giiPostEvent(src, &giiev);
