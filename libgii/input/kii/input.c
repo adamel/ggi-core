@@ -30,8 +30,8 @@
 #include <ggi/gg.h>
 #include <ggi/gii-module.h>
 #include <ggi/gii-keyboard.h>
-#include <ggi/internal/gii_debug.h>
 #include "kii.h"
+#include <ggi/internal/gii_debug.h>
 
 #define KIIGII_N 51
 static struct { kii_u32_t ksym; uint32_t gsym; int len; } kiigii[KIIGII_N] =

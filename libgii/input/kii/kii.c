@@ -38,11 +38,11 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include <ggi/internal/gii_debug.h>
 #include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 #include "kii.h"
+#include <ggi/internal/gii_debug.h>
 
 #ifndef PATH_MAX	/* GNU Hurd has no PATH_MAX */
 # ifdef _POSIX_PATH_MAX
