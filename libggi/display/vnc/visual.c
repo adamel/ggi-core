@@ -859,7 +859,9 @@ out_delstem:
 	ggDelStem(stem);
 out_freegc:
 	free(LIBGGI_GC(vis));
+#ifdef HAVE_OPENSSL
 	GGI_vnc_vencrypt_fini(priv);
+#endif
 out_freepriv:
 	if (priv->passwd_ks)
 		free(priv->passwd_ks);
