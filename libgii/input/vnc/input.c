@@ -288,8 +288,10 @@ GII_vnc_key(void *arg, int down, uint32_t key)
 	ev.any.origin    = priv->origin;
 	ev.key.modifiers = 0;
 	ev.key.sym       = remapped_key;
-	ev.key.label     = toupper(remapped_key);
 	ev.key.button    = remapped_key;
+	if (!(remapped_key & 0xFFFFFF00))
+		remapped_key = toupper(remapped_key);
+	ev.key.label     = remapped_key;
 	giiPostEvent(src, &ev);
 }
 
