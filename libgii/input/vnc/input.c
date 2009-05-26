@@ -238,6 +238,7 @@ static uint32_t map_key(uint32_t key)
 	case 0xff0d:   key = GIIUC_Return;                             break;
 	case 0xff1b:   key = GIIUC_Escape;                             break;
 	case 0xff63:   key = GIIK_Insert;                              break;
+	case 0xff67:   key = GIIK_Menu;                                break;
 	case 0xffff:   key = GIIUC_Delete;                             break;
 	case 0xff50:   key = GIIK_Home;                                break;
 	case 0xff57:   key = GIIK_End;                                 break;
