@@ -143,4 +143,5 @@ initkb(void)
 	dx_kb[DIK_RIGHT] = (uint16_t) GIIK_Right;
 	dx_kb[DIK_INSERT] = (uint16_t) GIIK_Insert;
 	dx_kb[DIK_DELETE] = (uint16_t) GIIK_Delete;
+	dx_kb[DIK_APPS] = (uint16_t) GIIK_Menu;
 }
