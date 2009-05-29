@@ -369,13 +369,13 @@ static void show_common(gii_event *ev)
 	int sec, usec;
 
 	if (firstevent) {
-		start_time.tv_sec = ev->any.time.tv_sec;
-		start_time.tv_usec = ev->any.time.tv_usec;
+		start_time.tv_sec = ev->any.sec;
+		start_time.tv_usec = ev->any.usec;
 		firstevent = 0;
 	}
 
-	sec  = ev->any.time.tv_sec  - start_time.tv_sec;
-	usec = ev->any.time.tv_usec - start_time.tv_usec;
+	sec  = ev->any.sec  - start_time.tv_sec;
+	usec = ev->any.usec - start_time.tv_usec;
 
 	while (usec < 0) {
 		usec += 1000000;
