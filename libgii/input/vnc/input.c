@@ -387,9 +387,9 @@ gii_translate_event(struct gii_source *src,
 {
 	uint8_t size = ev[0];
 
-	giiEventBlank(gii_ev, size + 12);
+	giiEventBlank(gii_ev, size + sizeof(time_t) + 8);
 	memcpy(gii_ev, ev, 8);
-	gii_ev->any.size += 12;
+	gii_ev->any.size += sizeof(time_t) + 8;
 	gii_ev->any.error = 0;
 	if (reverse)
 		VNC_REV32(gii_ev->any.origin);
