@@ -284,7 +284,7 @@ const kii_event_t *kiiNextEvent(kii_context_t *ctx)
 void kiiPrintEvent(kii_context_t *kii, FILE *f, const kii_event_t *e)
 {
 	fprintf(f, "event: size %i, focus %i, device %i, time %i",
-		e->any.size, e->any.focus, e->any.device, (int)e->any.time);
+		e->any.size, e->any.focus, e->any.device, (int)e->any.sec);
 
 	switch (e->any.type) {
 	case KII_EV_COMMAND:

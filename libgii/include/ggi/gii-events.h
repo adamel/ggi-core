@@ -32,6 +32,15 @@
 
 #include <ggi/system.h>
 
+#if defined __GNUC__
+#define GII_PACK __attribute__((packed))
+#elif defined _MSC_VER
+#define GII_PACK
+#pragma pack(push, 1)
+#else
+#error You need to pack all structs in this file.
+#endif
+
 typedef enum {
 	
 	evNothing = 0,	/* event is not valid. (must be zero)	*/
@@ -112,8 +121,8 @@ typedef enum {
 	int16_t        error;		/* error (for replies)		*/\
 	uint32_t       origin;		/* origin device (etc)		*/\
 	uint32_t       target;		/* target device (etc)		*/\
-	struct timeval time	/* timestamp			*/
-
+	int32_t        usec;		/* usec part of timestamp	*/\
+	time_t         sec		/* sec part of timestamp	*/
 
 /*	This information is reported with all events. Use the <any> field
 **	in a gii_event structure to access these fields.
@@ -122,7 +131,7 @@ typedef struct {
 	
 	GII_EV_COMMON_DATA;
 	
-} gii_any_event;
+} GII_PACK gii_any_event;
 
 
 
@@ -142,7 +151,7 @@ typedef struct {
 	uint32_t	code;	               /* command/request code  */
 	uint32_t        seqnum;
 	
-} gii_cmd_nodata_event;
+} GII_PACK gii_cmd_nodata_event;
 
 
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
@@ -153,7 +162,7 @@ typedef struct {
 	uint32_t        seqnum;
 	
 	uint8_t	        data[GII_CMD_DATA_MAX];	/* command related data */
-} gii_cmd_event;
+} GII_PACK gii_cmd_event;
 
 /*
 **  ->  None
@@ -199,7 +208,7 @@ struct gii_cmddata_devinfo {
 
 	uint32_t        num_valuators;
 	uint32_t        num_buttons;
-};
+} GII_PACK;
 
 /*
 **  ->  Tell a device to stop operating (forever). No data
@@ -241,7 +250,7 @@ struct gii_cmddata_ioreg {
 	 */
 	uint32_t   size;
 	char      *data;
-};
+} GII_PACK;
 
 #define GIIREG_DEVICE_LONGNAME  1
 
@@ -257,9 +266,9 @@ struct gii_cmddata_reginfo {
 	
 	uint32_t  number;    /* Number of the register */
 #       define GII_REG_QUERY_ALL 0xffffffff
-        /*  You may send this to get all registers at once, but is it
+	/*  You may send this to get all registers at once, but it is
 	 *  not recommended, as some events might be lost.  The
-	 *  correct way is to get the number of valuators and query
+	 *  correct way is to get the number of registers and query
 	 *  them one by one in a gii loop to avoid overflowing the
 	 *  queue.
 	 */
@@ -282,12 +291,12 @@ struct gii_cmddata_reginfo {
 	 */
 	char      *data;
 	
-};
+} GII_PACK;
 
 
 typedef struct gii_valrange {
 	int32_t       	min, center, max;
-} gii_valrange;
+} GII_PACK gii_valrange;
 
 typedef enum {
 	GII_PT_UNKNOWN,			/* unknown */
@@ -328,7 +337,7 @@ struct gii_cmddata_valinfo {
 	
 	uint32_t       	number;		/* Number of the valuator */
 #define GII_VAL_QUERY_ALL 0xffffffff
-        /*  You may send this to get all valuators at once, but is it
+	/*  You may send this to get all valuators at once, but it is
 	 *  not recommended, as some events might be lost.  The
 	 *  correct way is to get the number of valuators and query
 	 *  them one by one in a gii loop to avoid overflowing the
@@ -353,7 +362,7 @@ struct gii_cmddata_valinfo {
 	
 	int32_t 	SI_add,SI_mul,SI_div,SI_shift;
 	
-};
+} GII_PACK;
 
 
 /*
@@ -372,7 +381,7 @@ typedef struct {
 	uint32_t	x,y;
 	uint32_t	h,w;
 
-} gii_expose_event;
+} GII_PACK gii_expose_event;
 
 
 /*	key events should be used to report events obtained from keys and
@@ -387,7 +396,7 @@ typedef struct {
 	uint32_t        label;		/* label on key		*/
 	uint32_t        button;		/* button number	*/
 
-} gii_key_event;
+} GII_PACK gii_key_event;
 
 /*	This is used to report change of pointer position.
 **	Depending on the event type, the values are either absolute
@@ -400,7 +409,7 @@ typedef struct {
 	int32_t	 x, y;		/* absolute/relative position	*/
 	int32_t  z, wheel;
 
-} gii_pmove_event;
+} GII_PACK gii_pmove_event;
 
 /*	Button events are sent to report a change in pointer button
 **	state.  Depending on the event type, the button is either being
@@ -412,7 +421,7 @@ typedef struct {
 
 	uint32_t	button; /* This is a number, NOT a mask */
 
-} gii_pbutton_event;
+} GII_PACK gii_pbutton_event;
 
 #define GII_PBUTTON_(x)		(x)	/* Generic button access */
 
@@ -442,7 +451,7 @@ typedef struct {
 	uint32_t	count;		/* number reported		*/
 	int32_t	        value[32];	/* absolute/relative values	*/
 
-} gii_val_event;
+} GII_PACK gii_val_event;
 
 /*
 ******************************************************************************
@@ -457,7 +466,7 @@ typedef struct {
 	int32_t		api_id;		/* The API that sent out this event */
 	uint32_t        code;		/* The type of information sent */
 
-} gii_fromapi_nodata_event;
+} GII_PACK gii_fromapi_nodata_event;
 
 #define GII_FROMAPI_DATA_MAX  (248-sizeof(gii_fromapi_nodata_event))
 typedef struct {
@@ -467,7 +476,7 @@ typedef struct {
 	uint32_t        code;		/* The type of information sent */
 
 	uint8_t	        data[GII_FROMAPI_DATA_MAX];	/* related data */
-} gii_fromapi_event;
+} GII_PACK gii_fromapi_event;
 
 
 typedef union {
@@ -483,6 +492,12 @@ typedef union {
 	gii_pbutton_event	pbutton;	/* pointer buttons	*/
 	gii_fromapi_event	fromapi;	/* api information	*/
 
-} gii_event;
+} GII_PACK gii_event;
+
+#if defined __GNUC__
+#elif defined _MSC_VER
+#pragma pack(pop)
+#endif
+#undef GII_PACK
 
 #endif	/*  _GGI_GII_EVENTS_H  */

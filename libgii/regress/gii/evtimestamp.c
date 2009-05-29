@@ -37,10 +37,10 @@ static void testcase1(const char *desc)
 		for(j = 0; j < 10000; ++j) {
 			old = ev;
 			giiEventBlank(&ev, sizeof(gii_any_event));
-			if(ev.any.time.tv_sec > old.any.time.tv_sec)
+			if(ev.any.sec > old.any.sec)
 				continue;
-			if(ev.any.time.tv_sec == old.any.time.tv_sec
-			   && ev.any.time.tv_usec > old.any.time.tv_usec)
+			if(ev.any.sec == old.any.sec
+			   && ev.any.usec > old.any.usec)
 			   	continue;
 
 			printfailure("Event timestamps are not "

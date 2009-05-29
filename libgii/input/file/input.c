@@ -78,13 +78,14 @@ static inline int is_event_ready(struct gii_source *src)
 	milli_here = (tv.tv_sec - priv->start_here.tv_sec) * 1000 +
 	    (tv.tv_usec - priv->start_here.tv_usec) / 1000;
 
-	milli_file = (priv->event.any.time.tv_sec -
+	milli_file = (priv->event.any.sec -
 		      priv->start_file.tv_sec) * 1000 +
-	    (priv->event.any.time.tv_usec -
+	    (priv->event.any.usec -
 	     priv->start_file.tv_usec) / 1000;
 
 	if (milli_here >= milli_file) {
-		priv->event.any.time = tv;
+		priv->event.any.sec = tv.tv_sec;
+		priv->event.any.usec = tv.tv_usec;
 		return 1;
 	}
 
@@ -201,7 +202,8 @@ GII_file_init(struct gii_source *src,
 	ggCurTime(&tv);
 
 	priv->start_here = tv;
-	priv->start_file = priv->event.any.time;
+	priv->start_file.tv_sec = priv->event.any.sec;
+	priv->start_file.tv_usec = priv->event.any.usec;
 
 	DPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)",
 		      priv->start_here.tv_sec, priv->start_here.tv_usec,

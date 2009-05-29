@@ -81,8 +81,8 @@ int _gii_tcp_htonev(gii_event * ev)
 	ev->any.origin = htonl(ev->any.origin);
 	ev->any.target = htonl(ev->any.target);
 	/* 64-bit time values will be truncated, fix before 2038... */
-	ev->any.time.tv_sec = htonl(((uint32_t) ev->any.time.tv_sec));
-	ev->any.time.tv_usec = htonl(((uint32_t) ev->any.time.tv_usec));
+	ev->any.sec = htonl(((uint32_t) ev->any.sec));
+	ev->any.usec = htonl(((uint32_t) ev->any.usec));
 
 	switch (ev->any.type) {
 	case evKeyPress:
@@ -131,8 +131,8 @@ int _gii_tcp_ntohev(gii_event * ev)
 	ev->any.origin = ntohl(ev->any.origin);
 	ev->any.target = ntohl(ev->any.target);
 	/* 64-bit time values will be truncated, fix before 2038... */
-	ev->any.time.tv_sec = ntohl(((uint32_t) ev->any.time.tv_sec));
-	ev->any.time.tv_usec = ntohl(((uint32_t) ev->any.time.tv_usec));
+	ev->any.sec = ntohl(((uint32_t) ev->any.sec));
+	ev->any.usec = ntohl(((uint32_t) ev->any.usec));
 
 	switch (ev->any.type) {
 	case evKeyPress:

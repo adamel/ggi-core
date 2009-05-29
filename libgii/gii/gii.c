@@ -140,18 +140,24 @@ static inline void
 _giiEvTimestamp(gii_event *ev)
 {
 	static struct timeval last_event = { 0, 0 };
+	struct timeval tv;
 	
-	ggCurTime(&(ev->any.time));
-	if((ev->any.time.tv_sec > last_event.tv_sec)
-	   || ((ev->any.time.tv_sec == last_event.tv_sec)
-	       && (ev->any.time.tv_usec > last_event.tv_usec)))
-		last_event = ev->any.time;
+	ggCurTime(&tv);
+	ev->any.sec = tv.tv_sec;
+	ev->any.usec = tv.tv_usec;
+	if((ev->any.sec > last_event.tv_sec)
+	   || ((ev->any.sec == last_event.tv_sec)
+	       && (ev->any.usec > last_event.tv_usec))) {
+		last_event.tv_sec = ev->any.sec;
+		last_event.tv_sec = ev->any.usec;
+	}
 	else {
 		if(++last_event.tv_usec >= 1000000) {
 			last_event.tv_usec -= 1000000;
 			++last_event.tv_sec;
 		}
-		ev->any.time = last_event;
+		ev->any.sec = last_event.tv_sec;
+		ev->any.usec = last_event.tv_usec;
 	}
 }
 
@@ -352,21 +358,20 @@ _giiEvQueueRelease(struct gii_input *inp,
 		qp_tmp = inp->queue.queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
 			uint8_t *e_tmp = (uint8_t *)_giiPeekEvent(qp_tmp);
-			struct timeval t_tmp;
+			gii_event t_tmp;
 			
 			/* Assure aligned memory access. Some platforms
 			 * (i.e. NetBSD/sparc64) rely on this.
 			 */
-			memcpy(&t_tmp,
-			       e_tmp + ((int)&(((gii_event*)0)->any.time)),
-			       sizeof(struct timeval));
+			memcpy(&t_tmp, e_tmp, sizeof(gii_any_event));
 			
-			if (t_tmp.tv_sec < t_min.tv_sec || 
-			    (t_tmp.tv_sec == t_min.tv_sec &&
-                             t_tmp.tv_usec < t_min.tv_usec)) {
+			if (t_tmp.any.sec < t_min.tv_sec || 
+			    (t_tmp.any.sec == t_min.tv_sec &&
+                             t_tmp.any.usec < t_min.tv_usec)) {
 				DPRINT2_EVENTS("- plausible found.\n");
 				qp = qp_tmp;
-				t_min = t_tmp;
+				t_min.tv_sec = t_tmp.any.sec;
+				t_min.tv_usec = t_tmp.any.usec;
 			}
 		}
 	}
@@ -1052,7 +1057,6 @@ giiGetc(gii_input inp)
 
 	return ev.key.sym;
 }
-
 
 static int _source_next(struct gii_source_iter *iter)
 {

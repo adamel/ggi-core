@@ -146,8 +146,8 @@ translate_to_gii(struct gii_source *src, gii_event * ev, TeleEvent * tv)
 	}
 
 	giiEventBlank(ev, sizeof(gii_event));
-	ev->any.time.tv_sec = tv->time.sec;
-	ev->any.time.tv_usec = tv->time.nsec / 1000;
+	ev->any.sec = tv->time.sec;
+	ev->any.usec = tv->time.nsec / 1000;
 	ev->any.origin = tv->device;
 
 	switch (tv->type) {
