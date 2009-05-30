@@ -34,7 +34,8 @@ Synopsis
   int16_t   error;          /* error (for replies)          */\
   uint32_t  origin;         /* origin device (etc)          */\
   uint32_t  target;         /* target device (etc)          */\
-  struct  timeval time     /* timestamp                    */
+  int32_t   usec;           /* usec part of timestamp       */\
+  time_t    sec             /* sec part of timestamp        */
 
   typedef struct {
 
@@ -83,9 +84,8 @@ target
     Also a device handle, but for distinguishes input devices when
     sending events **to** an input device via :man:`giiEventSend(3)`.
 
-time
-    Indicates when the event in question has been generated. See
-    :man:`gettimeofday(2)` for more info on the `timeval` structure.
+sec, usec
+    Indicates when the event in question has been generated.
 
 
 Event types
