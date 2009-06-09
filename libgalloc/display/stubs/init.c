@@ -119,7 +119,7 @@ static int GGIopen(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
 }	/* GGIopen */
 
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int GGIclose(struct ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	DPRINT_LIBS("GGIdlclose(%p, %p) called for StubsGAlloc sublib\n",
 			  vis, dlh);
@@ -136,15 +136,20 @@ int GALLOCdl_stubs_galloc(int func, void **funcptr);
 
 int GALLOCdl_stubs_galloc(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;
