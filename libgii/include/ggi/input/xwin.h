@@ -100,4 +100,15 @@ struct gii_xwin_cmddata_set_page_offset {
 	int yoffset;
 };
 
+#define GII_CMDCODE_SELECTION_REQUEST	(0x200 | GII_CMDFLAG_PRIVATE)
+#define GII_CMDCODE_SELECTION_CLEAR	(0x400 | GII_CMDFLAG_PRIVATE)
+struct gii_xwin_cmddata_selection {
+	Window owner;
+	Window requestor;
+	Atom selection;
+	Atom target;
+	Atom property;
+	Time time;
+};
+
 #endif /* _GGI_INPUT_XWIN_H */

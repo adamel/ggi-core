@@ -725,6 +725,46 @@ static int GII_xwin_eventpoll(struct gii_source *src)
 			}
 			break;
 
+		case SelectionRequest:
+			do {
+				struct gii_xwin_cmddata_selection selection;
+
+				DPRINT_EVENTS
+				   ("GII_xwin_eventpoll: SelectionRequest\n");
+				selection.owner = xev.xselectionrequest.owner;
+				selection.requestor =
+					xev.xselectionrequest.requestor;
+				selection.selection =
+					xev.xselectionrequest.selection;
+				selection.target =
+					xev.xselectionrequest.target;
+				selection.property =
+					xev.xselectionrequest.property;
+				selection.time = xev.xselectionrequest.time;
+
+				ggBroadcast(src->instance.channel,
+					GII_CMDCODE_SELECTION_REQUEST,
+					&selection);
+			} while(0);
+			break;
+
+		case SelectionClear:
+			do {
+				struct gii_xwin_cmddata_selection selection;
+
+				DPRINT_EVENTS
+				    ("GII_xwin_eventpoll: SelectionClear\n");
+				selection.owner = xev.xselectionclear.window;
+				selection.selection =
+					xev.xselectionclear.selection;
+				selection.time = xev.xselectionclear.time;
+
+				ggBroadcast(src->instance.channel,
+					GII_CMDCODE_SELECTION_CLEAR,
+					&selection);
+			} while(0);
+			break;
+
 		default:
 			DPRINT_EVENTS
 			    ("GII_xwin_eventpoll: Other Event (%d)\n",
