@@ -313,7 +313,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 				(*tmp->nerve)++;
 				timers++;
 				if(SOURCE_REACTOR(tmp->source)->seen++ == 0) {
-					DPRINT("- adding source %p to poll list\n", (void*)tmp->source);
+					DPRINT_REACTOR("- adding source %p to poll list\n", (void*)tmp->source);
 					GG_LIST_INSERT_HEAD(to_poll, tmp->source, impl.le1);
 				}
 			}
@@ -328,7 +328,7 @@ check_timers(struct gii_input* inp, struct gii_sources * to_poll, struct timeval
 		(*rea->nerve)++;
 		
 		if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
-			DPRINT("- adding source %p to poll list\n", (void*)rea->source);
+			DPRINT_REACTOR("- adding source %p to poll list\n", (void*)rea->source);
 			GG_LIST_INSERT_HEAD(to_poll, rea->source, impl.le1);
 		}
 		/* consume this timer event */
@@ -507,7 +507,7 @@ select_fds:
 				DPRINT_REACTOR("- seen fd %i for source %p.\n",rea->_.fd.fd, (void*)rea->source);
 				(*rea->nerve)++;
 				if(SOURCE_REACTOR(rea->source)->seen++ == 0) {
-					DPRINT("- adding source %p to poll list\n", (void*)rea->source);
+					DPRINT_REACTOR("- adding source %p to poll list\n", (void*)rea->source);
 					GG_LIST_INSERT_HEAD(&to_poll, rea->source, impl.le1);
 				}
 				evts++;
