@@ -1,4 +1,4 @@
-.TH "gii_event" 3 "2007-12-22" "libgii-current" GGI
+.TH "gii_event" 3 "2009-08-03" "libgii-current" GGI
 .SH NAME
 \fBgii_event\fR, \fBgii_any_event\fR, \fBgii_event_type\fR, \fBgii_event_mask\fR : LibGII event structures
 .SH SYNOPSIS
@@ -26,7 +26,8 @@ uint8_t   type;           /* type of this event           */\e
 int16_t   error;          /* error (for replies)          */\e
 uint32_t  origin;         /* origin device (etc)          */\e
 uint32_t  target;         /* target device (etc)          */\e
-struct  timeval time     /* timestamp                    */
+int32_t   usec;           /* usec part of timestamp       */\e
+time_t    sec             /* sec part of timestamp        */
 
 typedef struct {
 
@@ -71,9 +72,8 @@ Also a device handle, but for distinguishes input devices when
 sending events \fBto\fR an input device via \f(CWgiiEventSend(3)\fR.
 
 .TP
-time
-Indicates when the event in question has been generated. See
-\f(CWgettimeofday(2)\fR for more info on the \fBtimeval\fR structure.
+sec, usec
+Indicates when the event in question has been generated.
 
 .PP
 .SH EVENT TYPES
