@@ -34,7 +34,7 @@
 /*
 ** Don't allow loading of dynamic modules when linking statically.
 ** I.e. require builtin modules in that case. Solves problem where
-** the app is linked agains the static lib, but dynamic modules are
+** the app is linked against the static lib, but dynamic modules are
 ** linked against the dynamic lib.
 **
 ** This is put here for now to avoid disruptive changes in current
@@ -215,7 +215,7 @@ __END_DECLS
 #endif
 
 #ifndef HAVE_ARCH
-# error Unsupported plattform!
+# error Unsupported platform!
 #endif
 
 #endif
