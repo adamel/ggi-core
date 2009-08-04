@@ -345,7 +345,7 @@ get_vencrypt(ggi_vnc_client *client)
 }
 
 static void
-info_callback(SSL *ssl, int where, int ret)
+info_callback(const SSL *ssl, int where, int ret)
 {
 	const char *str;
 	int w = where & ~SSL_ST_MASK;
