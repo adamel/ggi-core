@@ -164,7 +164,7 @@ _ggiAddDL(struct ggi_visual *vis, struct gg_config *conffilehandle,
 	      int type)
 {
 	ggi_dlhandle_l *tmp;
-	ggi_dlhandle *dlh;
+	ggi_dlhandle *dlh = NULL;
 	uint32_t dlret = 0;
 	int err;
 
