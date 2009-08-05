@@ -33,6 +33,7 @@ GGI_directfbglobal_exit(struct ggi_helper *helper)
 struct ggi_module_helper GGI_directfbglobal = {
 	GG_MODULE_INIT("helper-fbdev-directfb-global", 0, 1, GGI_MODULE_HELPER),
 	GGI_directfbglobal_init,
+	NULL,
 	GGI_directfbglobal_exit,
 };
 

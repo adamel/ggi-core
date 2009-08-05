@@ -542,6 +542,7 @@ GGI_linvtsw_exit(struct ggi_helper *helper)
 struct ggi_module_helper GGI_linvtsw = {
 	GG_MODULE_INIT("helper-linux-vtswitch", 0, 1, GGI_MODULE_HELPER),
 	GGI_linvtsw_init,
+	NULL,
 	GGI_linvtsw_exit
 };
 

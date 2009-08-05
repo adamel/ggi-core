@@ -66,6 +66,7 @@ GGI_mansync_setup(struct ggi_helper *helper, const char *args, void *argptr)
 struct ggi_module_helper GGI_mansync = {
 	GG_MODULE_INIT("helper-mansync", 0, 1, GGI_MODULE_HELPER),
 	GGI_mansync_setup,
+	NULL,
 	NULL /* teardown */
 };
 

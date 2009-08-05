@@ -412,7 +412,7 @@ GGI_helper_x_dga_setup(struct ggi_helper *helper,
 }
 
 static void
-GGI_helper_x_dga_teardown(struct ggi_helper *helper)
+GGI_helper_x_dga_finish(struct ggi_helper *helper)
 {
 	ggi_x_priv *priv = GGIX_PRIV(helper->visual);
 
@@ -423,7 +423,8 @@ GGI_helper_x_dga_teardown(struct ggi_helper *helper)
 struct ggi_module_helper GGI_helper_x_dga = {
 	GG_MODULE_INIT("helper-x-dga", 0, 1, GGI_MODULE_HELPER),
 	GGI_helper_x_dga_setup,
-	GGI_helper_x_dga_teardown
+	GGI_helper_x_dga_finish,
+	NULL
 };
 
 static struct ggi_module_helper *_GGIdl_helper_x_dga[] = {
