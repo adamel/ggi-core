@@ -55,7 +55,7 @@ struct gii_inputxwin_arg {
 
 /* Send this event to change parameters on the fly */
 
-#define GII_CMDCODE_RESIZE		0x01
+#define GII_CMDCODE_RESIZE		(0x01 | GII_CMDFLAG_PRIVATE)
 struct gii_cmddata_resize {
 	int width, height;	/* New width/height */
 	void *arg;
