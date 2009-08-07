@@ -490,9 +490,13 @@ ggDelStem(struct gg_stem *stem)
 	 */
 	ggDelChannel(stem->channel);
 	stem->channel = NULL;
+
+	/* No API can be attached to a deleted stem, so remove teh slots
+	 */
+	free(stem->_api_slots);
 	
 	REMOVE_STEM(realm, stem);
-	
+
 	if(realm->_stem_finalize)
 		realm->_stem_finalize(stem); /* OUT */
 	
