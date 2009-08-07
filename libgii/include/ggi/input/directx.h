@@ -45,8 +45,8 @@ typedef struct {
 } gii_inputdx_hotkey;
 	
 
-#define GII_CMDCODE_RESIZE		0x01
-#define GII_INPUTDX_HOTKEY              0x02
+#define GII_CMDCODE_RESIZE             (0x01 | GII_CMDFLAG_PRIVATE)
+#define GII_INPUTDX_HOTKEY             (0x02 | GII_CMDFLAG_PRIVATE)
 #define GII_CMDCODE_INJECT_EVENT       (0x03 | GII_CMDFLAG_PRIVATE)
 
 #endif /* _GGI_INPUT_DIRECTX_H */
