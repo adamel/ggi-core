@@ -28,7 +28,7 @@
 #ifndef _GGI_INPUT_AA_H
 #define _GGI_INPUT_AA_H
 
-#define GII_CMDCODE_RESIZE	0x01
+#define GII_CMDCODE_RESIZE	(0x01 | GII_CMDFLAG_PRIVATE)
 
 #define GII_CMDCODE_AASETPARAM	(0x04 | GII_CMDFLAG_PRIVATE)
 struct gii_aa_cmddata_setparam {
