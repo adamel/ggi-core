@@ -640,6 +640,15 @@ select_cut_nerve(struct gii_source *src, uint32_t *nrv)
 			GG_LIST_REMOVE(rea,le0);
 			GG_LIST_REMOVE(rea,le1); /* 'next' is still valid */
 			DEL_REACTION(rea);
+			if (rea->type == GII_NERVE_TICK) {
+				struct gii_input *inp = rea->source->impl.inp;
+				if (INPUT_HAS_TICK(inp))
+					continue;
+				/* we are the last to use ticks, so we need
+				 * to remove the fake tick reaction
+				 */
+				GG_LIST_REMOVE(INPUT_REACTOR(inp)->tick, le0);
+			}
 		}
 	if (found)
 		return GGI_OK;
