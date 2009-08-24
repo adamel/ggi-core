@@ -36,11 +36,15 @@
 #endif
 #endif
 
+#ifdef _WIN32
 #ifdef GG_USLEEP_USE_W32SLEEP
 /* sleep does not exist on win32, use Sleep */
 #include <windows.h>
 #define sleep(x) Sleep(1000*(x))
+#elif defined GG_USLEEP_USE_USLEEP
+#define sleep(x) do { unsigned s = (x); while (s--) usleep(999999); } while(0)
 #endif /* GG_USLEEP_USE_W32SLEEP */
+#endif /* _WIN32 */
 
 #ifndef __UNCONST
 #define __UNCONST(a)	((void *)(uintptr_t)(const void *)(a))
