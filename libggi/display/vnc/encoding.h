@@ -49,6 +49,11 @@ ggi_vnc_encode GGI_vnc_hextile;
 struct hextile_ctx_t *GGI_vnc_hextile_open(void);
 void GGI_vnc_hextile_close(struct hextile_ctx_t *ctx);
 
+struct trle_ctx_t;
+ggi_vnc_encode GGI_vnc_trle;
+struct trle_ctx_t *GGI_vnc_trle_open(void);
+void GGI_vnc_trle_close(struct trle_ctx_t *ctx);
+
 #ifdef HAVE_ZLIB
 
 struct zlib_ctx_t;
