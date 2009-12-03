@@ -338,6 +338,7 @@ dopr(char *buffer, size_t maxlen, size_t *retlen, const char *format,
 				    min, max, flags);
 				break;
 			case 'p':
+				flags |= DP_F_UNSIGNED;
 				value = (long)va_arg(args, void *);
 				fmtint(buffer, &currlen, maxlen,
 				    value, 16, min, max, flags);
