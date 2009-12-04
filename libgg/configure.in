@@ -532,7 +532,27 @@ else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
 fi
 
-if test "x$ac_cv_func_snprintf" != "xyes"; then
+dnl Mingw version 3.17 fixes a killer bug in it's snprintf
+dnl implementation. Stay away from versions prior to that one...
+case "${host}" in
+	*-*-mingw*)
+		AC_CACHE_CHECK([[if mingw snprintf is working]],
+			[ggi_cv_snprintf_good],
+			[AC_COMPILE_IFELSE([
+				AC_LANG_PROGRAM([[#include <stdio.h>]],	[[
+#if __MINGW32_MAJOR_VERSION < 3
+error
+#elif __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION <= 16
+error
+#endif]]
+				)],
+				[ggi_cv_snprintf_good=yes],
+				[ggi_cv_snprintf_good=no])])
+	;;
+esac
+
+if test "x$ac_cv_func_snprintf" != xyes -o \
+   	"x$ggi_cv_snprintf_good" = xno; then
 	AC_CHECK_FUNCS(_snprintf)
 	if test "x$ac_cv_func__snprintf" = "xyes"; then
 		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
@@ -546,7 +566,8 @@ else
 	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
 fi
 
-if test "x$ac_cv_func_vsnprintf" != "xyes"; then
+if test "x$ac_cv_func_vsnprintf" != xyes -o \
+   	"x$ggi_cv_snprintf_good" = xno; then
 	AC_CHECK_FUNCS(_vsnprintf)
 	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
