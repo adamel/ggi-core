@@ -649,7 +649,7 @@ static void show_devclose(gii_cmd_event *ev)
 			/* found it */
 			break;
 	}
-	if (cur_dev != InputDevices[i])
+	if (i >= MAX_NR_DEV)
 		/* ... and suspenders */
 		return;
 
