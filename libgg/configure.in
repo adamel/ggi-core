@@ -532,7 +532,7 @@ else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
 fi
 
-dnl Mingw version 3.17 fixes a killer bug in it's snprintf
+dnl Mingw version 3.17 fixes a killer bug in its snprintf
 dnl implementation. Stay away from versions prior to that one...
 case "${host}" in
 	*-*-mingw*)
