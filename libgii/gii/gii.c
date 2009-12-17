@@ -149,7 +149,7 @@ _giiEvTimestamp(gii_event *ev)
 	   || ((ev->any.sec == last_event.tv_sec)
 	       && (ev->any.usec > last_event.tv_usec))) {
 		last_event.tv_sec = ev->any.sec;
-		last_event.tv_sec = ev->any.usec;
+		last_event.tv_usec = ev->any.usec;
 	}
 	else {
 		if(++last_event.tv_usec >= 1000000) {
