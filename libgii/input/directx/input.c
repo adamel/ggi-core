@@ -302,6 +302,7 @@ send_key(struct gii_source *src, uint32_t scan, uint8_t press)
 	gii_di_priv *priv = DI_PRIV(src);
 	gii_event ev;
 	gii_event_mask ret = 0;
+	int send_unicode = 0;
 
 	do {
 		if (scan != DIK_TAB)
@@ -312,6 +313,50 @@ send_key(struct gii_source *src, uint32_t scan, uint8_t press)
 			break;
 		return ret;
 	} while(0);
+
+	if (scan == DIK_ADD
+		&& (priv->di_modifiers & (GII_DI_RALT | GII_DI_LALT))
+		&& press)
+	{
+		priv->unicode_mode = 1;
+		priv->unicode = 0;
+		DPRINT_MISC("Unicode input: Entering...\n");
+		return ret;
+	}
+	else if (priv->unicode_mode && press) {
+		priv->unicode *= 16;
+		switch (scan) {
+		case DIK_0: case DIK_NUMPAD0:                      break;
+		case DIK_1: case DIK_NUMPAD1: priv->unicode +=  1; break;
+		case DIK_2: case DIK_NUMPAD2: priv->unicode +=  2; break;
+		case DIK_3: case DIK_NUMPAD3: priv->unicode +=  3; break;
+		case DIK_4: case DIK_NUMPAD4: priv->unicode +=  4; break;
+		case DIK_5: case DIK_NUMPAD5: priv->unicode +=  5; break;
+		case DIK_6: case DIK_NUMPAD6: priv->unicode +=  6; break;
+		case DIK_7: case DIK_NUMPAD7: priv->unicode +=  7; break;
+		case DIK_8: case DIK_NUMPAD8: priv->unicode +=  8; break;
+		case DIK_9: case DIK_NUMPAD9: priv->unicode +=  9; break;
+		case DIK_A:                   priv->unicode += 10; break;
+		case DIK_B:                   priv->unicode += 11; break;
+		case DIK_C:                   priv->unicode += 12; break;
+		case DIK_D:                   priv->unicode += 13; break;
+		case DIK_E:                   priv->unicode += 14; break;
+		case DIK_F:                   priv->unicode += 15; break;
+		default:                      priv->unicode /= 16; break;
+		}
+		DPRINT_MISC("Unicode input: Now at U+%04x\n", priv->unicode);
+		return ret;
+	}
+	else if (priv->unicode_mode) {
+		uint32_t modifiers = priv->di_modifiers;
+		switch (dx_kb[scan]) {
+		case GIIK_AltR: modifiers &= ~GII_DI_RALT; break;
+		case GIIK_AltL: modifiers &= ~GII_DI_LALT; break;
+		}
+		if (modifiers & (GII_DI_RALT | GII_DI_LALT))
+			return ret;
+		send_unicode = 1;
+	}
 
 	giiEventBlank(&ev, sizeof(gii_key_event));
 
@@ -350,6 +395,14 @@ send_key(struct gii_source *src, uint32_t scan, uint8_t press)
 
 	if(ret)
 		giiPostEvent(src, &ev);
+
+	if (send_unicode) {
+		DPRINT_MISC("Unicode input: Sending U+%04x\n",
+			priv->unicode);
+		priv->modifiers &= ~GII_MOD_ALT;
+		priv->unicode_mode = 0;
+		ret |= send_synthetic_key(src, priv->unicode);
+	}
 
 	return ret;
 }

@@ -89,6 +89,8 @@ typedef struct {
 	UINT			dead_vk;
 	uint32_t       		dead_scan;
 	uint32_t       		dead_mod;
+	int                     unicode_mode;
+	uint32_t                unicode;
 	/* Mouse */
 	uint32_t       		originptr;
 	BYTE			ptrbtn[8];
