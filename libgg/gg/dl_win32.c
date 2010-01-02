@@ -55,7 +55,8 @@ gg_dlhand ggWin32DLOpen(const char *filename)
 		memset(message, 0, sizeof(message));
 
 		FormatMessage(
-			FORMAT_MESSAGE_FROM_SYSTEM,
+			FORMAT_MESSAGE_FROM_SYSTEM |
+			FORMAT_MESSAGE_IGNORE_INSERTS,
 			NULL,
 			result,
 			0,
