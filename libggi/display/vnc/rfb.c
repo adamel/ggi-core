@@ -859,6 +859,7 @@ struct encodings encode_tbl[] = {
 	{   -308,    0, "ExtendedDesktopSize pseudo-encoding\n",
 	                                                  print_enc },
 	{   -309,    0, "xvp pseudo-encoding\n",          print_enc },
+	{   -310,    0, "CallControl pseudo-encoding\n",  print_enc },
 	{   -412, -512, "TurboVNC fine-grained quality %d subencoding\n",
 	                                                  print_enc },
 	{   -763, -768, "TurboVNC subsampling %d subencoding\n",
