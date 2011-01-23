@@ -124,6 +124,7 @@ static int _gii_xwin_controller(void *arg, uint32_t flag, void *data)
 			ev.any.size = ev_->any.size;
 			ev.any.type = ev_->any.type;
 			ev.cmd.code = ev_->cmd.code;
+			ev.any.origin = priv->origin[XWIN_DEV_MOUSE];
 			giiPostEvent(src, &ev);
 			break;
 		}
