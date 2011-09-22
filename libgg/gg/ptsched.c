@@ -83,11 +83,11 @@ static void _gg_task_thread_crashout(void) {
 
 	myid = pthread_self();
 	for (i = _gg_task_thread.num - 1; i >= 0; i--) {
-		if (myid != _gg_task_thread.handles[i])
+		if (!pthread_equal(myid, _gg_task_thread.handles[i]))
 			pthread_cancel(_gg_task_thread.handles[i]);
 	}
 	for (i = _gg_task_thread.num - 1; i >= 0; i--) {
-		if (myid != _gg_task_thread.handles[i])
+		if (!pthread_equal(myid, _gg_task_thread.handles[i]))
 			pthread_join(_gg_task_thread.handles[i], NULL);
 		else suicide = 1;
 	}
