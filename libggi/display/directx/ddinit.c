@@ -85,10 +85,13 @@ GGI_directx_DDShutdown(directx_priv *priv)
 	if (priv->hWnd && !priv->hParent) {
 		DPRINT("End session\n");
 		PostThreadMessage(priv->nThreadID, WM_DDEND, 0, 0);
+		/* if the thread handles a modal loop of some kind (e.g.
+		 * handling the system menu), the above message will be
+		 * lost, therefore signal to the thread that it should
+		 * quit on a "separate channel" too.
+		 */
+		priv->end_thread = 1;
 	}
-	if (priv->hInit)
-		CloseHandle(priv->hInit);
-	priv->hInit = NULL;
 
 	DDDestroySurface(priv);
 
@@ -129,11 +132,15 @@ GGI_directx_DDShutdown(directx_priv *priv)
 	if (priv->hCursor)
 		DestroyCursor(priv->hCursor);
 
+	if (priv->hInit)
+		CloseHandle(priv->hInit);
+
 	priv->hWnd = NULL;
 	priv->wndclass = 0;
 	priv->hThread = NULL;
 	priv->nThreadID = 0;
 	priv->hCursor = NULL;
+	priv->hInit = NULL;
 	priv->timer_id = 0;
 }
 
@@ -480,6 +487,22 @@ DDSizing(struct ggi_visual *vis, WPARAM wParam, LPRECT rect)
 	DDNotifyResize(vis, xsize, ysize);
 }
 
+static void
+DDEndSession(directx_priv *priv)
+{
+	if (priv->end_thread > 1)
+		return;
+	priv->end_thread = 2;
+	DPRINT("Ending session, destroying window.\n");
+	DestroyWindow(priv->hWnd);
+	DPRINT("Helper thread terminating\n");
+#ifndef __CYGWIN__
+	_endthreadex(0);
+#else
+	pthread_exit(0);
+#endif
+}
+
 /* GGI window procedure */
 
 static long FAR PASCAL
@@ -495,6 +518,11 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 	if (vis)
 		priv = GGIDIRECTX_PRIV(vis);
+
+	if (priv && priv->end_thread == 1) {
+		DDEndSession(priv);
+		/* unreachable */
+	}
 
 	switch (message) {
 
@@ -837,11 +865,7 @@ DDEventLoop(void *lpParm)
 
 	while (GetMessage(&msg, NULL, 0, 0)) {
 		if (msg.hwnd == NULL && msg.message == WM_DDEND) {
-ddend:
 			/* Use PostThreadMessage to get here */
-			DPRINT("Ending session, "
-				  "destroying window.\n");
-			DestroyWindow(priv->hWnd);
 			break;
 		}
 		if (msg.hwnd == NULL && msg.message == WM_DDFULLSCREEN) {
@@ -897,16 +921,13 @@ ddend:
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
 
-		if (!priv->hInit) {
-			DPRINT("Huh? Didn't get the WM_DDEND message.\n");
-			goto ddend;
+		if (priv->end_thread) {
+			DPRINT("Didn't get the WM_DDEND message.\n");
+			break;
 		}
 	}
-	DPRINT("Helper thread terminating\n");
-
-#ifndef __CYGWIN__
-	_endthreadex(msg.wParam);
-#endif
+	DDEndSession(priv);
+	/* unreachable */
 	return msg.wParam;
 }
 
