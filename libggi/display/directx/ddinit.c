@@ -86,6 +86,10 @@ GGI_directx_DDShutdown(directx_priv *priv)
 		DPRINT("End session\n");
 		PostThreadMessage(priv->nThreadID, WM_DDEND, 0, 0);
 	}
+	if (priv->hInit)
+		CloseHandle(priv->hInit);
+	priv->hInit = NULL;
+
 	DDDestroySurface(priv);
 
 	if (priv->lpddext != NULL) {
@@ -125,15 +129,11 @@ GGI_directx_DDShutdown(directx_priv *priv)
 	if (priv->hCursor)
 		DestroyCursor(priv->hCursor);
 
-	if (priv->hInit)
-		CloseHandle(priv->hInit);
-
 	priv->hWnd = NULL;
 	priv->wndclass = 0;
 	priv->hThread = NULL;
 	priv->nThreadID = 0;
 	priv->hCursor = NULL;
-	priv->hInit = NULL;
 	priv->timer_id = 0;
 }
 
@@ -837,6 +837,7 @@ DDEventLoop(void *lpParm)
 
 	while (GetMessage(&msg, NULL, 0, 0)) {
 		if (msg.hwnd == NULL && msg.message == WM_DDEND) {
+ddend:
 			/* Use PostThreadMessage to get here */
 			DPRINT("Ending session, "
 				  "destroying window.\n");
@@ -895,6 +896,11 @@ DDEventLoop(void *lpParm)
 
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+
+		if (!priv->hInit) {
+			DPRINT("Huh? Didn't get the WM_DDEND message.\n");
+			goto ddend;
+		}
 	}
 	DPRINT("Helper thread terminating\n");
 
