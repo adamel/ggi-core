@@ -1,8 +1,8 @@
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = config cpuinfo scope tasksched api
 
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
-	-I${top_builddir}
+AM_CPPFLAGS = -I${top_builddir}/include -I${top_srcdir}/include \
+	-I${top_builddir} @AM_CPPFLAGS@
 
 LIBGG = ${top_builddir}/gg/libgg.la
 

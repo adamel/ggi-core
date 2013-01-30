@@ -1,7 +1,7 @@
 SUBDIRS = $(GGSUBDIRS)
 
-AM_CPPFLAGS += -DBUILDING_LIBGG -DDEBUG_NAMESPACE='"libgg"'
-INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include
+AM_CPPFLAGS = -I$(top_builddir)/include -I$(top_srcdir)/include \
+	@AM_CPPFLAGS@ -DBUILDING_LIBGG -DDEBUG_NAMESPACE='"libgg"'
 libgg_la_LIBADD = $(GGDLLIBS)
 if REPLACELIB
 libgg_la_LIBADD += lib/libreplace.la
