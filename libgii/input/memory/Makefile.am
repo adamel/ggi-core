@@ -1,5 +1,9 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.memory"'
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libmemory_la_LIBADD = 
 
 noinst_LTLIBRARIES = libmemory.la

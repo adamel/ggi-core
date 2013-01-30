@@ -1,5 +1,9 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.stdin"'
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libstdin_la_LIBADD = $(SELECTLIBS)
 
 noinst_LTLIBRARIES = libstdin.la
@@ -10,4 +14,3 @@ EXTRA_DIST = EXPSYMS
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in
-

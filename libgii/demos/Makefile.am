@@ -2,8 +2,12 @@ EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = demo inputinfo filter
 
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include \
-	-I${top_builddir} ${X_CFLAGS}
+AM_CPPFLAGS =
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_builddir}
+AM_CPPFLAGS += ${X_CFLAGS}
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 LIBGII = ${top_builddir}/gii/libgii.la
 

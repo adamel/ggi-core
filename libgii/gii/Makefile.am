@@ -3,8 +3,12 @@ builtins_flags    =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DBUILDING_LIBGII -DDEBUG_NAMESPACE='"libgii"'
-INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBGII
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii"'
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libgii_la_LIBADD = $(builtins_libs) -lgg $(SELECTLIBS)
 lib_LTLIBRARIES = libgii.la

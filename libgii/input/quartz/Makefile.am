@@ -1,4 +1,10 @@
-INCLUDES = -I${top_builddir}/include -I${top_srcdir}/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.quartz"'
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+AM_CPPFLAGS += -no-cpp-precomp
+AM_CPPFLAGS += -I/System/Library/Frameworks
 
 noinst_LTLIBRARIES = libquartz.la
 
@@ -7,7 +13,5 @@ libquartz_la_LDFLAGS = -framework ApplicationServices \
 		-framework Carbon
 
 EXTRA_DIST = EXPSYMS keysyms.h man.txt quartz.h
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgii.input.quartz"' -no-cpp-precomp -I/System/Library/Frameworks
 
 MAINTAINERCLEANFILES = Makefile.in
-
