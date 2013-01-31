@@ -2,8 +2,11 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc"' -DBUILDING_LIBGALLOC
-INCLUDES  = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBGALLOC
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgalloc"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libggigalloc_la_LIBADD = $(builtins_libs) $(top_builddir)/mmutil/libmmutil.la -lggi -lgg
 

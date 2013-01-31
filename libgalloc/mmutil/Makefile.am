@@ -1,5 +1,10 @@
-AM_CPPFLAGS += -DBUILDING_LIBMMUTILS -DDEBUG_NAMESPACE='"libmmutil"'
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBMMUTILS
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libmmutil"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += -I$(top_builddir)/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libmmutil_la_LIBADD = -lm
 
 lib_LTLIBRARIES = libmmutil.la
