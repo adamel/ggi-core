@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.svgalib"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libsvgalib_la_LIBADD = -lvga
 
 noinst_LTLIBRARIES = libsvgalib.la

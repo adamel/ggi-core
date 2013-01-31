@@ -1,4 +1,7 @@
-INCLUDES = -I${top_srcdir}/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 LDADD = ${top_builddir}/ggi/libggi.la
 
 SUBDIRS = warp-ggi
@@ -27,4 +30,3 @@ textdemo_LDADD = ${libggi}
 EXTRA_DIST = cube3d.txt demo.txt banner.inc.c
 
 MAINTAINERCLEANFILES = Makefile.in
-

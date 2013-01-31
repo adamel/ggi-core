@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.sub"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libsub_la_LIBADD =
 
 noinst_LTLIBRARIES = libsub.la

@@ -1,10 +1,14 @@
 SUBDIRS = @TESTSUBDIRS@
+
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.regress"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 DIST_SUBDIRS = display.aa display.mansync display.palemu \
 		display.quartz display.tile display.trueemu \
 		display.x
 
-INCLUDES = -I${top_srcdir}/include
 LDADD = ${top_builddir}/ggi/libggi.la
 
 get_LDADD =   ${top_builddir}/ggi/libggi.la -lgii

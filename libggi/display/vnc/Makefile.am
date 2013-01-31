@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.vnc"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libvnc_la_LIBADD = $(bsdsock_libs)
 
 noinst_LTLIBRARIES = libvnc.la

@@ -2,8 +2,11 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi"' -DBUILDING_LIBGGI
-INCLUDES  = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBGGI
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libggi_la_LIBADD = $(builtins_libs) -lgg
 lib_LTLIBRARIES = libggi.la

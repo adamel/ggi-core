@@ -1,5 +1,9 @@
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.suidkgi"' -DLINUX_SUID
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.suidkgi"'
+AM_CPPFLAGS += -DLINUX_SUID
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libsuidkgi_la_LIBADD = suidkgi.o
 
 noinst_LTLIBRARIES = libsuidkgi.la

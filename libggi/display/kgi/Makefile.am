@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.kgi"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libkgi_la_LIBADD =
 
 noinst_LTLIBRARIES = libkgi.la
@@ -12,4 +15,3 @@ kgiconf_DATA = kgi.conf
 EXTRA_DIST = EXPSYMS
 
 MAINTAINERCLEANFILES = Makefile.in
-

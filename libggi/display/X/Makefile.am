@@ -1,7 +1,12 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.X"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += $(X_CFLAGS)
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 SUBDIRS = helper
 DIST_SUBDIRS = helper
-INCLUDES = -I$(top_srcdir)/include $(X_CFLAGS)
+
 libx_la_LIBADD = $(X_LIBS) -lX11 $(X_EXTRA_LIBS)
 
 noinst_LTLIBRARIES = libx.la
@@ -12,4 +17,3 @@ libx_la_SOURCES = pixel.c hline.c vline.c box.c line.c fillscreen.c gtext.c \
 EXTRA_DIST = EXPSYMS dbs.inc
 
 MAINTAINERCLEANFILES = Makefile.in
-

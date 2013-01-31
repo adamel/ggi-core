@@ -1,5 +1,10 @@
-AM_CPPFLAGS += -no-cpp-precomp -I/System/Library/Frameworks -DDEBUG_NAMESPACE='"libggi.display.quartz"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggi.display.quartz"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+AM_CPPFLAGS += -no-cpp-precomp
+AM_CPPFLAGS += -I/System/Library/Frameworks
+
 libquartz_la_LIBADD =
 
 noinst_LTLIBRARIES = libquartz.la
