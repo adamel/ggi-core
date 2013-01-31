@@ -818,11 +818,11 @@ dnl includes (/usr/X11R6/include on most systems).
     if test "x$build_x_xf86dga_target" != "xno"
     then
     	AC_MSG_CHECKING(for XFree86-DGA version 2.0)
-	AC_COMPILE_IFELSE([
+	AC_COMPILE_IFELSE([AC_LANG_SOURCE([
 #include <X11/Xlib.h>
 #include <X11/extensions/xf86dga.h>
 XDGAMode *ptr;
-	    ], [AC_MSG_RESULT(yes)], [AC_MSG_RESULT(no)
+	    ])], [AC_MSG_RESULT(yes)], [AC_MSG_RESULT(no)
 	    build_x_xf86dga_target="no"])
     fi
     CFLAGS="$cflags_old"
