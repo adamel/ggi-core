@@ -37,14 +37,6 @@
 #endif
 
 #include <zlib.h>
-#ifdef HAVE_JPEG
-#if defined HAVE_TURBOJPEG
-#include <turbojpeg.h>
-#elif defined HAVE_JPEGLIB
-#undef HAVE_STDLIB_H /* redefined by jconfig.h */
-#include <jpeglib.h>
-#endif
-#endif /* HAVE_JPEG */
 
 #include <ggi/display/vnc.h>
 #include <ggi/internal/ggi_debug.h>
@@ -52,6 +44,13 @@
 #include "encoding.h"
 #include "common.h"
 
+#ifdef HAVE_JPEG
+#if defined HAVE_TURBOJPEG
+#include <turbojpeg.h>
+#elif defined HAVE_JPEGLIB
+#include <jpeglib.h>
+#endif
+#endif /* HAVE_JPEG */
 struct tight_ctx_t {
 	int reset;
 	z_stream zstr[4];
