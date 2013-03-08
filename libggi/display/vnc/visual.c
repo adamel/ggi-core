@@ -600,6 +600,7 @@ GGIopen(struct ggi_visual *vis,
 #endif
 	}
 
+#ifdef HAVE_OPENSSL
 	if (priv->vencrypt) {
 		err = GGI_vnc_vencrypt_set_method(priv,
 			options[OPT_sslver].result);
@@ -631,6 +632,7 @@ GGIopen(struct ggi_visual *vis,
 		if (err != GGI_OK)
 			goto out_freegc;
 	}
+#endif
 
 	if (options[OPT_viewonly].result[0] == 'n') /* no */
 		priv->view_only = 0;
