@@ -33,6 +33,12 @@
  * get a dll instead of a static lib.
  */
 
+#include "config.h"
+#ifdef HAVE_GUIDDEF_H
+#include <guiddef.h>
+#endif
+
+#ifndef GUID_DEFINED
 typedef struct _IID
 {
     unsigned long  x;
@@ -43,6 +49,7 @@ typedef struct _IID
 
 typedef IID GUID;
 typedef IID CLSID;
+#endif
 
 const CLSID CLSID_DirectInput       = {0x25E609E0,0xB259,0x11CF,{0xBF,0xC7,0x44,0x45,0x53,0x54,0x00,0x00}};
 const IID  IID_IDirectInput2A       = {0x5944e662,0xaa8a,0x11cf,{0xbf,0xc7,0x44,0x45,0x53,0x54,0x00,0x00}};

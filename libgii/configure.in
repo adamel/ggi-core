@@ -299,7 +299,7 @@ AC_CHECK_HEADERS(sys/sysctl.h, [], [],
 	 # include <sys/param.h>
 	 #endif])
 
-AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
+AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h guiddef.h, [], [],
 	[#ifdef HAVE_WINDOWS_H
 	 # include <windows.h>
 	 #endif
