@@ -153,7 +153,7 @@ typedef struct matchmode
 	DWORD bits;
 } matchmode;
 
-static BOOL CALLBACK
+static HRESULT CALLBACK
 ModeCallback(LPDDSURFACEDESC sd, LPVOID ctx)
 {
 	matchmode *mm = (matchmode *)ctx;
@@ -512,7 +512,7 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	PAINTSTRUCT ps;
 	RECT dirty;
 	HDC hdc;
-	struct ggi_visual *vis = (struct ggi_visual *) GetWindowLong(hWnd, GWL_USERDATA);
+	struct ggi_visual *vis = (struct ggi_visual *) GetWindowLongPtr(hWnd, GWLP_USERDATA);
 	directx_priv *priv = NULL;
 	HRESULT hr;
 
@@ -663,8 +663,8 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 	case WM_CREATE:
 		lpcs = (LPCREATESTRUCT) lParam;
-		SetWindowLong(hWnd,
-			      GWL_USERDATA, (DWORD) lpcs->lpCreateParams);
+		SetWindowLongPtr(hWnd,
+			      GWLP_USERDATA, lpcs->lpCreateParams);
 		return 0;
 
 	case WM_CLOSE:
@@ -758,7 +758,7 @@ DDCreateClass(directx_priv *priv)
 	wc.cbWndExtra = 0;
 	wc.hInstance = priv->hInstance;
 	wc.hIcon =
-	    LoadIcon(priv->hInstance, MAKEINTRESOURCE("DirectX.ico"));
+	    LoadIcon(priv->hInstance, MAKEINTRESOURCE((int)"DirectX.ico"));
 
 	switch (priv->cursortype) {
 	case 0:
@@ -846,7 +846,16 @@ DDCreateWindow(struct ggi_visual *vis)
 
 /* create the event loop */
 
-static unsigned __stdcall
+#ifdef __CYGWIN__
+#define THREAD_EVENT_RETTYPE void *
+#define THREAD_EVENT_CALLCNV
+#else
+#define THREAD_EVENT_RETTYPE unsigned
+#define THREAD_EVENT_CALLCNV __stdcall
+#endif
+
+static
+THREAD_EVENT_RETTYPE THREAD_EVENT_CALLCNV
 DDEventLoop(void *lpParm)
 {
 	MSG msg;
@@ -858,7 +867,7 @@ DDEventLoop(void *lpParm)
 	/* create the window */
 	if (!DDCreateWindow(vis)) {
 		SetEvent(priv->hInit);
-		return 0;
+		return (THREAD_EVENT_RETTYPE)0;
 	}
 
 	SetEvent(priv->hInit);
@@ -928,7 +937,7 @@ DDEventLoop(void *lpParm)
 	}
 	DDEndSession(priv);
 	/* unreachable */
-	return msg.wParam;
+	return (THREAD_EVENT_RETTYPE)msg.wParam;
 }
 
 static int
