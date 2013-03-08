@@ -886,8 +886,11 @@ GGI_vnc_vencrypt_set_method(ggi_vnc_priv *priv, const char *method)
 	SSL_CTX *ssl_ctx = opt->ssl_ctx;
 	int ok;
 
-	if (!method || !method[0])
+	if (!method || !method[0]) {
+		DPRINT("Disable SSL v2\n");
+		SSL_CTX_set_options(ssl_ctx, SSL_OP_NO_SSLv2);
 		return GGI_OK;
+	}
 
 	if (!strcmp(method, "TLSv1"))
 		ok = SSL_CTX_set_ssl_version(ssl_ctx, TLSv1_server_method());
