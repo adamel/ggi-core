@@ -289,7 +289,7 @@ void _ggiDestroyVisual(struct ggi_visual *vis)
 }
 
 
-int
+static int
 _ggiVisualOpenDisplay(struct ggi_visual *vis,
 		      const char* name,
 		      const char * args,
@@ -324,7 +324,7 @@ _ggiVisualOpenDisplay(struct ggi_visual *vis,
 	return err;
 }
 
-void
+static void
 _ggiVisualCloseDisplay(struct ggi_visual *vis)
 {
 	union {
@@ -343,7 +343,7 @@ _ggiVisualCloseDisplay(struct ggi_visual *vis)
 	ggCloseModule(module.any);
 }
 
-int
+static int
 _ggiVisualLoadHelper(struct ggi_visual *vis,
 		     const char *name,
 		     const char *args,
@@ -395,7 +395,7 @@ _ggiVisualLoadHelper(struct ggi_visual *vis,
 }
 
 
-void
+static void
 _ggiVisualTeardownHelper(struct ggi_helper *helper)
 {
 	struct ggi_visual *vis;
