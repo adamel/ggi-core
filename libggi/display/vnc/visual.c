@@ -88,6 +88,7 @@
 	VNC_OPTION(display,  "no")         \
 	VNC_OPTION(gii,      "")           \
 	VNC_OPTION(hextile,  "")           \
+	VNC_OPTION(ip,       "any")        \
 	VNC_OPTION(kold,     "no")         \
 	VNC_OPTION(passwd,   "")           \
 	VNC_OPTION(physz,    "0,0")        \
@@ -168,7 +169,7 @@ socket_cleanup(void)
 #ifdef HAVE_GETADDRINFO
 
 static int
-vnc_listen(const char *bind_if, int port)
+vnc_listen(int ip_ver, const char *bind_if, int port)
 {
 	struct addrinfo *ai, *gai;
 	struct addrinfo hints;
@@ -180,7 +181,12 @@ vnc_listen(const char *bind_if, int port)
 	snprintf(str_port, sizeof(str_port), "%d", port);
 
 	memset(&hints, 0, sizeof(hints));
-	hints.ai_family = PF_UNSPEC;
+	if (ip_ver == 4)
+		hints.ai_family = PF_INET;
+	else if (ip_ver == 6)
+		hints.ai_family = PF_INET6;
+	else
+		hints.ai_family = PF_UNSPEC;
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_flags = AI_PASSIVE;
 #ifdef AI_ADDRCONFIG
@@ -235,7 +241,7 @@ vnc_listen(const char *bind_if, int port)
 
 
 static int
-vnc_connect(const char *server, int port)
+vnc_connect(int ip_ver, const char *server, int port)
 {
 	struct addrinfo *ai, *gai;
 	struct addrinfo hints;
@@ -244,6 +250,12 @@ vnc_connect(const char *server, int port)
 
 	fd = -1;
 	memset(&hints, 0, sizeof(hints));
+	if (ip_ver == 4)
+		hints.ai_family = PF_INET;
+	else if (ip_ver == 6)
+		hints.ai_family = PF_INET6;
+	else
+		hints.ai_family = PF_UNSPEC;
 #ifdef AI_ADDRCONFIG
 	hints.ai_flags = AI_ADDRCONFIG;
 #endif
@@ -285,11 +297,14 @@ vnc_connect(const char *server, int port)
 #else /* HAVE_GETADDRINFO */
 
 static int
-vnc_listen(const char *bind_if, int port)
+vnc_listen(int ip_ver, const char *bind_if, int port)
 {
 	int fd;
 	struct hostent *h;
 	struct sockaddr_in sa;
+
+	if (ip_ver > 4)
+		return -1;
 
 	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_IP);
 	if (fd == -1) {
@@ -333,11 +348,14 @@ closefd:
 }
 
 static int
-vnc_connect(const char *server, int port)
+vnc_connect(int ip_ver, const char *server, int port)
 {
 	int fd;
 	struct hostent *h;
 	struct sockaddr_in sa;
+
+	if (ip_ver > 4)
+		return -1;
 
 	fd = -1;
 	h = gethostbyname(server);
@@ -493,6 +511,13 @@ GGIopen(struct ggi_visual *vis,
 			goto out_freegc;
 		}
 	}
+
+	if (options[OPT_ip].result[0] == '4') /* IPv4 */
+		priv->ip_ver = 4;
+	else if (options[OPT_ip].result[0] == '6') /* IPv6*/
+		priv->ip_ver = 6;
+	else
+		priv->ip_ver = 0;
 
 	if (options[OPT_copyrect].result[0] == 'a') /* always */
 		priv->copyrect = 2;
@@ -784,7 +809,7 @@ GGIopen(struct ggi_visual *vis,
 			bind_if = options[OPT_bind].result;
 		}
 
-		priv->sfd = vnc_listen(bind_if, 5900 + port);
+		priv->sfd = vnc_listen(priv->ip_ver, bind_if, 5900 + port);
 		if (priv->sfd == -1) {
 			err = GGI_ENODEVICE;
 			goto out_closefb;
@@ -832,7 +857,7 @@ GGIopen(struct ggi_visual *vis,
 	if (options[OPT_client].result[0] != '\0') {
 		int cfd;
 
-		cfd = vnc_connect(options[OPT_client].result,
+		cfd = vnc_connect(priv->ip_ver, options[OPT_client].result,
 				5500 + priv->display);
 		if (cfd == -1) {
 			err = GGI_ENODEVICE;

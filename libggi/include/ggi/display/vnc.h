@@ -121,6 +121,7 @@ typedef struct {
 	gii_vnc_inject   *inject;
 	void *gii_ctx;
 
+	int           ip_ver;
 	int           passwd;
 	int           viewpw;
 	void         *passwd_ks;

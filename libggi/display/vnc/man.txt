@@ -11,8 +11,8 @@ Synopsis
   display-vnc: [-bind=<iface>] [-cert=<file>] [-ciphers=<list>]
   	       [-client=<host>] [-copyrect=no|always] [-corre=no]
   	       [-deskname=no] [-desksize=no] [-dh=<file>]
-  	       [-display=<dpy>] [-gii=no] [-hextile=no] [-kold]
-  	       [-passwd=<file>] [-physz=<sizex>,<sizey>[dpi]]
+  	       [-display=<dpy>] [-gii=no] [-hextile=no] [-ip=any|4|6]
+  	       [-kold] [-passwd=<file>] [-physz=<sizex>,<sizey>[dpi]]
   	       [-privkey=<file>] [-rre=no] [-server[=<dpy>|stdio]]
   	       [-sslver=<method>] [-stdio] [-tight=enc|ext|no]
   	       [-title=<title>] [-trle=no] [-vencrypt]
@@ -96,6 +96,9 @@ Options
 
 ``-hextile=no``
     Disables the hextile encoding.
+
+``-ip=any|4|6``
+    Specify what IP version to use. The default is :p:`any`.
 
 ``-kold``
     Kill On Last Disconnect. This option ends the application when the last
