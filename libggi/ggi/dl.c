@@ -266,7 +266,7 @@ static void _ggiRemoveDL(struct ggi_visual *vis, ggi_dlhandle_l **lib)
 			if (libtmp->handle->close) {
 				libtmp->handle->close(vis, libtmp->handle);
 			}
-			DPRINT_LIBS("Closing handle: 0x%x\n",
+			DPRINT_LIBS("Closing handle: %p\n",
 				       libtmp->handle->handle);
 			ggDelScope(libtmp->handle->handle);
 
