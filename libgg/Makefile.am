@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include gg regress demos doc m4
 
 DISTCLEANFILES = config.lt
