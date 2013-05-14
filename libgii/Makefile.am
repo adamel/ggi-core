@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include input filter gii input-shared filter-shared regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
