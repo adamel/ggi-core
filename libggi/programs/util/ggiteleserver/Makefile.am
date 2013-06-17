@@ -12,11 +12,11 @@ EXTRA_DIST = teleserver.c
 
 ${top_builddir}/programs/util/ggiteleserver/libtele.c: ${top_builddir}/programs/util/ggiteleserver/libtele.h
 	rm -f ${top_builddir}/programs/util/ggiteleserver/libtele.c
-	ln -s ${top_srcdir}/display/tele/libtele.c ${top_builddir}/programs/util/ggiteleserver/libtele.c
+	$(LN_S) ${top_srcdir}/display/tele/libtele.c ${top_builddir}/programs/util/ggiteleserver/libtele.c
 
 ${top_builddir}/programs/util/ggiteleserver/libtele.h:
 	rm -f ${top_builddir}/programs/util/ggiteleserver/libtele.h
-	ln -s ${top_srcdir}/display/tele/libtele.h ${top_builddir}/programs/util/ggiteleserver/libtele.h
+	$(LN_S) ${top_srcdir}/display/tele/libtele.h ${top_builddir}/programs/util/ggiteleserver/libtele.h
 
 CLEANFILES = libtele.c libtele.h
 MAINTAINERCLEANFILES = Makefile.in
