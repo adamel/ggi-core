@@ -7,5 +7,4 @@ DISTCLEANFILES = config.lt
 MAINTAINERCLEANFILES = configure aclocal.m4 \
 	Makefile.in config.h.in
 
-EXTRA_DIST = ChangeLog FAQ INSTALL.autoconf \
-	autogen.sh checkversion.sh
+EXTRA_DIST = ChangeLog autogen.sh checkversion.sh
