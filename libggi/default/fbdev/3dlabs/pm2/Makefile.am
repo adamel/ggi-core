@@ -10,6 +10,6 @@ noinst_LTLIBRARIES = libpm2.la
 libpm2_la_SOURCES = box.c copybox.c crossblit.c gtext.c hline.c line.c \
 	visual.c vline.c
 
-EXTRA_DIST = EXPSYMS 3dlabs_pm2.h mmio.h regs.h
+EXTRA_DIST = EXPSYMS 3dlabs_pm2.h mmio.h permedia2.h
 
 MAINTAINERCLEANFILES = Makefile.in
