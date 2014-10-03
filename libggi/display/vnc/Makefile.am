@@ -8,7 +8,7 @@ libvnc_la_LIBADD = $(bsdsock_libs)
 noinst_LTLIBRARIES = libvnc.la
 
 libvnc_la_SOURCES = box.c buffer.c color.c gtext.c line.c pixel.c \
-	mode.c visual.c \
+	mode.c visual.c common.h \
 	encoding.h rect.h rfb.c \
 	copyrect.c corre.c hextile.c raw.c rre.c trle.c
 

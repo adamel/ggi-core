@@ -17,7 +17,7 @@ libggi_la_SOURCES = builtins.c colormap.c db.c dl.c ext.c \
 BUILT_SOURCES = $(top_builddir)/ggi/builtins.inc
 libggi_la_LDFLAGS = $(AM_LDFLAGS) $(extra_libraries) -version-info 3:0:0 \
 	-no-undefined -export-symbols $(srcdir)/EXPSYMS
-EXTRA_DIST = EXPSYMS swar.h
+EXTRA_DIST = EXPSYMS genconf.sh swar.h
 
 MOSTLYCLEANFILES = builtins.inc
 MAINTAINERCLEANFILES = Makefile.in
