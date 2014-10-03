@@ -6,7 +6,7 @@ AM_CPPFLAGS += @AM_CPPFLAGS@
 
 noinst_LTLIBRARIES = libtele.la
 
-libtele_la_SOURCES = input.c
+libtele_la_SOURCES = input.c libtele.h
 
 EXTRA_DIST = EXPSYMS
 

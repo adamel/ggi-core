@@ -13,7 +13,7 @@ AM_CPPFLAGS += @AM_CPPFLAGS@
 libgii_la_LIBADD = $(builtins_libs) -lgg $(SELECTLIBS)
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = builtins.c gii.c select.c
+libgii_la_SOURCES = builtins.c gii.c gii-internal.h select.c
 BUILT_SOURCES = $(top_builddir)/gii/builtins.inc
 libgii_la_LDFLAGS = $(AM_LDFLAGS) $(extra_libraries) $(builtins_flags) \
 	-version-info 2:0:0 -no-undefined \
