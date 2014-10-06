@@ -1,6 +1,10 @@
 EXTRA_PROGRAMS =
 man_MANS =
-noinst_PROGRAMS = evtimestamp init init-static
+noinst_PROGRAMS = evtimestamp init
+
+if REGRESS_STATIC
+noinst_PROGRAMS += init-static
+endif
 
 AM_CPPFLAGS =
 AM_CPPFLAGS += -I${top_builddir}/include

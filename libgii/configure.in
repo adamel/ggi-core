@@ -1022,6 +1022,8 @@ if test "$use_conffile" != no; then
   AC_DEFINE(HAVE_CONFFILE, 1, [Define to 1 to read config from GIICONFDIR/GIICONFFILE])
 fi
 
+AM_CONDITIONAL([REGRESS_STATIC], [test "x$enable_static" = xyes])
+
 AC_SUBST(ggi_subdir)
 AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(ggi_sysconfdir)
