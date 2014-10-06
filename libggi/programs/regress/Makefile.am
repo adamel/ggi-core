@@ -17,8 +17,12 @@ triple_int_LDADD = ${top_builddir}/ggi/libggi.la -lgg
 
 EXTRA_PROGRAMS =
 man_MANS =
-noinst_PROGRAMS = clip2d init init-static input mapcolor mode pixfmt \
+noinst_PROGRAMS = clip2d init input mapcolor mode pixfmt \
 		triple-int get
+
+if REGRESS_STATIC
+noinst_PROGRAMS += init-static
+endif
 
 EXTRA_DIST = $(man_MANS) testsuite.inc.c clipdb.inc.c
 

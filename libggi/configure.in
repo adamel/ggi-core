@@ -1592,6 +1592,8 @@ if test "$use_conffile" != no; then
 fi
 
 
+AM_CONDITIONAL([REGRESS_STATIC], [test "x$enable_static" = xyes])
+
 AC_SUBST(ggi_subdir)
 AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(ggi_sysconfdir)
