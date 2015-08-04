@@ -1350,16 +1350,18 @@ gii_init(struct gg_api* api)
 			goto have_config;
 	
 	/* if $HOME/.ggi/libgii.conf exists, use that */
-	l = strlen(getenv("HOME")) + 6 + strlen(GIICONFFILE) + 1;
-	str = malloc(l);
-	if (str) {
-		ggstrlcpy(str, getenv("HOME"), l);
-		ggstrlcat(str, "/.ggi/", l);
-		ggstrlcat(str, GIICONFFILE, l);
-		l = ggLoadConfig(str, &api->config);
-		free(str);
-		if(l == GGI_OK)
-			goto have_config;
+	if (getenv("HOME")) {
+		l = strlen(getenv("HOME")) + 6 + strlen(GIICONFFILE) + 1;
+		str = malloc(l);
+		if (str) {
+			ggstrlcpy(str, getenv("HOME"), l);
+			ggstrlcat(str, "/.ggi/", l);
+			ggstrlcat(str, GIICONFFILE, l);
+			l = ggLoadConfig(str, &api->config);
+			free(str);
+			if(l == GGI_OK)
+				goto have_config;
+		}
 	}
 	/* try default location */
 	str = NULL;
